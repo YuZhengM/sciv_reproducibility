@@ -3,7 +3,7 @@
 import os.path
 
 import numpy as np
-import scLift
+import sciv
 
 if __name__ == '__main__':
 
@@ -24,26 +24,26 @@ if __name__ == '__main__':
     sc_atac_file = f"{scatac_path}/GSE139369/simulate/GSE139369_ELM_sim/GSE139369_ELM_sim.h5ad"
 
     # set cache data path
-    scLift.ul.project_cache_path = cache_path
+    sciv.ul.project_cache_path = cache_path
 
     # set log information
-    scLift.ul.is_form_log_file = True
-    scLift.ul.log_file_path = log_path
+    sciv.ul.is_form_log_file = True
+    sciv.ul.log_file_path = log_path
 
     # read variant information
     variant_base_path: str = f"{topic_path}/comparison_result/sc_variant/variant/GSE139369_ELM_sim/hg19"
     variant_column_map: dict = {0: "chr", 1: "position", 3: "rsId", 4: "pp"}
-    variants, trait_info = scLift.fl.read_variants(variant_base_path, column_map=variant_column_map)
+    variants, trait_info = sciv.fl.read_variants(variant_base_path, column_map=variant_column_map)
 
     # scATAC
-    sc_atac = scLift.fl.read_h5ad(file=sc_atac_file)
+    sc_atac = sciv.fl.read_h5ad(file=sc_atac_file)
 
     # run resolution
     resolutions = np.array(range(1, 21)) / 10
 
     for resolution in resolutions:
         # run
-        trs = scLift.ml.core(
+        trs = sciv.ml.core(
             adata=sc_atac,
             variants=variants,
             trait_info=trait_info,
@@ -70,10 +70,10 @@ if __name__ == '__main__':
 
     for noise in noise_rates:
 
-        sc_atac_layer = scLift.fl.read_h5ad(f"{scatac_path}/GSE139369/simulate/GSE139369_ELM_sim/GSE139369_ELM_sim_{noise}.h5ad")
+        sc_atac_layer = sciv.fl.read_h5ad(f"{scatac_path}/GSE139369/simulate/GSE139369_ELM_sim/GSE139369_ELM_sim_{noise}.h5ad")
 
         # run
-        trs = scLift.ml.core(
+        trs = sciv.ml.core(
             adata=sc_atac_layer,
             variants=variants,
             trait_info=trait_info,
