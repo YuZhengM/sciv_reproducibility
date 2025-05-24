@@ -1,0 +1,118 @@
+
+##########################################################
+# 加载所需要的包
+##########################################################
+
+#require("remotes")
+#if(!require("remotes"))
+#  install.packages("remotes")
+#requireNamespace("SCAVENGE", quietly = TRUE)
+#if (!requireNamespace("SCAVENGE", quietly = TRUE))
+#  options(download.file.method = "wget")
+#  remotes::install_github("https://github.com/sankaranlab/SCAVENGE")
+#requireNamespace("Seurat", quietly = TRUE)
+#if (!requireNamespace("Seurat", quietly = TRUE))
+#  remotes::install_version("Seurat")
+#
+#requireNamespace("BiocManager", quietly = TRUE)
+#if (!requireNamespace("BiocManager", quietly = TRUE))
+#  install.packages("BiocManager")
+#requireNamespace("filesstrings", quietly = TRUE)
+#if (!requireNamespace("filesstrings", quietly = TRUE))
+#  BiocManager::install("filesstrings")
+#requireNamespace("Metrics", quietly = TRUE)
+#if (!requireNamespace("Metrics", quietly = TRUE))
+#  BiocManager::install("Metrics")
+#requireNamespace("magick", quietly = TRUE)
+#if (!requireNamespace("magick", quietly = TRUE))
+#  BiocManager::install("magick")
+#requireNamespace("ggplot2", quietly = TRUE)
+#if (!requireNamespace("ggplot2", quietly = TRUE))
+#  BiocManager::install("ggplot2")
+#requireNamespace("tidyverse", quietly = TRUE)
+#if (!requireNamespace("tidyverse", quietly = TRUE))
+#  BiocManager::install("tidyverse")
+#requireNamespace("data.table", quietly = TRUE)
+#if (!requireNamespace("data.table", quietly = TRUE))
+#  BiocManager::install("data.table")
+#requireNamespace("chromVAR", quietly = TRUE)
+#if (!requireNamespace("chromVAR", quietly = TRUE))
+#  BiocManager::install("chromVAR")
+#requireNamespace("gchromVAR", quietly = TRUE)
+#if (!requireNamespace("gchromVAR", quietly = TRUE))
+#  BiocManager::install("gchromVAR")
+#requireNamespace("SummarizedExperiment", quietly = TRUE)
+#if (!requireNamespace("SummarizedExperiment", quietly = TRUE))
+#  BiocManager::install("SummarizedExperiment")
+#requireNamespace("pheatmap", quietly = TRUE)
+#if (!requireNamespace("pheatmap", quietly = TRUE))
+#  BiocManager::install("pheatmap")
+#requireNamespace("filesstrings", quietly = TRUE)
+#if (!requireNamespace("filesstrings", quietly = TRUE))
+#  BiocManager::install("filesstrings")
+#requireNamespace("BSgenome.Hsapiens.UCSC.hg38", quietly = TRUE)
+#if (!requireNamespace("BSgenome.Hsapiens.UCSC.hg38", quietly = TRUE)) {
+#  BiocManager::install("BSgenome.Hsapiens.UCSC.hg38")
+#}
+#requireNamespace("BSgenome.Hsapiens.UCSC.hg19", quietly = TRUE)
+#if (!requireNamespace("BSgenome.Hsapiens.UCSC.hg19", quietly = TRUE)) {
+#  BiocManager::install("BSgenome.Hsapiens.UCSC.hg19")
+#}
+#requireNamespace("JASPAR2016", quietly = TRUE)
+#if (!requireNamespace("JASPAR2016", quietly = TRUE)) {
+#  BiocManager::install("JASPAR2016")
+#}
+#
+#requireNamespace("Cairo", quietly = TRUE)
+#if (!requireNamespace("Cairo", quietly = TRUE)) {
+#  BiocManager::install("Cairo")
+#}
+#
+#requireNamespace("hexbin", quietly = TRUE)
+#if (!requireNamespace("hexbin", quietly = TRUE)) {
+#  install.packages("hexbin")
+#}
+#requireNamespace("hdf5r", quietly = TRUE)
+#if (!requireNamespace("hdf5r", quietly = TRUE))
+#  install.packages("hdf5r")
+#requireNamespace("devtools", quietly = TRUE)
+#if (!requireNamespace("devtools", quietly = TRUE))
+#  install.packages("devtools")
+#library(devtools)
+#requireNamespace("BuenColors", quietly = TRUE)
+#if (!requireNamespace("BuenColors", quietly = TRUE))
+#  devtools::install_github("caleblareau/BuenColors")
+#requireNamespace("chromVARmotifs", quietly = TRUE)
+#if (!requireNamespace("chromVARmotifs", quietly = TRUE))
+#  devtools::install_github("GreenleafLab/chromVARmotifs")
+
+library(Matrix)
+library(SCAVENGE)
+library(chromVAR)
+library(chromVARmotifs)
+library(gchromVAR)
+library(BuenColors)
+library(SummarizedExperiment)
+library(data.table)
+library(dplyr)
+library(BiocParallel)
+library(BSgenome.Hsapiens.UCSC.hg38)
+library(BSgenome.Hsapiens.UCSC.hg19)
+library(igraph)
+library(Seurat)
+library(tidyverse)
+library(stringr)
+library(magick)
+library(Metrics)
+library(circlize)
+library(filesstrings)
+library(Cairo)
+library(parallel)
+library(doParallel)
+
+set.seed(3568)
+register(MulticoreParam(2))
+
+#set.seed(9527)
+
+#sessionInfo()
