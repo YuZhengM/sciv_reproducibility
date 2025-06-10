@@ -13,10 +13,10 @@ plot_output = "L:/keti/topic/plot/GSE174367_alzheimer/variant"
 file.makedirs(plot_output)
 group_count = 100
 
-trait_info = pd.read_excel(r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\scvdb_handler\sciv\alzheimer_GSE174367\data\traits.xlsx", sheet_name="Loop3")
+trait_info = pd.read_excel(r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\alzheimer_GSE174367\data\traits.xlsx", sheet_name="Loop3")
 trait_info = trait_info[[str(trait_abbr).startswith("AD") for trait_abbr in trait_info["f_trait_abbr"]]]
 
-all_trait_info = pd.read_table(r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\scvdb_handler\variant\result\trait_info.txt")
+all_trait_info = pd.read_table(r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\variant\result\trait_info.txt")
 trait_info = trait_info.merge(all_trait_info[["f_trait_code"]], how="left", on="f_trait_code")
 
 trait_info = trait_info[trait_info["f_hg38_count"] > 50]

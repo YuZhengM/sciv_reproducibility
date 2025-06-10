@@ -13,10 +13,10 @@ plot_output = "L:/keti/topic/plot/GSE129785_TME/variant"
 file.makedirs(plot_output)
 group_count = 100
 
-trait_info = pd.read_excel(r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\scvdb_handler\sciv\TME\data\traits.xlsx")
+trait_info = pd.read_excel(r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\TME\data\traits.xlsx")
 trait_info = trait_info[[str(trait_abbr).startswith("BCC") for trait_abbr in trait_info["f_trait_abbr"]]]
 
-all_trait_info = pd.read_table(r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\scvdb_handler\variant\result\trait_info.txt")
+all_trait_info = pd.read_table(r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\variant\result\trait_info.txt")
 trait_info = trait_info.merge(all_trait_info[["f_trait_code"]], how="left", on="f_trait_code")
 
 genes_list = ["KRT5", "CASC15", "TGM3", "ASIP", "PADI6", "NOX4", "GRM5", "TUBB3", "VPS9D1-AS1", "TYR"]

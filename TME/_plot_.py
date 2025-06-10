@@ -39,8 +39,8 @@ def create_plot_path(name: str, _plot_output_: str, is_more: bool = False) -> st
 
 
 # read trait information
-# file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/scvdb_handler/sciv"
-file_path: str = "E:/software/JetBrains/JetBrains/PyCharm/PyCharmwp/scvdb_handler/sciv"
+# file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
+file_path: str = "E:/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility"
 trait_anno_file: str = f"{file_path}/TME/data/traits.xlsx"
 trait_info = pd.read_excel(trait_anno_file)
 

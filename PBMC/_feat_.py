@@ -24,9 +24,9 @@ def add_trs_anno(adata: AnnData) -> AnnData:
 
 
 # read trait information
-# file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/scvdb_handler/sciv"
-# file_path: str = "/mnt/e/software/JetBrains/JetBrains/PyCharm/PyCharmwp/scvdb_handler/sciv"
-file_path: str = "E:/software/JetBrains/JetBrains/PyCharm/PyCharmwp/scvdb_handler/sciv"
+# file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
+# file_path: str = "/mnt/e/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility"
+file_path: str = "E:/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility"
 trait_anno_file: str = f"{file_path}/PBMC/data/traits.xlsx"
 trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop5")
 
@@ -56,7 +56,37 @@ trs = sciv.fl.read_h5ad(os.path.join(base_path, "trs.h5ad"))
 need_columns = ['barcodes', 'cell_type', 'clusters', 'UMAP1', 'UMAP2', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2']
 trs = add_trs_anno(trs)
 trs.layers["trs"] = trs.X
-sciv.ml.relevance_level(trs, layer="trs_source", axis=0)
+sciv.ml.association_score(trs, layer="trs_source", axis=0)
+
+# trs.obs.groupby("cell_type").size() / trs.shape[0]
+# cell_type
+# 01_HSC            0.046709
+# 02_Early.Eryth    0.052860
+# 03_Late.Eryth     0.003267
+# 04_Early.Baso     0.018141
+# 05_CMP.LMPP       0.079412
+# 06_CLP.1          0.022277
+# 07_GMP            0.050879
+# 08_GMP.Neut       0.039723
+# 09_pDC            0.020088
+# 10_cDC            0.007437
+# 11_CD14.Mono.1    0.067770
+# 12_CD14.Mono.2    0.106728
+# 13_Unk            0.003058
+# 14_Unk            0.000626
+# 15_CLP.2          0.025509
+# 16_Pre.B          0.026691
+# 17_B              0.058699
+# 18_Plasma         0.003163
+# 19_CD8.N          0.023459
+# 20_CD4.N1         0.065093
+# 21_CD4.N2         0.056023
+# 22_CD4.M          0.108883
+# 23_CD8.EM         0.018211
+# 24_CD8.CM         0.056683
+# 25_NK             0.031904
+# 26_Unk            0.006707
+# dtype: float64
 
 trait_cluster_map: dict = dict(zip(trs.var.index, [t.split(",") if len(t.split(",")) > 1 else t for t in trait_info["f_cell_type_map"]]))
 
@@ -89,10 +119,10 @@ traits = []
 
 for _tl_ in trs.var["f_trait_label"].unique():
     _tl_data_ = trs.var[trs.var["f_trait_label"] == _tl_]
-    if _tl_data_.size <= 3:
+    if _tl_data_.size <= 2:
         traits.extend(_tl_data_.index.tolist())
     else:
-        traits.extend(_tl_data_.index[np.argsort(_tl_data_["relevance_level"])][-3:].tolist())
+        traits.extend(_tl_data_.index[np.argsort(_tl_data_["association_score"])][-3:].tolist())
     del _tl_data_, _tl_
 
 _output_: str = f"{plot_output}/cluster"
@@ -115,8 +145,8 @@ _trs_cluster_ = sciv.pp.adata_group(trs, clusters, layer=layer, axis=1, method="
 _trs_cluster_ = _trs_cluster_[cell_type_sort, :][:, df_trait_sort.index].copy()
 sciv.pl.heatmap_annotation(
     adata=_trs_cluster_.T,
-    width=10,
-    height=5,
+    width=5,
+    height=2.5,
     title="TRS",
     label="Mean TRS",
     is_sort=False,
@@ -129,6 +159,7 @@ sciv.pl.heatmap_annotation(
     row_split=_trs_cluster_.var["f_trait_label"],
     row_split_order=_trs_cluster_.var["f_trait_label"].unique().tolist(),
     row_split_gap=0.6,
+    category_height=1.5,
     # row_names="names",
     # cluster_method="median",
     # cluster_metric="euclidean",
@@ -160,8 +191,8 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
     _trs_cluster_ = _trs_cluster_[cell_type_sort, :][:, df_trait_sort.index].copy()
     sciv.pl.heatmap_annotation(
         adata=_trs_cluster_.T,
-        width=10,
-        height=5,
+        width=5,
+        height=2.5,
         title="TRS",
         label=f"Mean TRS",
         is_sort=False,
@@ -174,6 +205,7 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
         row_split=_trs_cluster_.var["f_trait_label"],
         row_split_order=_trs_cluster_.var["f_trait_label"].unique().tolist(),
         row_split_gap=0.6,
+        category_height=1.5,
         # row_names="names",
         # cluster_method="median",
         # cluster_metric="euclidean",
@@ -205,8 +237,8 @@ for trait in traits:
         clusters=clusters,
         order_names=cell_type_sort,
         rotation=65,
-        width=7,
-        height=3,
+        width=8,
+        height=2.5,
         bottom=0,
         line_width=0.3,
         whis=10000,
@@ -245,8 +277,8 @@ for trait in traits:
             clusters=clusters,
             order_names=cell_type_sort,
             rotation=65,
-            width=7,
-            height=3,
+            width=8,
+            height=2.5,
             bottom=0,
             line_width=0.3,
             whis=10000,

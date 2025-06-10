@@ -89,8 +89,8 @@ if __name__ == '__main__':
     # plot_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369"
     plot_path: str = "L:/keti/topic/plot/GSE139369"
 
-    # trait_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/scvdb_handler/sciv/PBMC/data"
-    trait_path: str = r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\scvdb_handler\sciv\PBMC\data"
+    # trait_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility/PBMC/data"
+    trait_path: str = r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\PBMC\data"
     traits_info = pd.read_excel(os.path.join(trait_path, "traits.xlsx"), sheet_name="Loop4")
     traits_info.index = traits_info["f_trait_abbr"] + ", " + traits_info["f_author"]
 

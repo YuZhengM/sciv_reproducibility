@@ -25,9 +25,9 @@ def add_trs_anno(adata: AnnData) -> AnnData:
 
 
 # read trait information
-# file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/scvdb_handler/sciv"
-# file_path: str = "/mnt/e/software/JetBrains/JetBrains/PyCharm/PyCharmwp/scvdb_handler/sciv"
-file_path: str = "E:/software/JetBrains/JetBrains/PyCharm/PyCharmwp/scvdb_handler/sciv"
+# file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
+# file_path: str = "/mnt/e/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility"
+file_path: str = "E:/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility"
 # noinspection DuplicatedCode
 trait_anno_file: str = f"{file_path}/simulate/PBMC/data/traits.xlsx"
 trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop5")
@@ -73,7 +73,7 @@ trs = sciv.fl.read_h5ad(os.path.join(base_path, f"trs_{resolution}.h5ad"))
 need_columns = ['barcodes', 'barcode', 'cell_type', 'clusters', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2']
 trs = add_trs_anno(trs)
 trs.layers["trs"] = trs.X
-sciv.ml.relevance_level(trs, layer="trs_source", axis=0)
+sciv.ml.association_score(trs, layer="trs_source", axis=0)
 
 # ['CD4', 'CD8', 'Ery', 'Mono']
 trait_cluster_map: dict = dict(zip(trs.var.index, [t.split(",") if len(t.split(",")) > 1 else t for t in trait_info["f_cell_type_map"]]))

@@ -377,7 +377,7 @@ if __name__ == '__main__':
     compare_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC"
 
     # read trait information
-    file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/scvdb_handler/sciv"
+    file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
     trait_anno_file: str = f"{file_path}/simulate/PBMC/data/traits.xlsx"
     trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop4")
 

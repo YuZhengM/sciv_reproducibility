@@ -289,12 +289,13 @@ def variant_size_plot(score_group_file: str, output: str, threshold: float = 0, 
     score_group_all_data = pd.concat(score_group_data_list, axis=0, ignore_index=True)
     sciv.pl.stability_line(
         score_group_all_data,
-        width=3.5,
+        width=7,
         x="variant_size",
         y="value",
         label="sub_label",
         x_ticks=np.array(variant_sizes),
         x_name="Minimum number of variants",
+        x_name_rotation=0,
         y_name="Score",
         legend="Method",
         legend_list=self_legend_list,
@@ -396,8 +397,8 @@ if __name__ == '__main__':
     # plot_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369_ELM_sim"
     plot_path: str = "L:/keti/topic/plot/GSE139369_ELM_sim"
 
-    # trait_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/scvdb_handler/sciv/simulate/PBMC/data"
-    trait_path: str = r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\scvdb_handler\sciv\simulate\PBMC\data"
+    # trait_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility/simulate/PBMC/data"
+    trait_path: str = r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\simulate\PBMC\data"
     traits_info = pd.read_excel(os.path.join(trait_path, "traits.xlsx"), sheet_name="Loop4")
     traits_info.index = traits_info["f_trait_abbr"] + ", " + traits_info["f_author"]
 
@@ -496,6 +497,9 @@ if __name__ == '__main__':
         output=f"{plot_path}/compare"
     )
 
+    """
+    This result plots are the main text images of the article
+    """
     plot(
         score_file=f"{base_path}/data/trs_method_score.h5ad",
         score_group_file=f"{base_path}/data/trs_method_score_group.h5ad",

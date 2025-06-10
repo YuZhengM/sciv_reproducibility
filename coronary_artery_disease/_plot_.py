@@ -39,7 +39,7 @@ def create_plot_path(name: str, _plot_output_: str, is_more: bool = True) -> str
 
 
 # read trait information
-file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/scvdb_handler/sciv"
+file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
 trait_anno_file: str = f"{file_path}/coronary_artery_disease/data/traits.xlsx"
 trait_info = pd.read_excel(trait_anno_file)
 
