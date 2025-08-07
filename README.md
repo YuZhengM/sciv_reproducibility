@@ -1,15 +1,11 @@
 
+# Reproduction of SCIV experimental results
 
-## sciv 实验结果流程
+> Conda installation tutorial: https://www.anaconda.com/docs/getting-started/miniconda/install#linux
 
-
-### 1.1 sciv 算法
-
-
-### 1.2 sciv 的结果复现
-
-
-### 1.3 sciv
-
-
-### 1.4 
+```shell
+conda create --name yzm_py310 python=3.10
+conda install -c conda-forge libgcc
+# pip install sciv -i http://mirrors.aliyun.com/pypi/simple/ --trusted-host mirrors.aliyun.com
+pip install sciv
+```
