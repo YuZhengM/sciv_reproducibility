@@ -48,7 +48,7 @@ trs = sciv.fl.read_h5ad(os.path.join(base_path, "trs.h5ad"))
 need_columns = ['barcodes', 'cluster', 'cell_type', 'clusters', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2']
 trs = add_trs_anno(trs)
 trs.layers["trs"] = trs.X
-sciv.ml.relevance_level(trs)
+sciv.ml.association_score(trs)
 
 trait_cluster_map: dict = dict(zip(trs.var.index, [t.split(",") if len(t.split(",")) > 1 else t for t in trait_info["f_cell_type_map"]]))
 
@@ -72,12 +72,12 @@ sub_cell_type_sort = [
     'INH.a', 'INH.b', 'INH.d'
 ]
 
-# scavenge_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC/GSE174367_alzheimer"
-scavenge_path: str = "L:\\keti\\topic\\comparison_result\\sc_variant\\scATAC\\GSE174367_alzheimer"
+scavenge_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC/GSE174367_alzheimer"
+# scavenge_path: str = "L:\\keti\\topic\\comparison_result\\sc_variant\\scATAC\\GSE174367_alzheimer"
 scavenge_trs = sciv.fl.read_h5ad(os.path.join(scavenge_path, "GSE174367_alzheimer_trs.h5ad"))
-# noinspection DuplicatedCode
-scavenge_trs = scavenge_trs[:, trait_info["f_trait_code"]]
-scavenge_trs.obs.rename_axis("index", inplace=True)
+scavenge_trs.obs.rename_axis("barcode", inplace=True)
+# Add the obs cell annotation information in SCIV to the cell annotations of the SCAVENGE method
+scavenge_trs.obs = pd.merge(scavenge_trs.obs[['sample']], trs.obs, left_index=True, right_index=True, how='left')
 scavenge_trs = add_trs_anno(scavenge_trs)
 
 scavenge_trs.layers["scavenge"] = scavenge_trs.X
@@ -92,7 +92,7 @@ for _tl_ in trs.var["f_trait_label"].unique():
     if _tl_data_.size <= top_count or _tl_.startswith("Basal"):
         traits.extend(_tl_data_.index.tolist())
     else:
-        traits.extend(_tl_data_.index[np.argsort(_tl_data_["relevance_level"])][-top_count:].tolist())
+        traits.extend(_tl_data_.index[np.argsort(_tl_data_["association_score"])][-top_count:].tolist())
     del _tl_data_, _tl_
 
 _output_: str = f"{plot_output}/cluster"
@@ -117,7 +117,7 @@ sciv.pl.scatter_atac(
     output=f"{_output_}/atac_umap_text_{sub_clusters}.pdf"
 )
 
-layer = "tre"
+layer = "trs"
 _output_: str = f"{plot_output}/heatmap/{layer}"
 file.makedirs(_output_)
 _trs_cluster_ = sciv.pp.adata_group(trs, clusters, layer=layer, axis=1, method="mean")
@@ -228,7 +228,6 @@ for layer in ["gchromvar", "scavenge", "gchromvar_z_score", "scavenge_z_score"]:
         fontsize=7,
         output=f"{_output_}/heatmap_{clusters}_{layer}_mean.pdf"
     )
-
     _trs_cluster_ = sciv.pp.adata_group(scavenge_trs, sub_clusters, extra_column=clusters, layer=layer, axis=1, method="mean")
     _trs_cluster_ = _trs_cluster_[sub_cell_type_sort, :][:, df_trait_sort.index].copy()
     sciv.pl.heatmap_annotation(

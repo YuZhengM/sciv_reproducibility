@@ -42,20 +42,20 @@ if __name__ == '__main__':
     sciv.fl.save_h5ad(adata, sc_atac_h5ad)
     demand_anno_info.to_csv(demand_anno_file, sep="\t", index=False, encoding="utf-8", lineterminator="\n")
 
-    # Gene expression (shape: 40164 × 34481)
+    # Gene expression (shape: 22583, 34421)
     gene_file: str = os.path.join(output_path, label, f"{label}_gene_expression_data.h5ad")
     sc_atac_file: str = os.path.join(output_path, label, f"{label}_snapATAC2.h5ad")
     gene_adata = sciv.pp.get_gene_expression(
         fragment_file=f"{fragments_file}.gz",
         h5ad_file=sc_atac_file,
         genome_anno=snap.genome.hg38,
-        min_tsse=0.15,
+        min_tsse=0.25,
         gene_save_file=gene_file
     )
 
-    # scATAC-seq data shape: 40164 × 383853
+    # scATAC-seq data
     sc_atac_data = sciv.fl.read_sc_atac(sc_atac_file, annotation_file=demand_anno_file)
-    # filter shape: 40164, 383853
+    # filter shape: 22583 × 382934
     sc_atac_data_filter = sciv.pp.filter_data(sc_atac_data)
     sc_atac_data.obs.to_csv(os.path.join(output_path, label, "annotation_stdn.txt"), sep="\t", index=False, encoding="utf-8", lineterminator="\n")
     """ This `GSE174367_AD_finish.h5ad` file is used as input for running the `sciv` method later. """
@@ -94,7 +94,7 @@ if __name__ == '__main__':
         fragment_file=f"{fragments_file}.gz",
         h5ad_file=sc_atac_file,
         genome_anno=snap.genome.hg38,
-        min_tsse=0.15,
+        min_tsse=0.25,
         cluster="cell_type",
         cell_anno=demand_anno_info,
         tf_save_file=tf_file
@@ -106,7 +106,7 @@ if __name__ == '__main__':
         fragment_file=f"{fragments_file}.gz",
         h5ad_file=sc_atac_file,
         genome_anno=snap.genome.hg38,
-        min_tsse=0.15,
+        min_tsse=0.25,
         cluster="cell_type",
         cell_anno=demand_anno_info,
         diff_peaks_save_file=diff_peaks_file
