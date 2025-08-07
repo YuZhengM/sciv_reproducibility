@@ -51,7 +51,7 @@ trs = sciv.fl.read_h5ad(os.path.join(base_path, "trs.h5ad"))
 need_columns = ['barcodes', 'cell_type', 'clusters', 'UMAP1', 'UMAP2', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2']
 trs = add_trs_anno(trs)
 trs.layers["trs"] = trs.X
-sciv.ml.relevance_level(trs)
+sciv.ml.association_score(trs)
 
 trait_cluster_map: dict = dict(zip(trs.var.index, [t.split(",") if len(t.split(",")) > 1 else t for t in trait_info["f_cell_type_map"]]))
 
@@ -68,7 +68,7 @@ for _tl_ in trs.var["f_trait_label"].unique():
     if _tl_data_.size <= 3 or _tl_.startswith("Basal"):
         traits.extend(_tl_data_.index.tolist())
     else:
-        traits.extend(_tl_data_.index[np.argsort(_tl_data_["relevance_level"])][-3:].tolist())
+        traits.extend(_tl_data_.index[np.argsort(_tl_data_["association_score"])][-3:].tolist())
     del _tl_data_, _tl_
 
 cell_type_sort = [
