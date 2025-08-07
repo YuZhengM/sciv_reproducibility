@@ -101,7 +101,7 @@ for _tl_ in trs.var["f_trait_label2"].unique():
     if _tl_data_.size <= 3:
         traits.extend(_tl_data_.index.tolist())
     else:
-        traits.extend(_tl_data_.index[np.argsort(_tl_data_["relevance_level"])][-3:].tolist())
+        traits.extend(_tl_data_.index[np.argsort(_tl_data_["association_score"])][-3:].tolist())
     del _tl_data_, _tl_
 
 _output_: str = f"{plot_output}/cluster"
