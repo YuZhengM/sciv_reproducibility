@@ -9,8 +9,9 @@ addArchRThreads(threads = 32)
 label <- "GSE174367_alzheimer"
 
 # path
-path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE174367/ArchR"
+# path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE174367/ArchR"
 # path <- "/mnt/l/keti/topic/comparison_result/scATAC/GSE174367/ArchR"
+path <- "/root/private_data/keti/topic/comparison_result/scATAC/GSE174367/ArchR"
 setwd(path)
 
 # fragments file
@@ -219,7 +220,7 @@ projSubsetCellType$UMAP1 <- barcodesInfo$latent_umap1
 projSubsetCellType$UMAP2 <- barcodesInfo$latent_umap2
 
 saveArchRProject(ArchRProj = projSubsetCellType, outputDirectory = "ArchRSubset_cell_type", load = FALSE)
-# projSubset <- loadArchRProject("ArchRSubset_cell_type")
+# projSubsetCellType <- loadArchRProject("ArchRSubset_cell_type")
 
 archr_exec(projSubsetCellType, "cell_type")
 

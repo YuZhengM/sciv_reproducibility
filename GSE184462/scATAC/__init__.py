@@ -29,13 +29,25 @@ def merge_sc_atac():
 
         files.update({sample: file_dict[filename]})
 
-    sciv.pp.merge_sc_atac(
+    adata = sciv.pp.merge_sc_atac(
         files=files,
         genome_anno=snap.genome.hg38,
         merge_key=label,
         output_path=result_path
     )
 
+    _cell_anno_ = adata.obs.copy()
+    _cell_anno_["barcodes"] = _cell_anno_["sample"].astype(str) + "+" + _cell_anno_["barcode"].astype(str)
+    _cell_anno_.reset_index(inplace=True)
+
+    new_cell_anno = pd.merge(_cell_anno_[['index', "barcodes", "barcode"]], cell_anno, left_on="barcodes", right_on="cellID", how='left')
+    new_cell_anno.index = new_cell_anno["index"].astype(str)
+
+    new_adata = adata[~pd.isna(new_cell_anno["cell type"]), :]
+    new_adata.obs = new_cell_anno[~pd.isna(new_cell_anno["cell type"])]
+
+    sciv.pp.filter_data(new_adata)
+    sciv.fl.save_h5ad(new_adata, os.path.join(result_path, f"{label}_sc_atac_finish.h5ad"))
 
 
 if __name__ == '__main__':
@@ -54,15 +66,12 @@ if __name__ == '__main__':
     # result_path: str = rf"/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/{label}/data/{label}"
 
     # cd /root/private_data/keti/project_code/sciv_reproducibility/GSE184462/scATAC
-    base_path: str = rf"/root/private_data/keti/topic/comparison_result/scATAC/{label}"
-    result_path: str = rf"/root/private_data/keti/scATAC/{label}/data/{label}"
+    base_path: str = f"/root/private_data/keti/topic/comparison_result/scATAC/{label}"
+    result_path: str = f"/root/private_data/keti/scATAC/{label}/data/{label}"
 
     file.makedirs(result_path)
 
     cell_anno = pd.read_table(os.path.join(base_path, f"{label}_metadata.tsv"))
-
-    barcode_list: list = cell_anno["cellID"].str.split("+", expand=True)[1].tolist()
-    cell_anno.insert(2, "barcode", pd.Series(barcode_list))
 
     sample_file_mapping()
 
