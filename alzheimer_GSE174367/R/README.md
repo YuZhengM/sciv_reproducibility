@@ -1,5 +1,7 @@
 `ArchR tutorial` https://www.archrproject.com/bookdown/index.html
 
+> Execute the following command first before executing the R code.
+
 ```shell
 path="/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE174367/ArchR"
 mkdir "$path"

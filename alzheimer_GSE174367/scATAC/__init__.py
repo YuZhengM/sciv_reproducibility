@@ -29,7 +29,7 @@ if __name__ == '__main__':
     anno_info.drop("barcode", axis=1, inplace=True)
     demand_anno_info = pd.merge(adata.obs, anno_info, how='inner', left_index=True, right_index=True)
     adata = adata[demand_anno_info.index, :]
-    # shape: 130418 × 217627
+    # shape: (130418, 217627)
     sciv.pp.filter_data(adata)
     adata.X = adata.X.astype(int)
     adata.obs = demand_anno_info
@@ -42,14 +42,27 @@ if __name__ == '__main__':
     sciv.fl.save_h5ad(adata, sc_atac_h5ad)
     demand_anno_info.to_csv(demand_anno_file, sep="\t", index=False, encoding="utf-8", lineterminator="\n")
 
+    # 927.0965367348721
+    size = (adata.var["end"] - adata.var["start"]).mean()
+    print(size)
+
     # Gene expression (shape: 22583, 34421)
     gene_file: str = os.path.join(output_path, label, f"{label}_gene_expression_data.h5ad")
     sc_atac_file: str = os.path.join(output_path, label, f"{label}_snapATAC2.h5ad")
+    sc_atac_adata, _, _ = sciv.pp.get_sc_atac(
+        fragment_file=f"{fragments_file}.gz",
+        h5ad_file=sc_atac_file,
+        genome_anno=snap.genome.hg38,
+        min_tsse=0.25,
+        bin_size=1000
+    )
+
     gene_adata = sciv.pp.get_gene_expression(
         fragment_file=f"{fragments_file}.gz",
         h5ad_file=sc_atac_file,
         genome_anno=snap.genome.hg38,
         min_tsse=0.25,
+        bin_size=1000,
         gene_save_file=gene_file
     )
 
@@ -95,6 +108,7 @@ if __name__ == '__main__':
         h5ad_file=sc_atac_file,
         genome_anno=snap.genome.hg38,
         min_tsse=0.25,
+        bin_size=1000,
         cluster="cell_type",
         cell_anno=demand_anno_info,
         tf_save_file=tf_file
@@ -107,6 +121,7 @@ if __name__ == '__main__':
         h5ad_file=sc_atac_file,
         genome_anno=snap.genome.hg38,
         min_tsse=0.25,
+        bin_size=1000,
         cluster="cell_type",
         cell_anno=demand_anno_info,
         diff_peaks_save_file=diff_peaks_file

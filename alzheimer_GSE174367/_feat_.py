@@ -295,7 +295,6 @@ for trait in np.array(traits)[[str(t).startswith("AD") for t in traits]]:
         is_sort=False,
         output=_output_
     )
-
     sciv.pl.rate_circular_bar_plot(
         adata=trs,
         layer="tre",
@@ -326,7 +325,6 @@ for trait in np.array(traits)[[str(t).startswith("AD") for t in traits]]:
         clusters_sort=cell_type_sort,
         plot_output=_output_
     )
-
     for _layer_ in ["gchromvar", "scavenge"]:
         _output_: str = f"{plot_output}/{trait}/{_layer_}"
         file.makedirs(_output_)
@@ -349,7 +347,6 @@ for trait in np.array(traits)[[str(t).startswith("AD") for t in traits]]:
             is_sort=False,
             output=_output_
         )
-
         if _layer_ == "scavenge":
             sciv.pl.rate_circular_bar_plot(
                 adata=scavenge_trs,
@@ -419,7 +416,6 @@ for trait in np.array(traits)[[str(t).startswith("AD") for t in traits]]:
         trait_name=trait,
         output=_output_
     )
-
     for _layer_ in ["gchromvar", "scavenge"]:
         _output_: str = f"{plot_output}/{trait}/{_layer_}"
         file.makedirs(_output_)
