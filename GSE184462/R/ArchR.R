@@ -10,16 +10,15 @@ addArchRThreads(threads = 32)
 label <- "GSE184462"
 
 # path
-# path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE184462"
-# path <- "/mnt/l/keti/topic/comparison_result/scATAC/GSE184462"
-path <- "/root/private_data/keti/topic/comparison_result/scATAC/GSE184462"
+# path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE184462/ArchR"
+# path <- "/mnt/l/keti/topic/comparison_result/scATAC/GSE184462/ArchR"
+path <- "/root/private_data/keti/topic/comparison_result/scATAC/GSE184462/ArchR"
 setwd(path)
 
-sample_info <- read_excel("/public/home/ac1dyrvmyl/keti/project_code/sciv_reproducibility/GSE184462/scATAC/data/sample_info.xlsx")
-sample_info <- sample_info[!is.na(sample_info$sample) & sample_info$sample != "", ]
-
-inputFiles <- paste0("/root/private_data/keti/topic/comparison_result/scATAC/GSE184462/", sample_info$filename)
-names(inputFiles) <- sample_info$sample
+# fragments file
+gzFiles <- list.files(path, pattern = "\\.gz$", full.names = FALSE)
+inputFiles <- paste0(path, "/", gzFiles)
+names(inputFiles) <- sub("\\.tsv.gz$", "", gzFiles)
 
 ArrowFiles <- createArrowFiles(
   inputFiles = inputFiles,

@@ -3,20 +3,14 @@
 > Execute the following command first before executing the R code.
 
 ```shell
-path="/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE184462/ArchR"
-mkdir "$path"
+gz_path="/public/home/ac1dyrvmyl/keti/topic/comparison_result/scATAC/GSE184462"
+output_path="$gz_path/ArchR"
+mkdir "$output_path"
 
 ```
 
-```python
-import anndata as ad
+[gunzip.sh](gunzip.sh)
 
-path = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE174367_alzheimer/data"
-
-adata = ad.read_h5ad(f"{path}/trs.h5ad")
-adata.obs.to_csv(f"/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/GSE174367/data/GSE174367_AD/annotation_stdn.txt", sep="\t", index=False, encoding="utf-8", lineterminator="\n")
-adata.obs.to_csv(f"/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE174367/ArchR/annotation_stdn.txt", sep="\t", index=False, encoding="utf-8", lineterminator="\n")
-
-```
+[bgzip.sh](bgzip.sh)
 
 

@@ -2,6 +2,7 @@
 
 import os
 
+import pandas as pd
 import sciv
 
 if __name__ == '__main__':
@@ -16,14 +17,7 @@ if __name__ == '__main__':
 
     # path
     save_path = f"{topic_path}/result/GSE184462/data"
-    cache_path = f"{topic_path}/result/GSE184462/cache_data"
     log_path = f"{topic_path}/result/GSE184462/log"
-
-    # scATAC-seq data
-    sc_atac_file = f"{scatac_path}/GSE184462/data/GSE184462/GSE184462_sc_atac_finish.h5ad"
-
-    # set cache data path
-    sciv.ul.project_cache_path = cache_path
 
     # set log information
     sciv.ul.is_form_log_file = True
@@ -34,18 +28,33 @@ if __name__ == '__main__':
     variant_column_map: dict = {0: "chr", 1: "position", 3: "rsId", 4: "pp"}
     variants, trait_info = sciv.fl.read_variants(variant_base_path, column_map=variant_column_map)
 
-    # scATAC
-    sc_atac = sciv.fl.read_h5ad(file=sc_atac_file)
+    sample_info = pd.read_excel("./scATAC/data/sample_info.xlsx")
+    sample_info = sample_info[~pd.isna(sample_info["sample"])]
+    part_list: list = sample_info["part"].unique().tolist()
 
-    # run
-    trs = sciv.ml.core(
-        adata=sc_atac,
-        variants=variants,
-        trait_info=trait_info,
-        model_dir=os.path.join(save_path, "poisson_vi"),
-        save_path=save_path,
-        is_simple=True,
-        is_file_exist_loading=True
-    )
+    for part in part_list:
 
-    print(trs)
+        part_save_path: str = os.path.join(save_path, part)
+
+        if os.path.exists(f"{part_save_path}/trs.h5ad"):
+            sciv.ul.log("GSE184462").warning(f"{part}: the result file has been generated and ignored.")
+            continue
+
+        # scATAC
+        sc_atac_file = f"{scatac_path}/GSE184462/data/GSE184462/GSE184462_{part}_sc_atac_finish.h5ad"
+        sc_atac = sciv.fl.read_h5ad(file=sc_atac_file)
+
+        # run
+        trs = sciv.ml.core(
+            adata=sc_atac,
+            cell_rate=0.005,
+            variants=variants,
+            trait_info=trait_info,
+            model_dir=os.path.join(part_save_path, "poisson_vi"),
+            save_path=part_save_path,
+            single_chunk_size=trait_info.shape[0] + 1,
+            is_simple=True,
+            is_file_exist_loading=True
+        )
+
+        print(trs)
