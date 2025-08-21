@@ -18,6 +18,11 @@ chrs = c(
   "chr20", "chr21", "chr22", "chrx", "chrX", "chrx", "chrY"
 )
 
+full_version <- packageVersion("SeuratObject")
+version_string <- as.character(full_version)
+version_parts <- unlist(strsplit(version_string, split = ".", fixed = TRUE))
+main_version <- version_parts[1]
+
 ###################################################################
 # path: scATAC 输入路径
 # identifier: 数据的标识符，如 GSE
@@ -34,9 +39,17 @@ scATAC_process <- function(path, identifier, genome, id_path, layer = "counts") 
   scATAC <- readRDS(counts_file)
 
   if (layer == "counts") {
-    counts <- scATAC@assays[["ATAC"]]@counts
+    if (main_version == "5") {
+      counts <- scATAC@assays[["ATAC"]]$counts
+    } else {
+      counts <- scATAC@assays[["ATAC"]]@counts
+    }
   } else if (layer == "data") {
-    counts <- scATAC@assays[["ATAC"]]@data
+    if (main_version == "5") {
+      counts <- scATAC@assays[["ATAC"]]$data
+    } else {
+      counts <- scATAC@assays[["ATAC"]]@data
+    }
   }
 
   metadata <- scATAC@meta.data
@@ -48,7 +61,12 @@ scATAC_process <- function(path, identifier, genome, id_path, layer = "counts") 
   colData <- plyr::join(x = new_metadata, y = metadata, by = "barcodes", type = "left", match = "first")
   new_scATAC@meta.data <- colData
 
-  counts <- new_scATAC@assays[["ATAC"]]@counts
+  # Change according to the different versions of SeuratObject.
+  if (main_version == "5") {
+    counts <- new_scATAC@assays[["ATAC"]]$counts
+  } else {
+    counts <- new_scATAC@assays[["ATAC"]]@counts
+  }
 
   # peak
   peaks <- row.names(new_scATAC)

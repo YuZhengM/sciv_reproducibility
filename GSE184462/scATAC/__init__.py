@@ -70,7 +70,7 @@ def split_sample():
         sciv.pp.filter_data(part_sc_atac)
         sciv.fl.save_h5ad(part_sc_atac, os.path.join(result_path, f"{label}_{part}_sc_atac_finish.h5ad"))
         sciv.fl.to_meta(part_sc_atac, os.path.join(data_path, part, "meta"), field="integer")
-        sciv.fl.to_fragments(part_sc_atac, os.path.join(data_path, part, f"{part}.tsv"))
+        # sciv.fl.to_fragments(part_sc_atac, os.path.join(data_path, part, f"{part}.tsv"))
 
 
 if __name__ == '__main__':

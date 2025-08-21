@@ -1,10 +1,12 @@
 
-library_path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/code"
+# library_path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/code"
+library_path <- "/public/home/ac1dyrvmyl/keti/topic/code"
 source(paste0(library_path, "/library.R"))
 source(paste0(library_path, "/static_function.R"))
 source(paste0(library_path, "/integration.R"))
 # source(paste0(library_path, "/integration_muti.R"))
-path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic"
+# path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic"
+path <- "/public/home/ac1dyrvmyl/keti/topic"
 
 # finish
 core_process(
@@ -63,3 +65,15 @@ core_process(
   genome="hg38",
   layer="counts"
 )
+
+part_names <- c("Adipose_Omentum", "Body_of_Pancreas", "Breast", "Ductless_gland", "Heart", "Liver", "Lower_Gastrointestinal_Tract", "Lower_Limb_Functional_Unit", "Lung", "Reproductive_System", "Skin", "Upper_Gastrointestinal_Tract")
+
+for (part_name in part_names) {
+  core_process(
+    path=paste0(path, "/comparison_result/scATAC/GSE184462"),
+    base_path=paste0(path, "/comparison_result/sc_variant"),
+    identifier=part_name,
+    genome="hg38",
+    layer="counts"
+  )
+}
