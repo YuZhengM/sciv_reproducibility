@@ -66,7 +66,11 @@ core_process(
   layer="counts"
 )
 
-part_names <- c("Adipose_Omentum", "Body_of_Pancreas", "Breast", "Ductless_gland", "Heart", "Liver", "Lower_Gastrointestinal_Tract", "Lower_Limb_Functional_Unit", "Lung", "Reproductive_System", "Skin", "Upper_Gastrointestinal_Tract")
+part_names <- c(
+  "Adipose_Omentum", "Body_of_Pancreas", "Breast", "Ductless_gland",
+  "Heart", "Liver", "Lower_Gastrointestinal_Tract", "Lower_Limb_Functional_Unit",
+  "Lung", "Reproductive_System", "Skin", "Upper_Gastrointestinal_Tract"
+)
 
 for (part_name in part_names) {
   core_process(
