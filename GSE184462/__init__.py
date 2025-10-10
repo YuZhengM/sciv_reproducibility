@@ -84,8 +84,6 @@ if __name__ == '__main__':
     # Obtain UMAP and TSNE coordinates
     sc_atac_all = sciv.fl.read_sc_atac(f"{scatac_path}/GSE184462/data/GSE184462/GSE184462_sc_atac_finish.h5ad")
 
-    spectral_data = sciv.tl.spectral_eigenmaps(sc_atac_all.X)
-
     spectral_data = sc_atac_all.obsm["X_spectral_harmony"]
     sc_atac_umap = sciv.tl.umap(spectral_data)
     sc_atac_tsne = sciv.tl.tsne(spectral_data)

@@ -1,6 +1,4 @@
 
-require("remotes")
-
 if(!require("remotes"))
   install.packages("remotes")
 

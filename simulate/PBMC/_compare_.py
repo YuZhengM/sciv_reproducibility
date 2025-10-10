@@ -10,7 +10,7 @@ from tqdm import tqdm
 from anndata import AnnData
 from pandas import DataFrame
 import sciv
-from sciv.util import to_sparse, to_dense
+from sciv.util import to_sparse, to_dense, log
 
 
 def get_score(
@@ -19,7 +19,7 @@ def get_score(
     clusters: str = "cell_type",
     is_enrichment: bool = False
 ) -> Tuple[list, list, list, list, list]:
-    print(f"Run {'X' if layer is None else layer}")
+    log("simulate").info(f"Run {'X' if layer is None else layer}")
     # Convert to DataFrame format
     df = sciv.pp.adata_map_df(adata, column="value", layer=layer)
 
@@ -298,12 +298,12 @@ def create_method_score(score1: str, score2: str) -> Tuple[AnnData, AnnData]:
         "SCAVENGE",
     ]
 
-    print(f"Method score type len: {len(method_score_names)}")
+    log("simulate").info(f"Method score type len: {len(method_score_names)}")
 
     score_data = method_score[method_score_names]
 
     matrix = np.array(score_data.values)
-    print(f"score matrix: {matrix.shape}")
+    log("simulate").info(f"score matrix: {matrix.shape}")
     matrix_sum = matrix.sum(axis=0)
     matrix_mean = matrix.mean(axis=0)
 

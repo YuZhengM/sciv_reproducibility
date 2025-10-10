@@ -35,7 +35,7 @@ def form_cell_type_data(sim_label: str):
     cell_anno = sc_atac.obs
 
     for key, value in cell_types.items():
-        print(f"start {key}...")
+        sciv.ul.log("simulate").info(f"start {key}...")
 
         path: str = get_sim_path(sim_label, key)
 
@@ -57,7 +57,7 @@ def merge_simulated_data(sim_label: str):
     datas = {}
 
     for key, value in cell_types.items():
-        print(f"read {sim_label} ==> {key}...")
+        sciv.ul.log("simulate").info(f"read {sim_label} ==> {key}...")
 
         path: str = os.path.join(get_bash_sim_path(sim_label), f"GSE139369_{key}_sim")
         meta_path: str = os.path.join(path, "meta")
@@ -140,7 +140,7 @@ def simulated_robustness_data(sim_label: str):
     util.makedirs(plot_output)
 
     for nr in noise_rates:
-        print(f"Simulating data ===> noise: {nr}")
+        sciv.ul.log("simulate").info(f"Simulating data ===> noise: {nr}")
         _output_(nr)
 
 
@@ -166,7 +166,7 @@ if __name__ == '__main__':
     # form_cell_type_data("simulate_unbalanced")
     # exec R/simATAC.R
     # exec R/simATAC_unbalanced.R
-    # merge_simulated_data("simulate")
-    merge_simulated_data("simulate_unbalanced")
-    # simulated_robustness_data("simulate")
-    simulated_robustness_data("simulate_unbalanced")
+    merge_simulated_data("simulate")
+    # merge_simulated_data("simulate_unbalanced")
+    simulated_robustness_data("simulate")
+    # simulated_robustness_data("simulate_unbalanced")
