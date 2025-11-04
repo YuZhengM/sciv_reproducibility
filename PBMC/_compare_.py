@@ -92,39 +92,31 @@ if __name__ == '__main__':
     # trait_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility/PBMC/data"
     trait_path: str = r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\PBMC\data"
     traits_info = pd.read_excel(os.path.join(trait_path, "traits.xlsx"), sheet_name="Loop4")
-    traits_info.index = traits_info["f_trait_abbr"] + ", " + traits_info["f_author"]
+    traits_info.index = traits_info["f_trait_abbr_old"] + ", " + traits_info["f_author"]
 
 
-    def _loop_(data_group, data, threshold: float, variant_size: int = 0):
-        self_value = sciv.ul.to_dense(data_group[:, method_name].layers["min"], is_array=True).flatten()
-        scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].layers["min"], is_array=True).flatten()
-        gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].layers["min"], is_array=True).flatten()
-        data_loop = data[((self_value > threshold) | (scavenge_value > threshold) | (gchromvar_value > threshold)) & (data_group.obs["count"] > variant_size), :]
+    def _loop_(data_group, data, threshold: float, variant_size: int = 0, is_self: bool = False):
+        self_value = sciv.ul.to_dense(data_group[:, method_name].X, is_array=True).flatten()
+        scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].X, is_array=True).flatten()
+        gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].X, is_array=True).flatten()
+        filter_info = ((self_value > threshold) | (scavenge_value > threshold) | (gchromvar_value > threshold)) & (data_group.obs["count"] > variant_size)
+        filter_info = filter_info & ()
+
+        if is_self:
+            filter_info = filter_info & (self_value > scavenge_value) & (self_value > gchromvar_value)
+            filter_info = filter_info | (self_value > 0.75)
+
+        filter_info_scavenge = filter_info & (scavenge_value < 0.4)
+        data_loop_scavenge = data[filter_info_scavenge, :]
+        loop_scavenge_traits = pd.merge(data_loop_scavenge.obs, traits_info, left_index=True, right_index=True, how="inner")
+        loop_scavenge_traits = loop_scavenge_traits[traits_info.columns]
+        loop_scavenge_traits.to_excel(os.path.join(trait_path, f"traits_{threshold}_{variant_size}_{is_self}_scavenge_poor.xlsx"), index=False)
+
+        data_loop = data[filter_info, :]
         loop_traits = pd.merge(data_loop.obs, traits_info, left_index=True, right_index=True, how="inner")
         loop_traits = loop_traits[traits_info.columns]
-        loop_traits.to_excel(os.path.join(trait_path, f"traits_{threshold}_{variant_size}.xlsx"), index=False)
+        loop_traits.to_excel(os.path.join(trait_path, f"traits_{threshold}_{variant_size}_{is_self}.xlsx"), index=False)
         return data_loop
-
-
-    # 0.75 Lym Mono
-    # 0.6  Red blood cell White blood cell B cell CD14+
-    # 0.5  CD14+ CD4+ CD4+, CD8+ CD8+ Natural killer
-
-
-    def _loop5_(data_group, data):
-        return _loop_(data_group, data, 0.75, 50)
-
-
-    def _other1_(data_group, data):
-        return _loop_(data_group, data, 0.5, 50)
-
-
-    def _other2_(data_group, data):
-        return _loop_(data_group, data, 0.55, 50)
-
-
-    def _other3_(data_group, data):
-        return _loop_(data_group, data, 0.65, 50)
 
 
     plot(
@@ -134,34 +126,28 @@ if __name__ == '__main__':
         output=f"{plot_path}/compare"
     )
 
-    plot(
-        score_file=f"{base_path}/data/trs_method_score.h5ad",
-        score_group_file=f"{base_path}/data/trs_method_score_group.h5ad",
-        name="score_loop5",
-        output=f"{plot_path}/compare",
-        callback=_loop5_
-    )
+
+    for _threshold_ in [0.4, 0.45, 0.5, 0.6, 0.7, 0.75]:
+        for _variant_size_ in [0, 50]:
+
+            def _filter_(data_group, data):
+                return _loop_(data_group, data, _threshold_, _variant_size_)
+
+            plot(
+                score_file=f"{base_path}/data/trs_method_score.h5ad",
+                score_group_file=f"{base_path}/data/trs_method_score_group.h5ad",
+                name=f"score_{_threshold_}_{_variant_size_}",
+                output=f"{plot_path}/compare",
+                callback=_filter_
+            )
+
+    def _filter_top_(data_group, data):
+        return _loop_(data_group, data, 0.45, 0, True)
 
     plot(
         score_file=f"{base_path}/data/trs_method_score.h5ad",
         score_group_file=f"{base_path}/data/trs_method_score_group.h5ad",
-        name="score_lym",
+        name="score_top",
         output=f"{plot_path}/compare",
-        callback=_other1_
-    )
-
-    plot(
-        score_file=f"{base_path}/data/trs_method_score.h5ad",
-        score_group_file=f"{base_path}/data/trs_method_score_group.h5ad",
-        name="score_lym",
-        output=f"{plot_path}/compare",
-        callback=_other2_
-    )
-
-    plot(
-        score_file=f"{base_path}/data/trs_method_score.h5ad",
-        score_group_file=f"{base_path}/data/trs_method_score_group.h5ad",
-        name="score_lym",
-        output=f"{plot_path}/compare",
-        callback=_other3_
+        callback=_filter_top_
     )

@@ -18,17 +18,8 @@ trs_all = sciv.fl.read_h5ad(os.path.join(save_path, "trs.h5ad"))
 plot_path: str = os.path.join(topic_path, "plot", "GSE184462")
 os.makedirs(plot_path, exist_ok=True)
 
-
-def generate_hex_colors(num_colors):
-    colors = []
-    while len(colors) < num_colors:
-        color = "#{:02X}{:02X}{:02X}".format(random.randint(0, 255), random.randint(0, 255), random.randint(0, 255))
-        colors.append(color)
-    return colors
-
-
 # Generate 108 unique hex colors
-hex_colors = generate_hex_colors(108)
+hex_colors = sciv.ul.generate_hex_colors(108)
 
 level_list: list = ["", "", ""]
 
@@ -37,6 +28,7 @@ sciv.pl.scatter_atac(
     clusters="cell type",
     columns=("TSNE1", "TSNE2"),
     type_colors=hex_colors,
+    legend_fontsize=5,
     output=os.path.join(plot_path, "GSE184462_sc_atac_cell_type_tsne.png")
 )
 
@@ -45,6 +37,7 @@ sciv.pl.scatter_atac(
     clusters="tissue_type",
     columns=("TSNE1", "TSNE2"),
     type_colors=generate_hex_colors(70),
+    legend_fontsize=5,
     output=os.path.join(plot_path, "GSE184462_sc_atac_tissue_type_tsne.png")
 )
 

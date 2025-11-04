@@ -38,6 +38,7 @@ def merge_sc_atac():
         files=files,
         genome_anno=snap.genome.hg38,
         merge_key=label,
+        is_batch=False,
         output_path=result_path
     )
 
@@ -59,12 +60,52 @@ def split_sample():
     part_list: list = sample_info["part"].unique().tolist()
 
     sc_atac = sciv.fl.read_sc_atac(os.path.join(result_path, f"{label}_sc_atac_finish.h5ad"))
-    obs_copy = sc_atac.obs.copy()
+
+    lsi_data = sciv.tl.lsi(sc_atac.X, n_components=50)
+
+    spectral_data = sciv.tl.spectral_clustering(sc_atac.X)
+
+    # spectral_data = sc_atac.obsm["X_spectral"]
+    sc_atac_umap = sciv.tl.umap(lsi_data)
+    sc_atac_tsne = sciv.tl.tsne(lsi_data)
+    sc_atac.obs["UMAP1"] = sc_atac_umap[:, 0]
+    sc_atac.obs["UMAP2"] = sc_atac_umap[:, 1]
+    sc_atac.obs["TSNE1"] = sc_atac_tsne[:, 0]
+    sc_atac.obs["TSNE2"] = sc_atac_tsne[:, 1]
+
+    # Generate 108 unique hex colors
+    hex_colors = sciv.ul.generate_hex_colors(108)
+
+    sciv.pl.scatter_atac(
+        sc_atac,
+        clusters="tissue_type",
+        columns=("UMAP1", "UMAP2"),
+        type_colors=hex_colors,
+        legend_fontsize=5,
+        size=0.01,
+        output=os.path.join(base_path, "GSE184462_sc_atac_cell_type_umap.png")
+    )
+
+    sciv.pl.scatter_atac(
+        sc_atac,
+        clusters="tissue_type",
+        columns=("TSNE1", "TSNE2"),
+        type_colors=hex_colors,
+        legend_fontsize=5,
+        size=0.01,
+        output=os.path.join(base_path, "GSE184462_sc_atac_tissue_type_tsne.png")
+    )
+
+    # Obtain cell annotation information
+    cell_anno_obs = sc_atac.obs.copy()
+    cell_anno_obs["part"] = cell_anno_obs["sample"].map(dict(zip(sample_info["sample"], sample_info["part"])))
+    cell_anno_obs["tissue_type"] = cell_anno_obs["sample"].map(dict(zip(sample_info["sample"], sample_info["tissue_type"])))
+    sc_atac.obs = cell_anno_obs
 
     for part in part_list:
         sciv.ul.log("GSE184462").info(f"{label}: part = {part}, index: {part_list.index(part)}")
         part_sample_list: list = sample_info[sample_info["part"] == part]["sample"].tolist()
-        part_sc_atac_cell_anno = obs_copy[obs_copy["sample"].isin(part_sample_list)]
+        part_sc_atac_cell_anno = cell_anno_obs[cell_anno_obs["sample"].isin(part_sample_list)]
         part_sc_atac = sc_atac[part_sc_atac_cell_anno.index, :]
 
         sciv.pp.filter_data(part_sc_atac)
