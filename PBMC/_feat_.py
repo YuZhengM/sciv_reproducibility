@@ -52,8 +52,10 @@ cell_types = ['01_HSC', '02_Early.Eryth', '03_Late.Eryth', '04_Early.Baso', '05_
 cell_type_color_map: dict = dict(zip(cell_types, type_colors))
 
 # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369/data"
+# base_path: str = "/mnt/l/keti/topic/result/GSE139369/data"
 base_path: str = "L:/keti/topic/result/GSE139369/data"
 # plot_output = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369/feat"
+# plot_output = "/mnt/l/keti/topic/plot/GSE139369/feat"
 plot_output = "L:/keti/topic/plot/GSE139369/feat"
 
 trs = sciv.fl.read_h5ad(os.path.join(base_path, "trs.h5ad"))
@@ -102,6 +104,7 @@ cell_type_sort = ['01_HSC', '02_Early.Eryth', '03_Late.Eryth', '04_Early.Baso', 
 trait_label_sort = ['Red blood cell', 'Granulocyte', 'White blood cell', 'CD14+', 'Monocyte', 'B cell', 'CD4+', 'CD4+, CD8+', 'Lymphocyte', 'CD8+', 'Natural killer']
 
 # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC/GSE139369"
+# base_path: str = "/mnt/l/keti/topic/comparison_result/sc_variant/scATAC/GSE139369"
 base_path = "L:/keti/topic/comparison_result/sc_variant/scATAC/GSE139369"
 # noinspection DuplicatedCode
 scavenge_trs = sciv.fl.read_h5ad(os.path.join(base_path, "GSE139369_trs.h5ad"))
@@ -116,15 +119,15 @@ scavenge_trs.obs.index = scavenge_trs.obs["barcodes"].astype(str)
 scavenge_trs = add_trs_anno(scavenge_trs)
 
 # Remove traits where the TRS results obtained from the removal method are all zero
-trs_0_index = (trs.X.sum(axis=0) == 0) | (scavenge_trs.X.sum(axis=0) == 0)
+trs_no_0_index = (trs.X.sum(axis=0) != 0) & (scavenge_trs.X.sum(axis=0) != 0)
 
-trs = trs[:, ~trs_0_index]
+trs = trs[:, trs_no_0_index]
 df_trait = trs.var.copy()
 df_trait["f_trait_label"] = pd.Categorical(df_trait["f_trait_label"], categories=trait_label_sort, ordered=True)
 # df_trait_sort = df_trait.sort_values(by=["f_trait_label", "association_score"])
 df_trait_sort = df_trait
 
-scavenge_trs = scavenge_trs[:, ~trs_0_index]
+scavenge_trs = scavenge_trs[:, trs_no_0_index]
 scavenge_poor_info = scavenge_poor_info[scavenge_poor_info["id"].isin(trs.var.index)]
 
 traits = []
@@ -138,6 +141,9 @@ for _tl_ in trs.var["f_trait_label"].unique():
     del _tl_data_, _tl_
 
 traits.extend(scavenge_poor_info["id"].tolist())
+
+traits.extend(["CD4+_GD01774, Orrù V. et al", "CD8+_GD01822, Orrù V. et al", "NK_GD01469, Orrù V. et al"])
+
 traits = list(set(traits))
 traits.sort()
 
@@ -347,7 +353,6 @@ for trait in traits:
         output=_output_
     )
     del _adata_df_
-
     sciv.pl.rate_circular_bar_plot(
         adata=trs,
         layer="tre",
@@ -363,7 +368,6 @@ for trait in traits:
         y_limit=(-1, 1),
         plot_output=_output_
     )
-
     for _layer_ in ["gchromvar", "scavenge"]:
         _output_: str = f"{plot_output}/{trait}/{_layer_}"
         file.makedirs(_output_)
@@ -387,7 +391,6 @@ for trait in traits:
             output=_output_
         )
         del _adata_df_
-
         if _layer_ == "scavenge":
             sciv.pl.rate_circular_bar_plot(
                 adata=scavenge_trs,
@@ -443,7 +446,6 @@ for trait in traits:
         output=_output_
     )
     del _adata_df_
-
     for _layer_ in ["gchromvar", "scavenge"]:
         _output_: str = f"{plot_output}/{trait}/{_layer_}"
         file.makedirs(_output_)
@@ -469,7 +471,6 @@ for trait in traits:
             output=_output_
         )
         del _adata_df_
-
         sciv.pl.scatter_trait(
             scavenge_trs,
             columns=columns,
@@ -482,3 +483,60 @@ for trait in traits:
             trait_name=trait,
             output=_output_
         )
+
+
+for _trait_, _color_ in {
+    "CD4+_GD01774, Orrù V. et al": "#EB9C23",
+    "CD8+_GD01822, Orrù V. et al": "#DF6047",
+    "NK_GD01469, Orrù V. et al": "#2FA2AF",
+}.items():
+    _layer_ = "trs"
+    _output_: str = f"{plot_output}/{_trait_}/sciv"
+    file.makedirs(_output_)
+    _adata_df_ = sciv.pp.adata_map_df(trs, column="value", layer=_layer_)
+    sciv.pl.pie_trait(
+        _adata_df_,
+        trait_cluster_map=trait_cluster_map,
+        trait_name=_trait_,
+        clusters=clusters,
+        colors=[_color_, "#DDDDDD"],
+        fontsize=15,
+        output=_output_
+    )
+    sciv.pl.barcode_trait(
+        _adata_df_,
+        trait_name=_trait_,
+        title="TRS",
+        sort_column="value",
+        clusters=clusters,
+        is_ticks=False,
+        ground_true=trait_cluster_map[_trait_],
+        colors=["#DDDDDD", _color_],
+        output=_output_
+    )
+    del _adata_df_
+    for _layer_ in ["gchromvar", "scavenge"]:
+        _output_: str = f"{plot_output}/{_trait_}/{_layer_}"
+        file.makedirs(_output_)
+        _adata_df_ = sciv.pp.adata_map_df(scavenge_trs, column="value", layer=_layer_)
+        sciv.pl.pie_trait(
+            _adata_df_,
+            trait_cluster_map=trait_cluster_map,
+            trait_name=_trait_,
+            clusters=clusters,
+            colors=[_color_, "#DDDDDD"],
+            fontsize=15,
+            output=_output_
+        )
+        sciv.pl.barcode_trait(
+            _adata_df_,
+            trait_name=_trait_,
+            title="TRS",
+            sort_column="value",
+            clusters=clusters,
+            is_ticks=False,
+            ground_true=trait_cluster_map[_trait_],
+            colors=["#DDDDDD", _color_],
+            output=_output_
+        )
+        del _adata_df_

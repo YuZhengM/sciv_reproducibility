@@ -1,0 +1,111 @@
+# -*- coding: UTF-8 -*-
+
+import os.path
+
+import pandas as pd
+import sciv
+import snapatac2 as snap
+from yzm_file import StaticMethod
+
+if __name__ == '__main__':
+    print("run...")
+
+    # Initialize file utility helper
+    file = StaticMethod()
+
+    # Dataset identifier
+    label = "TCGA"
+
+    # Define base directories
+    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/TCGA"
+    cancer_path: str = os.path.join(base_path, "Cancer_scATACseq_data")
+    output_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/TCGA/data/TCGA"
+
+    # Load cell annotation Excel sheets
+    cell_anno = pd.read_excel(os.path.join(base_path, "adk9217_Suppl. Excel_seq1_v2.xlsx"), sheet_name="TableS1")
+    cell_anno.columns = ["barcodes", "sample", "tss_enrichment", "n_frags", "cancer_type", "source_UMAP1", "source_UMAP2"]
+    cell_anno_cell_type = pd.read_excel(os.path.join(base_path, "adk9217_Suppl. Excel_seq1_v2.xlsx"), sheet_name="TableS2")
+    cell_anno_cell_type.columns = ["barcodes", "sample", "tss_enrichment", "n_frags", 'clusters', 'cancer_type', 'cell_type']
+
+    # Build dictionary of fragment files
+    dir_dict: dict = file.entry_contents_dict(cancer_path, 2, ".fragments.tsv.gz")
+    dir_name_list: list = dir_dict['name']
+
+    # Extract sample names from fragment filenames
+    sample_names: list = [filename.split('.')[0] for filename in dir_name_list]
+
+    # Map sample names to full fragment file paths
+    file_dict: dict = {}
+    for sample_name in sample_names:
+        file_dict.update({sample_name: os.path.join(dir_dict[f"{sample_name}.fragments.tsv.gz"], f"{sample_name}.fragments.tsv.gz")})
+
+    # Merge fragment files into single AnnData object
+    adata = sciv.pp.merge_sc_atac(
+        files=file_dict,
+        genome_anno=snap.genome.hg38,
+        merge_key=label,
+        is_batch=False,
+        output_path=output_path
+    )
+
+    # (Optional) Load pre-merged data instead of re-processing
+    # adata = sciv.fl.read_h5ad(os.path.join(output_path, "TCGA_snapATAC2.h5ad"))
+
+    # Combine both annotation tables
+    new_cell_anno = pd.concat([cell_anno, cell_anno_cell_type])
+    new_cell_anno.index = new_cell_anno["barcodes"].astype(str)
+    new_cell_anno.rename_axis("index", inplace=True)
+
+    # Create unique cell index by combining sample and barcode
+    adata.obs.index = adata.obs["sample"].astype(str) + "#" + adata.obs["barcode"].astype(str)
+    have_adata_cell_anno = adata.obs[adata.obs.index.isin(new_cell_anno.index)]
+    new_adata = adata[have_adata_cell_anno.index, :]
+
+    # Filter annotations to match AnnData cells
+    new_cell_anno = new_cell_anno[new_cell_anno.index.isin(new_adata.obs.index)]
+    # Fill missing cell_type with cancer_type + ' tumor cells'
+    new_cell_anno['cell_type'] = new_cell_anno.apply(
+        lambda row: row['cancer_type'] + ' tumor cells' if pd.isna(row['cell_type']) else row['cell_type'],
+        axis=1
+    )
+
+    # Merge barcode info into final annotation
+    _cell_anno_ = new_adata.obs.copy()
+    new_cell_anno = pd.merge(_cell_anno_[["barcode"]], new_cell_anno, left_index=True, right_index=True, how='left')
+    new_adata.obs = new_cell_anno
+
+    # Compute 2-D embeddings
+    spectral_data = new_adata.obsm["X_spectral"]
+    sc_atac_umap = sciv.tl.umap(spectral_data)
+    sc_atac_tsne = sciv.tl.tsne(spectral_data)
+    new_adata.obs["UMAP1"] = sc_atac_umap[:, 0]
+    new_adata.obs["UMAP2"] = sc_atac_umap[:, 1]
+    new_adata.obs["TSNE1"] = sc_atac_tsne[:, 0]
+    new_adata.obs["TSNE2"] = sc_atac_tsne[:, 1]
+
+    # Filter low-quality cells/peaks and save
+    sciv.pp.filter_data(new_adata)
+    sciv.fl.save_h5ad(new_adata, os.path.join(output_path, f"{label}_sc_atac_finish.h5ad"))
+
+    # (Optional) Reload saved file for downstream analysis
+    # new_adata = sciv.fl.read_h5ad(os.path.join(output_path, f"{label}_sc_atac_finish.h5ad"))
+
+    # Generate UMAP scatter plot colored by cell type
+    sciv.pl.scatter_atac(
+        new_adata,
+        clusters="cell_type",
+        columns=("UMAP1", "UMAP2"),
+        legend_fontsize=5,
+        size=0.01,
+        output=os.path.join(base_path, "TCGA_sc_atac_cell_type_umap.pdf")
+    )
+
+    # Generate t-SNE scatter plot colored by cell type
+    sciv.pl.scatter_atac(
+        new_adata,
+        clusters="cell_type",
+        columns=("TSNE1", "TSNE2"),
+        legend_fontsize=5,
+        size=0.01,
+        output=os.path.join(base_path, "TCGA_sc_atac_cell_type_tsne.pdf")
+    )
