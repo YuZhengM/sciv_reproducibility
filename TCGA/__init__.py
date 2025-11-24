@@ -43,6 +43,8 @@ if __name__ == '__main__':
         trait_info=trait_info,
         model_dir=os.path.join(save_path, "poisson_vi"),
         save_path=save_path,
+        single_chunk_size=5000,
+        block_size=5000,
         is_file_exist_loading=True
     )
 
