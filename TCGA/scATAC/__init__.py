@@ -92,6 +92,7 @@ if __name__ == '__main__':
     sciv.fl.save_h5ad(new_adata, os.path.join(result_path, f"{label}_sc_atac_finish.h5ad"))
 
     # new_adata = sciv.fl.read_h5ad(os.path.join(result_path, f"{label}_sc_atac_finish.h5ad"))
+    # new_cell_anno = new_adata.obs
 
     # Generate UMAP scatter plot colored by cell type
     sciv.pl.scatter_atac(
@@ -113,5 +114,9 @@ if __name__ == '__main__':
         output=os.path.join(base_path, "TCGA_sc_atac_cell_type_tsne.pdf")
     )
 
+    cancer_type_list: list = new_cell_anno["cancer_type"].unique().tolist()
 
-
+    for cancer_type in cancer_type_list:
+        cancer_type_adata = new_adata[new_cell_anno["cancer_type"] == cancer_type, :]
+        sciv.pp.filter_data(cancer_type_adata)
+        sciv.fl.save_h5ad(cancer_type_adata, os.path.join(result_path, f"{label}_{cancer_type}_sc_atac_finish.h5ad"))
