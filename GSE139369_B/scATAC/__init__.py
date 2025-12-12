@@ -25,7 +25,7 @@ if __name__ == '__main__':
     sc_atac_h5ad: str = os.path.join(output_path, label, f"{label}_sc_atac.h5ad")
     fragments_file: str = os.path.join(output_path, label, f"{label}_fragments.tsv")
 
-    # read scATAC-seq data (shape: 35038 × 452004)
+    # read scATAC-seq data
     adata = sciv.fl.read_sc_atac(f"{output_path}/{label}/meta", annotation_file=f"{output_path}/{label}/annotation.txt")
     sciv.pp.filter_data(adata)
     sciv.fl.save_h5ad(adata, sc_atac_h5ad)
@@ -33,7 +33,7 @@ if __name__ == '__main__':
     # export fragments file
     sciv.fl.to_fragments(adata, fragments_file, is_sort=True)
 
-    # Gene expression (shape: 28774, 41105) scATAC data: (28774, 813635)
+    # Gene expression
     gene_file: str = os.path.join(output_path, label, f"{label}_gene_expression_data.h5ad")
     sc_atac_file: str = os.path.join(output_path, label, f"{label}_sc_atac_snapATAC2.h5ad")
     gene_adata = sciv.pp.get_gene_expression(
@@ -44,15 +44,15 @@ if __name__ == '__main__':
         min_tsse=1.0
     )
 
-    # Difference genes (shape: 41105 × 7)
-    # noinspection DuplicatedCode
-    diff_genes_file: str = os.path.join(output_path, label, f"{label}_difference_gene.h5ad")
+    # Difference genes
     diff_genes_adata = sciv.pp.get_difference_genes(
         adata=gene_adata,
         cluster="cell_type",
-        cell_anno=anno_info,
-        diff_genes_file=diff_genes_file
+        cell_anno=anno_info
     )
+    diff_genes_adata.var.index = diff_genes_adata.var["cell_type"].str.replace(" ", "_").tolist()
+    diff_genes_file: str = os.path.join(output_path, label, f"{label}_difference_gene.h5ad")
+    sciv.fl.save_h5ad(diff_genes_adata, diff_genes_file)
 
     # enrichment data
     gene_enrichment_file: str = os.path.join(output_path, label, f"{label}_gene_enrichment.txt")
@@ -72,15 +72,16 @@ if __name__ == '__main__':
     enrichment.to_csv(gene_enrichment_file, sep="\t", index=False, encoding="utf-8", lineterminator="\n")
 
     # TF activity
-    tf_file: str = os.path.join(output_path, label, f"{label}_tf_activity_data.h5ad")
-    sciv.pp.get_tf_data(
+    tf_adata = sciv.pp.get_tf_data(
         fragment_file=f"{fragments_file}.gz",
         h5ad_file=sc_atac_file,
         genome_anno=snap.genome.hg19,
         cluster="cell_type",
-        cell_anno=anno_info,
-        tf_save_file=tf_file
+        cell_anno=anno_info
     )
+    tf_adata.var.index = tf_adata.var["cell_type"].str.replace(" ", "_").tolist()
+    tf_file: str = os.path.join(output_path, label, f"{label}_tf_activity_data.h5ad")
+    sciv.fl.save_h5ad(tf_adata, tf_file)
 
     # Difference peaks
     diff_peaks_file: str = os.path.join(output_path, label, f"{label}_difference_peak.h5ad")

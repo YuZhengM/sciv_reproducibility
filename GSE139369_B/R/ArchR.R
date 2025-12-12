@@ -9,8 +9,8 @@ addArchRThreads(threads = 16)
 label <- "GSE139369_B"
 
 # path
-path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE139369_B/ArchR"
-# path <- "/mnt/l/keti/topic/comparison_result/scATAC/GSE139369_B/ArchR"
+# path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE139369_B/ArchR"
+path <- "/mnt/l/keti/topic/comparison_result/scATAC/GSE139369_B/ArchR"
 setwd(path)
 
 # fragments file
@@ -168,7 +168,7 @@ save(markerPeaks, markerListPeaks, file=paste0(path, "/", label, "_peak_data.rda
 
 # 添加 Motif 富集 Motif Enrichment in Differential Peaks
 if("Motif" %ni% names(proj_info@peakAnnotation)){
-    proj_info <- addMotifAnnotations(ArchRProj = proj_info, motifSet = "cisbp", name = "Motif")
+    proj_info <- addMotifAnnotations(ArchRProj = proj_info, motifSet = "cisbp", name = "Motif", force = TRUE)
 }
 
 # chromVAR::getBackgroundPeaks()

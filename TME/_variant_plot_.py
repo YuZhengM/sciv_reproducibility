@@ -19,7 +19,7 @@ trait_info = trait_info[[str(trait_abbr).startswith("BCC") for trait_abbr in tra
 all_trait_info = pd.read_table(r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\variant\result\trait_info.txt")
 trait_info = trait_info.merge(all_trait_info[["f_trait_code"]], how="left", on="f_trait_code")
 
-genes_list = ["KRT5", "CASC15", "TGM3", "ASIP", "PADI6", "NOX4", "GRM5", "TUBB3", "VPS9D1-AS1", "TYR"]
+gene_list = ["KRT5", "CASC15", "TGM3", "ASIP", "PADI6", "NOX4", "GRM5", "TUBB3", "VPS9D1-AS1", "TYR"]
 
 # control gene "SLC45A2"
 
@@ -53,13 +53,13 @@ for _trait_id_, _trait_code_ in zip(trait_info["f_trait_id"], trait_info["f_trai
 
     magma_result = pd.read_table(rf"M:\keti\database\sc_variant\table\magma\hg19\t_magma_{_id_}.txt", header=None)
     magma_result.columns = ["trait_id", "gene_id", "gene_name", "chr", "start", "end", "n_snps", "z_value", "p_value"]
-    # magma_result = magma_result[(magma_result["trait_id"] == _trait_id_) & (magma_result["gene_name"].isin(genes_list))]
+    # magma_result = magma_result[(magma_result["trait_id"] == _trait_id_) & (magma_result["gene_name"].isin(gene_list))]
     magma_result = magma_result[(magma_result["trait_id"] == _trait_id_)]
     magma_result["-log10(p_value)"] = -np.log10(magma_result["p_value"])
 
     gene_variant_map = pd.read_table(rf"M:\keti\database\sc_variant\table\magma\hg19_anno\t_magma_{_id_}.txt", header=None)
     gene_variant_map.columns = ["trait_id", "gene_id", "gene_name", "rsId"]
-    # gene_variant_map = gene_variant_map[(gene_variant_map["trait_id"] == _trait_id_) & (gene_variant_map["gene_name"].isin(genes_list))]
+    # gene_variant_map = gene_variant_map[(gene_variant_map["trait_id"] == _trait_id_) & (gene_variant_map["gene_name"].isin(gene_list))]
     gene_variant_map = gene_variant_map[(gene_variant_map["trait_id"] == _trait_id_) & (gene_variant_map["gene_name"].isin(magma_result["gene_name"]))]
 
     gene_variant_map = gene_variant_map.merge(variant_info, on="rsId", how="left")

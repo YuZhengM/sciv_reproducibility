@@ -1,6 +1,5 @@
 # -*- coding: UTF-8 -*-
 
-import math
 import os.path
 
 import pandas as pd

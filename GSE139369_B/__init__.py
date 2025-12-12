@@ -1,7 +1,6 @@
 
 import os
 
-import pandas as pd
 import sciv
 
 if __name__ == '__main__':
@@ -45,7 +44,8 @@ if __name__ == '__main__':
         save_path=save_path,
         single_chunk_size=600,
         is_simple=True,
-        is_file_exist_loading=True
+        is_file_exist_loading=True,
+        batch_size=1000
     )
 
     print(trs)

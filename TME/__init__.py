@@ -54,11 +54,11 @@ if __name__ == '__main__':
     trs = sciv.fl.read_h5ad(f"{save_path}/trs.h5ad")
 
     trait_code = "CAUSALdb_CCSRBCC_PE00176_12236"
-    genes_list = ["KRT5", "CASC15", "TGM3", "ASIP", "PADI6", "NOX4", "GRM5", "TUBB3", "VPS9D1-AS1", "TYR", "SLC45A2"]
+    gene_list = ["KRT5", "CASC15", "TGM3", "ASIP", "PADI6", "NOX4", "GRM5", "TUBB3", "VPS9D1-AS1", "TYR", "SLC45A2"]
     magma_anno_file = f"{base_path}/database/sc_variant/table/magma/hg19_anno/t_magma_96.txt"
     gene_variant_map = pd.read_table(magma_anno_file, header=None)
     gene_variant_map.columns = ["trait_id", "gene_id", "gene_name", "rsId"]
-    gene_variant_map = gene_variant_map[(gene_variant_map["trait_id"] == "trait_id_1496") & (gene_variant_map["gene_name"].isin(genes_list))]
+    gene_variant_map = gene_variant_map[(gene_variant_map["trait_id"] == "trait_id_1496") & (gene_variant_map["gene_name"].isin(gene_list))]
 
     # gene knock
     knock_info: dict = gene_variant_map.groupby('gene_name')['rsId'].apply(list).to_dict()
