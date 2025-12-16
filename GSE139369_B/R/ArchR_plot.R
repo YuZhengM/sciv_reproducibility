@@ -104,8 +104,14 @@ ArchRBrowser(proj_info)
 
 
 ############# Additional Params: Group Metadata ###############################
-#cell_type	true	Myeloid	#d62728	559	4.824	4367
-
+#cell_type	true	HSC	#272E6A	2740	2.783	3907.5
+#cell_type	true	LMPP	#208A42	2173	2.604	5192
+#cell_type	true	CLP	#D51F26	461	2.577	4672
+#cell_type	true	Pro-B	#C06CAB	2099	2.859	4477
+#cell_type	true	Pre-B	#8A9FD1	229	2.698	6041
+#cell_type	true	Memory B	#89288F	1410	2.535	5464
+#cell_type	true	Naive B	#F47D2B	3224	2.725	4785
+#cell_type	true	Plasma B	#FEE500	237	2.788	7295
 ##############################################################################
 
 
@@ -287,20 +293,29 @@ for (gene in markerGenes) {
     plotPDF(p1, name = paste0("Plot-Monocle_B_solo-Traj-GeneScoreMatrix-UMAP-", gene,".pdf"), ArchRProj = proj_info, addDOC = FALSE, width = 5, height = 5)
 }
 
-trajMM  <- getTrajectory(ArchRProj = proj_info, name = "Monocle_B_solo", useMatrix = "MotifMatrix", log2Norm = FALSE, trajectoryLabel = "cell_type")
-trajMM  <- getTrajectory(ArchRProj = projHeme5, name = "MyeloidU", useMatrix = "MotifMatrix", log2Norm = FALSE, trajectoryLabel = "Clusters2")
-
-
+trajMM <- getTrajectory(ArchRProj = proj_info, name = "B", useMatrix = "MotifMatrix", log2Norm = FALSE, trajectoryLabel = "cell_type")
 p1 <- plotTrajectoryHeatmap(trajMM, pal = paletteContinuous(set = "solarExtra"), labelTop = 50, colorColumns = TRUE, columnPal = paletteDiscrete(values = unique(colData(trajMM)$label)))
+plotPDF(p1, name = "Plot-B-Traj-MotifMatrix-Heatmaps.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 6, height = 10)
 
+trajGSM <- getTrajectory(ArchRProj = proj_info, name = "B", useMatrix = "GeneScoreMatrix", log2Norm = TRUE, trajectoryLabel = "cell_type")
 geneLabelMarkers <- rownames(trajGSM)[grep(paste(markerGenes, collapse = "|"), rownames(trajGSM))]
-trajGSM <- getTrajectory(ArchRProj = proj_info, name = "Monocle_B_solo", useMatrix = "GeneScoreMatrix", log2Norm = TRUE, trajectoryLabel = "cell_type")
 p2 <- plotTrajectoryHeatmap(trajGSM,  pal = paletteContinuous(set = "horizonExtra"), labelMarkers =  geneLabelMarkers, labelTop = 50, colorColumns = TRUE, columnPal = paletteDiscrete(values = unique(colData(trajGSM)$label)))
+plotPDF(p2, name = "Plot-B-Traj-GeneScoreMatrix-Heatmaps.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 6, height = 10)
 
-trajPM  <- getTrajectory(ArchRProj = proj_info, name = "Monocle_B_solo", useMatrix = "PeakMatrix", log2Norm = TRUE, trajectoryLabel = "cell_type")
-p4 <- plotTrajectoryHeatmap(trajPM, pal = paletteContinuous(set = "solarExtra"), labelTop = 50, colorColumns = TRUE, columnPal = paletteDiscrete(values = unique(colData(trajPM)$label)))
-plotPDF(p1, p2, p4, name = "Plot-Monocle_B_solo-Traj-Heatmaps.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 6, height = 10)
-
-plotPDF(p2, name = "Plot-Monocle_B_solo-Traj-Heatmaps-GeneScoreMatrix.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 6, height = 10)
+trajPM <- getTrajectory(ArchRProj = proj_info, name = "B", useMatrix = "PeakMatrix", log2Norm = TRUE, trajectoryLabel = "cell_type")
+p4 <- plotTrajectoryHeatmap(trajPM, pal = paletteContinuous(set = "solarExtra"), colorColumns = TRUE, columnPal = paletteDiscrete(values = unique(colData(trajPM)$label)))
+plotPDF(p4, name = "Plot-B-Traj-PeakMatrix-Heatmaps.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 6, height = 10)
 
 
+trajMM  <- getTrajectory(ArchRProj = proj_info, name = "Monocle_B_solo", useMatrix = "MotifMatrix", log2Norm = FALSE, trajectoryLabel = "cell_type")
+p1 <- plotTrajectoryHeatmap(trajMM, pal = paletteContinuous(set = "solarExtra"), labelTop = 50, colorColumns = TRUE, columnPal = paletteDiscrete(values = unique(colData(trajMM)$label)))
+plotPDF(p1, name = "Plot-Monocle_B_solo-Traj-MotifMatrix-Heatmaps.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 6, height = 10)
+
+trajGSM <- getTrajectory(ArchRProj = proj_info, name = "Monocle_B_solo", useMatrix = "GeneScoreMatrix", log2Norm = TRUE, trajectoryLabel = "cell_type")
+geneLabelMarkers <- rownames(trajGSM)[grep(paste(markerGenes, collapse = "|"), rownames(trajGSM))]
+p2 <- plotTrajectoryHeatmap(trajGSM,  pal = paletteContinuous(set = "horizonExtra"), labelMarkers =  geneLabelMarkers, labelTop = 50, colorColumns = TRUE, columnPal = paletteDiscrete(values = unique(colData(trajGSM)$label)))
+plotPDF(p2, name = "Plot-Monocle_B_solo-Traj-GeneScoreMatrix-Heatmaps.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 6, height = 10)
+
+trajPM <- getTrajectory(ArchRProj = proj_info, name = "Monocle_B_solo", useMatrix = "PeakMatrix", log2Norm = TRUE, trajectoryLabel = "cell_type")
+p4 <- plotTrajectoryHeatmap(trajPM, pal = paletteContinuous(set = "solarExtra"), labelTop = 100, colorColumns = TRUE, columnPal = paletteDiscrete(values = unique(colData(trajPM)$label)))
+plotPDF(p4, name = "Plot-Monocle_B_solo-Traj-PeakMatrix-Heatmaps.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 6, height = 10)

@@ -56,17 +56,17 @@ if __name__ == '__main__':
 
     # enrichment data
     gene_enrichment_file: str = os.path.join(output_path, label, f"{label}_gene_enrichment.txt")
-    # Perform enrichment analysis on the top 100 gene sets for each cell type score
-    enrichment_by_score = sciv.pp.get_gene_enrichment(adata=diff_genes_adata, top_number=100, is_order_or_lt=False)
+    # Perform enrichment analysis on the top 50 gene sets for each cell type score
+    enrichment_by_score = sciv.pp.get_gene_enrichment(adata=diff_genes_adata, top_number=50, is_order_or_lt=False)
     enrichment_by_score["source_field"] = "score"
     # Perform enrichment analysis on gene sets with `Log2(Fold change)` values greater than 1
     enrichment_by_log2_fold_change = sciv.pp.get_gene_enrichment(adata=diff_genes_adata, layer="log2_fold_change", threshold=1, is_top=False, is_order_or_lt=False)
     enrichment_by_log2_fold_change["source_field"] = "log2_fold_change"
-    # The significant genes corresponding to `Adjusted P value` in any cell type are greater than 1000
-    enrichment_by_adjusted_p_value = sciv.pp.get_gene_enrichment(adata=diff_genes_adata, layer="adjusted_p_value", top_number=1000)
+    # The significant genes corresponding to `Adjusted P value` in any cell type are greater than 50
+    enrichment_by_adjusted_p_value = sciv.pp.get_gene_enrichment(adata=diff_genes_adata, layer="adjusted_p_value", top_number=50)
     enrichment_by_adjusted_p_value["source_field"] = "adjusted_p_value"
-    # The significant genes corresponding to `P value` in any cell type are greater than 1000
-    enrichment_by_p_value = sciv.pp.get_gene_enrichment(adata=diff_genes_adata, layer="p_value", top_number=1000)
+    # The significant genes corresponding to `P value` in any cell type are greater than 50
+    enrichment_by_p_value = sciv.pp.get_gene_enrichment(adata=diff_genes_adata, layer="p_value", top_number=50)
     enrichment_by_p_value["source_field"] = "p_value"
     enrichment = pd.concat([enrichment_by_score, enrichment_by_log2_fold_change, enrichment_by_adjusted_p_value, enrichment_by_p_value], axis=0, ignore_index=True)
     enrichment.to_csv(gene_enrichment_file, sep="\t", index=False, encoding="utf-8", lineterminator="\n")
@@ -79,7 +79,6 @@ if __name__ == '__main__':
         cluster="cell_type",
         cell_anno=anno_info
     )
-    tf_adata.var.index = tf_adata.var["cell_type"].str.replace(" ", "_").tolist()
     tf_file: str = os.path.join(output_path, label, f"{label}_tf_activity_data.h5ad")
     sciv.fl.save_h5ad(tf_adata, tf_file)
 

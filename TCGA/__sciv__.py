@@ -95,6 +95,7 @@ if __name__ == '__main__':
         model_dir=os.path.join(save_path, "poisson_vi"),
         save_path=save_path,
         cell_rate=0.01,
+        resolution=0.2,
         max_epochs=100,
         early_stopping=True,
         early_stopping_patience=2,

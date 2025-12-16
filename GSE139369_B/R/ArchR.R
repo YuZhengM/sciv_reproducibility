@@ -114,10 +114,10 @@ proj_info <- addGroupCoverages(ArchRProj = proj_info, groupBy = "cell_type")
 saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 # proj_info <- loadArchRProject(label)
 
-# 添加基因得分权重 MAGIC
+# Add gene score weight MAGIC
 proj_info <- addImputeWeights(proj_info)
 
-# MACS2 软件进行 Peak calling
+# MACS2 software performs peak calling
 pathToMacs2 <- findMacs2()
 
 # MACS2
@@ -132,7 +132,7 @@ proj_info <- addPeakMatrix(proj_info)
 saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 # proj_info <- loadArchRProject(label)
 
-# 基因得分计算
+# Gene score calculation
 markersGS <- getMarkerFeatures(
   ArchRProj = proj_info,
   useMatrix = "GeneScoreMatrix",
@@ -165,8 +165,7 @@ saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 save(markerPeaks, markerListPeaks, file=paste0(path, "/", label, "_peak_data.rda"))
 
 
-
-# 添加 Motif 富集 Motif Enrichment in Differential Peaks
+# Add Motif Enrichment in Differential Peaks
 if("Motif" %ni% names(proj_info@peakAnnotation)){
     proj_info <- addMotifAnnotations(ArchRProj = proj_info, motifSet = "cisbp", name = "Motif", force = TRUE)
 }
@@ -205,5 +204,4 @@ seGroupMotif <- getGroupSE(ArchRProj = proj_info, useMatrix = "MotifMatrix", gro
 
 saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 # proj_info <- loadArchRProject(label)
-
 
