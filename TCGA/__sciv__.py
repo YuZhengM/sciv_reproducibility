@@ -100,7 +100,8 @@ if __name__ == '__main__':
         early_stopping=True,
         early_stopping_patience=2,
         is_simple=True,
-        is_file_exist_loading=True
+        is_file_exist_loading=True,
+        batch_size=10000
     )
 
     print(trs)
