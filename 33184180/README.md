@@ -6,3 +6,20 @@ nohup python3 __init__.py >>info.log 2>&1 &
 
 ```
 
+```shell
+adrenal
+cerebellum
+cerebrum
+eye
+heart
+intestine
+kidney
+liver
+lung
+muscle
+pancreas
+placenta
+spleen
+stomach
+thymus
+```
