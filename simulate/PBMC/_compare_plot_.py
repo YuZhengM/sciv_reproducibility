@@ -8,62 +8,6 @@ from yzm_file import StaticMethod
 import sciv
 
 
-def plot_resolution(score_file: str, output: str, threshold: float = 0.5, y_limit=(0.6, 1), variant_size: int = 650):
-    file.makedirs(output)
-    data = pd.read_table(score_file)
-    indicator_list = [f'{method_name}_accuracy', f'{method_name}_recall', f'{method_name}_f1', f'{method_name}_auroc', f'{method_name}_auprc']
-
-    resolutions = data["resolution"].unique()
-
-    trait_id_list = []
-
-    for resolution in resolutions:
-        resolution_data = data[data["resolution"] == resolution]
-        ref_score = None
-        for indicator in indicator_list:
-            if ref_score is None:
-                ref_score = data[indicator]
-            else:
-                ref_score += data[indicator]
-        ref_score /= len(indicator_list)
-        resolution_data_id = resolution_data[ref_score > threshold]["id"]
-        trait_id_list.extend(resolution_data_id.tolist())
-        trait_id_list = list(set(trait_id_list))
-
-    print(len(trait_id_list))
-
-    data = data[(data["id"].isin(trait_id_list)) & (data["count"] > variant_size)]
-
-    data_list = []
-
-    data_columns = ["id", "resolution"]
-    new_data_columns = ["id", "resolution", "score"]
-
-    for indicator in indicator_list:
-        data_columns_tmp = data_columns.copy()
-        data_columns_tmp.append(indicator)
-        data_tmp = data[data_columns_tmp]
-        data_tmp.columns = new_data_columns
-        data_tmp.insert(2, "indicator", indicator)
-        data_list.append(data_tmp)
-
-    new_data = pd.concat(data_list, axis=0, ignore_index=True)
-
-    sciv.pl.stability_line(
-        new_data,
-        width=5,
-        x="resolution",
-        y="score",
-        x_name="Noise",
-        y_name="Score",
-        label="indicator",
-        legend="Indicator",
-        y_limit=y_limit,
-        legend_list=indicator_list,
-        output=os.path.join(output, f"score_resolution_{method_name}_{threshold}_{variant_size}.pdf")
-    )
-
-
 def plot(score_file: str, score_group_file: str, name: str, output: str, callback=None):
     data = sciv.fl.read_h5ad(score_file)
     data_group = sciv.fl.read_h5ad(score_group_file)
@@ -248,14 +192,14 @@ def plot_noise(adata_file: str, data_file: str, name: str, output: str):
 
     sciv.pl.heatmap(adata.T, width=8.5, height=3.2, square=False, annot=True, x_name="Noise", y_name="Indicator", output=os.path.join(new_output, f"score_noise_mean_heatmap.pdf"))
 
-    need_stability_data = stability_data[stability_data["noise"] <= 0.85]
+    # need_stability_data = stability_data[stability_data["noise"] <= 0.85]
     x_ticks = np.round(np.linspace(0, 0.95, 20), 2)
-    sciv.pl.stability_line(need_stability_data, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, x_name="Noise", y_name="Score", legend="Method", legend_list=self_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}.pdf"))
-    sciv.pl.stability_line(need_stability_data, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, y_limit=(0, 1), x_name="Noise", y_name="Score", legend="Method", legend_list=self_en_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_en.pdf"))
-    sciv.pl.stability_line(need_stability_data, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, y_limit=(0, 1), x_name="Noise", y_name="Score", legend="Method", legend_list=self_ablation_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_ablation.pdf"))
-    sciv.pl.stability_line(need_stability_data, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, x_name="Noise", y_name="Score", legend="Method", legend_list=self_all_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_all.pdf"))
-    sciv.pl.stability_line(need_stability_data, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, y_limit=(0, 1), x_name="Noise", y_name="Score", legend="Method", legend_list=self_en_ablation_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_en_ablation.pdf"))
-    sciv.pl.stability_line(need_stability_data, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, x_name="Noise", y_name="Score", legend="Method", legend_list=self_en_all_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_en_all.pdf"))
+    sciv.pl.stability_line(stability_data, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, x_name="Noise", y_name="Score", legend="Method", legend_list=self_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}.pdf"))
+    sciv.pl.stability_line(stability_data, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, y_limit=(0, 1), x_name="Noise", y_name="Score", legend="Method", legend_list=self_en_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_en.pdf"))
+    sciv.pl.stability_line(stability_data, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, y_limit=(0, 1), x_name="Noise", y_name="Score", legend="Method", legend_list=self_ablation_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_ablation.pdf"))
+    sciv.pl.stability_line(stability_data, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, x_name="Noise", y_name="Score", legend="Method", legend_list=self_all_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_all.pdf"))
+    sciv.pl.stability_line(stability_data, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, y_limit=(0, 1), x_name="Noise", y_name="Score", legend="Method", legend_list=self_en_ablation_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_en_ablation.pdf"))
+    sciv.pl.stability_line(stability_data, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, x_name="Noise", y_name="Score", legend="Method", legend_list=self_en_all_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_en_all.pdf"))
 
 
 def variant_size_plot(score_group_file: str, output: str, threshold: float = 0, variant_sizes: list = None):
@@ -433,19 +377,6 @@ if __name__ == '__main__':
         variant_sizes=variant_size_list
     )
 
-    threshold_list: list = [0, threshold_value]
-    variant_size_threshold_list: list = [0, variant_size_value]
-
-    for _threshold_ in threshold_list:
-        for _variant_size_ in variant_size_threshold_list:
-            plot_resolution(
-                score_file=f"{base_path}/data/trs_resolution_data.txt",
-                output=f"{plot_path}/resolution",
-                threshold=_threshold_,
-                y_limit=(0.3, 1),
-                variant_size=_variant_size_
-            )
-
     score_trait_count(
         score_group_file=f"{base_path}/data/trs_method_score_group.h5ad",
         output=f"{plot_path}/compare",
@@ -486,7 +417,7 @@ if __name__ == '__main__':
     traits = [
         "CD14+_GD01933, Orrù V. et al",
         "RDW_GD01071, Chen MH. et al",
-        "LC_GD01120, Vuckovic D. et al",
+        "LC_GD01045, Chen MH. et al",
         "CD8+_GD01821, Orrù V. et al"
     ]
 
@@ -507,6 +438,10 @@ if __name__ == '__main__':
         output=f"{plot_path}/compare",
         callback=_loop5_
     )
+
+    """
+    exec _compare_params_.py
+    """
 
     for sheet_name in ["Loop4", "Loop5"]:
         plot_noise(

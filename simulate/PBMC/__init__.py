@@ -38,33 +38,21 @@ if __name__ == '__main__':
     # scATAC
     sc_atac = sciv.fl.read_h5ad(file=sc_atac_file)
 
-    # run resolution
-    resolutions = np.array(range(1, 21)) / 10
+    # run
+    trs = sciv.ml.core(
+        adata=sc_atac,
+        variants=variants,
+        trait_info=trait_info,
+        save_path=save_path,
+        model_dir=os.path.join(save_path, "poisson_vi"),
+        is_simple=False,
+        is_ablation=True,
+        is_file_exist_loading=True
+    )
 
-    for resolution in resolutions:
-        # run
-        trs = sciv.ml.core(
-            adata=sc_atac,
-            variants=variants,
-            trait_info=trait_info,
-            save_path=save_path,
-            model_dir=os.path.join(save_path, "poisson_vi"),
-            resolution=resolution,
-            is_simple=False,
-            is_ablation=True,
-            is_file_exist_loading=True,
-            filename_dict={
-                "sc_atac": f"sc_atac_{resolution}.h5ad",
-                "da_peaks": f"da_peaks_{resolution}.h5ad",
-                "init_score": f"init_score_{resolution}.h5ad",
-                "trs": f"trs_{resolution}.h5ad"
-            }
-        )
+    print(trs)
+    del trs
 
-        print(trs)
-        del trs, resolution
-
-    resolution = 0.5
     # run noise
     noise_rates = np.array(range(1, 20)) / 20
 
@@ -79,7 +67,6 @@ if __name__ == '__main__':
             trait_info=trait_info,
             save_path=f"{save_path}_{noise}",
             model_dir=os.path.join(f"{save_path}_{noise}", "poisson_vi"),
-            resolution=resolution,
             is_simple=False,
             is_ablation=True,
             is_file_exist_loading=True

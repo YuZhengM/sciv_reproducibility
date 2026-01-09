@@ -10,7 +10,7 @@ from tqdm import tqdm
 from anndata import AnnData
 from pandas import DataFrame
 import sciv
-from sciv.util import to_sparse, to_dense, log
+from sciv.util import to_sparse, to_dense, log, collection
 
 
 def get_score(
@@ -368,6 +368,23 @@ def score_stability(files: dict) -> Tuple[AnnData, DataFrame]:
     return ann_data, data
 
 
+def form_params_file(params: collection, name: str) -> DataFrame:
+
+    params_data_list = []
+
+    for param in params:
+        params_data = set_score(adata_file=f"{base_path}_{name}/data/trs_{name}_{param}.h5ad", filename=f"trait_score_{param}.txt")
+        params_data["param_name"] = "name"
+        params_data["param_value"] = param
+        params_data_list.append(params_data)
+        del params_data
+
+    params_data = pd.concat(params_data_list, axis=0)
+    params_data.to_csv(f"{base_path}_{name}/data/trait_score_{name}.txt", sep="\t", index=False, encoding="utf-8", lineterminator="\n")
+
+    return params_data
+
+
 if __name__ == '__main__':
     print("run...")
 
@@ -396,34 +413,23 @@ if __name__ == '__main__':
     Calculate relevant indicator information: `Accuracy`, `Recall`, `F1`, `AUROC`, `AUPRC`
     """
 
-    # run resolution
-    resolutions = np.array(range(1, 21)) / 10
-
-    resolution_data_list = []
-
-    for resolution in resolutions:
-        trs_resolution_data = set_score(adata_file=f"{base_path}/data/trs_{resolution}.h5ad", filename=f"trait_score_{resolution}.txt")
-        trs_resolution_data["resolution"] = resolution
-        resolution_data_list.append(trs_resolution_data)
-        del resolution
-
-    resolution_data = pd.concat(resolution_data_list, axis=0)
-    resolution_data.to_csv(f"{base_path}/data/trs_resolution_data.txt", sep="\t", index=False)
-
+    set_score(adata_file=f"{base_path}/data/trs.h5ad", filename="trait_score.txt")
     set_compare_score(f"{compare_path}/GSE139369_ELM_sim/GSE139369_ELM_sim_trs.h5ad")
 
     """
     Organize the results of relevant indicators and calculate the average integration based on the relevant indicators.
     """
 
-    resolution = 0.5
-
     score, score_group = create_method_score(
-        score1=f"{base_path}/data/trait_score_{resolution}.txt",
+        score1=f"{base_path}/data/trait_score.txt",
         score2=f"{compare_path}/GSE139369_ELM_sim/trait_score.txt"
     )
     sciv.fl.save_h5ad(score, f"{base_path}/data/trs_method_score.h5ad")
     sciv.fl.save_h5ad(score_group, f"{base_path}/data/trs_method_score_group.h5ad")
+
+    """
+    Noise effect data
+    """
 
     noise_rates = np.array(range(1, 20)) / 20
 
@@ -441,6 +447,7 @@ if __name__ == '__main__':
 
     """
     Group each rate and form the resulting results.
+    run _compare_plot_.py
     """
 
     for sheet_name in ["Loop4", "Loop5"]:
@@ -455,3 +462,47 @@ if __name__ == '__main__':
         stability_adata, stability_data = score_stability(score_group_files)
         sciv.fl.save_h5ad(stability_adata, f"{base_path}/data/trs_method_score_stability_{sheet_name}.h5ad")
         stability_data.to_csv(f"{base_path}/data/trs_method_score_stability_{sheet_name}.txt", sep="\t", index=False)
+
+    """
+    The results of different algorithm parameters.
+    run _params_.py
+    """
+
+    params_all_data_list = []
+
+    max_epochs_array = np.array(range(0, 101, 10))
+    max_epochs_array[0] = 1
+    max_epochs_data = form_params_file(max_epochs_array, "max_epochs")
+    params_all_data_list.append(max_epochs_data)
+
+    early_stopping_patience_array = np.array(range(2, 51, 4))
+    early_stopping_patience_data = form_params_file(early_stopping_patience_array, "early_stopping_patience")
+    params_all_data_list.append(early_stopping_patience_data)
+
+    resolution_array = np.array(range(1, 21)) / 10
+    resolution_data = form_params_file(resolution_array, "resolution")
+    params_all_data_list.append(resolution_data)
+
+    k_array = np.array(range(10, 51, 5))
+    k_data = form_params_file(k_array, "k")
+    params_all_data_list.append(k_data)
+
+    or_k_array = np.array(range(0, 31, 5))
+    or_k_array[0] = 1
+    or_k_data = form_params_file(or_k_array, "or_k")
+    params_all_data_list.append(or_k_data)
+
+    weight_array = np.array(range(0, 10)) / 10
+    weight_data = form_params_file(weight_array, "weight")
+    params_all_data_list.append(weight_data)
+
+    epsilon_array = [0.1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6]
+    epsilon_data = form_params_file(epsilon_array, "epsilon")
+    params_all_data_list.append(epsilon_data)
+
+    # gamma_array = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15]
+    # gamma_data = form_params_file(gamma_array, "gamma")
+    # params_all_data_list.append(gamma_data)
+
+    params_all_data = pd.concat(params_all_data_list, axis=0)
+    params_all_data.to_csv(f"{base_path}/data/trait_score_params.txt", sep="\t", index=False, encoding="utf-8", lineterminator="\n")

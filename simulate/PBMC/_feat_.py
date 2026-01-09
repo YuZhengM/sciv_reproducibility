@@ -66,10 +66,8 @@ base_path: str = "L:/keti/topic/result/GSE139369_ELM_sim/data"
 plot_output = "L:/keti/topic/plot/GSE139369_ELM_sim/feat"
 file.makedirs(plot_output)
 
-resolution = 0.5
-
 # noinspection DuplicatedCode
-trs = sciv.fl.read_h5ad(os.path.join(base_path, f"trs_{resolution}.h5ad"))
+trs = sciv.fl.read_h5ad(os.path.join(base_path, f"trs.h5ad"))
 need_columns = ['barcodes', 'barcode', 'cell_type', 'clusters', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2']
 trs = add_trs_anno(trs)
 trs.layers["trs"] = trs.X
@@ -98,11 +96,28 @@ traits = []
 
 for _tl_ in trs.var["f_trait_label2"].unique():
     _tl_data_ = trs.var[trs.var["f_trait_label2"] == _tl_]
-    if _tl_data_.size <= 3:
+    if _tl_data_.size <= 4:
         traits.extend(_tl_data_.index.tolist())
     else:
         traits.extend(_tl_data_.index[np.argsort(_tl_data_["association_score"])][-3:].tolist())
     del _tl_data_, _tl_
+
+trait_list = [
+    "CD14+_GD01933, Orrù V. et al",
+    "RDW_GD01071, Chen MH. et al",
+    "LC_GD01120, Vuckovic D. et al",
+    "CD8+_GD01821, Orrù V. et al",
+    "Lym, Kanai, M. et al.",
+    "LC_GD01045, Chen MH. et al",
+    "Lym, Wang, Q.S. et al.",
+    "LC_GD01044, Chen MH. et al",
+    "CD4+CD8+_GCST90028994, Loh PR. et al",
+    "LC_AT689, Roslin Institute. et al"
+]
+
+traits.extend(trait_list)
+
+traits = list(set(traits))
 
 _output_: str = f"{plot_output}/cluster"
 file.makedirs(_output_)
@@ -115,6 +130,17 @@ sciv.pl.scatter_atac(
     start_color_index=0,
     color_step_size=1,
     output=f"{_output_}/atac_umap_text_{clusters}.pdf"
+)
+
+sciv.pl.scatter_atac(
+    trs,
+    clusters=clusters,
+    columns=("latent_tsne1", "latent_tsne2"),
+    is_text=True,
+    size=0.5,
+    start_color_index=0,
+    color_step_size=1,
+    output=f"{_output_}/atac_tsne_text_{clusters}.pdf"
 )
 
 layer = "trs"
@@ -140,8 +166,8 @@ sciv.pl.heatmap_annotation(
     row_split=3,
     row_split_gap=0.6,
     x_label_rotation=65,
-    # cluster_method="median",
-    # cluster_metric="euclidean",
+    cluster_method="median",
+    cluster_metric="euclidean",
     row_cluster=True,
     # col_cluster=True,
     label_size=9,
@@ -204,14 +230,14 @@ sciv.pl.kde(trs, layer="trs", axis=0, title="TRS (scale)", output=f"{_output_}/k
 sciv.pl.kde(trs, layer="trs_source", axis=0, title="TRS (source)", output=f"{_output_}/kde_trs_source_legend.pdf")
 sciv.pl.kde(trs, layer="trs", axis=0, title="TRS (scale)", output=f"{_output_}/kde_trs_legend.pdf")
 
-traits = [
+trait_list = [
     "CD14+_GD01933, Orrù V. et al",
     "RDW_GD01071, Chen MH. et al",
-    "LC_GD01120, Vuckovic D. et al",
+    "LC_GD01045, Chen MH. et al",
     "CD8+_GD01821, Orrù V. et al"
 ]
 
-for trait in traits:
+for trait in trait_list:
     _output_: str = f"{plot_output}/box/sciv"
     file.makedirs(_output_)
     _adata_df_ = sciv.pp.adata_map_df(trs, column="value", layer="trs")
@@ -230,38 +256,8 @@ for trait in traits:
         line_width=0.3,
         whis=1000,
         is_sort=False,
-        output=_output_
-    )
-
-    _output_: str = f"{plot_output}/violin/sciv"
-    file.makedirs(_output_)
-    sciv.pl.violin_trait(
-        _adata_df_,
-        trait_name=trait,
-        x_name="Cell type",
-        y_name="TRS",
-        value="value",
-        title="TRS",
-        clusters=clusters,
-        width=2,
-        height=1.5,
-        bottom=0,
-        line_width=0.3,
-        # is_sort=False,
-        output=_output_
-    )
-
-    _output_: str = f"{plot_output}/barcode/sciv"
-    file.makedirs(_output_)
-    sciv.pl.barcode_trait(
-        _adata_df_,
-        trait_name=trait,
-        title="TRS",
-        sort_column="value",
-        clusters="cell_type",
-        is_ticks=False,
-        ground_true=trait_cluster_map[trait],
-        colors=["#DDDDDD", cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]]],
+        show=False,
+        close=True,
         output=_output_
     )
 
@@ -274,6 +270,8 @@ for trait in traits:
         clusters=clusters,
         colors=[cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]], "#DDDDDD"],
         fontsize=15,
+        show=False,
+        close=True,
         output=_output_
     )
 
@@ -292,6 +290,8 @@ for trait in traits:
         height=1.5,
         text_left_move=0.15,
         column="value",
+        show=False,
+        close=True,
         plot_output=_output_
     )
 
@@ -308,6 +308,8 @@ for trait in traits:
         start_color_index=0,
         color_step_size=0,
         trait_name=trait,
+        show=False,
+        close=True,
         output=_output_
     )
 
@@ -330,38 +332,8 @@ for trait in traits:
             line_width=0.3,
             whis=1000,
             is_sort=False,
-            output=_output_
-        )
-
-        _output_: str = f"{plot_output}/violin/{_layer_}"
-        file.makedirs(_output_)
-        sciv.pl.violin_trait(
-            _adata_df_,
-            trait_name=trait,
-            x_name="Cell type",
-            y_name="TRS",
-            value="value",
-            title="TRS",
-            clusters=clusters,
-            width=2,
-            height=1.5,
-            bottom=0,
-            line_width=0.3,
-            # is_sort=False,
-            output=_output_
-        )
-
-        _output_: str = f"{plot_output}/barcode/{_layer_}"
-        file.makedirs(_output_)
-        sciv.pl.barcode_trait(
-            _adata_df_,
-            trait_name=trait,
-            title="TRS",
-            sort_column="value",
-            clusters="cell_type",
-            is_ticks=False,
-            ground_true=trait_cluster_map[trait],
-            colors=["#DDDDDD", cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]]],
+            show=False,
+            close=True,
             output=_output_
         )
 
@@ -374,6 +346,8 @@ for trait in traits:
             clusters=clusters,
             colors=[cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]], "#DDDDDD"],
             fontsize=15,
+            show=False,
+            close=True,
             output=_output_
         )
 
@@ -393,6 +367,8 @@ for trait in traits:
                 height=1.5,
                 text_left_move=0.15,
                 column="value",
+                show=False,
+                close=True,
                 plot_output=_output_
             )
 
@@ -409,10 +385,46 @@ for trait in traits:
             start_color_index=0,
             color_step_size=0,
             trait_name=trait,
+            show=False,
+            close=True,
             output=_output_
         )
 
-_trait_: str = traits[1]
+for trait in trait_list:
+    _adata_df_ = sciv.pp.adata_map_df(trs, column="value", layer="trs")
+    _output_: str = f"{plot_output}/barcode/sciv"
+    file.makedirs(_output_)
+    sciv.pl.barcode_trait(
+        _adata_df_,
+        trait_name=trait,
+        title="TRS",
+        sort_column="value",
+        clusters="cell_type",
+        is_ticks=False,
+        ground_true=trait_cluster_map[trait],
+        colors=["#DDDDDD", cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]]],
+        suffix="svg",
+        output=_output_
+    )
+
+    for _layer_ in ["gchromvar", "scavenge"]:
+        _adata_df_ = sciv.pp.adata_map_df(scavenge_trs, column="value", layer=_layer_)
+        _output_: str = f"{plot_output}/barcode/{_layer_}"
+        file.makedirs(_output_)
+        sciv.pl.barcode_trait(
+            _adata_df_,
+            trait_name=trait,
+            title="TRS",
+            sort_column="value",
+            clusters="cell_type",
+            is_ticks=False,
+            ground_true=trait_cluster_map[trait],
+            colors=["#DDDDDD", cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]]],
+            suffix="svg",
+            output=_output_
+        )
+
+_trait_: str = trait_list[1]
 
 for layer in trs.layers:
     _adata_df_ = sciv.pp.adata_map_df(trs, column="value", layer=layer)
@@ -432,6 +444,8 @@ for layer in trs.layers:
             color_step_size=0,
             type_colors=("#c7c7c7", cell_type_color_map[trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str) else trait_cluster_map[_trait_][0]]),
             legend={1: "Enrichment", 0: "Conservative"},
+            show=False,
+            close=True,
             output=_output_
         )
 
@@ -447,6 +461,8 @@ for layer in trs.layers:
             height=1.5,
             text_left_move=0.15,
             column="value",
+            show=False,
+            close=True,
             plot_output=_output_
         )
 
@@ -461,6 +477,8 @@ for layer in trs.layers:
             title="TRS",
             start_color_index=0,
             color_step_size=0,
+            show=False,
+            close=True,
             output=_output_
         )
 
@@ -471,6 +489,8 @@ for layer in trs.layers:
             clusters=clusters,
             colors=[cell_type_color_map[trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str) else trait_cluster_map[_trait_][0]], "#DDDDDD"],
             fontsize=15,
+            show=False,
+            close=True,
             output=_output_
         )
 
@@ -489,6 +509,8 @@ for layer in trs.layers:
         line_width=0.3,
         whis=1000,
         is_sort=False,
+        show=False,
+        close=True,
         output=_output_
     )
 
@@ -510,6 +532,8 @@ for layer in scavenge_trs.layers:
             color_step_size=0,
             type_colors=("#c7c7c7", cell_type_color_map[trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str) else trait_cluster_map[_trait_][0]]),
             legend={1: "Enrichment", 0: "Conservative"},
+            show=False,
+            close=True,
             output=_output_
         )
 
@@ -525,6 +549,8 @@ for layer in scavenge_trs.layers:
             height=1.5,
             text_left_move=0.15,
             column="value",
+            show=False,
+            close=True,
             plot_output=_output_
         )
 
@@ -539,6 +565,8 @@ for layer in scavenge_trs.layers:
             title="TRS",
             start_color_index=0,
             color_step_size=0,
+            show=False,
+            close=True,
             output=_output_
         )
 
@@ -549,6 +577,8 @@ for layer in scavenge_trs.layers:
             clusters=clusters,
             colors=[cell_type_color_map[trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str) else trait_cluster_map[_trait_][0]], "#DDDDDD"],
             fontsize=15,
+            show=False,
+            close=True,
             output=_output_
         )
 
@@ -567,6 +597,8 @@ for layer in scavenge_trs.layers:
         line_width=0.3,
         whis=1000,
         is_sort=False,
+        show=False,
+        close=True,
         output=_output_
     )
 
@@ -623,5 +655,7 @@ for noise in noise_rates:
         size=0.5,
         start_color_index=0,
         color_step_size=1,
+        show=False,
+        close=True,
         output=f"{_output_}/atac_umap_text_{clusters}_{noise}.pdf"
     )

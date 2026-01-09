@@ -50,7 +50,6 @@ for _trait_, _tissue_ in trait_tissue_type.items():
 
     if isinstance(_tissue_, str):
         tissue_trs_value = trait_trs[_tissue_,:].X.data[0]
-
     else:
         tissue_trs_value = trait_trs[_tissue_,:].X.max()
 

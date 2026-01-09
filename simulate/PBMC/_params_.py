@@ -32,6 +32,7 @@ def sciv_core(params: collection, name: str):
                 "sc_atac": f"sc_atac_{name}_{param}.h5ad",
                 "cc_data": f"cc_data_{name}_{param}.h5ad",
                 "da_peaks": f"da_peaks_{name}_{param}.h5ad",
+                "atac_overlap": f"atac_overlap_{name}_{param}.h5ad",
                 "init_score": f"init_score_{name}_{param}.h5ad",
                 "trs": f"trs_{name}_{param}.h5ad"
             },
@@ -45,7 +46,7 @@ def sciv_core(params: collection, name: str):
 if __name__ == '__main__':
     # base path
     # noinspection DuplicatedCode
-    base_path: str = "/public/home/ac1dyrvmyl/keti/"
+    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
 
     # path
     scatac_path: str = f"{base_path}/scATAC"
@@ -54,17 +55,16 @@ if __name__ == '__main__':
     # scATAC-seq data
     sc_atac_file = f"{scatac_path}/GSE139369/simulate/GSE139369_ELM_sim/GSE139369_ELM_sim.h5ad"
 
-    # set log information
-    sciv.ul.is_form_log_file = True
-
     # read variant information
-    variants, trait_info = sciv.fl.read_pkl(f"{topic_path}/comparison_result/sc_variant/variant/GSE139369_ELM_sim/hg19_traits.pkl")
+    variant_base_path: str = f"{topic_path}/comparison_result/sc_variant/variant/GSE139369_ELM_sim/hg19"
+    variant_column_map: dict = {0: "chr", 1: "position", 3: "rsId", 4: "pp"}
+    variants, trait_info = sciv.fl.read_variants(variant_base_path, column_map=variant_column_map)
 
     # scATAC
     sc_atac = sciv.fl.read_h5ad(file=sc_atac_file)
 
     # run resolution
-    max_epochs_array = np.array(range(0, 301, 10))
+    max_epochs_array = np.array(range(0, 101, 10))
     max_epochs_array[0] = 1
     sciv_core(max_epochs_array, "max_epochs")
 
