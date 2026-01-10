@@ -67,6 +67,16 @@ for _trait_, _tissue_ in trait_tissue_type.items():
     if tissue_trs_value == trait_trs_max:
         good_trait_list.append(_trait_)
 
+
+trs_consistent_finish = trs_finish[:, good_trait_list]
+sciv.fl.save_h5ad(trs_consistent_finish, f"{base_path}/trs_consistent_finish.h5ad")
+
+tissue_type_trs_consistent = tissue_type_trs[:, good_trait_list]
+sciv.fl.save_h5ad(tissue_type_trs_consistent, f"{base_path}/tissue_type_trs_consistent_finish.h5ad")
+
+cell_type_trs_consistent = cell_type_trs[:, good_trait_list]
+sciv.fl.save_h5ad(cell_type_trs_consistent, f"{base_path}/cell_type_trs_consistent_finish.h5ad")
+
 '''
 >>> trs_finish.obs.columns
 Index(['sample', 'barcodes', 'barcode', 'tissue', 'donor_id',
@@ -196,68 +206,3 @@ sciv.pl.heatmap_annotation(
 
 
 
-
-trait="BBJ_AFib_2"
-
-_output_: str = f"{plot_output}/{trait}/sciv"
-file.makedirs(_output_)
-
-trs_trait = trs_finish[:,trait]
-trs_trait.obs = trs_trait.obs[['tissue', 'cell_type']]
-trs_trait.var = trs_trait.var[['tissue', 'cell_type']]
-
-_adata_df_ = sciv.pp.adata_map_df(trs, column="value")
-
-sciv.pl.box_trait(
-    _adata_df_,
-    trait_name=trait,
-    x_name="Tissue type",
-    y_name="TRS",
-    value="value",
-    title="TRS",
-    clusters="tissue",
-    rotation=65,
-    width=7,
-    height=3,
-    bottom=0,
-    line_width=0.3,
-    whis=10000,
-    is_sort=False,
-    output=_output_
-)
-
-sciv.pl.pie_trait(
-    _adata_df_,
-    trait_cluster_map={trait: "heart"},
-    trait_name=trait,
-    clusters="tissue",
-    fontsize=15,
-    output=_output_
-)
-
-
-sciv.pl.barcode_trait(
-    _adata_df_,
-    trait_name=trait,
-    title="TRS",
-    sort_column="value",
-    clusters=clusters,
-    is_ticks=False,
-    ground_true=trait_cluster_map[trait],
-    colors=["#DDDDDD", cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]]],
-    output=_output_
-)
-
-
-sciv.pl.scatter_trait(
-    trs,
-    columns=columns,
-    right=0.8,
-    size=0.3,
-    layers=[_layer_],
-    title="TRS",
-    start_color_index=0,
-    color_step_size=0,
-    trait_name=trait,
-    output=_output_
-)

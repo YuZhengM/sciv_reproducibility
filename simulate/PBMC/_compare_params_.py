@@ -506,9 +506,18 @@ if __name__ == '__main__':
     epsilon_data = form_params_file(epsilon_array, "epsilon")
     params_all_data_list.append(epsilon_data)
 
-    # gamma_array = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15]
-    # gamma_data = form_params_file(gamma_array, "gamma")
-    # params_all_data_list.append(gamma_data)
+    gamma_array = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15]
+    gamma_data = form_params_file(gamma_array, "gamma")
+    params_all_data_list.append(gamma_data)
+
+    # params_all_data_list = [pd.read_table(f"{base_path}_max_epochs/data/trait_score_max_epochs.txt"),
+    #                         pd.read_table(f"{base_path}_early_stopping_patience/data/trait_score_early_stopping_patience.txt"),
+    #                         pd.read_table(f"{base_path}_resolution/data/trait_score_resolution.txt"),
+    #                         pd.read_table(f"{base_path}_k/data/trait_score_k.txt"),
+    #                         pd.read_table(f"{base_path}_or_k/data/trait_score_or_k.txt"),
+    #                         pd.read_table(f"{base_path}_weight/data/trait_score_weight.txt"),
+    #                         pd.read_table(f"{base_path}_epsilon/data/trait_score_epsilon.txt"),
+    #                         pd.read_table(f"{base_path}_gamma/data/trait_score_gamma.txt")]
 
     params_all_data = pd.concat(params_all_data_list, axis=0)
     params_all_data.to_csv(f"{base_path}/data/trait_score_params.txt", sep="\t", index=False, encoding="utf-8", lineterminator="\n")
