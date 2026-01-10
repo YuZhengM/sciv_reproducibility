@@ -1,7 +1,6 @@
 # -*- coding: UTF-8 -*-
 
 import os.path
-from typing import Union
 
 import numpy as np
 import pandas as pd
@@ -14,35 +13,26 @@ file = StaticMethod("PBMC")
 
 # noinspection DuplicatedCode
 def add_trs_anno(adata: AnnData) -> AnnData:
-    adata = adata[:, trait_info["trait_code"]]
+    adata = adata[:, trait_info["f_trait_code"]]
     adata.obs = adata.obs[need_columns]
     adata.obs['color'] = adata.obs[clusters].map(cell_type_color_map)
     adata.var.rename_axis("index", inplace=True)
-    adata.var = pd.merge(adata.var, trait_info, left_on="id", right_on="trait_code", how="inner")
-    adata.var["id"] = adata.var["trait_abbr"].astype(str) + ", " + adata.var["author"].astype(str)
+    adata.var = pd.merge(adata.var, trait_info, left_on="id", right_on="f_trait_code", how="inner")
+    adata.var["id"] = adata.var["f_trait_abbr"].astype(str) + ", " + adata.var["f_author"].astype(str)
     adata.var.index = adata.var["id"]
     return adata
 
 
-# noinspection DuplicatedCode
-def create_plot_path(name: str, _plot_output_: str, is_more: bool = False) -> str:
-    name_output = os.path.join(_plot_output_, name)
-    if is_more:
-        file.makedirs(f"{name_output}/graph")
-    file.makedirs(f"{name_output}/cluster")
-    file.makedirs(f"{name_output}/scatter_trait")
-    file.makedirs(f"{name_output}/rate_bar")
-    file.makedirs(f"{name_output}/box")
-    file.makedirs(f"{name_output}/pie")
-    file.makedirs(f"{name_output}/barcode")
-    return name_output
-
-
 # read trait information
 # file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
+# file_path: str = "/mnt/e/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility"
 file_path: str = "E:/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility"
 trait_anno_file: str = f"{file_path}/PBMC/data/traits.xlsx"
-trait_info = pd.read_excel(trait_anno_file)
+trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop5")
+
+scavenge_poor_file: str = f"{file_path}/PBMC/data/traits_0.45_0_True_scavenge_poor.xlsx"
+scavenge_poor_info = pd.read_excel(scavenge_poor_file)
+scavenge_poor_info["id"] = scavenge_poor_info["f_trait_abbr"].astype(str) + ", " + scavenge_poor_info["f_author"].astype(str)
 
 clusters = "cell_type"
 columns = ("UMAP1", "UMAP2")
@@ -62,213 +52,64 @@ cell_types = ['01_HSC', '02_Early.Eryth', '03_Late.Eryth', '04_Early.Baso', '05_
 cell_type_color_map: dict = dict(zip(cell_types, type_colors))
 
 # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369/data"
-# plot_output = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369"
+# base_path: str = "/mnt/l/keti/topic/result/GSE139369/data"
 base_path: str = "L:/keti/topic/result/GSE139369/data"
-plot_output = "L:/keti/topic/plot/GSE139369"
+# plot_output = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369/feat"
+# plot_output = "/mnt/l/keti/topic/plot/GSE139369/feat"
+plot_output = "L:/keti/topic/plot/GSE139369/feat"
 
 trs = sciv.fl.read_h5ad(os.path.join(base_path, "trs.h5ad"))
 need_columns = ['barcodes', 'cell_type', 'clusters', 'UMAP1', 'UMAP2', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2']
 trs = add_trs_anno(trs)
 trs.layers["trs"] = trs.X
+sciv.ml.association_score(trs, layer="trs_source", axis=0)
 
-trait_cluster_map: dict = dict(zip(trs.var.index, [t.split(",") if len(t.split(",")) > 1 else t for t in trait_info["cell_type_map"]]))
+# trs.obs.groupby("cell_type").size() / trs.shape[0]
+# cell_type
+# 01_HSC            0.046709
+# 02_Early.Eryth    0.052860
+# 03_Late.Eryth     0.003267
+# 04_Early.Baso     0.018141
+# 05_CMP.LMPP       0.079412
+# 06_CLP.1          0.022277
+# 07_GMP            0.050879
+# 08_GMP.Neut       0.039723
+# 09_pDC            0.020088
+# 10_cDC            0.007437
+# 11_CD14.Mono.1    0.067770
+# 12_CD14.Mono.2    0.106728
+# 13_Unk            0.003058
+# 14_Unk            0.000626
+# 15_CLP.2          0.025509
+# 16_Pre.B          0.026691
+# 17_B              0.058699
+# 18_Plasma         0.003163
+# 19_CD8.N          0.023459
+# 20_CD4.N1         0.065093
+# 21_CD4.N2         0.056023
+# 22_CD4.M          0.108883
+# 23_CD8.EM         0.018211
+# 24_CD8.CM         0.056683
+# 25_NK             0.031904
+# 26_Unk            0.006707
+# dtype: float64
 
-output = create_plot_path("sciv", plot_output)
+trait_cluster_map: dict = dict(zip(trs.var.index, [t.split(",") if len(t.split(",")) > 1 else t for t in trait_info["f_cell_type_map"]]))
 
-"""
-自己的方法
-"""
+cell_type_sort = ['01_HSC', '02_Early.Eryth', '03_Late.Eryth', '04_Early.Baso', '05_CMP.LMPP', '07_GMP',
+                  '08_GMP.Neut', '10_cDC', '11_CD14.Mono.1', '12_CD14.Mono.2', '14_Unk', '13_Unk', '06_CLP.1', '15_CLP.2', '09_pDC',
+                  '16_Pre.B', '17_B', '18_Plasma', '20_CD4.N1', '21_CD4.N2', '22_CD4.M', '19_CD8.N', '23_CD8.EM', '24_CD8.CM',
+                  '25_NK', '26_Unk']
 
+trait_label_sort = ['Red blood cell', 'Granulocyte', 'White blood cell', 'CD14+', 'Monocyte', 'B cell', 'CD4+', 'CD4+, CD8+', 'Lymphocyte', 'CD8+', 'Natural killer']
 
+# base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC/GSE139369"
+# base_path: str = "/mnt/l/keti/topic/comparison_result/sc_variant/scATAC/GSE139369"
+base_path = "L:/keti/topic/comparison_result/sc_variant/scATAC/GSE139369"
 # noinspection DuplicatedCode
-def draw_plot(adata: AnnData, _base_plot_path_):
-
-    sciv.pl.scatter_atac(
-        adata,
-        height=3,
-        clusters=clusters,
-        columns=columns,
-        size=0.3,
-        type_colors=type_colors,
-        output=f"{_base_plot_path_}/cluster/atac_umap_{clusters}.pdf"
-    )
-
-    sciv.pl.scatter_atac(
-        adata,
-        height=3,
-        clusters=clusters,
-        columns=columns,
-        is_text=True,
-        size=0.3,
-        type_colors=type_colors,
-        output=f"{_base_plot_path_}/cluster/atac_umap_text_{clusters}.pdf"
-    )
-
-    for _layer_ in adata.layers:
-        _output_: str = f"{_base_plot_path_}/scatter_trait/{_layer_}"
-        _size_ = np.ones(adata.shape[0]) * 0.01
-        file.makedirs(_output_)
-        if _layer_.startswith("tre") or _layer_.startswith("scavenge_en"):
-            for k, v in trait_cluster_map.items():
-                sciv.pl.scatter_trait(
-                    adata,
-                    columns=columns,
-                    number=False,
-                    height=3,
-                    right=0.8,
-                    size=_size_,
-                    layers=[_layer_],
-                    title="Enrichment",
-                    start_color_index=0,
-                    color_step_size=0,
-                    trait_name=k,
-                    type_colors=("#c7c7c7", "#ff7f0e"),
-                    legend={1: "Enrichment", 0: "Conservative"},
-                    output=_output_
-                )
-        else:
-            for k, v in trait_cluster_map.items():
-                sciv.pl.scatter_trait(
-                    adata,
-                    columns=columns,
-                    height=3,
-                    right=0.8,
-                    size=_size_,
-                    layers=[_layer_],
-                    title="TRS",
-                    start_color_index=0,
-                    color_step_size=0,
-                    trait_name=k,
-                    output=_output_
-                )
-
-    for _layer_ in adata.layers:
-        if _layer_.startswith("tre") or _layer_.startswith("scavenge_en"):
-            for k, v in trait_cluster_map.items():
-                sciv.pl.rate_bar_plot(
-                    adata=adata,
-                    title="Enrichment",
-                    trait_name=k,
-                    dir_name="enrichment",
-                    color=("#ff7f0e", "#d7d7d7"),
-                    clusters=clusters,
-                    layer=_layer_,
-                    width=15,
-                    height=3,
-                    text_left_move=0.25,
-                    column="value",
-                    plot_output=f"{_base_plot_path_}/rate_bar"
-                )
-
-    for _layer_ in adata.layers:
-        _output_: str = f"{output}/heatmap/{_layer_}"
-        file.makedirs(_output_)
-        _adata_cluster_ = sciv.pp.adata_group(adata, clusters, layer=_layer_, axis=1)
-        _adata_cluster_ = _adata_cluster_[cell_types, :].copy()
-        _adata_cluster_ = _adata_cluster_[:, _adata_cluster_.var.sort_values(["trait_label", "trait_abbr"]).index].copy()
-        _layers_: list[Union[str, None]] = list(_adata_cluster_.layers)
-        _layers_.append(None)
-        for __layer__ in _layers_:
-            sciv.pl.heatmap_annotation(
-                adata=_adata_cluster_.T,
-                layer=__layer__,
-                width=15,
-                height=50,
-                title="TRS",
-                label=f"{'Mean' if __layer__ is None else __layer__.capitalize()} TRS",
-                is_sort=False,
-                row_legend=True,
-                col_legend=True,
-                x_name="Cell type",
-                y_name="Trait/Disease",
-                row_name="trait_label",
-                # row_cluster=True,
-                # col_cluster=True,
-                # cluster_method="median",
-                # cluster_metric="euclidean",
-                # cmap="viridis",
-                cmap="Oranges",
-                x_label_rotation=225,
-                y_label_rotation=0,
-                row_show_names=True,
-                col_show_names=True,
-                output=f"{_output_}/heatmap_{_layer_}_{'mean' if __layer__ is None else __layer__}.pdf"
-            )
-
-    for _layer_ in adata.layers:
-        _output_: str = f"{_base_plot_path_}/box/{_layer_}"
-        file.makedirs(_output_)
-        _adata_df_ = sciv.pp.adata_map_df(adata, column="value", layer=_layer_)
-        # box plot
-        sciv.pl.box_trait(
-            _adata_df_,
-            x_name="Cell type",
-            y_name="TRS",
-            value="value",
-            title="TRS",
-            clusters=clusters,
-            rotation=90,
-            width=15,
-            height=3.5,
-            bottom=0,
-            line_width=0.3,
-            marker_size=0.3,
-            is_sort=False,
-            output=_output_
-        )
-
-    for _layer_ in adata.layers:
-        _output_: str = f"{_base_plot_path_}/barcode/{_layer_}"
-        file.makedirs(_output_)
-        _adata_df_ = sciv.pp.adata_map_df(adata, column="value", layer=_layer_)
-        for k, v in trait_cluster_map.items():
-            sciv.pl.barcode_trait(
-                _adata_df_,
-                trait_name=k,
-                title="TRS",
-                sort_column="value",
-                clusters=clusters,
-                is_ticks=False,
-                ground_true=v,
-                colors=["#DDDDDD", cell_type_color_map[v if isinstance(v, str) else v[0]]],
-                height=5.5,
-                output=_output_
-            )
-
-    for _layer_ in adata.layers:
-        _output_: str = f"{_base_plot_path_}/pie/{_layer_}"
-        file.makedirs(_output_)
-        _adata_df_ = sciv.pp.adata_map_df(adata, column="value", layer=_layer_)
-        for k, v in trait_cluster_map.items():
-            sciv.pl.pie_trait(
-                _adata_df_,
-                trait_cluster_map=trait_cluster_map,
-                trait_name=k,
-                clusters=clusters,
-                colors=[cell_type_color_map[v if isinstance(v, str) else v[0]], "#DDDDDD"],
-                width=3,
-                height=3,
-                fontsize=20,
-                output=_output_
-            )
-
-
-draw_plot(adata=trs, _base_plot_path_=output)
-
-"""
-比较的方法
-"""
-
-# scavenge_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC/GSE139369"
-# plot_output = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369"
-scavenge_path: str = "L:/keti/topic/comparison_result/sc_variant/scATAC/GSE139369"
-plot_output = "L:/keti/topic/plot/GSE139369"
-
-output = create_plot_path("scavenge", plot_output, is_more=False)
-
-scavenge_trs = sciv.fl.read_h5ad(os.path.join(scavenge_path, "GSE139369_trs.h5ad"))
+scavenge_trs = sciv.fl.read_h5ad(os.path.join(base_path, "GSE139369_trs.h5ad"))
 # noinspection DuplicatedCode
-scavenge_trs = scavenge_trs[:, trait_info["trait_code"]]
+scavenge_trs = scavenge_trs[:, trait_info["f_trait_code"]]
 # scavenge_trs.obs.columns = ['sample_id', 'barcodes', 'cell_type', 'sample', 'umap_x', 'umap_y', 'tsse', 'index', 'cell_type_index']
 scavenge_trs.obs.rename_axis("index", inplace=True)
 scavenge_trs.obs = pd.merge(scavenge_trs.obs, trs.obs[['clusters', 'UMAP1', 'UMAP2', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2']], how="left", left_index=True, right_index=True)
@@ -277,9 +118,425 @@ scavenge_trs.obs["cell_type"] = scavenge_trs.obs["f_cell_type"].astype(str)
 scavenge_trs.obs.index = scavenge_trs.obs["barcodes"].astype(str)
 scavenge_trs = add_trs_anno(scavenge_trs)
 
+# Remove traits where the TRS results obtained from the removal method are all zero
+trs_no_0_index = (trs.X.sum(axis=0) != 0) & (scavenge_trs.X.sum(axis=0) != 0)
+
+trs = trs[:, trs_no_0_index]
+df_trait = trs.var.copy()
+df_trait["f_trait_label"] = pd.Categorical(df_trait["f_trait_label"], categories=trait_label_sort, ordered=True)
+# df_trait_sort = df_trait.sort_values(by=["f_trait_label", "association_score"])
+df_trait_sort = df_trait
+
+scavenge_trs = scavenge_trs[:, trs_no_0_index]
+scavenge_poor_info = scavenge_poor_info[scavenge_poor_info["id"].isin(trs.var.index)]
+
+traits = []
+
+for _tl_ in trs.var["f_trait_label"].unique():
+    _tl_data_ = trs.var[trs.var["f_trait_label"] == _tl_]
+    if _tl_data_.size <= 2:
+        traits.extend(_tl_data_.index.tolist())
+    else:
+        traits.extend(_tl_data_.index[np.argsort(_tl_data_["association_score"])][-3:].tolist())
+    del _tl_data_, _tl_
+
+traits.extend(scavenge_poor_info["id"].tolist())
+
+traits.extend(["CD4+_GD01774, Orrù V. et al", "CD8+_GD01822, Orrù V. et al", "NK_GD01469, Orrù V. et al"])
+
+traits = list(set(traits))
+traits.sort()
+
+
+_output_: str = f"{plot_output}/cluster"
+file.makedirs(_output_)
+sciv.pl.scatter_atac(
+    trs,
+    clusters=clusters,
+    columns=columns,
+    is_text=True,
+    size=0.5,
+    text_fontsize=3,
+    type_colors=type_colors,
+    output=f"{_output_}/atac_umap_text_{clusters}.pdf"
+)
+
+layer = "trs"
+_output_: str = f"{plot_output}/heatmap/{layer}"
+file.makedirs(_output_)
+_trs_cluster_ = sciv.pp.adata_group(trs, clusters, layer=layer, axis=1, method="mean")
+_trs_cluster_ = _trs_cluster_[cell_type_sort, :][:, df_trait_sort.index].copy()
+sciv.pl.heatmap_annotation(
+    adata=_trs_cluster_.T,
+    width=5,
+    height=4,
+    title="TRS",
+    label="Mean TRS",
+    is_sort=False,
+    row_legend=True,
+    col_legend=True,
+    x_name="Cell type",
+    y_name="Trait",
+    row_name="f_trait_label",
+    anno_specific_labels=traits,
+    row_split=_trs_cluster_.var["f_trait_label"],
+    row_split_order=_trs_cluster_.var["f_trait_label"].unique().tolist(),
+    row_split_gap=0.6,
+    category_height=1.5,
+    # row_names="names",
+    # cluster_method="median",
+    # cluster_metric="euclidean",
+    # row_cluster=True,
+    # col_cluster=True,
+    # cmap="viridis",
+    cmap="Oranges",
+    # x_label_rotation=0,
+    # y_label_rotation=0,
+    # row_show_names=True,
+    col_show_names=True,
+    output=f"{_output_}/heatmap_{layer}_mean.pdf"
+)
+
+del layer, _output_, _trs_cluster_
+
 scavenge_trs.layers["scavenge"] = scavenge_trs.X
+scavenge_trs.layers["scavenge_z_score"] = sciv.tl.z_score_marginal(scavenge_trs.X, axis=0)[0]
+scavenge_trs.layers["gchromvar_z_score"] = sciv.tl.z_score_marginal(scavenge_trs.layers["gchromvar"], axis=0)[0]
+
+for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
+    _output_: str = f"{plot_output}/heatmap/{layer}"
+    file.makedirs(_output_)
+    _trs_cluster_ = sciv.pp.adata_group(scavenge_trs, clusters, layer=layer, axis=1, method="mean")
+    _trs_cluster_ = _trs_cluster_[cell_type_sort, :][:, df_trait_sort.index].copy()
+    sciv.pl.heatmap_annotation(
+        adata=_trs_cluster_.T,
+        width=5,
+        height=4,
+        title="TRS",
+        label=f"Mean TRS",
+        is_sort=False,
+        row_legend=True,
+        col_legend=True,
+        x_name="Cell type",
+        y_name="Trait",
+        row_name="f_trait_label",
+        anno_specific_labels=traits,
+        row_split=_trs_cluster_.var["f_trait_label"],
+        row_split_order=_trs_cluster_.var["f_trait_label"].unique().tolist(),
+        row_split_gap=0.6,
+        category_height=1.5,
+        cmap="Oranges",
+        col_show_names=True,
+        output=f"{_output_}/heatmap_{layer}_mean.pdf"
+    )
+
+    del layer, _output_, _trs_cluster_
+
 
 """
-到这里比较方法的画图代码和 trs 是一样的
+
 """
-draw_plot(adata=scavenge_trs, _base_plot_path_=output)
+
+_subset_cell_type_list_ = ['20_CD4.N1', '21_CD4.N2', '22_CD4.M', '19_CD8.N', '23_CD8.EM', '24_CD8.CM', '25_NK']
+# df_trait_sort.index.tolist()
+_subset_trait_list_ = [
+    'CD4+_GD01550, Orrù V. et al', 'CD4+_GD01296, Orrù V. et al', 'CD4+_GD01446, Orrù V. et al',
+    'CD4+_GD01498, Orrù V. et al', 'CD4+_GD01531, Orrù V. et al', 'CD4+_GD01444, Orrù V. et al',
+    'CD4+_GD01412, Orrù V. et al', 'CD4+_GD01513, Orrù V. et al', 'CD4+_GD01774, Orrù V. et al',
+    'CD4+_GD01775, Orrù V. et al', 'CD4+_GD01640, Orrù V. et al', 'CD4+_GD01476, Orrù V. et al',
+    'CD4+_GD01480, Orrù V. et al', 'CD4+_GD01484, Orrù V. et al', 'CD4+_GD01722, Orrù V. et al',
+    'CD4+_GD01551, Orrù V. et al', 'CD4+_GD01716, Orrù V. et al', 'CD4+_GD01717, Orrù V. et al',
+    'CD4+_GD01549, Orrù V. et al', 'CD4+_GD01715, Orrù V. et al', 'CD4+_GD01723, Orrù V. et al',
+    'CD4+_GD01721, Orrù V. et al', 'CD4+CD8+_GD01380, Orrù V. et al', 'CD4+CD8+_GD01374, Orrù V. et al',
+    'CD4+CD8+_GD01379, Orrù V. et al', 'CD4+CD8+_GD01319, Orrù V. et al', 'CD4+CD8+_GD01320, Orrù V. et al',
+    'CD4+CD8+_GD01321, Orrù V. et al', 'LC_GD01044, Chen MH. et al', 'LP_GD01121, Vuckovic D. et al',
+    'LC_GD01120, Vuckovic D. et al', 'LP_PH028, Astle WJ. et al', 'LP_PA00897, Pan-UKB team',
+    'LC_FG01810, Longda Jiang. et al', 'LC_GD01045, Chen MH. et al', 'Lym, Kanai, M. et al.', 'Lym, Wang, Q.S. et al.',
+    'LC_PA00893, Pan-UKB team', 'LC_PH027, Astle WJ. et al', 'LP_FG01816, Longda Jiang. et al',
+    'LC_CA110, Ferreira MA. et al', 'LP_AT694, Roslin Institute. et al', 'LC_AT689, Roslin Institute. et al',
+    'LC_GD01047, Chen MH. et al', 'LC_OT270, Kanai M. et al', 'Lym, Orrù V. et al', 'CD8+_GD01821, Orrù V. et al',
+    'CD8+_GD01822, Orrù V. et al', 'CD8+_GD01226, Orrù V. et al', 'CD8+_GD01700, Orrù V. et al',
+    'CD8+_GD01434, Orrù V. et al', 'CD8+_GD01390, Orrù V. et al',
+    'CD8+_GD01337, Orrù V. et al', 'CD8+_GD01302, Orrù V. et al',
+    'NK_GD01664, Orrù V. et al', 'NK_GD01644, Orrù V. et al', 'NK_GD01469, Orrù V. et al',
+    'NK_GD01471, Orrù V. et al', 'NK_GD01406, Orrù V. et al'
+]
+
+layer = "trs"
+_output_: str = f"{plot_output}/heatmap_subset/{layer}"
+file.makedirs(_output_)
+_trs_cluster_ = sciv.pp.adata_group(trs, clusters, layer=layer, axis=1, method="mean")
+_trs_cluster_ = _trs_cluster_[:, _trs_cluster_.var["f_trait_label"].isin(["Natural killer", "CD4+", "CD4+, CD8+", "CD8+", "Lymphocyte"])].copy()
+# _trs_cluster_ = _trs_cluster_[cell_type_sort, :][:, _subset_trait_list_].copy()
+_trs_cluster_ = _trs_cluster_[_subset_cell_type_list_, :][:, _subset_trait_list_].copy()
+
+sciv.pl.heatmap_annotation(
+    adata=_trs_cluster_.T,
+    width=1.8,
+    height=2,
+    title="TRS",
+    label="Mean TRS",
+    is_sort=False,
+    row_legend=True,
+    col_legend=True,
+    x_name="Cell type",
+    y_name="Trait",
+    row_name="f_trait_label",
+    anno_specific_labels=traits,
+    row_split=_trs_cluster_.var["f_trait_label"],
+    row_split_order=_trs_cluster_.var["f_trait_label"].unique().tolist(),
+    row_split_gap=0.6,
+    category_height=1.5,
+    cmap="Oranges",
+    col_show_names=True,
+    output=f"{_output_}/heatmap_{layer}_mean.pdf"
+)
+
+del layer, _output_, _trs_cluster_
+
+for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
+    _output_: str = f"{plot_output}/heatmap_subset/{layer}"
+    file.makedirs(_output_)
+    _trs_cluster_ = sciv.pp.adata_group(scavenge_trs, clusters, layer=layer, axis=1, method="mean")
+    _trs_cluster_ = _trs_cluster_[:, _trs_cluster_.var["f_trait_label"].isin(["Natural killer", "CD4+", "CD4+, CD8+", "CD8+", "Lymphocyte"])].copy()
+    # _trs_cluster_ = _trs_cluster_[cell_type_sort, :][:, _subset_trait_list_].copy()
+    _trs_cluster_ = _trs_cluster_[_subset_cell_type_list_, :][:, _subset_trait_list_].copy()
+    sciv.pl.heatmap_annotation(
+        adata=_trs_cluster_.T,
+        width=1.4,
+        height=2,
+        title="TRS",
+        label=f"Mean TRS",
+        is_sort=False,
+        row_legend=True,
+        col_legend=True,
+        x_name="Cell type",
+        y_name="Trait",
+        row_name="f_trait_label",
+        anno_specific_labels=traits,
+        row_split=_trs_cluster_.var["f_trait_label"],
+        row_split_order=_trs_cluster_.var["f_trait_label"].unique().tolist(),
+        row_split_gap=0.6,
+        category_height=1.5,
+        cmap="Oranges",
+        col_show_names=True,
+        output=f"{_output_}/heatmap_{layer}_mean.pdf"
+    )
+
+    del layer, _output_, _trs_cluster_
+
+"""
+
+"""
+
+for trait in traits:
+    _layer_ = "trs"
+    _output_: str = f"{plot_output}/{trait}/sciv"
+    file.makedirs(_output_)
+    _adata_df_ = sciv.pp.adata_map_df(trs, column="value", layer=_layer_)
+    sciv.pl.box_trait(
+        _adata_df_,
+        trait_name=trait,
+        x_name="Cell type",
+        y_name="TRS",
+        value="value",
+        title="TRS",
+        clusters=clusters,
+        order_names=cell_type_sort,
+        rotation=65,
+        width=8,
+        height=2.5,
+        bottom=0,
+        line_width=0.3,
+        whis=10000,
+        is_sort=False,
+        output=_output_
+    )
+    del _adata_df_
+    sciv.pl.rate_circular_bar_plot(
+        adata=trs,
+        layer="tre",
+        title="Enrichment",
+        trait_name=trait,
+        dir_name="enrichment",
+        color='color',
+        clusters=clusters,
+        width=4,
+        height=4,
+        rotation=0,
+        is_angle=False,
+        y_limit=(-1, 1),
+        plot_output=_output_
+    )
+    for _layer_ in ["gchromvar", "scavenge"]:
+        _output_: str = f"{plot_output}/{trait}/{_layer_}"
+        file.makedirs(_output_)
+        _adata_df_ = sciv.pp.adata_map_df(scavenge_trs, column="value", layer=_layer_)
+        sciv.pl.box_trait(
+            _adata_df_,
+            trait_name=trait,
+            x_name="Cell type",
+            y_name="TRS",
+            value="value",
+            title="TRS",
+            clusters=clusters,
+            order_names=cell_type_sort,
+            rotation=65,
+            width=8,
+            height=2.5,
+            bottom=0,
+            line_width=0.3,
+            whis=10000,
+            is_sort=False,
+            output=_output_
+        )
+        del _adata_df_
+        if _layer_ == "scavenge":
+            sciv.pl.rate_circular_bar_plot(
+                adata=scavenge_trs,
+                layer="scavenge_enrichment",
+                title="Enrichment",
+                trait_name=trait,
+                dir_name="enrichment",
+                color='color',
+                clusters=clusters,
+                width=4,
+                height=4,
+                rotation=0,
+                is_angle=False,
+                y_limit=(-1, 1),
+                plot_output=_output_
+            )
+
+for trait in traits:
+    _layer_ = "trs"
+    _output_: str = f"{plot_output}/{trait}/sciv"
+    file.makedirs(_output_)
+    _adata_df_ = sciv.pp.adata_map_df(trs, column="value", layer=_layer_)
+    sciv.pl.pie_trait(
+        _adata_df_,
+        trait_cluster_map=trait_cluster_map,
+        trait_name=trait,
+        clusters=clusters,
+        colors=[cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]], "#DDDDDD"],
+        fontsize=15,
+        output=_output_
+    )
+    sciv.pl.barcode_trait(
+        _adata_df_,
+        trait_name=trait,
+        title="TRS",
+        sort_column="value",
+        clusters=clusters,
+        is_ticks=False,
+        ground_true=trait_cluster_map[trait],
+        colors=["#DDDDDD", cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]]],
+        output=_output_
+    )
+    sciv.pl.scatter_trait(
+        trs,
+        columns=columns,
+        right=0.8,
+        size=1,
+        layers=[_layer_],
+        title="TRS",
+        start_color_index=0,
+        color_step_size=0,
+        trait_name=trait,
+        output=_output_
+    )
+    del _adata_df_
+    for _layer_ in ["gchromvar", "scavenge"]:
+        _output_: str = f"{plot_output}/{trait}/{_layer_}"
+        file.makedirs(_output_)
+        _adata_df_ = sciv.pp.adata_map_df(scavenge_trs, column="value", layer=_layer_)
+        sciv.pl.pie_trait(
+            _adata_df_,
+            trait_cluster_map=trait_cluster_map,
+            trait_name=trait,
+            clusters=clusters,
+            colors=[cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]], "#DDDDDD"],
+            fontsize=15,
+            output=_output_
+        )
+        sciv.pl.barcode_trait(
+            _adata_df_,
+            trait_name=trait,
+            title="TRS",
+            sort_column="value",
+            clusters=clusters,
+            is_ticks=False,
+            ground_true=trait_cluster_map[trait],
+            colors=["#DDDDDD", cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]]],
+            output=_output_
+        )
+        del _adata_df_
+        sciv.pl.scatter_trait(
+            scavenge_trs,
+            columns=columns,
+            right=0.8,
+            size=1,
+            layers=[_layer_],
+            title="TRS",
+            start_color_index=0,
+            color_step_size=0,
+            trait_name=trait,
+            output=_output_
+        )
+
+
+for _trait_, _color_ in {
+    "CD4+_GD01774, Orrù V. et al": "#EB9C23",
+    "CD8+_GD01822, Orrù V. et al": "#DF6047",
+    "NK_GD01469, Orrù V. et al": "#2FA2AF",
+}.items():
+    _layer_ = "trs"
+    _output_: str = f"{plot_output}/{_trait_}/sciv"
+    file.makedirs(_output_)
+    _adata_df_ = sciv.pp.adata_map_df(trs, column="value", layer=_layer_)
+    sciv.pl.pie_trait(
+        _adata_df_,
+        trait_cluster_map=trait_cluster_map,
+        trait_name=_trait_,
+        clusters=clusters,
+        colors=[_color_, "#DDDDDD"],
+        fontsize=15,
+        output=_output_
+    )
+    sciv.pl.barcode_trait(
+        _adata_df_,
+        trait_name=_trait_,
+        title="TRS",
+        sort_column="value",
+        clusters=clusters,
+        is_ticks=False,
+        ground_true=trait_cluster_map[_trait_],
+        colors=["#DDDDDD", _color_],
+        output=_output_
+    )
+    del _adata_df_
+    for _layer_ in ["gchromvar", "scavenge"]:
+        _output_: str = f"{plot_output}/{_trait_}/{_layer_}"
+        file.makedirs(_output_)
+        _adata_df_ = sciv.pp.adata_map_df(scavenge_trs, column="value", layer=_layer_)
+        sciv.pl.pie_trait(
+            _adata_df_,
+            trait_cluster_map=trait_cluster_map,
+            trait_name=_trait_,
+            clusters=clusters,
+            colors=[_color_, "#DDDDDD"],
+            fontsize=15,
+            output=_output_
+        )
+        sciv.pl.barcode_trait(
+            _adata_df_,
+            trait_name=_trait_,
+            title="TRS",
+            sort_column="value",
+            clusters=clusters,
+            is_ticks=False,
+            ground_true=trait_cluster_map[_trait_],
+            colors=["#DDDDDD", _color_],
+            output=_output_
+        )
+        del _adata_df_

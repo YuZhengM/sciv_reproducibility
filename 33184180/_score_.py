@@ -1,14 +1,6 @@
 # -*- coding: UTF-8 -*-
 
-import os.path
-from typing import Tuple
-
-import numpy as np
 import pandas as pd
-from tqdm import tqdm
-from anndata import AnnData
-from pandas import DataFrame
-import sciv
 
 
 if __name__ == '__main__':
@@ -17,7 +9,6 @@ if __name__ == '__main__':
     method_name: str = "sciv"
 
     base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369"
-    compare_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC"
 
     # read trait information
     file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
@@ -37,14 +28,3 @@ if __name__ == '__main__':
     """
 
     set_score(adata_file=f"{base_path}/data/trs.h5ad", filename=f"trait_score.txt")
-
-    """
-    Organize the results of relevant indicators and calculate the average integration based on the relevant indicators.
-    """
-
-    score, score_group = create_method_score(
-        score1=f"{base_path}/data/trait_score.txt",
-        score2=f"{compare_path}/GSE139369/trait_score.txt"
-    )
-    sciv.fl.save_h5ad(score, f"{base_path}/data/trs_method_score.h5ad")
-    sciv.fl.save_h5ad(score_group, f"{base_path}/data/trs_method_score_group.h5ad")

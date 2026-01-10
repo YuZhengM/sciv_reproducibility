@@ -332,7 +332,7 @@ def create_method_score(score1: str, score2: str) -> Tuple[AnnData, AnnData]:
     return score_adata, score_adata_group
 
 
-def score_stability(files: dict) -> Tuple[AnnData, DataFrame]:
+def score_stability(_trait_info_: DataFrame, files: dict) -> Tuple[AnnData, DataFrame]:
     noise_keys = list(files.keys())
     noise_keys.sort()
 
@@ -346,7 +346,7 @@ def score_stability(files: dict) -> Tuple[AnnData, DataFrame]:
 
     for i in range(len(noise_keys)):
         adata_i = sciv.fl.read_h5ad(files[noise_keys[i]])
-        adata_i = adata_i[trait_info["id"], :]
+        adata_i = adata_i[_trait_info_["id"], :]
         map_df = sciv.pp.adata_map_df(adata_i, column="value")
         map_df.insert(0, "noise", noise_keys[i])
         data_list.append(map_df)
@@ -374,7 +374,8 @@ def form_params_file(params: collection, name: str) -> DataFrame:
 
     for param in params:
         params_data = set_score(adata_file=f"{base_path}_{name}/data/trs_{name}_{param}.h5ad", filename=f"trait_score_{param}.txt")
-        params_data["param_name"] = "name"
+        params_data = params_data[params_data["id"].isin(trait_info_loop5["id"].tolist())]
+        params_data["param_name"] = name
         params_data["param_value"] = param
         params_data_list.append(params_data)
         del params_data
@@ -451,22 +452,27 @@ if __name__ == '__main__':
     """
 
     for sheet_name in ["Loop4", "Loop5"]:
-        trait_info = pd.read_excel(trait_anno_file, sheet_name=sheet_name)
-        trait_info["id"] = trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str)
+        _trait_info_ = pd.read_excel(trait_anno_file, sheet_name=sheet_name)
+        _trait_info_["id"] = _trait_info_["f_trait_abbr"].astype(str) + ", " + _trait_info_["f_author"].astype(str)
 
         score_group_files = {0: f"{base_path}/data/trs_method_score_group.h5ad"}
 
         for noise in noise_rates:
             score_group_files.update({noise: f"{base_path}/data_{noise}/trs_method_score_group.h5ad"})
 
-        stability_adata, stability_data = score_stability(score_group_files)
+        stability_adata, stability_data = score_stability(_trait_info_, score_group_files)
         sciv.fl.save_h5ad(stability_adata, f"{base_path}/data/trs_method_score_stability_{sheet_name}.h5ad")
         stability_data.to_csv(f"{base_path}/data/trs_method_score_stability_{sheet_name}.txt", sep="\t", index=False)
+
+        del _trait_info_, sheet_name
 
     """
     The results of different algorithm parameters.
     run _params_.py
     """
+
+    trait_info_loop5 = pd.read_excel(trait_anno_file, sheet_name="Loop5")
+    trait_info_loop5["id"] = trait_info_loop5["f_trait_abbr"].astype(str) + ", " + trait_info_loop5["f_author"].astype(str)
 
     params_all_data_list = []
 

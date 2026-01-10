@@ -14,25 +14,36 @@ file = StaticMethod("33184180")
 base_path: str = "/work/home/ac1dyrvmyl/keti/topic/result/33184180/data"
 plot_output = "/work/home/ac1dyrvmyl/keti/topic/plot/33184180/feat"
 
-# trs = sciv.fl.read_h5ad(os.path.join(base_path, "trs.h5ad"))
-
 trait_data = pd.read_excel("/work/home/ac1dyrvmyl/keti/project_code/sciv_reproducibility/33184180/data/traits.xlsx", sheet_name="Loop2")
 
-# trait_trs_adata = trs[:, trait_data["f_trait_code"]]
-# trs_finish = AnnData(trait_trs_adata.X, obs=trait_trs_adata.obs, var=trait_trs_adata.var)
-# sciv.fl.save_h5ad(trs_finish, f"/work/home/ac1dyrvmyl/keti/topic/result/33184180/data/trs_finish.h5ad")
-#
-# tissue_type_trs = sciv.pp.adata_group(trs_finish, "tissue")
-# sciv.fl.save_h5ad(tissue_type_trs, f"/work/home/ac1dyrvmyl/keti/topic/result/33184180/data/tissue_type_trs_finish.h5ad")
-#
-# trs.obs["tissue_cell_type"] = trs.obs["tissue"].astype(str) + "__" + trs.obs["cell_type"].astype(str)
-# cell_type_trs = sciv.pp.adata_group(trs_finish, "tissue_cell_type")
-# sciv.fl.save_h5ad(cell_type_trs, f"/work/home/ac1dyrvmyl/keti/topic/result/33184180/data/cell_type_trs_finish.h5ad")
+sc_atac = sciv.fl.read_h5ad(os.path.join(base_path, "sc_atac.h5ad"))
+sc_atac_umap = sciv.tl.umap(sc_atac.obsm['latent'], n_components=3)
+sc_atac.obs['umap3d_1'] = sc_atac_umap[:, 0]
+sc_atac.obs['umap3d_2'] = sc_atac_umap[:, 1]
+sc_atac.obs['umap3d_3'] = sc_atac_umap[:, 2]
+sciv.fl.save_h5ad(sc_atac, f"{base_path}/sc_atac_with_cell_type_3d.h5ad")
 
 
-trs_finish = sciv.fl.read_h5ad("/work/home/ac1dyrvmyl/keti/topic/result/33184180/data/trs_finish.h5ad")
-tissue_type_trs = sciv.fl.read_h5ad("/work/home/ac1dyrvmyl/keti/topic/result/33184180/data/tissue_type_trs_finish.h5ad")
-cell_type_trs = sciv.fl.read_h5ad("/work/home/ac1dyrvmyl/keti/topic/result/33184180/data/cell_type_trs_finish.h5ad")
+trs = sciv.fl.read_h5ad(os.path.join(base_path, "trs.h5ad"))
+
+trait_trs_adata = trs[:, trait_data["f_trait_code"]]
+trs_finish = AnnData(trait_trs_adata.X, obs=trait_trs_adata.obs, var=trait_trs_adata.var)
+trs_finish.obs['umap3d_1'] = sc_atac_umap[:, 0]
+trs_finish.obs['umap3d_2'] = sc_atac_umap[:, 1]
+trs_finish.obs['umap3d_3'] = sc_atac_umap[:, 2]
+sciv.fl.save_h5ad(trs_finish, f"{base_path}/trs_finish.h5ad")
+
+tissue_type_trs = sciv.pp.adata_group(trs_finish, "tissue")
+sciv.fl.save_h5ad(tissue_type_trs, f"{base_path}/tissue_type_trs_finish.h5ad")
+
+trs.obs["tissue_cell_type"] = trs.obs["tissue"].astype(str) + "__" + trs.obs["cell_type"].astype(str)
+cell_type_trs = sciv.pp.adata_group(trs_finish, "tissue_cell_type")
+sciv.fl.save_h5ad(cell_type_trs, f"{base_path}/cell_type_trs_finish.h5ad")
+
+
+# trs_finish = sciv.fl.read_h5ad(f"{base_path}/trs_finish.h5ad")
+# tissue_type_trs = sciv.fl.read_h5ad(f"{base_path}/tissue_type_trs_finish.h5ad")
+# cell_type_trs = sciv.fl.read_h5ad(f"{base_path}/cell_type_trs_finish.h5ad")
 
 
 tissue_type_trs = tissue_type_trs[:, tissue_type_trs.X.sum(axis=0) != 0].copy()
@@ -140,8 +151,6 @@ for tissue_type in tissue_type_list:
         size=0.1,
         output=f"{_output_}/atac_source_text_cell_type_{tissue_type}.png"
     )
-
-
 
 
 
