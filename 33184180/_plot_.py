@@ -21,6 +21,11 @@ trs_consistent_finish = sciv.fl.read_h5ad(f"{base_path}/trs_consistent_finish.h5
 tissue_type_trs_consistent = sciv.fl.read_h5ad(f"{base_path}/tissue_type_trs_consistent_finish.h5ad")
 cell_type_trs_consistent = sciv.fl.read_h5ad(f"{base_path}/cell_type_trs_consistent_finish.h5ad")
 
+trait_data[trait_data["f_trait_code"].isin(trs_consistent_finish.var["id"])].to_excel(
+    "/mnt/e/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility/33184180/data/trs_traits.xlsx",
+    index=False
+)
+
 tissue_type_sort = ['eye', 'cerebrum', 'cerebellum', 'thymus', 'heart', 'lung', 'stomach', 'liver', 'pancreas',
                     'spleen', 'kidney', 'adrenal', 'intestine', 'muscle', 'placenta']
 
@@ -107,8 +112,8 @@ cell_type_trs_consistent.obs["cell_type"] = cell_type_trs_consistent.obs["tissue
 
 sciv.pl.heatmap_annotation(
     adata=cell_type_trs_consistent.T,
-    width=5,
-    height=5,
+    width=30,
+    height=50,
     title="TRS",
     label="Mean TRS",
     is_sort=False,
@@ -123,7 +128,7 @@ sciv.pl.heatmap_annotation(
     x_label_rotation=-45,
     cluster_method="median",
     cluster_metric="euclidean",
-    row_cluster=True,
+    # row_cluster=True,
     # col_cluster=True,
     label_size=9,
     fontsize=9,
@@ -133,73 +138,6 @@ sciv.pl.heatmap_annotation(
     # y_label_rotation=0,
     row_show_names=True,
     col_show_names=True,
-    output=f"{_output_}/heatmap_{layer}_cell_type_mean.pdf"
+    output=f"{_output_}/heatmap_{layer}_cell_type_mean_info.pdf"
 )
 
-
-
-
-
-trait = "BBJ_AFib_2"
-
-_output_: str = f"{plot_output}/{trait}/sciv"
-file.makedirs(_output_)
-
-trs_trait = trs_finish[:, trait]
-trs_trait.obs = trs_trait.obs[['tissue', 'cell_type']]
-trs_trait.var = trs_trait.var[['tissue', 'cell_type']]
-
-_adata_df_ = sciv.pp.adata_map_df(trs, column="value")
-
-sciv.pl.box_trait(
-    _adata_df_,
-    trait_name=trait,
-    x_name="Tissue type",
-    y_name="TRS",
-    value="value",
-    title="TRS",
-    clusters="tissue",
-    rotation=65,
-    width=7,
-    height=3,
-    bottom=0,
-    line_width=0.3,
-    whis=10000,
-    is_sort=False,
-    output=_output_
-)
-
-sciv.pl.pie_trait(
-    _adata_df_,
-    trait_cluster_map={trait: "heart"},
-    trait_name=trait,
-    clusters="tissue",
-    fontsize=15,
-    output=_output_
-)
-
-sciv.pl.barcode_trait(
-    _adata_df_,
-    trait_name=trait,
-    title="TRS",
-    sort_column="value",
-    clusters=clusters,
-    is_ticks=False,
-    ground_true=trait_cluster_map[trait],
-    colors=["#DDDDDD", cell_type_color_map[
-        trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]]],
-    output=_output_
-)
-
-sciv.pl.scatter_trait(
-    trs,
-    columns=columns,
-    right=0.8,
-    size=0.3,
-    layers=[_layer_],
-    title="TRS",
-    start_color_index=0,
-    color_step_size=0,
-    trait_name=trait,
-    output=_output_
-)

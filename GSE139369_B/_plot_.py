@@ -112,11 +112,14 @@ sciv.pl.heatmap_annotation(
 
 _output_: str = f"{plot_output}/kde"
 file.makedirs(_output_)
-sciv.pl.kde(trs, layer="trs_source", axis=0, title="TRS (source)", output=f"{_output_}/kde_trs_source.pdf",
-            is_legend=False)
+sciv.pl.kde(trs, layer="trs_source", axis=0, title="TRS (source)", output=f"{_output_}/kde_trs_source.pdf", is_legend=False)
 sciv.pl.kde(trs, layer="trs", axis=0, title="TRS (scale)", output=f"{_output_}/kde_trs.pdf", is_legend=False)
 sciv.pl.kde(trs, layer="trs_source", axis=0, title="TRS (source)", output=f"{_output_}/kde_trs_source_legend.pdf")
 sciv.pl.kde(trs, layer="trs", axis=0, title="TRS (scale)", output=f"{_output_}/kde_trs_legend.pdf")
+
+
+trait = "CAUSALdb_Leukaemia_MR40745_8059"
+
 
 for trait in traits:
     _layer_ = "trs"
