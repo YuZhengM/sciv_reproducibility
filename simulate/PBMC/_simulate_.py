@@ -110,7 +110,7 @@ def simulated_robustness_data(sim_label: str):
             return
 
         # filter
-        matrix = sciv.tl.add_noise(adata.X, rate=noise_rate)
+        matrix = sciv.tl.add_bernoulli_fluctuation_noise(adata.X, rate=noise_rate)
         noise_adata = AnnData(sciv.ul.to_sparse(matrix), obs=adata.obs, var=adata.var)
 
         # Dimensionality reduction clustering

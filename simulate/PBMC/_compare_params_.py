@@ -45,6 +45,7 @@ def get_score(
             map_cluster = trait_cluster_map[trait]
             # Obtain the type of positive set clustering corresponding to the trait
             cluster_list: list = []
+
             if isinstance(map_cluster, str):
                 cluster_list.append(map_cluster)
             else:
@@ -180,8 +181,8 @@ def create_method_score(score1: str, score2: str) -> Tuple[AnnData, AnnData]:
     ]]
     method_score = pd.merge(self_method, scavenge, how="inner", on="id")
 
-    _trait_info_ = method_score[["id", "pp_sum", "pp_mean", "count", "labels", "seed_cell_threshold", "seed_cell_threshold_nw"]]
-    _trait_info_.index = _trait_info_["id"].astype(str)
+    _method_trait_info_ = method_score[["id", "pp_sum", "pp_mean", "count", "labels", "seed_cell_threshold", "seed_cell_threshold_nw"]]
+    _method_trait_info_.index = _method_trait_info_["id"].astype(str)
 
     method_score_names = [
         f"{method_name}_accuracy", f"{method_name}_recall", f"{method_name}_f1", f"{method_name}_auroc", f"{method_name}_auprc",
@@ -321,7 +322,7 @@ def create_method_score(score1: str, score2: str) -> Tuple[AnnData, AnnData]:
     method_info["id"] = method_info["name"]
     method_info.index = method_info["id"].astype(str)
 
-    score_adata = AnnData(matrix, obs=_trait_info_, var=method_info)
+    score_adata = AnnData(matrix, obs=_method_trait_info_, var=method_info)
     print(score_adata)
 
     score_adata_group = sciv.pp.adata_group(score_adata, "sub_label", axis=0, method=("mean", "sum", "median", "max", "min"))
@@ -368,13 +369,13 @@ def score_stability(_trait_info_: DataFrame, files: dict) -> Tuple[AnnData, Data
     return ann_data, data
 
 
-def form_params_file(params: collection, name: str) -> DataFrame:
+def form_params_file(params: collection, name: str, _trait_info_data_: DataFrame) -> DataFrame:
 
     params_data_list = []
 
     for param in params:
         params_data = set_score(adata_file=f"{base_path}_{name}/data/trs_{name}_{param}.h5ad", filename=f"trait_score_{param}.txt")
-        params_data = params_data[params_data["id"].isin(trait_info_loop5["id"].tolist())]
+        params_data = params_data[params_data["id"].isin(_trait_info_data_["id"].tolist())]
         params_data["param_name"] = name
         params_data["param_value"] = param
         params_data_list.append(params_data)
@@ -476,38 +477,53 @@ if __name__ == '__main__':
 
     params_all_data_list = []
 
+    k_array = np.array(range(10, 51, 5))
+    or_k_array = np.array(range(0, 31, 5))
+    or_k_array[0] = 1
+    weight_array = np.array(range(0, 11)) / 10
+
+    k_or_k_weight_array = []
+
+    for _k_ in k_array:
+        for _or_k_ in or_k_array:
+            for _weight_ in weight_array:
+                k_or_k_weight_array.append(f"{_k_}_{_or_k_}_{_weight_}")
+
+    smknn_data = form_params_file(k_or_k_weight_array, "smknn", trait_info_loop5)
+    params_all_data_list.append(smknn_data)
+
     max_epochs_array = np.array(range(0, 101, 10))
     max_epochs_array[0] = 1
-    max_epochs_data = form_params_file(max_epochs_array, "max_epochs")
+    max_epochs_data = form_params_file(max_epochs_array, "max_epochs", trait_info_loop5)
     params_all_data_list.append(max_epochs_data)
 
     early_stopping_patience_array = np.array(range(2, 51, 4))
-    early_stopping_patience_data = form_params_file(early_stopping_patience_array, "early_stopping_patience")
+    early_stopping_patience_data = form_params_file(early_stopping_patience_array, "early_stopping_patience", trait_info_loop5)
     params_all_data_list.append(early_stopping_patience_data)
 
     resolution_array = np.array(range(1, 21)) / 10
-    resolution_data = form_params_file(resolution_array, "resolution")
+    resolution_data = form_params_file(resolution_array, "resolution", trait_info_loop5)
     params_all_data_list.append(resolution_data)
 
     k_array = np.array(range(10, 51, 5))
-    k_data = form_params_file(k_array, "k")
+    k_data = form_params_file(k_array, "k", trait_info_loop5)
     params_all_data_list.append(k_data)
 
     or_k_array = np.array(range(0, 31, 5))
     or_k_array[0] = 1
-    or_k_data = form_params_file(or_k_array, "or_k")
+    or_k_data = form_params_file(or_k_array, "or_k", trait_info_loop5)
     params_all_data_list.append(or_k_data)
 
     weight_array = np.array(range(0, 10)) / 10
-    weight_data = form_params_file(weight_array, "weight")
+    weight_data = form_params_file(weight_array, "weight", trait_info_loop5)
     params_all_data_list.append(weight_data)
 
     epsilon_array = [0.1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6]
-    epsilon_data = form_params_file(epsilon_array, "epsilon")
+    epsilon_data = form_params_file(epsilon_array, "epsilon", trait_info_loop5)
     params_all_data_list.append(epsilon_data)
 
     gamma_array = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15]
-    gamma_data = form_params_file(gamma_array, "gamma")
+    gamma_data = form_params_file(gamma_array, "gamma", trait_info_loop5)
     params_all_data_list.append(gamma_data)
 
     # params_all_data_list = [pd.read_table(f"{base_path}_max_epochs/data/trait_score_max_epochs.txt"),
