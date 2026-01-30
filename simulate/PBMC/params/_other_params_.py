@@ -75,10 +75,10 @@ if __name__ == '__main__':
     sciv_core(max_epochs_array, "max_epochs")
 
     early_stopping_patience_array = np.array(range(0, 101, 5))
-    max_epochs_array[0] = 2
+    early_stopping_patience_array[0] = 2
     sciv_core(early_stopping_patience_array, "early_stopping_patience")
 
-    lr_array = [0.1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6]
+    lr_array = [1e-2, 1e-3, 1e-4, 1e-5, 1e-6]
     sciv_core(lr_array, "lr")
 
     resolution_array = np.array(range(1, 21)) / 10

@@ -110,11 +110,11 @@ def simulated_robustness_data(sim_label: str):
             return
 
         # filter
-        matrix = sciv.tl.add_bernoulli_fluctuation_noise(adata.X, rate=noise_rate)
+        matrix = sciv.tl.add_bernoulli_fluctuation_noise(adata.X, noise_level=noise_rate)
         noise_adata = AnnData(sciv.ul.to_sparse(matrix), obs=adata.obs, var=adata.var)
 
         # Dimensionality reduction clustering
-        _data_ = sciv.tl.lsi(matrix)
+        _data_ = sciv.tl.lsi(matrix.A)
         __umap__ = sciv.tl.umap(_data_)
         __tsne__ = sciv.tl.tsne(_data_)
         del matrix
@@ -147,7 +147,8 @@ def simulated_robustness_data(sim_label: str):
 if __name__ == '__main__':
     util = StaticMethod(is_form_log_file=False)
 
-    scatac_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC"
+    # scatac_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC"
+    scatac_path: str = "/root/private_data/keti/scATAC"
     gse_id: str = "GSE139369"
     label: str = "GSE139369"
     genome: str = "hg19"
@@ -156,13 +157,13 @@ if __name__ == '__main__':
     cell_types = {
         "Mono1": ["12_CD14.Mono.2"],
         "Mono2": ["11_CD14.Mono.1"],
-        "Early_Ery": ["02_Early.Eryth"],
-        "Late_Ery": ["03_Late.Eryth"],
-        "CD4_N": ["20_CD4.N1", "21_CD4.N2"],
-        "CD4_M": ["22_CD4.M"],
-        "CD8_N": ["19_CD8.N"],
-        "CD8_M": ["23_CD8.EM", "24_CD8.CM"],
-        "Pre_B": ["16_Pre.B"],
+        "EarlyEry": ["02_Early.Eryth"],
+        "LateEry": ["03_Late.Eryth"],
+        "CD4N": ["20_CD4.N1", "21_CD4.N2"],
+        "CD4M": ["22_CD4.M"],
+        "CD8N": ["19_CD8.N"],
+        "CD8M": ["23_CD8.EM", "24_CD8.CM"],
+        "PreB": ["16_Pre.B"],
         "B": ["17_B"],
         "NK": ["25_NK"]
     }

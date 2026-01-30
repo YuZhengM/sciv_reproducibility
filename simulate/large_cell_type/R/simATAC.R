@@ -1,5 +1,6 @@
 # Install simATAC R package (R >= 3.5.0)
 # library(devtools)
+# install.packages("https://cran.r-project.org/src/contrib/Archive/imguR/imguR_1.0.3.tar.gz", repos = NULL, type = "source")
 # install_github("bowang-lab/simATAC")
 
 library(simATAC)
@@ -9,9 +10,10 @@ library(tidyverse)
 
 # set information
 genome <- "hg19"
-base_path <- "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/GSE139369/simulate"
-cell_types <- c("Mono", "Ery", "CD4", "CD8")
-cell_count <- c(500, 500, 500, 500)
+# base_path <- "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/GSE139369/simulate_11"
+base_path <- "/root/private_data/keti/scATAC/GSE139369/simulate_11"
+cell_types <- c('Mono1', 'Mono2', 'EarlyEry', 'LateEry', 'CD4N', 'CD4M', 'CD8N', 'CD8M', 'PreB', 'B', 'NK')
+cell_count <- c(800, 500, 400, 100, 900, 800, 200, 600, 200, 500, 300)
 
 for (cell_type in cell_types) {
 
@@ -21,6 +23,7 @@ for (cell_type in cell_types) {
   # set path
   sim_path <- paste0(base_path, "/", sim_label)
   sim_meta_path <- paste0(sim_path, "/meta")
+
   if (!dir.exists(sim_meta_path)) {
     dir.create(sim_meta_path, recursive=TRUE)
   }
