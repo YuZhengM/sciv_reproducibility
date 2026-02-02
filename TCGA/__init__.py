@@ -54,8 +54,6 @@ if __name__ == '__main__':
             cell_rate=0.01,
             model_dir=os.path.join(cancer_type_save_path, "poisson_vi"),
             save_path=cancer_type_save_path,
-            single_chunk_size=5000,
-            block_size=5000,
             is_file_exist_loading=True
         )
 

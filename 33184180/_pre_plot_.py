@@ -198,11 +198,3 @@ sciv.pl.heatmap_annotation(
     col_show_names=True,
     output=f"{_output_}/heatmap_{layer}_mean.pdf"
 )
-
-
-
-
-
-
-
-

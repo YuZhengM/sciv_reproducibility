@@ -1,9 +1,6 @@
 # -*- coding: UTF-8 -*-
 
-import os.path
-
 import pandas as pd
-from anndata import AnnData
 from yzm_file import StaticMethod
 import sciv
 
