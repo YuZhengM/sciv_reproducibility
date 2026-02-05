@@ -64,7 +64,7 @@ if __name__ == '__main__':
 
     _save_path_ = f"{topic_path}/result/GSE139369_ELM_sim_smknn/data"
 
-    time_memory_dict ={}
+    time_memory_dict = {}
 
     for _k_ in k_array:
         for _or_k_ in or_k_array:

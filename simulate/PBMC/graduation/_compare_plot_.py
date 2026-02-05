@@ -88,7 +88,10 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         close=True
     )
     sciv.pl.bar_significance(
-        df, x="score_labels", y="value", hue="sub_label",
+        df,
+        x="score_labels",
+        y="value",
+        hue="sub_label",
         legend="Method",
         hue_order=self_en_ablation_legend_list,
         legend_list=self_en_ablation_legend_list,
@@ -121,7 +124,10 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         close=True
     )
     sciv.pl.bar_significance(
-        df, x="score_labels", y="value", hue="sub_label",
+        df,
+        x="score_labels",
+        y="value",
+        hue="sub_label",
         legend="Method",
         hue_order=self_en_all_legend_list,
         legend_list=self_en_all_legend_list,
@@ -197,9 +203,9 @@ def variant_size_plot(score_group_file: str, output: str, threshold: float = 0, 
 
     data_group = sciv.fl.read_h5ad(score_group_file)
 
-    self_value = sciv.ul.to_dense(data_group[:, method_name].layers["min"], is_array=True).flatten()
-    scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].layers["min"], is_array=True).flatten()
-    gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].layers["min"], is_array=True).flatten()
+    self_value = sciv.ul.to_dense(data_group[:, method_name].X, is_array=True).flatten()
+    scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].X, is_array=True).flatten()
+    gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].X, is_array=True).flatten()
     data_group = data_group[((self_value > threshold) | (scavenge_value > threshold) | (gchromvar_value > threshold)), :]
 
     _traits_info_ = data_group.obs.copy()
@@ -219,6 +225,7 @@ def variant_size_plot(score_group_file: str, output: str, threshold: float = 0, 
         score_group_data_list.append(score_group_data)
 
     score_group_all_data = pd.concat(score_group_data_list, axis=0, ignore_index=True)
+
     sciv.pl.stability_line(
         score_group_all_data,
         width=7,

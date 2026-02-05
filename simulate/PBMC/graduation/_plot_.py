@@ -25,8 +25,8 @@ def add_trs_anno(adata: AnnData) -> AnnData:
 
 
 # read trait information
-# file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
-file_path: str = "/mnt/e/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility"
+file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
+# file_path: str = "/mnt/e/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility"
 # file_path: str = "E:/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility"
 # noinspection DuplicatedCode
 trait_anno_file: str = f"{file_path}/simulate/PBMC/graduation/data/traits.xlsx"
@@ -58,11 +58,11 @@ cell_type_cell_type2_map: dict = {
     "Mono": "Mono"
 }
 
-# base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim_graduation/data"
-base_path: str = "/mnt/l/keti/topic/result/GSE139369_ELM_sim_graduation/data"
+base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim_graduation/data"
+# base_path: str = "/mnt/l/keti/topic/result/GSE139369_ELM_sim_graduation/data"
 # base_path: str = "L:/keti/topic/result/GSE139369_ELM_sim_graduation/data"
-# plot_output = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369_ELM_sim_graduation/feat"
-plot_output = "/mnt/l/keti/topic/plot/GSE139369_ELM_sim_graduation/feat"
+plot_output = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369_ELM_sim_graduation/feat"
+# plot_output = "/mnt/l/keti/topic/plot/GSE139369_ELM_sim_graduation/feat"
 # plot_output = "L:/keti/topic/plot/GSE139369_ELM_sim_graduation/feat"
 file.makedirs(plot_output)
 
@@ -79,8 +79,8 @@ trait_cluster2_map: dict = dict(zip(trs.var.index, trait_info["f_cell_type2_map"
 
 cell_type_sort = ["CD4", "CD8", "Ery", "Mono"]
 
-# base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim"
-base_path: str = "/mnt/l/keti/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim"
+base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim"
+# base_path: str = "/mnt/l/keti/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim"
 # base_path: str = "L:/keti/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim"
 # noinspection DuplicatedCode
 scavenge_trs = sciv.fl.read_h5ad(os.path.join(base_path, "GSE139369_ELM_sim_trs.h5ad"))
@@ -167,9 +167,12 @@ sciv.pl.heatmap_annotation(
     row_split=3,
     row_split_gap=0.6,
     x_label_rotation=65,
-    cluster_method="median",
-    cluster_metric="euclidean",
-    row_cluster=True,
+    # cluster_method="median",
+    # cluster_method="ward",
+    # cluster_metric="euclidean",
+    # cluster_metric="cityblock",
+    # cluster_metric="jaccard",
+    # row_cluster=True,
     # col_cluster=True,
     label_size=9,
     fontsize=9,
@@ -177,7 +180,7 @@ sciv.pl.heatmap_annotation(
     cmap="Oranges",
     # x_label_rotation=0,
     # y_label_rotation=0,
-    # row_show_names=True,
+    row_show_names=True,
     col_show_names=True,
     output=f"{_output_}/heatmap_{layer}_mean.pdf"
 )
@@ -207,8 +210,11 @@ for layer in ["gchromvar", "scavenge"]:
         row_split=3,
         row_split_gap=0.6,
         x_label_rotation=65,
-        cluster_method="median",
+        # cluster_method="median",
+        cluster_method="ward",
         cluster_metric="euclidean",
+        # cluster_metric="cityblock",
+        # cluster_metric="jaccard",
         row_cluster=True,
         # col_cluster=True,
         label_size=9,
@@ -270,8 +276,7 @@ for trait in trait_list:
         trait_name=trait,
         clusters=clusters,
         colors=[cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]], "#DDDDDD"],
-        radius=0.1,
-        fontsize=15,
+        fontsize=14,
         show=False,
         close=True,
         output=_output_
@@ -348,11 +353,10 @@ for trait in trait_list:
             trait_name=trait,
             clusters=clusters,
             colors=[cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]], "#DDDDDD"],
-            fontsize=15,
+            fontsize=14,
             show=False,
             close=True,
-            output=_output_,
-            **{"wedgeprops": {'linewidth': 0, 'edgecolor': 'none'}}
+            output=_output_
         )
 
         if _layer_ == "scavenge":
@@ -494,11 +498,10 @@ for layer in trs.layers:
             trait_name=_trait_,
             clusters=clusters,
             colors=[cell_type_color_map[trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str) else trait_cluster_map[_trait_][0]], "#DDDDDD"],
-            fontsize=15,
+            fontsize=14,
             show=False,
             close=True,
-            output=_output_,
-            **{"wedgeprops": {'linewidth': 0, 'edgecolor': 'none'}}
+            output=_output_
         )
 
     sciv.pl.box_trait(
@@ -584,11 +587,10 @@ for layer in scavenge_trs.layers:
             trait_name=_trait_,
             clusters=clusters,
             colors=[cell_type_color_map[trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str) else trait_cluster_map[_trait_][0]], "#DDDDDD"],
-            fontsize=15,
+            fontsize=14,
             show=False,
             close=True,
-            output=_output_,
-            **{"wedgeprops": {'linewidth': 0, 'edgecolor': 'none'}}
+            output=_output_
         )
 
     sciv.pl.box_trait(

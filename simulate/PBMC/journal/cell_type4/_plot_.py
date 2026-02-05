@@ -27,7 +27,7 @@ def add_trs_anno(adata: AnnData) -> AnnData:
 # read trait information
 # file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
 # file_path: str = "/mnt/e/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility"
-file_path: str = "E:/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility"
+file_path: str = "/"
 # noinspection DuplicatedCode
 trait_anno_file: str = f"{file_path}/simulate/PBMC/data/traits.xlsx"
 trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop5")
