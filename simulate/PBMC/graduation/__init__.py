@@ -2,7 +2,7 @@
 
 import os.path
 
-import sciv # 0.0.105
+import sciv # 0.0.107
 
 if __name__ == '__main__':
 
@@ -26,7 +26,7 @@ if __name__ == '__main__':
     sciv.ul.log_file_path = log_path
 
     # read variant information
-    variant_base_path: str = f"{topic_path}/comparison_result/sc_variant/variant/GSE139369_ELM_sim/hg19"
+    variant_base_path: str = f"{topic_path}/comparison_result/sc_variant/variant/GSE139369_ELM_sim_graduation/hg19"
     variant_column_map: dict = {0: "chr", 1: "position", 3: "rsId", 4: "pp"}
     variants, trait_info = sciv.fl.read_variants(variant_base_path, column_map=variant_column_map)
 
@@ -40,6 +40,8 @@ if __name__ == '__main__':
         trait_info=trait_info,
         save_path=save_path,
         model_dir=os.path.join(save_path, "poisson_vi"),
+        k=30,
+        or_k=1,
         kernel="laplacian",
         is_simple=False,
         is_ablation=True,

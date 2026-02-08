@@ -110,11 +110,11 @@ def simulated_robustness_data(sim_label: str):
             return
 
         # filter
-        matrix = sciv.tl.add_bernoulli_fluctuation_noise(adata.X, rate=noise_rate)
+        matrix = sciv.tl.add_bernoulli_fluctuation_noise(adata.X, noise_level=noise_rate)
         noise_adata = AnnData(sciv.ul.to_sparse(matrix), obs=adata.obs, var=adata.var)
 
         # Dimensionality reduction clustering
-        _data_ = sciv.tl.lsi(matrix)
+        _data_ = sciv.tl.lsi(matrix.A)
         __umap__ = sciv.tl.umap(_data_)
         __tsne__ = sciv.tl.tsne(_data_)
         del matrix
@@ -147,7 +147,8 @@ def simulated_robustness_data(sim_label: str):
 if __name__ == '__main__':
     util = StaticMethod(is_form_log_file=False)
 
-    scatac_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC"
+    # scatac_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC"
+    scatac_path: str = "/public/home/ac1dyrvmyl/keti/scATAC"
     gse_id: str = "GSE139369"
     label: str = "GSE139369"
     genome: str = "hg19"
@@ -166,7 +167,7 @@ if __name__ == '__main__':
     # form_cell_type_data("simulate_unbalanced")
     # exec R/simATAC.R
     # exec R/simATAC_unbalanced.R
-    merge_simulated_data("simulate")
+    # merge_simulated_data("simulate")
     # merge_simulated_data("simulate_unbalanced")
     simulated_robustness_data("simulate")
     # simulated_robustness_data("simulate_unbalanced")

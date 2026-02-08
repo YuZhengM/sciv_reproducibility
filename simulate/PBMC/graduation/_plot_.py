@@ -77,7 +77,7 @@ sciv.ml.association_score(trs, layer="trs_source", axis=0)
 trait_cluster_map: dict = dict(zip(trs.var.index, [t.split(",") if len(t.split(",")) > 1 else t for t in trait_info["f_cell_type_map"]]))
 trait_cluster2_map: dict = dict(zip(trs.var.index, trait_info["f_cell_type2_map"]))
 
-cell_type_sort = ["CD4", "CD8", "Ery", "Mono"]
+cell_type_sort = ["CD4", "CD8", "Mono", "Ery"]
 
 base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim"
 # base_path: str = "/mnt/l/keti/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim"
@@ -164,15 +164,15 @@ sciv.pl.heatmap_annotation(
     col_name="cell_type2",
     category_height=1.5,
     anno_specific_labels=traits,
-    row_split=3,
+    row_split=_trs_cluster_.var["f_trait_label2"],
     row_split_gap=0.6,
     x_label_rotation=65,
-    # cluster_method="median",
+    cluster_method="median",
     # cluster_method="ward",
-    # cluster_metric="euclidean",
+    cluster_metric="euclidean",
     # cluster_metric="cityblock",
     # cluster_metric="jaccard",
-    # row_cluster=True,
+    row_cluster=True,
     # col_cluster=True,
     label_size=9,
     fontsize=9,
@@ -207,11 +207,11 @@ for layer in ["gchromvar", "scavenge"]:
         col_name="cell_type2",
         category_height=1.5,
         anno_specific_labels=traits,
-        row_split=3,
+        row_split=_trs_cluster_.var["f_trait_label2"],
         row_split_gap=0.6,
         x_label_rotation=65,
-        # cluster_method="median",
-        cluster_method="ward",
+        cluster_method="median",
+        # cluster_method="ward",
         cluster_metric="euclidean",
         # cluster_metric="cityblock",
         # cluster_metric="jaccard",

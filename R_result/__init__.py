@@ -64,6 +64,7 @@ if __name__ == '__main__':
 
     base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
 
+    # simulate/PBMC/journal/cell_type4
     trs = process_scavenge(
         f"{base_path}/topic/comparison_result/sc_variant/result/GSE139369_ELM_sim",
         f"{base_path}/scATAC/GSE139369/simulate/GSE139369_ELM_sim/meta/annotation.txt"
@@ -82,6 +83,15 @@ if __name__ == '__main__':
         print(trs)
         sciv.fl.save_h5ad(trs, f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_{noise}/GSE139369_ELM_sim_trs_{noise}.h5ad")
 
+    # simulate/PBMC/journal/cell_type4
+    trs = process_scavenge(
+        f"{base_path}/topic/comparison_result/sc_variant/result/GSE139369_ELM_sim_graduation",
+        f"{base_path}/scATAC/GSE139369/simulate/GSE139369_ELM_sim/meta/annotation.txt"
+    )
+    print(trs)
+    sciv.fl.save_h5ad(trs, f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_graduation/GSE139369_ELM_sim_graduation_trs.h5ad")
+
+    # PBMC
     trs = process_scavenge(
         f"{base_path}/topic/comparison_result/sc_variant/result/GSE139369",
         f"{base_path}/scATAC/GSE139369/data/GSE139369/GSE139369_cell_anno_stdn.txt",
@@ -90,6 +100,7 @@ if __name__ == '__main__':
     print(trs)
     sciv.fl.save_h5ad(trs, f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369/GSE139369_trs.h5ad")
 
+    # TME
     trs = process_scavenge(
         f"{base_path}/topic/comparison_result/sc_variant/result/GSE129785_TME",
         f"{base_path}/scATAC/GSE129785/data/GSE129785_TME/GSE129785_TME_cell_anno_stdn.txt",
@@ -98,6 +109,7 @@ if __name__ == '__main__':
     print(trs)
     sciv.fl.save_h5ad(trs, f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE129785_TME/GSE129785_TME_trs.h5ad")
 
+    # alzheimer_GSE174367
     trs = process_scavenge(
         f"{base_path}/topic/comparison_result/sc_variant/result/GSE174367_alzheimer",
         f"{base_path}/scATAC/GSE174367/data/GSE174367_AD/annotation_stdn.txt",
@@ -106,6 +118,7 @@ if __name__ == '__main__':
     print(trs)
     sciv.fl.save_h5ad(trs, f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE174367_alzheimer/GSE174367_alzheimer_trs.h5ad")
 
+    # coronary_artery_disease
     trs = process_scavenge(
         f"{base_path}/topic/comparison_result/sc_variant/result/coronary_artery_disease",
         f"{base_path}/scATAC/GSE175621/data/coronary_artery_disease/coronary_artery_disease_cell_anno_stdn.txt",

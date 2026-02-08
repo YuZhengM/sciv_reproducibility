@@ -203,9 +203,9 @@ def variant_size_plot(score_group_file: str, output: str, threshold: float = 0, 
 
     data_group = sciv.fl.read_h5ad(score_group_file)
 
-    self_value = sciv.ul.to_dense(data_group[:, method_name].X, is_array=True).flatten()
-    scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].X, is_array=True).flatten()
-    gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].X, is_array=True).flatten()
+    self_value = sciv.ul.to_dense(data_group[:, method_name].layers["min"], is_array=True).flatten()
+    scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].layers["min"], is_array=True).flatten()
+    gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].layers["min"], is_array=True).flatten()
     data_group = data_group[((self_value > threshold) | (scavenge_value > threshold) | (gchromvar_value > threshold)), :]
 
     _traits_info_ = data_group.obs.copy()

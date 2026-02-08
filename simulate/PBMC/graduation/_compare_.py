@@ -361,7 +361,7 @@ if __name__ == '__main__':
     """
 
     set_score(adata_file=f"{base_path}/data/trs.h5ad", filename="trait_score.txt")
-    set_compare_score(f"{compare_path}/GSE139369_ELM_sim/GSE139369_ELM_sim_trs.h5ad")
+    set_compare_score(f"{compare_path}/GSE139369_ELM_sim_graduation/GSE139369_ELM_sim_graduation_trs.h5ad")
 
     """
     Organize the results of relevant indicators and calculate the average integration based on the relevant indicators.
@@ -369,7 +369,7 @@ if __name__ == '__main__':
 
     score, score_group = create_method_score(
         score1=f"{base_path}/data/trait_score.txt",
-        score2=f"{compare_path}/GSE139369_ELM_sim/trait_score.txt"
+        score2=f"{compare_path}/GSE139369_ELM_sim_graduation/trait_score.txt"
     )
     sciv.fl.save_h5ad(score, f"{base_path}/data/trs_method_score.h5ad")
     sciv.fl.save_h5ad(score_group, f"{base_path}/data/trs_method_score_group.h5ad")
