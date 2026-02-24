@@ -435,7 +435,7 @@ for trait in trait_list:
             output=_output_
         )
 
-_trait_: str = trait_list[1]
+_trait_: str = trait_list[2]
 
 for layer in trs.layers:
     _adata_df_ = sciv.pp.adata_map_df(trs, column="value", layer=layer)
