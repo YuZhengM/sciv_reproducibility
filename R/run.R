@@ -60,7 +60,16 @@ core_process(
   layer="counts"
 )
 
-# finish
+# PBMC/graduation
+core_process(
+  path=paste0(path, "/comparison_result/scATAC/GSE139369"),
+  base_path=paste0(path, "/comparison_result/sc_variant"),
+  identifier="GSE139369_graduation",
+  genome="hg19",
+  layer="counts"
+)
+
+# PBMC/journal
 core_process(
   path=paste0(path, "/comparison_result/scATAC/GSE139369"),
   base_path=paste0(path, "/comparison_result/sc_variant"),
