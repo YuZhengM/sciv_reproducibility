@@ -165,7 +165,7 @@ def create_method_score(score1: str, score2: str) -> Tuple[AnnData, AnnData]:
         f"{method_name}_en",
         "g-chromVAR",
         "SCAVENGE",
-        "SCAVENGE_en",
+        "SCAVENGE_en"
     ]
 
     method_score_group_labels = [
@@ -173,7 +173,7 @@ def create_method_score(score1: str, score2: str) -> Tuple[AnnData, AnnData]:
         method_name,
         "g-chromVAR",
         "SCAVENGE",
-        "SCAVENGE",
+        "SCAVENGE"
     ]
 
     print(f"Method score type len: {len(method_score_names)}")

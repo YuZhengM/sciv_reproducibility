@@ -93,32 +93,17 @@ scavenge_trs = add_trs_anno(scavenge_trs)
 
 scavenge_trs.layers["scavenge"] = scavenge_trs.X
 
-traits = []
-
-for _tl_ in trs.var["f_trait_label2"].unique():
-    _tl_data_ = trs.var[trs.var["f_trait_label2"] == _tl_]
-    if _tl_data_.size <= 4:
-        traits.extend(_tl_data_.index.tolist())
-    else:
-        traits.extend(_tl_data_.index[np.argsort(_tl_data_["association_score"])][-3:].tolist())
-    del _tl_data_, _tl_
-
 trait_list = [
     "CD14+_GD01933, Orrù V. et al",
     "RDW_GD01071, Chen MH. et al",
     "LC_GD01120, Vuckovic D. et al",
     "CD8+_GD01821, Orrù V. et al",
-    "Lym, Kanai, M. et al.",
-    "LC_GD01045, Chen MH. et al",
+    "CD4+_GD01513, Orrù V. et al",
     "Lym, Wang, Q.S. et al.",
-    "LC_GD01044, Chen MH. et al",
-    "CD4+CD8+_GCST90028994, Loh PR. et al",
-    "LC_AT689, Roslin Institute. et al"
+    "RBC_GD01135, Vuckovic D. et al",
+    "MP_GD01126, Vuckovic D. et al",
+    "MC_GD01068, Chen MH. et al"
 ]
-
-traits.extend(trait_list)
-
-traits = list(set(traits))
 
 _output_: str = f"{plot_output}/cluster"
 file.makedirs(_output_)
@@ -163,14 +148,14 @@ sciv.pl.heatmap_annotation(
     row_name="f_trait_label2",
     col_name="cell_type2",
     category_height=1.5,
-    anno_specific_labels=traits,
+    anno_specific_labels=trait_list,
     row_split=3,
     # row_split=_trs_cluster_.var["f_trait_label2"],
     row_split_gap=0.6,
     x_label_rotation=65,
-    cluster_method="median",
+    # cluster_method="median",
     # cluster_method="ward",
-    cluster_metric="euclidean",
+    # cluster_metric="euclidean",
     # cluster_metric="cityblock",
     # cluster_metric="jaccard",
     row_cluster=True,
@@ -207,14 +192,14 @@ for layer in ["gchromvar", "scavenge"]:
         row_name="f_trait_label2",
         col_name="cell_type2",
         category_height=1.5,
-        anno_specific_labels=traits,
+        anno_specific_labels=trait_list,
         row_split=3,
         # row_split=_trs_cluster_.var["f_trait_label2"],
         row_split_gap=0.6,
         x_label_rotation=65,
-        cluster_method="median",
+        # cluster_method="median",
         # cluster_method="ward",
-        cluster_metric="euclidean",
+        # cluster_metric="euclidean",
         # cluster_metric="cityblock",
         # cluster_metric="jaccard",
         row_cluster=True,
@@ -435,7 +420,7 @@ for trait in trait_list:
             output=_output_
         )
 
-_trait_: str = trait_list[2]
+_trait_: str = trait_list[1]
 
 for layer in trs.layers:
     _adata_df_ = sciv.pp.adata_map_df(trs, column="value", layer=layer)
