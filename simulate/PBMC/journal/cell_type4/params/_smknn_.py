@@ -18,6 +18,7 @@ def run_smknn_model(sc_atac_, variants_, trait_info_, save_path_, k_, or_k_, wei
         variants=variants_,
         trait_info=trait_info_,
         save_path=save_path_,
+        batch_size=256,
         model_dir=os.path.join(save_path_, f"poisson_vi_smknn_{suffix}"),
         is_file_exist_loading=True,
         filename_dict={

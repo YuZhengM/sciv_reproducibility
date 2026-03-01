@@ -13,3 +13,6 @@
 > [_simulate_.py](_simulate_.py)
 > 
 > [simATAC.R](R/simATAC.R)
+> 
+> [__init__.py](__init__.py)
+
