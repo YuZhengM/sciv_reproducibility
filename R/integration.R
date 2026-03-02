@@ -54,14 +54,15 @@ core_process <- function(path, base_path, identifier, genome, layer) {
   for (trait_file in variantFiles) {
 
     # 结果文件
-    result_file_path <- paste0(result_path, "/", identifier, "__", genome, "__", basename(trait_file), "__mat.txt")
+    result_file <- paste0(result_path, "/", identifier, "__", genome, "__", basename(trait_file), "__mat.txt")
+    result_rda_file <- paste0(result_path, "/", identifier, "__", genome, "__", basename(trait_file), "__mat2_info.rda")
     # 若结果文件已经存在, 则执行下一个
-    if (file.exists(result_file_path)) {
+    if (file.exists(result_file) && file.exists(result_rda_file)) {
       print0("Already executed", identifier, genome, trait_file, "文件")
       next
     }
 
-    fit <- try(integration_process(identifier, genome, trait_file, result_path, SE_gvar, SE_gvar_bg, mutualknn30, counts_mat, expectation, fragments_per_sample, result_file_path), silent=TRUE)
+    fit <- try(integration_process(identifier, genome, trait_file, result_path, SE_gvar, SE_gvar_bg, mutualknn30, counts_mat, expectation, fragments_per_sample), silent=TRUE)
     if ('try-error' %in% class(fit)) {
       print0("执行", identifier, genome, trait_file, "出现错误, 执行下一个")
       next

@@ -111,7 +111,7 @@ def simulated_robustness_data(sim_label: str):
             return
 
         # filter
-        matrix = sciv.tl.add_bernoulli_fluctuation_noise(adata.X, noise_level=noise_rate)
+        matrix = sciv.tl.add_noise_perturb(adata.X, rate=noise_rate)
         noise_adata = AnnData(sciv.ul.to_sparse(matrix), obs=adata.obs, var=adata.var)
 
         # Dimensionality reduction clustering
@@ -148,8 +148,8 @@ def simulated_robustness_data(sim_label: str):
 if __name__ == '__main__':
     util = StaticMethod(is_form_log_file=False)
 
-    # scatac_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC"
-    scatac_path: str = "/root/private_data/keti/scATAC"
+    scatac_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC"
+    # scatac_path: str = "/root/private_data/keti/scATAC"
     gse_id: str = "GSE139369"
     label: str = "GSE139369"
     genome: str = "hg19"
@@ -166,7 +166,7 @@ if __name__ == '__main__':
 
     noise_rates = np.array(range(1, 20)) / 20
 
-    form_cell_type_data("simulate_6")
+    # form_cell_type_data("simulate_6")
     # exec R/simATAC.R
     # merge_simulated_data("simulate_6")
-    # simulated_robustness_data("simulate_6")
+    simulated_robustness_data("simulate_6")

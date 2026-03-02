@@ -159,7 +159,7 @@ scATAC_process <- function(path, identifier, genome, id_path, layer = "counts") 
   print0(identifier, genome, id_path, "end mutualknn30")
 }
 
-integration_process <- function(identifier, genome, trait_file, integration_path, SE_gvar, background_peaks, mutualknn30, counts_mat, expectation, fragments_per_sample, result_file_path) {
+integration_process <- function(identifier, genome, trait_file, integration_path, SE_gvar, background_peaks, mutualknn30, counts_mat, expectation, fragments_per_sample) {
 
   # 突变数据
   print0(identifier, genome, trait_file, "start gchromVAR")
@@ -266,8 +266,8 @@ integration_process <- function(identifier, genome, trait_file, integration_path
   sample_mat["genome"] <- genome
   sample_mat["trait_file"] <- trait_file
 
-  #write.table(sample_mat, file = result_file_path, sep = "\t", row.names = F, col.names = T, quote = F)
   #save(sample_mat, mutualknn30, file=paste0(integration_path, "/", identifier, "__", genome, "__", basename(trait_file), "__mat_info.rda"))
+  #write.table(sample_mat, file = paste0(integration_path, "/", identifier, "__", genome, "__", basename(trait_file), "__mat.txt"), sep = "\t", row.names = F, col.names = T, quote = F)
 
   if (is_run) {
     sample_mat2 <- sample_mat
@@ -297,8 +297,8 @@ integration_process <- function(identifier, genome, trait_file, integration_path
   sample_mat2["trait_file"] <- trait_file
 
   # 保存
-  write.table(sample_mat2, file = result_file_path, sep = "\t", row.names = F, col.names = T, quote = F)
-  save(sample_mat2, mutualknn30, file=paste0(integration_path, "/", identifier, "__", genome, "__", basename(trait_file), "__mat2_info.rda"))
+  save(sample_mat2, mutualknn30, file = paste0(integration_path, "/", identifier, "__", genome, "__", basename(trait_file), "__mat2_info.rda"))
+  write.table(sample_mat2, file = paste0(integration_path, "/", identifier, "__", genome, "__", basename(trait_file), "__mat.txt"), sep = "\t", row.names = F, col.names = T, quote = F)
   print0(identifier, genome, trait_file, "save finish")
 
 }

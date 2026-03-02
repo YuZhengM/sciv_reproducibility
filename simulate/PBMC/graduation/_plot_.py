@@ -254,21 +254,6 @@ for trait in trait_list:
         output=_output_
     )
 
-sciv.pl.violin_base(
-    _adata_df_,
-    x_name="Cell type",
-    y_name="TRS",
-    value="value",
-    title="TRS",
-    clusters='cell_type',
-    rotation=0,
-    width=2,
-    height=1.5,
-    bottom=0,
-    line_width=0.3,
-    output=f"{plot_output}/test.pdf"
-)
-
     _output_: str = f"{plot_output}/pie/sciv"
     file.makedirs(_output_)
     sciv.pl.pie_trait(
