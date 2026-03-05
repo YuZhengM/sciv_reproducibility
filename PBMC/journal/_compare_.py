@@ -84,13 +84,12 @@ if __name__ == '__main__':
         f"{method_name}_en": self_en_legend_list
     }
 
-    # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369"
-    base_path: str = "L:/keti/topic/result/GSE139369"
-    # plot_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369"
-    plot_path: str = "L:/keti/topic/plot/GSE139369"
+    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369"
+    # base_path: str = "L:/keti/topic/result/GSE139369"
+    plot_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369"
+    # plot_path: str = "L:/keti/topic/plot/GSE139369"
 
-    # trait_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility/PBMC/data"
-    trait_path: str = r"/PBMC/journal/data"
+    trait_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility/PBMC/journal/data"
     traits_info = pd.read_excel(os.path.join(trait_path, "traits.xlsx"), sheet_name="Loop4")
     traits_info.index = traits_info["f_trait_abbr_old"] + ", " + traits_info["f_author"]
 
@@ -100,7 +99,6 @@ if __name__ == '__main__':
         scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].X, is_array=True).flatten()
         gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].X, is_array=True).flatten()
         filter_info = ((self_value > threshold) | (scavenge_value > threshold) | (gchromvar_value > threshold)) & (data_group.obs["count"] > variant_size)
-        filter_info = filter_info & ()
 
         if is_self:
             filter_info = filter_info & (self_value > scavenge_value) & (self_value > gchromvar_value)

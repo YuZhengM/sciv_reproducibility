@@ -9,8 +9,8 @@ import sciv
 if __name__ == '__main__':
     # base path
     # noinspection DuplicatedCode
-    # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
-    base_path: str = "/public/home/ac1dyrvmyl/keti"
+    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+    # base_path: str = "/public/home/ac1dyrvmyl/keti"
 
     # path
     scatac_path: str = f"{base_path}/scATAC"
@@ -38,8 +38,6 @@ if __name__ == '__main__':
         for _or_k_ in or_k_array:
             for _weight_ in weight_array:
 
-                _save_path_ = f"{topic_path}/result/GSE139369_ELM_sim_smknn/data"
-
                 if os.path.exists(f"{_save_path_}/trs_smknn_{_k_}_{_or_k_}_{_weight_}.h5ad"):
                     continue
 
@@ -55,8 +53,8 @@ if __name__ == '__main__':
                         "sc_atac": "sc_atac_smknn.h5ad",
                         "da_peaks": "da_peaks_smknn.h5ad",
                         "atac_overlap": "atac_overlap_smknn.h5ad",
+                        "init_score": f"init_score_smknn.h5ad",
                         "cc_data": f"cc_data_smknn_{_k_}_{_or_k_}_{_weight_}.h5ad",
-                        "init_score": f"init_score_smknn_{_k_}_{_or_k_}_{_weight_}.h5ad",
                         "trs": f"trs_smknn_{_k_}_{_or_k_}_{_weight_}.h5ad"
                     },
                     k=_k_,

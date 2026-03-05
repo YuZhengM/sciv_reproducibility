@@ -9,23 +9,19 @@ if __name__ == '__main__':
 
     # base path
     # noinspection DuplicatedCode
-    # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
-    base_path: str = "/public/home/ac1dyrvmyl/keti"
+    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+    # base_path: str = "/public/home/ac1dyrvmyl/keti"
 
     # path
     scatac_path: str = f"{base_path}/scATAC"
     topic_path: str = f"{base_path}/topic"
 
     # path
-    save_path = f"{topic_path}/result/GSE139369_ELM_sim/data"
-    cache_path = f"{topic_path}/result/GSE139369_ELM_sim/cache_data"
-    log_path = f"{topic_path}/result/GSE139369_ELM_sim/log"
+    save_path = f"{topic_path}/result/GSE139369_ELM_sim_6/data"
+    log_path = f"{topic_path}/result/GSE139369_ELM_sim_6/log"
 
     # scATAC-seq data
     sc_atac_file = f"{scatac_path}/GSE139369/simulate_6/GSE139369_ELM_sim/GSE139369_ELM_sim.h5ad"
-
-    # set cache data path
-    sciv.ul.project_cache_path = cache_path
 
     # set log information
     sciv.ul.is_form_log_file = True

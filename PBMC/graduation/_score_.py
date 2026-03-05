@@ -220,7 +220,7 @@ if __name__ == '__main__':
 
     # read trait information
     file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
-    trait_anno_file: str = f"{file_path}/PBMC/data/traits.xlsx"
+    trait_anno_file: str = f"{file_path}/PBMC/graduation/data/traits.xlsx"
     trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop4")
 
     # ['CD4', 'CD8', 'Ery', 'Mono']

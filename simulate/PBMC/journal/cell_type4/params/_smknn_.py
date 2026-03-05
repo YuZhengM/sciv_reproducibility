@@ -55,8 +55,8 @@ if __name__ == '__main__':
                         "sc_atac": "sc_atac_smknn.h5ad",
                         "da_peaks": "da_peaks_smknn.h5ad",
                         "atac_overlap": "atac_overlap_smknn.h5ad",
+                        "init_score": f"init_score_smknn.h5ad",
                         "cc_data": f"cc_data_smknn_{_k_}_{_or_k_}_{_weight_}.h5ad",
-                        "init_score": f"init_score_smknn_{_k_}_{_or_k_}_{_weight_}.h5ad",
                         "trs": f"trs_smknn_{_k_}_{_or_k_}_{_weight_}.h5ad"
                     },
                     k=_k_,
