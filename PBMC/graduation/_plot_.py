@@ -29,7 +29,7 @@ file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reprod
 trait_anno_file: str = f"{file_path}/PBMC/graduation/data/traits.xlsx"
 trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop5")
 
-scavenge_poor_file: str = f"{file_path}/PBMC/graduation/data/traits_0.45_0_True_scavenge_poor.xlsx"
+scavenge_poor_file: str = f"{file_path}/PBMC/graduation/data/traits_0.4_0_True_scavenge_poor.xlsx"
 scavenge_poor_info = pd.read_excel(scavenge_poor_file)
 scavenge_poor_info["id"] = scavenge_poor_info["f_trait_abbr"].astype(str) + ", " + scavenge_poor_info["f_author"].astype(str)
 
@@ -117,35 +117,17 @@ scavenge_trs.obs["cell_type"] = scavenge_trs.obs["f_cell_type"].astype(str)
 scavenge_trs.obs.index = scavenge_trs.obs["barcodes"].astype(str)
 scavenge_trs = add_trs_anno(scavenge_trs)
 
-# Remove traits where the TRS results obtained from the removal method are all zero
-trs_no_0_index = (trs.X.sum(axis=0) != 0) & (scavenge_trs.X.sum(axis=0) != 0)
-
-trs = trs[:, trs_no_0_index]
 df_trait = trs.var.copy()
 df_trait["f_trait_label"] = pd.Categorical(df_trait["f_trait_label"], categories=trait_label_sort, ordered=True)
-# df_trait_sort = df_trait.sort_values(by=["f_trait_label", "association_score"])
+# df_trait_sort = df_trait.sort_values(by="f_trait_label")
 df_trait_sort = df_trait
 
-scavenge_trs = scavenge_trs[:, trs_no_0_index]
 scavenge_poor_info = scavenge_poor_info[scavenge_poor_info["id"].isin(trs.var.index)]
-
-traits = []
-
-for _tl_ in trs.var["f_trait_label"].unique():
-    _tl_data_ = trs.var[trs.var["f_trait_label"] == _tl_]
-    if _tl_data_.size <= 2:
-        traits.extend(_tl_data_.index.tolist())
-    else:
-        traits.extend(_tl_data_.index[np.argsort(_tl_data_["association_score"])][-3:].tolist())
-    del _tl_data_, _tl_
-
-traits.extend(scavenge_poor_info["id"].tolist())
-
+traits = scavenge_poor_info["id"].tolist()
 traits.extend(["CD4+_GD01774, Orrù V. et al", "CD8+_GD01822, Orrù V. et al", "NK_GD01469, Orrù V. et al"])
 
 traits = list(set(traits))
 traits.sort()
-
 
 _output_: str = f"{plot_output}/cluster"
 file.makedirs(_output_)
@@ -156,6 +138,7 @@ sciv.pl.scatter_atac(
     is_text=True,
     size=0.5,
     text_fontsize=3,
+    legend_fontsize=5,
     type_colors=type_colors,
     output=f"{_output_}/atac_umap_text_{clusters}.pdf"
 )
@@ -239,26 +222,19 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
 _subset_cell_type_list_ = ['20_CD4.N1', '21_CD4.N2', '22_CD4.M', '19_CD8.N', '23_CD8.EM', '24_CD8.CM', '25_NK']
 # df_trait_sort.index.tolist()
 _subset_trait_list_ = [
-    'CD4+_GD01550, Orrù V. et al', 'CD4+_GD01296, Orrù V. et al', 'CD4+_GD01446, Orrù V. et al',
-    'CD4+_GD01498, Orrù V. et al', 'CD4+_GD01531, Orrù V. et al', 'CD4+_GD01444, Orrù V. et al',
-    'CD4+_GD01412, Orrù V. et al', 'CD4+_GD01513, Orrù V. et al', 'CD4+_GD01774, Orrù V. et al',
-    'CD4+_GD01775, Orrù V. et al', 'CD4+_GD01640, Orrù V. et al', 'CD4+_GD01476, Orrù V. et al',
-    'CD4+_GD01480, Orrù V. et al', 'CD4+_GD01484, Orrù V. et al', 'CD4+_GD01722, Orrù V. et al',
-    'CD4+_GD01551, Orrù V. et al', 'CD4+_GD01716, Orrù V. et al', 'CD4+_GD01717, Orrù V. et al',
-    'CD4+_GD01549, Orrù V. et al', 'CD4+_GD01715, Orrù V. et al', 'CD4+_GD01723, Orrù V. et al',
-    'CD4+_GD01721, Orrù V. et al', 'CD4+CD8+_GD01380, Orrù V. et al', 'CD4+CD8+_GD01374, Orrù V. et al',
-    'CD4+CD8+_GD01379, Orrù V. et al', 'CD4+CD8+_GD01319, Orrù V. et al', 'CD4+CD8+_GD01320, Orrù V. et al',
-    'CD4+CD8+_GD01321, Orrù V. et al', 'LC_GD01044, Chen MH. et al', 'LP_GD01121, Vuckovic D. et al',
-    'LC_GD01120, Vuckovic D. et al', 'LP_PH028, Astle WJ. et al', 'LP_PA00897, Pan-UKB team',
-    'LC_FG01810, Longda Jiang. et al', 'LC_GD01045, Chen MH. et al', 'Lym, Kanai, M. et al.', 'Lym, Wang, Q.S. et al.',
-    'LC_PA00893, Pan-UKB team', 'LC_PH027, Astle WJ. et al', 'LP_FG01816, Longda Jiang. et al',
-    'LC_CA110, Ferreira MA. et al', 'LP_AT694, Roslin Institute. et al', 'LC_AT689, Roslin Institute. et al',
-    'LC_GD01047, Chen MH. et al', 'LC_OT270, Kanai M. et al', 'Lym, Orrù V. et al', 'CD8+_GD01821, Orrù V. et al',
-    'CD8+_GD01822, Orrù V. et al', 'CD8+_GD01226, Orrù V. et al', 'CD8+_GD01700, Orrù V. et al',
-    'CD8+_GD01434, Orrù V. et al', 'CD8+_GD01390, Orrù V. et al',
-    'CD8+_GD01337, Orrù V. et al', 'CD8+_GD01302, Orrù V. et al',
-    'NK_GD01664, Orrù V. et al', 'NK_GD01644, Orrù V. et al', 'NK_GD01469, Orrù V. et al',
-    'NK_GD01471, Orrù V. et al', 'NK_GD01406, Orrù V. et al'
+    'CD4+_GD01480, Orrù V. et al', 'CD4+_GD01476, Orrù V. et al', 'CD4+_GD01484, Orrù V. et al',
+    'CD4+_GD01444, Orrù V. et al', 'CD4+_GD01640, Orrù V. et al', 'CD4+_GD01531, Orrù V. et al',
+    'CD4+_GD01412, Orrù V. et al', 'CD4+_GD01774, Orrù V. et al', 'CD4+_GD01775, Orrù V. et al',
+    'CD4+_GD01513, Orrù V. et al', 'CD4+_GD01498, Orrù V. et al', 'CD4+_GD01446, Orrù V. et al',
+    'CD4+_GD01551, Orrù V. et al', 'CD4+CD8+_GD01380, Orrù V. et al', 'CD4+CD8+_GD01379, Orrù V. et al',
+    'CD4+CD8+_GD01321, Orrù V. et al', 'Lym, Kanai, M. et al.', 'LC_GD01045, Chen MH. et al',
+    'LC_CA110, Ferreira MA. et al', 'LC_PH027, Astle WJ. et al', 'LC_GD01044, Chen MH. et al',
+    'LP_FG01816, Longda Jiang. et al', 'LC_FG01810, Longda Jiang. et al', 'LC_AT689, Roslin Institute. et al',
+    'LC_OT270, Kanai M. et al', 'LC_PA00893, Pan-UKB team', 'Lym, Wang, Q.S. et al.', 'LP_PH028, Astle WJ. et al',
+    'LP_PA00897, Pan-UKB team', 'LP_GD01121, Vuckovic D. et al', 'LC_GD01120, Vuckovic D. et al', 'Lym, Orrù V. et al',
+    'CD8+_GD01434, Orrù V. et al', 'CD8+_GD01701, Orrù V. et al', 'CD8+_GD01390, Orrù V. et al',
+    'CD8+_GD01700, Orrù V. et al', 'CD8+_GD01821, Orrù V. et al', 'CD8+_GD01226, Orrù V. et al',
+    'NK_GD01644, Orrù V. et al', 'NK_GD01469, Orrù V. et al', 'NK_GD01471, Orrù V. et al'
 ]
 
 layer = "trs"
