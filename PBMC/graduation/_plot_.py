@@ -124,7 +124,7 @@ df_trait_sort = df_trait
 
 scavenge_poor_info = scavenge_poor_info[scavenge_poor_info["id"].isin(trs.var.index)]
 traits = scavenge_poor_info["id"].tolist()
-traits.extend(["CD4+_GD01774, Orrù V. et al", "CD8+_GD01822, Orrù V. et al", "NK_GD01469, Orrù V. et al"])
+traits.extend(["CD4+_GD01774, Orrù V. et al", "CD8+_GD01821, Orrù V. et al", "NK_GD01469, Orrù V. et al"])
 
 traits = list(set(traits))
 traits.sort()
@@ -257,7 +257,8 @@ sciv.pl.heatmap_annotation(
     x_name="Cell type",
     y_name="Trait",
     row_name="f_trait_label",
-    anno_specific_labels=traits,
+    label_size=4,
+    anno_specific_labels=_subset_trait_list_,
     row_split=_trs_cluster_.var["f_trait_label"],
     row_split_order=_trs_cluster_.var["f_trait_label"].unique().tolist(),
     row_split_gap=0.6,
@@ -288,7 +289,8 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
         x_name="Cell type",
         y_name="Trait",
         row_name="f_trait_label",
-        anno_specific_labels=traits,
+        label_size=4,
+        anno_specific_labels=_subset_trait_list_,
         row_split=_trs_cluster_.var["f_trait_label"],
         row_split_order=_trs_cluster_.var["f_trait_label"].unique().tolist(),
         row_split_gap=0.6,
@@ -301,7 +303,7 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
     del layer, _output_, _trs_cluster_
 
 """
-
+Draw the result chart
 """
 
 for trait in traits:
@@ -460,11 +462,13 @@ for trait in traits:
         )
 
 
-for _trait_, _color_ in {
+sample_trait_dict = {
     "CD4+_GD01774, Orrù V. et al": "#EB9C23",
-    "CD8+_GD01822, Orrù V. et al": "#DF6047",
-    "NK_GD01469, Orrù V. et al": "#2FA2AF",
-}.items():
+    "CD8+_GD01821, Orrù V. et al": "#DF6047",
+    "NK_GD01469, Orrù V. et al": "#2FA2AF"
+}
+
+for _trait_, _color_ in sample_trait_dict.items():
     _layer_ = "trs"
     _output_: str = f"{plot_output}/{_trait_}/sciv"
     file.makedirs(_output_)
