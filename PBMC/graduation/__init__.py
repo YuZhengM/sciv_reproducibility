@@ -2,7 +2,7 @@
 
 import os
 
-import sciv
+import sciv # version: 0.0.111
 
 if __name__ == '__main__':
 

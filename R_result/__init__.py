@@ -83,13 +83,21 @@ if __name__ == '__main__':
         print(trs)
         sciv.fl.save_h5ad(trs, f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_{noise}/GSE139369_ELM_sim_trs_{noise}.h5ad")
 
-    # simulate/PBMC/journal/cell_type4
+    # simulate/PBMC/graduation
     trs = process_scavenge(
         f"{base_path}/topic/comparison_result/sc_variant/result/GSE139369_ELM_sim_graduation",
         f"{base_path}/scATAC/GSE139369/simulate/GSE139369_ELM_sim/meta/annotation.txt"
     )
     print(trs)
     sciv.fl.save_h5ad(trs, f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_graduation/GSE139369_ELM_sim_graduation_trs.h5ad")
+
+    # simulate/PBMC/journal/cell_type4
+    trs = process_scavenge(
+        f"{base_path}/topic/comparison_result/sc_variant/result/GSE139369_ELM_sim_6",
+        f"{base_path}/scATAC/GSE139369/simulate_6/GSE139369_ELM_sim/meta/annotation.txt"
+    )
+    print(trs)
+    sciv.fl.save_h5ad(trs, f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_6/GSE139369_ELM_sim_6_trs.h5ad")
 
     # PBMC/graduation
     trs = process_scavenge(

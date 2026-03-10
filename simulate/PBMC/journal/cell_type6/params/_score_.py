@@ -199,12 +199,12 @@ if __name__ == '__main__':
 
     method_name: str = "sciv"
 
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim"
+    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim_6"
     compare_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC"
 
     # read trait information
     file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
-    trait_anno_file: str = f"{file_path}/simulate/PBMC/data/traits.xlsx"
+    trait_anno_file: str = f"{file_path}/simulate/PBMC/journal/cell_type6/data/traits.xlsx"
     trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop4")
 
     # ['CD4', 'CD8', 'Ery', 'Mono']
@@ -219,8 +219,8 @@ if __name__ == '__main__':
     Calculate relevant indicator information: `Accuracy`, `Recall`, `F1`, `AUROC`, `AUPRC`
     """
 
-    k_array = np.array(range(10, 51, 5))
-    or_k_array = np.array(range(0, 31, 5))
+    k_array = np.array(range(10, 101, 5))
+    or_k_array = np.array(range(0, 51, 5))
     or_k_array[0] = 1
     weight_array = np.array(range(0, 11)) / 10
 

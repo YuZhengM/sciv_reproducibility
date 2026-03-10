@@ -5,15 +5,14 @@ import pandas as pd
 
 if __name__ == '__main__':
 
-    plot_output: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369_ELM_sim/smknn"
+    plot_output: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369_ELM_sim_6/smknn"
 
-    scavenge_score_file: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim/trait_score.txt"
+    scavenge_score_file: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_6/trait_score.txt"
 
     scavenge_score_data = pd.read_table(scavenge_score_file)
     # 1. 选择要保留的列和需要转置的列
     keep_cols = ['id', 'f_trait_id', 'f_trait_index', 'f_trait_code']
-    melt_cols = ['scavenge_accuracy', 'scavenge_recall', 'scavenge_f1', 'scavenge_auroc', 'scavenge_auprc',
-                 'gchromvar_accuracy', 'gchromvar_recall', 'gchromvar_f1', 'gchromvar_auroc', 'gchromvar_auprc']
+    melt_cols = ['scavenge_accuracy', 'scavenge_recall', 'scavenge_f1', 'scavenge_auroc', 'scavenge_auprc']
 
     # 2. 使用 melt 函数进行转置
     scavenge_score_data_melted = scavenge_score_data[keep_cols + melt_cols].melt(
@@ -22,10 +21,10 @@ if __name__ == '__main__':
         value_name='metric_value'  # 新列名：存放对应的值
     )
 
-    scavenge_score_data_melted_value = scavenge_score_data_melted[["id", "metric_value"]].groupby("id").mean()
+    scavenge_score_data_melted_value = scavenge_score_data_melted[["id", "metric_value"]].groupby("id").max()
     scavenge_score_data_melted_value_filter = scavenge_score_data_melted_value[scavenge_score_data_melted_value["metric_value"] > 0.5]
 
-    score_file: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim_smknn/data/trait_score_smknn.txt"
+    score_file: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim_6_smknn/data/trait_score_smknn.txt"
     score_data = pd.read_table(score_file)
     score_data = score_data[score_data["id"].isin(scavenge_score_data_melted_value_filter.index)]
 
@@ -49,6 +48,8 @@ if __name__ == '__main__':
     weight_melt_cols = ['sciv_accuracy', 'sciv_recall', 'sciv_f1', 'sciv_auroc', 'sciv_auprc']
 
     for weight_ in weight_unique:
+        sciv.ul.log("SM-kNN-plot").info(f"{weight_}...")
+
         weight_score_data = score_data[score_data["weight"] == weight_]
         # 2. 使用 melt 函数进行转置
         weight_score_data_melted = weight_score_data[weight_keep_cols + weight_melt_cols].melt(
@@ -56,7 +57,7 @@ if __name__ == '__main__':
             var_name='metric_name',  # 新列名：存放转置后的列名
             value_name='metric_value'  # 新列名：存放对应的值
         )
-        weight_score_df = weight_score_data_melted.groupby(["k", "or_k"], as_index=False).mean()
+        weight_score_df = weight_score_data_melted.groupby(["k", "or_k"], as_index=False).mean(numeric_only=True)
         weight_score_df["k"] = weight_score_df["k"].astype(int)
         weight_score_df["or_k"] = weight_score_df["or_k"].astype(int)
         sciv.pl.scatter_3d(
