@@ -1,11 +1,12 @@
 # -*- coding: UTF-8 -*-
 
+from typing import Tuple
+
 import sciv
 import pandas as pd
 
 
 def scavenge_good_trait_list() -> list:
-
     scavenge_score_data = pd.read_table(scavenge_score_file)
     # 1. 选择要保留的列和需要转置的列
     keep_cols = ['id', 'f_trait_id', 'f_trait_index', 'f_trait_code']
@@ -18,42 +19,42 @@ def scavenge_good_trait_list() -> list:
         value_name='metric_value'  # 新列名：存放对应的值
     )
 
-    scavenge_score_data_melted_value = scavenge_score_data_melted[["id", "metric_value"]].groupby("id").mean()
-    scavenge_score_data_melted_value_filter = scavenge_score_data_melted_value[scavenge_score_data_melted_value["metric_value"] > 0.5]
+    scavenge_score_data_melted = scavenge_score_data_melted[["id", "metric_value"]].groupby("id").mean()
+    scavenge_score_data_melted = scavenge_score_data_melted[scavenge_score_data_melted["metric_value"] > 0.5]
 
-    return scavenge_score_data_melted_value_filter.index.tolist()
+    return scavenge_score_data_melted.index.tolist()
 
 
-def get_weight_list() -> list:
-
+def set_weight_list() -> Tuple[list, list, list]:
     score_param_value = score_data["param_value"].str.split('_', expand=True)
 
     score_data["k"] = score_param_value[0]
     score_data["or_k"] = score_param_value[1]
     score_data["weight"] = score_param_value[2]
 
-    return score_data["weight"].unique().tolist()
+    return (
+        score_data["k"].unique().tolist(),
+        score_data["or_k"].unique().tolist(),
+        score_data["weight"].unique().tolist()
+    )
 
 
-def form_score_df(input_df: pd.DataFrame) -> pd.DataFrame:
+def form_score_df(df: pd.DataFrame) -> pd.DataFrame:
     # 保留的列和需要转置的列
     weight_keep_cols = ['id', 'k', 'or_k', 'weight']
     score_columns = ['sciv_accuracy', 'sciv_recall', 'sciv_f1', 'sciv_auroc', 'sciv_auprc']
 
-    score_data_filter_melted = score_data_filter[weight_keep_cols + score_columns].melt(
+    return df[weight_keep_cols + score_columns].melt(
         id_vars=weight_keep_cols,  # 作为标识符的列（保留的列）
-        var_name='metric_name',    # 新列名：存放转置后的列名
+        var_name='metric_name',  # 新列名：存放转置后的列名
         value_name='metric_value'  # 新列名：存放对应的值
     )
 
-    return score_data_filter_melted
-
 
 def draw_3d_plot(df: pd.DataFrame) -> None:
-
     sciv.ul.file_method("SM-kNN-plot").makedirs(f"{plot_output}/scatter_3d")
 
-    for weight_ in weight_unique:
+    for weight_ in weight_list:
         sciv.ul.log("SM-kNN-plot").info(f"{weight_}...")
 
         weight_score_data_melted = df[df["weight"] == weight_]
@@ -80,39 +81,46 @@ def draw_3d_plot(df: pd.DataFrame) -> None:
         )
 
 
-def draw_line_plot(df: pd.DataFrame) -> None:
-
+def draw_line_plot(df: pd.DataFrame, name: str) -> None:
     sciv.ul.file_method("SM-kNN-plot").makedirs(f"{plot_output}/line")
 
-    for weight_ in weight_unique:
-        sciv.ul.log("SM-kNN-plot").info(f"{weight_}...")
+    k_score_df = df.groupby(["id", "k", "weight"], as_index=False).mean(numeric_only=True)
+    or_k_score_df = df.groupby(["id", "or_k", "weight"], as_index=False).mean(numeric_only=True)
 
-        weight_score_data_melted = df[df["weight"] == weight_]
-        weight_score_df = weight_score_data_melted.groupby(["k", "or_k"], as_index=False).mean(numeric_only=True)
+    k_score_df["k"] = k_score_df["k"].astype(int)
+    k_score_df = k_score_df.sort_values("k")
 
-        weight_score_df["k"] = weight_score_df["k"].astype(int)
-        weight_score_df["or_k"] = weight_score_df["or_k"].astype(int)
-        sciv.pl.stability_line(
-            df=weight_score_df,
-            x="k",
-            y="or_k",
-            z="metric_value",
-            hue="k",
-            x_name="k",
-            y_name="or_k",
-            z_name="Score",
-            is_add_legend=True,
-            is_add_max_label=True,
-            text_left_offset=20,
-            size=15,
-            elev=10,
-            azim=-70,
-            output=f"{plot_output}/line/smknn_{weight_}.pdf"
-        )
+    or_k_score_df["or_k"] = or_k_score_df["or_k"].astype(int)
+    or_k_score_df = or_k_score_df.sort_values("or_k")
+
+    sciv.pl.base_line(
+        data=k_score_df,
+        width=3,
+        x="k",
+        y="metric_value",
+        label="weight",
+        x_name="k",
+        y_name="Score",
+        line_width=0.5,
+        y_limit=(0.7, 1.0),
+        output=f"{plot_output}/line/smknn_{name}_k.pdf"
+    )
+
+    sciv.pl.base_line(
+        data=or_k_score_df,
+        width=3,
+        x="or_k",
+        y="metric_value",
+        label="weight",
+        x_name="k",
+        y_name="Score",
+        line_width=0.5,
+        y_limit=(0.5, 1.0),
+        output=f"{plot_output}/line/smknn_{name}_or_k.pdf"
+    )
 
 
 if __name__ == '__main__':
-
     plot_output: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369_ELM_sim_6/smknn"
 
     score_file: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim_6_smknn/data/trait_score_smknn.txt"
@@ -120,15 +128,16 @@ if __name__ == '__main__':
     score_data = score_data[["id", 'sciv_accuracy', 'sciv_recall', 'sciv_f1', 'sciv_auroc', 'sciv_auprc',
                              'param_name', 'param_value']]
 
+    k_list, or_k_list, weight_list = set_weight_list()
+
     scavenge_score_file: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_6/trait_score.txt"
     scavenge_trait_list = scavenge_good_trait_list()
-    score_data_filter = score_data[score_data["id"].isin(scavenge_trait_list)]
 
-    weight_unique = get_weight_list()
+    score_data_filter = score_data[score_data["id"].isin(scavenge_trait_list)]
 
     score_data_melted = form_score_df(score_data)
     score_data_filter_melted = form_score_df(score_data_filter)
 
-    draw_3d_plot(score_data_filter_melted)
-
-
+    # draw_3d_plot(score_data_filter_melted)
+    draw_line_plot(score_data_melted, "all")
+    draw_line_plot(score_data_filter_melted, "scavenge_good")

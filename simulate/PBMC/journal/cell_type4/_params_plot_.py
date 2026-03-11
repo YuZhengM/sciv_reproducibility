@@ -38,7 +38,7 @@ if __name__ == '__main__':
         sciv.ul.log("params_score").info("Start parameter {}".format(param))
         trait_score_param = trait_score_params[trait_score_params['param_name'] == param]
 
-        sciv.pl.stability_line(
+        sciv.pl.base_line(
             trait_score_param,
             width=5,
             x="param_value",
@@ -52,7 +52,7 @@ if __name__ == '__main__':
             output=os.path.join(plot_path, f"score_{param}.pdf")
         )
 
-        sciv.pl.stability_line(
+        sciv.pl.base_line(
             trait_score_param,
             width=5,
             x="param_value",
