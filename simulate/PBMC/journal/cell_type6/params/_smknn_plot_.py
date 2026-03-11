@@ -51,22 +51,10 @@ if __name__ == '__main__':
         value_name='metric_value'  # 新列名：存放对应的值
     )
 
-    # trait_filter_list = []
-
-    # for weight_ in weight_unique:
-    #     _weight_score_data_melted = score_data_melted[(score_data_melted["weight"] == weight_) & score_data_melted["metric_value"] > 0.5]
-    #     _weight_score_df = _weight_score_data_melted.groupby("id", as_index=False).mean(numeric_only=True)
-    #     trait_filter_list.extend(_weight_score_df["id"].unique().tolist())
-
-    # trait_filter_list = list(set(trait_filter_list))
-    id_score_data_melted = score_data_melted.groupby(["id", "weight"], as_index=False).mean(numeric_only=True)
-    id_score_data_melted = id_score_data_melted[id_score_data_melted["metric_value"] > 0.5]
-    trait_filter_list = id_score_data_melted["id"].unique().tolist()
-
     for weight_ in weight_unique:
         sciv.ul.log("SM-kNN-plot").info(f"{weight_}...")
 
-        weight_score_data_melted = score_data_melted[(score_data_melted["weight"] == weight_) & (score_data_melted["id"].isin(trait_filter_list))]
+        weight_score_data_melted = score_data_melted[score_data_melted["weight"] == weight_]
         weight_score_df = weight_score_data_melted.groupby(["k", "or_k"], as_index=False).mean(numeric_only=True)
 
         weight_score_df["k"] = weight_score_df["k"].astype(int)
