@@ -1,4 +1,5 @@
 # -*- coding: UTF-8 -*-
+import math
 
 import sciv
 import pandas as pd
@@ -48,29 +49,20 @@ if __name__ == '__main__':
     weight_keep_cols = ['id', 'k', 'or_k', 'weight']
     weight_melt_cols = ['sciv_accuracy', 'sciv_recall', 'sciv_f1', 'sciv_auroc', 'sciv_auprc']
 
-    def calculate_weighted_score(score):
-        """
-        根据分数计算加权累计得分
-        例如：得分为 0.75
-        它大于 0.5 (加 1.0)
-        它大于 0.6 (加 1.0)
-        它大于 0.7 (加 1.0)
-        它小于 0.8 (不加分)
-        总得分 = 3.0
-        """
+    intervals = [
+        (0.5, 0.6),
+        (0.6, 0.7),
+        (0.7, 0.8),
+        (0.8, 0.9),
+        (0.9, 1.0)  # 包含最高分
+    ]
 
-        if score >= 0.9:
-            return score * 0.5
-        elif score >= 0.8:
-            return score * 0.4
-        elif score >= 0.7:
-            return score * 0.3
-        elif score >= 0.6:
-            return score * 0.2
-        elif score >= 0.5:
-            return score * 0.1
-        else:
-            return 0
+    # 定义每个区间的权重
+    # 权重逻辑：分数越高的区间，权重越大
+    interval_weights = {
+        (0.6, 0.8): math.log2(1 + 1/2),
+        (0.8, 1.0): math.log2(1 + 1)
+    }
 
 
     for weight_ in weight_unique:
@@ -85,19 +77,36 @@ if __name__ == '__main__':
         )
 
         weight_score_df = weight_score_data_melted.groupby(['id', 'k', 'or_k'])['metric_value'].mean(numeric_only=True).reset_index()
-        weight_score_df = weight_score_df[weight_score_df['metric_value'] > 0.5]
-        weight_score_df = weight_score_df.groupby(['k', 'or_k'])['id'].nunique().reset_index(name='count')
 
-        weight_score_df['weighted_score'] = weight_score_df['count'].apply(lambda x: calculate_weighted_score(x))
-        weight_score_df = weight_score_df.groupby(['k', 'or_k'])['weighted_score'].sum().reset_index()
+        results = []
 
-        weight_score_df["k"] = weight_score_df["k"].astype(int)
-        weight_score_df["or_k"] = weight_score_df["or_k"].astype(int)
+        for (lower, upper) in intervals:
+            # 1. 筛选在该区间内的记录
+            # 条件：分数 >= 下限 且 分数 < 上限
+            mask = (weight_score_df['metric_value'] >= lower) & (weight_score_df['metric_value'] < upper)
+            df_interval = weight_score_df[mask]
+
+            # 2. 统计每个 组合下的 ID 数量
+            count_df = df_interval.groupby(['k', 'or_k'])['id'].nunique().reset_index(name='count')
+
+            # 3. 应用权重
+            weight = interval_weights[(lower, upper)]
+            count_df['weighted_count'] = count_df['count'] * weight
+
+            # 4. 保存结果
+            count_df['interval'] = f"[{lower}, {upper})"
+            results.append(count_df)
+
+        final_result = pd.concat(results, ignore_index=True)
+        total_weighted_score = final_result.groupby(['k', 'or_k'])['weighted_count'].sum().reset_index()
+
+        total_weighted_score["k"] = total_weighted_score["k"].astype(int)
+        total_weighted_score["or_k"] = total_weighted_score["or_k"].astype(int)
         sciv.pl.scatter_3d(
-            df=weight_score_df,
+            df=total_weighted_score,
             x="k",
             y="or_k",
-            z="weighted_score",
+            z="weighted_count",
             hue="k",
             x_name="k",
             y_name="or_k",
