@@ -84,40 +84,38 @@ def draw_3d_plot(df: pd.DataFrame) -> None:
 def draw_line_plot(df: pd.DataFrame, name: str) -> None:
     sciv.ul.file_method("SM-kNN-plot").makedirs(f"{plot_output}/line")
 
-    k_score_df = df.groupby(["id", "k", "weight"], as_index=False).mean(numeric_only=True)
-    or_k_score_df = df.groupby(["id", "or_k", "weight"], as_index=False).mean(numeric_only=True)
+    df["k"] = df["k"].astype(int)
+    df["or_k"] = df["or_k"].astype(int)
+    df["weight"] = df["weight"].astype(float)
 
-    k_score_df["k"] = k_score_df["k"].astype(int)
-    k_score_df = k_score_df.sort_values("k")
+    def _core_(param: str, legend: str, min_value: float) -> None:
+        param_score_df = df.groupby(["id", param, legend], as_index=False).mean(numeric_only=True)
+        param_score_df = param_score_df.sort_values(param)
 
-    or_k_score_df["or_k"] = or_k_score_df["or_k"].astype(int)
-    or_k_score_df = or_k_score_df.sort_values("or_k")
+        sciv.pl.base_line(
+            data=param_score_df,
+            width=3,
+            x=param,
+            y="metric_value",
+            label=legend,
+            legend=legend.capitalize(),
+            x_name=param,
+            y_name="Score",
+            line_width=0.1,
+            y_limit=(min_value, 1.0),
+            output=f"{plot_output}/line/smknn_{name}_{param}_{legend}.pdf",
+            errorbar=("ci", 60),
+            err_kws={'alpha': 0.1}
+        )
 
-    sciv.pl.base_line(
-        data=k_score_df,
-        width=3,
-        x="k",
-        y="metric_value",
-        label="weight",
-        x_name="k",
-        y_name="Score",
-        line_width=0.5,
-        y_limit=(0.7, 1.0),
-        output=f"{plot_output}/line/smknn_{name}_k.pdf"
-    )
+    _core_(param="k", legend="weight", min_value=0.8)
+    _core_(param="or_k", legend="weight", min_value=0.5)
 
-    sciv.pl.base_line(
-        data=or_k_score_df,
-        width=3,
-        x="or_k",
-        y="metric_value",
-        label="weight",
-        x_name="k",
-        y_name="Score",
-        line_width=0.5,
-        y_limit=(0.5, 1.0),
-        output=f"{plot_output}/line/smknn_{name}_or_k.pdf"
-    )
+    _core_(param="k", legend="or_k", min_value=0.8)
+    _core_(param="weight", legend="or_k", min_value=0.8)
+
+    _core_(param="or_k", legend="k", min_value=0.8)
+    _core_(param="weight", legend="k", min_value=0.8)
 
 
 if __name__ == '__main__':
@@ -139,5 +137,4 @@ if __name__ == '__main__':
     score_data_filter_melted = form_score_df(score_data_filter)
 
     # draw_3d_plot(score_data_filter_melted)
-    draw_line_plot(score_data_melted, "all")
     draw_line_plot(score_data_filter_melted, "scavenge_good")
