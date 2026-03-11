@@ -50,11 +50,8 @@ if __name__ == '__main__':
     weight_melt_cols = ['sciv_accuracy', 'sciv_recall', 'sciv_f1', 'sciv_auroc', 'sciv_auprc']
 
     intervals = [
-        (0.5, 0.6),
-        (0.6, 0.7),
-        (0.7, 0.8),
-        (0.8, 0.9),
-        (0.9, 1.0)  # 包含最高分
+        (0.6, 0.8),
+        (0.8, 1.0)
     ]
 
     # 定义每个区间的权重
