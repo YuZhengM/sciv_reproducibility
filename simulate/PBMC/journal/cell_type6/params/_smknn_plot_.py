@@ -81,15 +81,16 @@ def draw_3d_plot(df: pd.DataFrame) -> None:
         )
 
 
-def draw_line_plot(df: pd.DataFrame, name: str) -> None:
+def draw_line_radar_plot(df: pd.DataFrame, name: str) -> None:
     sciv.ul.file_method("SM-kNN-plot").makedirs(f"{plot_output}/line")
+    sciv.ul.file_method("SM-kNN-plot").makedirs(f"{plot_output}/radar")
 
     df["k"] = df["k"].astype(int)
     df["or_k"] = df["or_k"].astype(int)
     df["weight"] = df["weight"].astype(float)
 
     def _core_(param: str, legend: str, min_value: float) -> None:
-        param_score_df = df.groupby(["id", param, legend], as_index=False).mean(numeric_only=True)
+        param_score_df = df.groupby([param, legend], as_index=False).mean(numeric_only=True)
         param_score_df = param_score_df.sort_values(param)
 
         sciv.pl.base_line(
@@ -101,21 +102,32 @@ def draw_line_plot(df: pd.DataFrame, name: str) -> None:
             legend=legend.capitalize(),
             x_name=param,
             y_name="Score",
-            line_width=0.1,
+            line_width=0.3,
             y_limit=(min_value, 1.0),
-            output=f"{plot_output}/line/smknn_{name}_{param}_{legend}.pdf",
-            errorbar=("ci", 60),
-            err_kws={'alpha': 0.1}
+            output=f"{plot_output}/line/smknn_{name}_{param}_{legend}.pdf"
         )
 
-    _core_(param="k", legend="weight", min_value=0.8)
+        sciv.pl.base_radar(
+            df=param_score_df,
+            ax_x=param,
+            ax_y="metric_value",
+            hue=legend,
+            x_name=param,
+            y_name="Score",
+            fill_alpha=0.01,
+            title="SM-kNN parameters",
+            y_limit=(min_value, 1.0),
+            output=f"{plot_output}/radar/smknn_{name}_{param}_{legend}.pdf"
+        )
+
+    _core_(param="k", legend="weight", min_value=0.5)
     _core_(param="or_k", legend="weight", min_value=0.5)
 
-    _core_(param="k", legend="or_k", min_value=0.8)
-    _core_(param="weight", legend="or_k", min_value=0.8)
+    _core_(param="k", legend="or_k", min_value=0.5)
+    _core_(param="weight", legend="or_k", min_value=0.5)
 
-    _core_(param="or_k", legend="k", min_value=0.8)
-    _core_(param="weight", legend="k", min_value=0.8)
+    _core_(param="or_k", legend="k", min_value=0.5)
+    _core_(param="weight", legend="k", min_value=0.5)
 
 
 if __name__ == '__main__':
@@ -137,4 +149,4 @@ if __name__ == '__main__':
     score_data_filter_melted = form_score_df(score_data_filter)
 
     # draw_3d_plot(score_data_filter_melted)
-    draw_line_plot(score_data_filter_melted, "scavenge_good")
+    draw_line_radar_plot(score_data_filter_melted, "scavenge_good")
