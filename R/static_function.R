@@ -237,9 +237,10 @@ integration_process <- function(identifier, genome, trait_file, integration_path
   }
 
   weights_seed_idx <- rownames(mutualknn30)[seed_idx]
-  is_run <- (max(z) == 0 & min(z) == 0 | length(weights_seed_idx) == 0)
+  is_no_run <- (max(z) == 0 & min(z) == 0 | length(weights_seed_idx) == 0)
+  is_no_run_permu <- (max(z) == 0 & min(z) == 0 | length(weights_seed_idx) <= 1)
 
-  if (is_run) {
+  if (is_no_run) {
     sample_mat <- data.frame(z_score_mat, seed_idx)
     sample_mat["np_score"] <- 0
     sample_mat["TRS"] <- 0
@@ -269,7 +270,7 @@ integration_process <- function(identifier, genome, trait_file, integration_path
   #save(sample_mat, mutualknn30, file=paste0(integration_path, "/", identifier, "__", genome, "__", basename(trait_file), "__mat_info.rda"))
   #write.table(sample_mat, file = paste0(integration_path, "/", identifier, "__", genome, "__", basename(trait_file), "__mat.txt"), sep = "\t", row.names = F, col.names = T, quote = F)
 
-  if (is_run) {
+  if (is_no_run_permu) {
     sample_mat2 <- sample_mat
     sample_mat2["seed_idx"] <- 0
     sample_mat2["true_cell_top_idx"] <- 0
@@ -280,7 +281,7 @@ integration_process <- function(identifier, genome, trait_file, integration_path
     # Trait relevant cell determination from permutation test
     # please set @mycores >= 1 and @permutation_times >= 1,000 in the real setting
     print0(identifier, genome, trait_file, "start permutation")
-    mono_permu <- get_sigcell_simple(knn_sparse_mat=mutualknn30,
+    data_permu <- get_sigcell_simple(knn_sparse_mat=mutualknn30,
                                      seed_idx=sample_mat$seed_idx,
                                      topseed_npscore=sample_mat$np_score,
                                      permutation_times=1000, # Increase to >=1000 in practice
@@ -289,7 +290,7 @@ integration_process <- function(identifier, genome, trait_file, integration_path
                                      mycores=1,# Increase in practice
                                      rw_gamma=0.05)
     print0(identifier, genome, trait_file, "end permutation")
-    sample_mat2 <- data.frame(sample_mat, mono_permu)
+    sample_mat2 <- data.frame(sample_mat, data_permu)
   }
 
   sample_mat2["identifier"] <- identifier
