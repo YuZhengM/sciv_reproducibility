@@ -10,7 +10,7 @@ from tqdm import tqdm
 from anndata import AnnData
 from pandas import DataFrame
 import sciv
-from sciv.util import to_sparse, to_dense, log, collection
+from sciv.util import log, collection
 
 
 def get_score(
@@ -88,16 +88,7 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
 
     for info, param in {
         method_name: (adata, None, clusters, False),
-        f"{method_name}_ncw": (adata, "trs_ncw", clusters, False),
-        f"{method_name}_nsw": (adata, "trs_nsw", clusters, False),
-        f"{method_name}_ncsw": (adata, "trs_ncsw", clusters, False),
-        f"{method_name}_m_knn": (adata, "trs_m_knn", clusters, False),
-        "benchmark": (adata, "benchmark", clusters, False),
-        f"{method_name}_en": (adata, "tre", clusters, True),
-        f"{method_name}_en_ncw": (adata, "tre_ncw", clusters, True),
-        f"{method_name}_en_nsw": (adata, "tre_nsw", clusters, True),
-        f"{method_name}_en_ncsw": (adata, "tre_ncsw", clusters, True),
-        f"{method_name}_en_m_knn": (adata, "tre_m_knn", clusters, True)
+        f"{method_name}_en": (adata, "tre", clusters, True)
     }.items():
         result = pool.apply_async(get_score, param)
         results.update({info: result})
@@ -116,217 +107,6 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
     print(adata)
     adata.var.to_csv(os.path.join(os.path.dirname(adata_file), filename), sep="\t", index=False)
     return adata.var
-
-
-def create_method_score(score1: str, score2: str) -> Tuple[AnnData, AnnData]:
-    # read file
-    self_method = pd.read_table(score1)[[
-        "id", "pp_sum", "pp_mean", "count", "labels", "seed_cell_threshold", "seed_cell_threshold_nw",
-        f"{method_name}_accuracy", f"{method_name}_recall", f"{method_name}_f1", f"{method_name}_auroc", f"{method_name}_auprc",
-        f"{method_name}_ncw_accuracy", f"{method_name}_ncw_recall", f"{method_name}_ncw_f1", f"{method_name}_ncw_auroc", f"{method_name}_ncw_auprc",
-        f"{method_name}_nsw_accuracy", f"{method_name}_nsw_recall", f"{method_name}_nsw_f1", f"{method_name}_nsw_auroc", f"{method_name}_nsw_auprc",
-        f"{method_name}_ncsw_accuracy", f"{method_name}_ncsw_recall", f"{method_name}_ncsw_f1", f"{method_name}_ncsw_auroc", f"{method_name}_ncsw_auprc",
-        f"{method_name}_m_knn_accuracy", f"{method_name}_m_knn_recall", f"{method_name}_m_knn_f1", f"{method_name}_m_knn_auroc", f"{method_name}_m_knn_auprc",
-        "benchmark_accuracy", "benchmark_recall", "benchmark_f1", "benchmark_auroc", "benchmark_auprc",
-        f"{method_name}_en_accuracy", f"{method_name}_en_recall", f"{method_name}_en_f1", f"{method_name}_en_auroc", f"{method_name}_en_auprc",
-        f"{method_name}_en_ncw_accuracy", f"{method_name}_en_ncw_recall", f"{method_name}_en_ncw_f1", f"{method_name}_en_ncw_auroc", f"{method_name}_en_ncw_auprc",
-        f"{method_name}_en_nsw_accuracy", f"{method_name}_en_nsw_recall", f"{method_name}_en_nsw_f1", f"{method_name}_en_nsw_auroc", f"{method_name}_en_nsw_auprc",
-        f"{method_name}_en_ncsw_accuracy", f"{method_name}_en_ncsw_recall", f"{method_name}_en_ncsw_f1", f"{method_name}_en_ncsw_auroc", f"{method_name}_en_ncsw_auprc",
-        f"{method_name}_en_m_knn_accuracy", f"{method_name}_en_m_knn_recall", f"{method_name}_en_m_knn_f1", f"{method_name}_en_m_knn_auroc", f"{method_name}_en_m_knn_auprc"
-    ]]
-    scavenge = pd.read_table(score2)[[
-        "id", "scavenge_accuracy", "scavenge_recall", "scavenge_f1", "scavenge_auroc", "scavenge_auprc",
-        "gchromvar_accuracy", "gchromvar_recall", "gchromvar_f1", "gchromvar_auroc", "gchromvar_auprc",
-        "scavenge_en_accuracy", "scavenge_en_recall", "scavenge_en_f1", "scavenge_en_auroc", "scavenge_en_auprc",
-    ]]
-    method_score = pd.merge(self_method, scavenge, how="inner", on="id")
-
-    _method_trait_info_ = method_score[["id", "pp_sum", "pp_mean", "count", "labels", "seed_cell_threshold", "seed_cell_threshold_nw"]]
-    _method_trait_info_.index = _method_trait_info_["id"].astype(str)
-
-    method_score_names = [
-        f"{method_name}_accuracy", f"{method_name}_recall", f"{method_name}_f1", f"{method_name}_auroc", f"{method_name}_auprc",
-        f"{method_name}_ncw_accuracy", f"{method_name}_ncw_recall", f"{method_name}_ncw_f1", f"{method_name}_ncw_auroc", f"{method_name}_ncw_auprc",
-        f"{method_name}_nsw_accuracy", f"{method_name}_nsw_recall", f"{method_name}_nsw_f1", f"{method_name}_nsw_auroc", f"{method_name}_nsw_auprc",
-        f"{method_name}_ncsw_accuracy", f"{method_name}_ncsw_recall", f"{method_name}_ncsw_f1", f"{method_name}_ncsw_auroc", f"{method_name}_ncsw_auprc",
-        f"{method_name}_m_knn_accuracy", f"{method_name}_m_knn_recall", f"{method_name}_m_knn_f1", f"{method_name}_m_knn_auroc", f"{method_name}_m_knn_auprc",
-        "benchmark_accuracy", "benchmark_recall", "benchmark_f1", "benchmark_auroc", "benchmark_auprc",
-        f"{method_name}_en_accuracy", f"{method_name}_en_recall", f"{method_name}_en_f1", f"{method_name}_en_auroc", f"{method_name}_en_auprc",
-        f"{method_name}_en_ncw_accuracy", f"{method_name}_en_ncw_recall", f"{method_name}_en_ncw_f1", f"{method_name}_en_ncw_auroc", f"{method_name}_en_ncw_auprc",
-        f"{method_name}_en_nsw_accuracy", f"{method_name}_en_nsw_recall", f"{method_name}_en_nsw_f1", f"{method_name}_en_nsw_auroc", f"{method_name}_en_nsw_auprc",
-        f"{method_name}_en_ncsw_accuracy", f"{method_name}_en_ncsw_recall", f"{method_name}_en_ncsw_f1", f"{method_name}_en_ncsw_auroc", f"{method_name}_en_ncsw_auprc",
-        f"{method_name}_en_m_knn_accuracy", f"{method_name}_en_m_knn_recall", f"{method_name}_en_m_knn_f1", f"{method_name}_en_m_knn_auroc", f"{method_name}_en_m_knn_auprc",
-        "gchromvar_accuracy", "gchromvar_recall", "gchromvar_f1", "gchromvar_auroc", "gchromvar_auprc",
-        "scavenge_accuracy", "scavenge_recall", "scavenge_f1", "scavenge_auroc", "scavenge_auprc",
-        "scavenge_en_accuracy", "scavenge_en_recall", "scavenge_en_f1", "scavenge_en_auroc", "scavenge_en_auprc"
-    ]
-    score_labels = [
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC"
-    ]
-    is_en = [
-        False, False, False, False, False,
-        False, False, False, False, False,
-        False, False, False, False, False,
-        False, False, False, False, False,
-        False, False, False, False, False,
-        False, False, False, False, False,
-        True, True, True, True, True,
-        True, True, True, True, True,
-        True, True, True, True, True,
-        True, True, True, True, True,
-        True, True, True, True, True,
-        False, False, False, False, False,
-        False, False, False, False, False,
-        True, True, True, True, True
-    ]
-    method_score_sub_labels = [
-        method_name, method_name, method_name, method_name, method_name,
-        f"{method_name}_ncw", f"{method_name}_ncw", f"{method_name}_ncw", f"{method_name}_ncw", f"{method_name}_ncw",
-        f"{method_name}_nsw", f"{method_name}_nsw", f"{method_name}_nsw", f"{method_name}_nsw", f"{method_name}_nsw",
-        f"{method_name}_ncsw", f"{method_name}_ncsw", f"{method_name}_ncsw", f"{method_name}_ncsw", f"{method_name}_ncsw",
-        f"{method_name}_m_knn", f"{method_name}_m_knn", f"{method_name}_m_knn", f"{method_name}_m_knn", f"{method_name}_m_knn",
-        "benchmark", "benchmark", "benchmark", "benchmark", "benchmark",
-        f"{method_name}_en", f"{method_name}_en", f"{method_name}_en", f"{method_name}_en", f"{method_name}_en",
-        f"{method_name}_en_ncw", f"{method_name}_en_ncw", f"{method_name}_en_ncw", f"{method_name}_en_ncw", f"{method_name}_en_ncw",
-        f"{method_name}_en_nsw", f"{method_name}_en_nsw", f"{method_name}_en_nsw", f"{method_name}_en_nsw", f"{method_name}_en_nsw",
-        f"{method_name}_en_ncsw", f"{method_name}_en_ncsw", f"{method_name}_en_ncsw", f"{method_name}_en_ncsw", f"{method_name}_en_ncsw",
-        f"{method_name}_en_m_knn", f"{method_name}_en_m_knn", f"{method_name}_en_m_knn", f"{method_name}_en_m_knn", f"{method_name}_en_m_knn",
-        "g-chromVAR", "g-chromVAR", "g-chromVAR", "g-chromVAR", "g-chromVAR",
-        "SCAVENGE", "SCAVENGE", "SCAVENGE", "SCAVENGE", "SCAVENGE",
-        "SCAVENGE_en", "SCAVENGE_en", "SCAVENGE_en", "SCAVENGE_en", "SCAVENGE_en"
-    ]
-    method_score_labels = [
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        "g-chromVAR", "g-chromVAR", "g-chromVAR", "g-chromVAR", "g-chromVAR",
-        "SCAVENGE", "SCAVENGE", "SCAVENGE", "SCAVENGE", "SCAVENGE",
-        "SCAVENGE", "SCAVENGE", "SCAVENGE", "SCAVENGE", "SCAVENGE"
-    ]
-
-    method_score_group_names = [
-        method_name,
-        f"{method_name}_ncw",
-        f"{method_name}_nsw",
-        f"{method_name}_ncsw",
-        f"{method_name}_m_knn",
-        "benchmark",
-        f"{method_name}_en",
-        f"{method_name}_en_ncw",
-        f"{method_name}_en_nsw",
-        f"{method_name}_en_ncsw",
-        f"{method_name}_en_m_knn",
-        "g-chromVAR",
-        "SCAVENGE",
-        "SCAVENGE_en",
-    ]
-
-    method_score_group_labels = [
-        method_name,
-        method_name,
-        method_name,
-        method_name,
-        method_name,
-        "benchmark",
-        method_name,
-        method_name,
-        method_name,
-        method_name,
-        method_name,
-        "g-chromVAR",
-        "SCAVENGE",
-        "SCAVENGE",
-    ]
-
-    log("simulate").info(f"Method score type len: {len(method_score_names)}")
-
-    score_data = method_score[method_score_names]
-
-    matrix = np.array(score_data.values)
-    log("simulate").info(f"score matrix: {matrix.shape}")
-    matrix_sum = matrix.sum(axis=0)
-    matrix_mean = matrix.mean(axis=0)
-
-    method_info = pd.DataFrame(
-        {
-            "name": method_score_names,
-            "label": method_score_labels,
-            "score_labels": score_labels,
-            "sub_label": method_score_sub_labels,
-            "score_mean": matrix_mean,
-            "score_sum": matrix_sum,
-            "is_en": is_en
-        }
-    )
-    method_info["id"] = method_info["name"]
-    method_info.index = method_info["id"].astype(str)
-
-    score_adata = AnnData(matrix, obs=_method_trait_info_, var=method_info)
-    print(score_adata)
-
-    score_adata_group = sciv.pp.adata_group(score_adata, "sub_label", axis=0, method=("mean", "sum", "median", "max", "min"))
-    score_adata_group = score_adata_group[:, method_score_group_names]
-    score_adata_group.var["label"] = method_score_group_labels
-    print(score_adata_group)
-
-    return score_adata, score_adata_group
-
-
-def score_stability(_trait_info_: DataFrame, files: dict) -> Tuple[AnnData, DataFrame]:
-    noise_keys = list(files.keys())
-    noise_keys.sort()
-
-    adata = sciv.fl.read_h5ad(files[noise_keys[0]])
-    var = adata.var
-    matrix = np.zeros((len(noise_keys), adata.shape[1]))
-    matrix_min = np.zeros((len(noise_keys), adata.shape[1]))
-    matrix_max = np.zeros((len(noise_keys), adata.shape[1]))
-
-    data_list: list = []
-
-    for i in range(len(noise_keys)):
-        adata_i = sciv.fl.read_h5ad(files[noise_keys[i]])
-        adata_i = adata_i[_trait_info_["id"], :]
-        map_df = sciv.pp.adata_map_df(adata_i, column="value")
-        map_df.insert(0, "noise", noise_keys[i])
-        data_list.append(map_df)
-        matrix[i, :] = to_dense(adata_i.X, is_array=True).mean(axis=0).flatten()
-        matrix_min[i, :] = to_dense(adata_i.X, is_array=True).min(axis=0).flatten()
-        matrix_max[i, :] = to_dense(adata_i.X, is_array=True).max(axis=0).flatten()
-
-    data = pd.concat(data_list, axis=0)
-
-    obs = pd.DataFrame(noise_keys, columns=["noise"])
-    obs["id"] = obs["noise"]
-    obs.index = obs["id"].astype(str)
-    obs.index.name = "index"
-
-    ann_data = AnnData(to_sparse(matrix), obs=obs, var=var)
-    ann_data.layers["min"] = to_sparse(matrix_min)
-    ann_data.layers["max"] = to_sparse(matrix_max)
-
-    return ann_data, data
 
 
 def form_params_file(params: collection, name: str, _trait_info_data_: DataFrame) -> DataFrame:
@@ -369,31 +149,35 @@ if __name__ == '__main__':
 
     params_all_data_list = []
 
-    max_epochs_array = np.array(range(0, 101, 10))
+    max_epochs_array = np.array(range(0, 1001, 25))
     max_epochs_array[0] = 1
     max_epochs_data = form_params_file(max_epochs_array, "max_epochs", trait_info_loop5)
     params_all_data_list.append(max_epochs_data)
 
-    early_stopping_patience_array = np.array(range(2, 51, 4))
+    early_stopping_patience_array = np.array(range(0, 101, 5)).astype(int)
+    early_stopping_patience_array[0] = 2
     early_stopping_patience_data = form_params_file(early_stopping_patience_array, "early_stopping_patience", trait_info_loop5)
     params_all_data_list.append(early_stopping_patience_data)
+
+    lr_array = [1e-2, 1e-3, 1e-4, 1e-5, 1e-6]
+    lr_data = form_params_file(lr_array, "lr", trait_info_loop5)
+    params_all_data_list.append(lr_data)
 
     resolution_array = np.array(range(1, 21)) / 10
     resolution_data = form_params_file(resolution_array, "resolution", trait_info_loop5)
     params_all_data_list.append(resolution_data)
 
-    k_array = np.array(range(10, 51, 5))
-    k_data = form_params_file(k_array, "k", trait_info_loop5)
-    params_all_data_list.append(k_data)
+    kernel_array = ["laplacian", "gaussian"]
+    kernel_data = form_params_file(kernel_array, "kernel", trait_info_loop5)
+    params_all_data_list.append(kernel_data)
 
-    or_k_array = np.array(range(0, 31, 5))
-    or_k_array[0] = 1
-    or_k_data = form_params_file(or_k_array, "or_k", trait_info_loop5)
-    params_all_data_list.append(or_k_data)
+    local_k_array = np.array(range(5, 31, 5))
+    local_k_data = form_params_file(local_k_array, "local_k", trait_info_loop5)
+    params_all_data_list.append(local_k_data)
 
-    weight_array = np.array(range(0, 10)) / 10
-    weight_data = form_params_file(weight_array, "weight", trait_info_loop5)
-    params_all_data_list.append(weight_data)
+    diff_peak_value_array = ['emp_effect', 'bayes_factor', 'emp_prob1', 'all']
+    diff_peak_value_data = form_params_file(diff_peak_value_array, "diff_peak_value", trait_info_loop5)
+    params_all_data_list.append(diff_peak_value_data)
 
     epsilon_array = [0.1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6]
     epsilon_data = form_params_file(epsilon_array, "epsilon", trait_info_loop5)
@@ -403,14 +187,29 @@ if __name__ == '__main__':
     gamma_data = form_params_file(gamma_array, "gamma", trait_info_loop5)
     params_all_data_list.append(gamma_data)
 
+    p_array = [1, 2, 3]
+    p_data = form_params_file(p_array, "p", trait_info_loop5)
+    params_all_data_list.append(p_data)
+
+    enrichment_gamma_array = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15]
+    enrichment_gamma_data = form_params_file(enrichment_gamma_array, "enrichment_gamma", trait_info_loop5)
+    params_all_data_list.append(enrichment_gamma_data)
+
+    enrichment_threshold_array = ['golden', 'half', 'e', 'pi', 'none']
+    enrichment_threshold_data = form_params_file(enrichment_threshold_array, "enrichment_threshold", trait_info_loop5)
+    params_all_data_list.append(enrichment_threshold_data)
+
     # params_all_data_list = [pd.read_table(f"{base_path}_max_epochs/data/trait_score_max_epochs.txt"),
     #                         pd.read_table(f"{base_path}_early_stopping_patience/data/trait_score_early_stopping_patience.txt"),
+    #                         pd.read_table(f"{base_path}_lr/data/trait_score_lr.txt"),
     #                         pd.read_table(f"{base_path}_resolution/data/trait_score_resolution.txt"),
-    #                         pd.read_table(f"{base_path}_k/data/trait_score_k.txt"),
-    #                         pd.read_table(f"{base_path}_or_k/data/trait_score_or_k.txt"),
-    #                         pd.read_table(f"{base_path}_weight/data/trait_score_weight.txt"),
+    #                         pd.read_table(f"{base_path}_kernel/data/trait_score_kernel.txt"),
+    #                         pd.read_table(f"{base_path}_local_k/data/trait_score_local_k.txt"),
+    #                         pd.read_table(f"{base_path}_diff_peak_value/data/trait_score_diff_peak_value.txt"),
     #                         pd.read_table(f"{base_path}_epsilon/data/trait_score_epsilon.txt"),
-    #                         pd.read_table(f"{base_path}_gamma/data/trait_score_gamma.txt")]
+    #                         pd.read_table(f"{base_path}_gamma/data/trait_score_gamma.txt"),
+    #                         pd.read_table(f"{base_path}_enrichment_gamma/data/trait_score_enrichment_gamma.txt"),
+    #                         pd.read_table(f"{base_path}_enrichment_threshold/data/trait_score_enrichment_threshold.txt")]
 
     params_all_data = pd.concat(params_all_data_list, axis=0)
     params_all_data.to_csv(f"{base_path}/data/trait_score_params.txt", sep="\t", index=False, encoding="utf-8", lineterminator="\n")

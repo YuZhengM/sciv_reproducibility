@@ -28,13 +28,16 @@ sciv.fl.save_h5ad(trs_diff_adata, f"{base_path}/trs_difference_filter_trs.h5ad")
 
 trs_diff_tissue_adata = sciv.pp.adata_group(trs_diff_adata, "tissue")
 sciv.fl.save_h5ad(trs_diff_tissue_adata, f"{base_path}/tissue_type_trs_difference_filter_trs.h5ad")
+# trs_diff_tissue_adata = sciv.fl.read_h5ad(f"{base_path}/tissue_type_trs_difference_filter_trs.h5ad")
 
 trs_diff_adata.obs["tissue__cell_type"] = trs_diff_adata.obs["tissue"].astype(str) + "__" + trs_diff_adata.obs["cell_type"].astype(str)
 trs_diff_cell_type_adata = sciv.pp.adata_group(trs_diff_adata, "tissue__cell_type")
 trs_diff_cell_type_adata.obs["tissue"] = trs_diff_cell_type_adata.obs["tissue__cell_type"].str.split("__", expand=True)[0]
 trs_diff_cell_type_adata.obs["cell_type"] = trs_diff_cell_type_adata.obs["tissue__cell_type"].str.split("__", expand=True)[1]
 sciv.fl.save_h5ad(trs_diff_cell_type_adata, f"{base_path}/cell_type_trs_difference_filter_trs.h5ad")
+# trs_diff_cell_type_adata = sciv.fl.read_h5ad(f"{base_path}/cell_type_trs_difference_filter_trs.h5ad")
 
+trs_diff_tissue_adata.var.to_excel(f"{base_path}/tissue_type_trs_difference_filter_trs.xlsx")
 
 sciv.pl.heatmap_annotation(
     adata=trs_diff_tissue_adata.T,
@@ -67,7 +70,7 @@ sciv.pl.heatmap_annotation(
     # y_label_rotation=0,
     row_show_names=True,
     col_show_names=True,
-    output=f"{base_path}/heatmap_trs_diff_mean.png"
+    output=f"{plot_output}/heatmap_trs_diff_mean.png"
 )
 
 
@@ -102,7 +105,7 @@ sciv.pl.heatmap_annotation(
     # y_label_rotation=0,
     row_show_names=True,
     col_show_names=True,
-    output=f"{base_path}/heatmap_trs_diff_cell_type_mean.png"
+    output=f"{plot_output}/heatmap_trs_diff_cell_type_mean.png"
 )
 
 
