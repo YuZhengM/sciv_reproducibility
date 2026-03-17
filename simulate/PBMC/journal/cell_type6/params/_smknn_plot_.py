@@ -114,7 +114,7 @@ def draw_line_radar_plot(df: pd.DataFrame, name: str) -> None:
             hue=legend,
             x_name=param,
             y_name="Score",
-            fill_alpha=0.01,
+            is_fill=False,
             title="SM-kNN parameters",
             y_limit=(min_value, 1.0),
             output=f"{plot_output}/radar/smknn_{name}_{param}_{legend}.pdf"
@@ -148,5 +148,5 @@ if __name__ == '__main__':
     score_data_melted = form_score_df(score_data)
     score_data_filter_melted = form_score_df(score_data_filter)
 
-    # draw_3d_plot(score_data_filter_melted)
+    draw_3d_plot(score_data_filter_melted)
     draw_line_radar_plot(score_data_filter_melted, "scavenge_good")
