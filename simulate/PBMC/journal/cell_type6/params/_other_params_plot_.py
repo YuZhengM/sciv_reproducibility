@@ -8,13 +8,16 @@ import sciv
 if __name__ == '__main__':
     print("run...")
 
-    file = sciv.ul.file_method("other_params_plot")
-
     method_name: str = "sciv"
 
     base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim_6"
     plot_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369_ELM_sim_6/params_score"
-    file.makedirs(plot_path)
+    sciv.ul.file_method("other_params_plot").makedirs(plot_path)
+
+    # read trait information
+    file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
+    trait_anno_file: str = f"{file_path}/simulate/PBMC/journal/cell_type6/data/traits.xlsx"
+    trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop4")
 
     trait_score_params = pd.read_table(f"{base_path}/data/trait_score_params.txt")
 
@@ -32,7 +35,7 @@ if __name__ == '__main__':
     )
 
     for param in param_names:
-        sciv.ul.log("params_score").info("Start parameter {}".format(param))
+        sciv.ul.log("other_params_plot").info("Start parameter {}".format(param))
         trait_score_param = trait_score_params[trait_score_params['param_name'] == param]
 
         sciv.pl.base_line(

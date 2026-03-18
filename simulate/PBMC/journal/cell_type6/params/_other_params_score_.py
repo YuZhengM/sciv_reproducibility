@@ -109,13 +109,12 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
     return adata.var
 
 
-def form_params_file(params: collection, name: str, _trait_info_data_: DataFrame) -> DataFrame:
+def form_params_file(params: collection, name: str) -> DataFrame:
 
     params_data_list = []
 
     for param in params:
         params_data = set_score(adata_file=f"{base_path}_{name}/data/trs_{name}_{param}.h5ad", filename=f"trait_score_{param}.txt")
-        params_data = params_data[params_data["id"].isin(_trait_info_data_["id"].tolist())]
         params_data["param_name"] = name
         params_data["param_value"] = param
         params_data_list.append(params_data)
@@ -144,59 +143,56 @@ if __name__ == '__main__':
     trait_list: list = list(trait_info["f_trait_code"])
     trait_id_list: list = list(trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str))
 
-    trait_info_loop5 = pd.read_excel(trait_anno_file, sheet_name="Loop5")
-    trait_info_loop5["id"] = trait_info_loop5["f_trait_abbr"].astype(str) + ", " + trait_info_loop5["f_author"].astype(str)
-
     params_all_data_list = []
 
     max_epochs_array = np.array(range(0, 1001, 25))
     max_epochs_array[0] = 1
-    max_epochs_data = form_params_file(max_epochs_array, "max_epochs", trait_info_loop5)
+    max_epochs_data = form_params_file(max_epochs_array, "max_epochs")
     params_all_data_list.append(max_epochs_data)
 
     early_stopping_patience_array = np.array(range(0, 101, 5)).astype(int)
     early_stopping_patience_array[0] = 2
-    early_stopping_patience_data = form_params_file(early_stopping_patience_array, "early_stopping_patience", trait_info_loop5)
+    early_stopping_patience_data = form_params_file(early_stopping_patience_array, "early_stopping_patience")
     params_all_data_list.append(early_stopping_patience_data)
 
     lr_array = [1e-2, 1e-3, 1e-4, 1e-5, 1e-6]
-    lr_data = form_params_file(lr_array, "lr", trait_info_loop5)
+    lr_data = form_params_file(lr_array, "lr")
     params_all_data_list.append(lr_data)
 
     resolution_array = np.array(range(1, 21)) / 10
-    resolution_data = form_params_file(resolution_array, "resolution", trait_info_loop5)
+    resolution_data = form_params_file(resolution_array, "resolution")
     params_all_data_list.append(resolution_data)
 
     kernel_array = ["laplacian", "gaussian"]
-    kernel_data = form_params_file(kernel_array, "kernel", trait_info_loop5)
+    kernel_data = form_params_file(kernel_array, "kernel")
     params_all_data_list.append(kernel_data)
 
     local_k_array = np.array(range(5, 31, 5))
-    local_k_data = form_params_file(local_k_array, "local_k", trait_info_loop5)
+    local_k_data = form_params_file(local_k_array, "local_k")
     params_all_data_list.append(local_k_data)
 
     diff_peak_value_array = ['emp_effect', 'bayes_factor', 'emp_prob1', 'all']
-    diff_peak_value_data = form_params_file(diff_peak_value_array, "diff_peak_value", trait_info_loop5)
+    diff_peak_value_data = form_params_file(diff_peak_value_array, "diff_peak_value")
     params_all_data_list.append(diff_peak_value_data)
 
     epsilon_array = [0.1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6]
-    epsilon_data = form_params_file(epsilon_array, "epsilon", trait_info_loop5)
+    epsilon_data = form_params_file(epsilon_array, "epsilon")
     params_all_data_list.append(epsilon_data)
 
     gamma_array = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15]
-    gamma_data = form_params_file(gamma_array, "gamma", trait_info_loop5)
+    gamma_data = form_params_file(gamma_array, "gamma")
     params_all_data_list.append(gamma_data)
 
     p_array = [1, 2, 3]
-    p_data = form_params_file(p_array, "p", trait_info_loop5)
+    p_data = form_params_file(p_array, "p")
     params_all_data_list.append(p_data)
 
     enrichment_gamma_array = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15]
-    enrichment_gamma_data = form_params_file(enrichment_gamma_array, "enrichment_gamma", trait_info_loop5)
+    enrichment_gamma_data = form_params_file(enrichment_gamma_array, "enrichment_gamma")
     params_all_data_list.append(enrichment_gamma_data)
 
     enrichment_threshold_array = ['golden', 'half', 'e', 'pi', 'none']
-    enrichment_threshold_data = form_params_file(enrichment_threshold_array, "enrichment_threshold", trait_info_loop5)
+    enrichment_threshold_data = form_params_file(enrichment_threshold_array, "enrichment_threshold")
     params_all_data_list.append(enrichment_threshold_data)
 
     # params_all_data_list = [pd.read_table(f"{base_path}_max_epochs/data/trait_score_max_epochs.txt"),

@@ -46,6 +46,7 @@ if __name__ == '__main__':
         model_dir=os.path.join(save_path, "poisson_vi"),
         k=30,
         or_k=1,
+        weight=0.1,
         kernel="laplacian",
         is_file_exist_loading=True
     )
