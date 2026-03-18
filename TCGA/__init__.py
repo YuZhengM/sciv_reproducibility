@@ -2,14 +2,12 @@
 
 import os
 
-import pandas as pd
 import sciv
 
 if __name__ == '__main__':
-
     # base path
     # noinspection DuplicatedCode
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+    base_path: str = "/work/home/ac1dyrvmyl/keti"
 
     # path
     scatac_path: str = f"{base_path}/scATAC"
@@ -19,6 +17,9 @@ if __name__ == '__main__':
     save_path = f"{topic_path}/result/TCGA/data"
     cache_path = f"{topic_path}/result/TCGA/cache_data"
     log_path = f"{topic_path}/result/TCGA/log"
+
+    # scATAC-seq data
+    sc_atac_file = f"{scatac_path}/TCGA/data/TCGA/TCGA_sc_atac_snapATAC2.h5ad"
 
     # set cache data path
     sciv.ul.project_cache_path = cache_path
@@ -31,32 +32,21 @@ if __name__ == '__main__':
     variant_pkl_file = os.path.join(f"{base_path}/database/sc_variant/variant/fine_mapping_result_hg38.pkl")
     variants, trait_info = sciv.fl.read_pkl(variant_pkl_file)
 
-    cell_anno = pd.read_table(f"{scatac_path}/TCGA/tcga_metadata.txt", low_memory=False)
+    # scATAC
+    sc_atac = sciv.fl.read_h5ad(file=sc_atac_file)
 
-    cancer_type_list: list = cell_anno["cancer_type"].unique().tolist()
+    # run
+    trs = sciv.ml.core(
+        adata=sc_atac,
+        variants=variants,
+        trait_info=trait_info,
+        model_dir=os.path.join(save_path, "poisson_vi"),
+        save_path=save_path,
+        cell_rate=0.01,
+        max_epochs=100,
+        early_stopping=True,
+        early_stopping_patience=2,
+        is_file_exist_loading=True
+    )
 
-    for cancer_type in cancer_type_list:
-        sciv.ul.log("TCGA").info(f"Cancer_type: {cancer_type}")
-
-        # scATAC-seq data
-        sc_atac_file = f"{scatac_path}/TCGA/data/TCGA/TCGA_{cancer_type}_sc_atac_finish.h5ad"
-
-        # scATAC
-        sc_atac = sciv.fl.read_h5ad(file=sc_atac_file)
-
-        cancer_type_save_path = os.path.join(save_path, cancer_type)
-
-        # run
-        trs = sciv.ml.core(
-            adata=sc_atac,
-            variants=variants,
-            trait_info=trait_info,
-            cell_rate=0.01,
-            model_dir=os.path.join(cancer_type_save_path, "poisson_vi"),
-            save_path=cancer_type_save_path,
-            is_file_exist_loading=True
-        )
-
-        print(trs)
-
-        del trs
+    print(trs)

@@ -44,9 +44,7 @@ if __name__ == '__main__':
         max_epochs=100,
         early_stopping=True,
         early_stopping_patience=2,
-        is_simple=True,
-        is_file_exist_loading=True,
-        batch_size=1000
+        is_file_exist_loading=True
     )
 
     print(trs)
