@@ -420,6 +420,34 @@ for trait in trait_list:
         )
 
 _trait_: str = trait_list[1]
+sciv.pl.scatter_base(
+    sciv.pp.adata_map_df(scavenge_trs[:,_trait_].copy(), column="value", layer="scavenge_seed_cell").sort_values("value"),
+    x=columns[0],
+    y=columns[1],
+    hue="value",
+    right=0.8,
+    size=1.0,
+    cmap="OrRd",
+    title="Seed cells",
+    number=True,
+    show=False,
+    close=True,
+    output=f"{plot_output}/{_trait_}/scavenge/scavenge_seed_cell/scavenge_seed_cell.pdf"
+)
+sciv.pl.scatter_base(
+    sciv.pp.adata_map_df(trs[:,_trait_].copy(), column="value", layer="seed_cell_weight").sort_values("value"),
+    x=columns[0],
+    y=columns[1],
+    hue="value",
+    right=0.8,
+    size=1.0,
+    cmap="OrRd",
+    title="Seed cells",
+    number=True,
+    show=False,
+    close=True,
+    output=f"{plot_output}/{_trait_}/sciv/seed_cell_weight/sciv_seed_cell_weight.pdf"
+)
 
 for layer in trs.layers:
     _adata_df_ = sciv.pp.adata_map_df(trs, column="value", layer=layer)
@@ -470,7 +498,7 @@ for layer in trs.layers:
             right=0.8,
             size=1.0,
             layers=[layer],
-            title="TRS",
+            title="TRS", # Depending on the situation, due to batch size, TRS is written here
             start_color_index=0,
             color_step_size=0,
             show=False,
@@ -559,7 +587,7 @@ for layer in scavenge_trs.layers:
             right=0.8,
             size=1.0,
             layers=[layer],
-            title="TRS",
+            title="TRS", # Depending on the situation, due to batch size, TRS is written here
             start_color_index=0,
             color_step_size=0,
             show=False,

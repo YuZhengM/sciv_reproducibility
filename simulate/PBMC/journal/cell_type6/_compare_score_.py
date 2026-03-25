@@ -438,11 +438,11 @@ if __name__ == '__main__':
     for noise in noise_rates:
 
         set_score(adata_file=f"{base_path}/data_{noise}/trs.h5ad")
-        set_compare_score(f"{compare_path}/GSE139369_ELM_sim_{noise}/GSE139369_ELM_sim_trs_{noise}.h5ad")
+        set_compare_score(f"{compare_path}/GSE139369_ELM_sim_6_{noise}/GSE139369_ELM_sim_6_trs_{noise}.h5ad")
 
         score, score_group = create_method_score(
             score1=f"{base_path}/data_{noise}/trait_score.txt",
-            score2=f"{compare_path}/GSE139369_ELM_sim_{noise}/trait_score.txt"
+            score2=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/trait_score.txt"
         )
         sciv.fl.save_h5ad(score, f"{base_path}/data_{noise}/trs_method_score.h5ad")
         sciv.fl.save_h5ad(score_group, f"{base_path}/data_{noise}/trs_method_score_group.h5ad")
