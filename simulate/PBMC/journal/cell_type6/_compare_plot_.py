@@ -209,9 +209,9 @@ def variant_size_plot(score_group_file: str, output: str, threshold: float = 0, 
 
     data_group = sciv.fl.read_h5ad(score_group_file)
 
-    self_value = sciv.ul.to_dense(data_group[:, method_name].layers["min"], is_array=True).flatten()
-    scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].layers["min"], is_array=True).flatten()
-    gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].layers["min"], is_array=True).flatten()
+    self_value = sciv.ul.to_dense(data_group[:, method_name].X, is_array=True).flatten()
+    scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].X, is_array=True).flatten()
+    gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].X, is_array=True).flatten()
     data_group = data_group[((self_value > threshold) | (scavenge_value > threshold) | (gchromvar_value > threshold)), :]
 
     _traits_info_ = data_group.obs.copy()
@@ -253,9 +253,9 @@ def score_trait_count(score_group_file: str, output: str, threshold: float = 0, 
 
     data_group = sciv.fl.read_h5ad(score_group_file)
 
-    self_value = sciv.ul.to_dense(data_group[:, method_name].layers["min"], is_array=True).flatten()
-    scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].layers["min"], is_array=True).flatten()
-    gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].layers["min"], is_array=True).flatten()
+    self_value = sciv.ul.to_dense(data_group[:, method_name].X, is_array=True).flatten()
+    scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].X, is_array=True).flatten()
+    gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].X, is_array=True).flatten()
 
     gchromvar_value_max = gchromvar_value.max()
     print(f"g-chromVAR max value: {gchromvar_value_max}")
@@ -283,9 +283,9 @@ def score_trait_advantage_count(score_group_file: str, output: str, threshold: f
 
     data_group = sciv.fl.read_h5ad(score_group_file)
 
-    self_value = sciv.ul.to_dense(data_group[:, method_name].layers["min"], is_array=True).flatten()
-    scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].layers["min"], is_array=True).flatten()
-    gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].layers["min"], is_array=True).flatten()
+    self_value = sciv.ul.to_dense(data_group[:, method_name].X, is_array=True).flatten()
+    scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].X, is_array=True).flatten()
+    gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].X, is_array=True).flatten()
     data_group = data_group[((self_value > threshold) | (scavenge_value > threshold) | (gchromvar_value > threshold)) & (data_group.obs["count"] > variant_size), :]
 
     self_value = sciv.ul.to_dense(data_group[:, method_name].X, is_array=True).flatten()
@@ -347,9 +347,9 @@ if __name__ == '__main__':
 
 
     def _loop_(data_group, data, threshold: float, variant_size: int):
-        self_value = sciv.ul.to_dense(data_group[:, method_name].layers["min"], is_array=True).flatten()
-        scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].layers["min"], is_array=True).flatten()
-        gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].layers["min"], is_array=True).flatten()
+        self_value = sciv.ul.to_dense(data_group[:, method_name].X, is_array=True).flatten()
+        scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].X, is_array=True).flatten()
+        gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].X, is_array=True).flatten()
         data_loop = data[((self_value > threshold) | (scavenge_value > threshold) | (gchromvar_value > threshold)) & (data_group.obs["count"] > variant_size), :]
         loop_traits = pd.merge(data_loop.obs, traits_info, left_index=True, right_index=True, how="inner")
         loop_traits = loop_traits[traits_info.columns]
@@ -358,7 +358,7 @@ if __name__ == '__main__':
 
 
     threshold_value: float = 0.5
-    variant_size_value: int = 100
+    variant_size_value: int = 50
 
     variant_size_list: list = list(range(0, 51, 10))
     variant_size_list.extend(list(range(50, 1001, 50)))
@@ -414,7 +414,7 @@ if __name__ == '__main__':
 
 
     traits = [
-        "CD14+_GD01933, Orrù V. et al",
+        "CD14+_GD01927, Orrù V. et al",
         "RDW_GD01071, Chen MH. et al",
         "LC_GD01045, Chen MH. et al",
         "CD8+_GD01821, Orrù V. et al"

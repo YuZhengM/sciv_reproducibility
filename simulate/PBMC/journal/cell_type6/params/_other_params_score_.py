@@ -179,7 +179,7 @@ if __name__ == '__main__':
     epsilon_data = form_params_file(epsilon_array, "epsilon")
     params_all_data_list.append(epsilon_data)
 
-    gamma_array = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15]
+    gamma_array = [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15]
     gamma_data = form_params_file(gamma_array, "gamma")
     params_all_data_list.append(gamma_data)
 
@@ -187,13 +187,17 @@ if __name__ == '__main__':
     p_data = form_params_file(p_array, "p")
     params_all_data_list.append(p_data)
 
-    enrichment_gamma_array = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15]
+    enrichment_gamma_array = [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15]
     enrichment_gamma_data = form_params_file(enrichment_gamma_array, "enrichment_gamma")
     params_all_data_list.append(enrichment_gamma_data)
 
     enrichment_threshold_array = ['golden', 'half', 'e', 'pi', 'none']
     enrichment_threshold_data = form_params_file(enrichment_threshold_array, "enrichment_threshold")
     params_all_data_list.append(enrichment_threshold_data)
+
+    credible_threshold_array = [0, 0.5, 1, 1.5, 2, 2.5, 3]
+    credible_threshold_data = form_params_file(credible_threshold_array, "credible_threshold")
+    params_all_data_list.append(credible_threshold_data)
 
     # params_all_data_list = [pd.read_table(f"{base_path}_max_epochs/data/trait_score_max_epochs.txt"),
     #                         pd.read_table(f"{base_path}_early_stopping_patience/data/trait_score_early_stopping_patience.txt"),
@@ -205,7 +209,8 @@ if __name__ == '__main__':
     #                         pd.read_table(f"{base_path}_epsilon/data/trait_score_epsilon.txt"),
     #                         pd.read_table(f"{base_path}_gamma/data/trait_score_gamma.txt"),
     #                         pd.read_table(f"{base_path}_enrichment_gamma/data/trait_score_enrichment_gamma.txt"),
-    #                         pd.read_table(f"{base_path}_enrichment_threshold/data/trait_score_enrichment_threshold.txt")]
+    #                         pd.read_table(f"{base_path}_enrichment_threshold/data/trait_score_enrichment_threshold.txt"),
+    #                         pd.read_table(f"{base_path}_credible_threshold/data/trait_score_credible_threshold.txt")]
 
     params_all_data = pd.concat(params_all_data_list, axis=0)
     params_all_data.to_csv(f"{base_path}/data/trait_score_params.txt", sep="\t", index=False, encoding="utf-8", lineterminator="\n")
