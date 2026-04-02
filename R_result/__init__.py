@@ -105,7 +105,7 @@ if __name__ == '__main__':
     for noise in noise_rates:
         trs = process_scavenge(
             f"{base_path}/topic/comparison_result/sc_variant/result/GSE139369_ELM_sim_6_{noise}",
-            f"{base_path}/scATAC/GSE139369/simulate/GSE139369_ELM_sim/meta_{noise}/annotation.txt"
+            f"{base_path}/scATAC/GSE139369/simulate_6/GSE139369_ELM_sim/meta_{noise}/annotation.txt"
         )
         print(trs)
         sciv.fl.save_h5ad(trs, f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_6_{noise}/GSE139369_ELM_sim_6_trs_{noise}.h5ad")
