@@ -103,14 +103,17 @@ if __name__ == '__main__':
     epsilon_array = [0.1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6]
     sciv_core(epsilon_array, "epsilon")
 
-    gamma_array = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15]
+    gamma_array = [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15]
     sciv_core(gamma_array, "gamma")
 
     p_array = [1, 2, 3]
     sciv_core(p_array, "p")
 
-    enrichment_gamma_array = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15]
+    enrichment_gamma_array = [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15]
     sciv_core(enrichment_gamma_array, "enrichment_gamma")
 
     enrichment_threshold_array = ['golden', 'half', 'e', 'pi', 'none']
     sciv_core(enrichment_threshold_array, "enrichment_threshold")
+
+    credible_threshold_array = [0, 0.5, 1, 1.5, 2, 2.5, 3]
+    sciv_core(credible_threshold_array, "credible_threshold")

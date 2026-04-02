@@ -14,11 +14,6 @@ if __name__ == '__main__':
     plot_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369_ELM_sim_6/params_score"
     sciv.ul.file_method("other_params_plot").makedirs(plot_path)
 
-    # read trait information
-    file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
-    trait_anno_file: str = f"{file_path}/simulate/PBMC/journal/cell_type6/data/traits.xlsx"
-    trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop4")
-
     trait_score_params = pd.read_table(f"{base_path}/data/trait_score_params.txt")
 
     indicator_columns = ['sciv_accuracy', 'sciv_recall', 'sciv_f1', 'sciv_auroc', 'sciv_auprc',
