@@ -108,5 +108,5 @@ if __name__ == '__main__':
     enrichment_threshold_array = ['golden', 'half', 'e', 'pi', 'none']
     sciv_core(enrichment_threshold_array, "enrichment_threshold", is_each_model=False, is_sc_atac=False, is_da_peaks=False, is_cc_data=False)
 
-    credible_threshold_array = [0, 0.5, 1, 1.5, 2, 2.5, 3]
+    credible_threshold_array = [-3, -2.5, -2, -1.5, -0.1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3]
     sciv_core(credible_threshold_array, "credible_threshold", is_each_model=False, is_sc_atac=False, is_da_peaks=False, is_cc_data=False)

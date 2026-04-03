@@ -182,10 +182,14 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
     )
 
 
-def plot_noise(adata_file: str, data_file: str, name: str, output: str):
+def plot_noise(adata_file: str, data_file: str, name: str, output: str, trait_list: list = None):
 
     adata = sciv.fl.read_h5ad(adata_file)
     stability_data = pd.read_table(data_file, header=0)
+
+    if trait_list is not None:
+        adata = adata[trait_list, :]
+        stability_data = stability_data[stability_data["id"].isin(trait_list)]
 
     new_output = os.path.join(output, name)
     file.makedirs(new_output)
@@ -317,14 +321,14 @@ if __name__ == '__main__':
 
     method_name: str = "sciv"
 
-    legend_list = [method_name, f'{method_name}_ncw', f'{method_name}_nsw', f'{method_name}_ncsw', f'{method_name}_en', f'{method_name}_en_ncw', f'{method_name}_en_nsw', f'{method_name}_en_ncsw', 'SCAVENGE_en', 'SCAVENGE', 'g-chromVAR', 'benchmark']
+    legend_list = [method_name, f'{method_name}_m_knn', f'{method_name}_ncw', f'{method_name}_nsw', f'{method_name}_ncsw', f'{method_name}_en', f'{method_name}_en_m_knn', f'{method_name}_en_ncw', f'{method_name}_en_nsw', f'{method_name}_en_ncsw', 'SCAVENGE_en', 'SCAVENGE', 'g-chromVAR', 'benchmark']
     self_legend_list = [method_name, "SCAVENGE", "g-chromVAR", "benchmark"]
     self_en_legend_list = [f"{method_name}_en", "SCAVENGE_en"]
-    self_ablation_legend_list = [method_name, f"{method_name}_nsw", f"{method_name}_ncw", f"{method_name}_ncsw"]
-    self_all_legend_list = [method_name, f"{method_name}_nsw", f"{method_name}_ncw", f"{method_name}_ncsw", "g-chromVAR", "SCAVENGE", "benchmark"]
+    self_ablation_legend_list = [method_name, f"{method_name}_m_knn", f"{method_name}_nsw", f"{method_name}_ncw", f"{method_name}_ncsw"]
+    self_all_legend_list = [method_name, f"{method_name}_m_knn", f"{method_name}_nsw", f"{method_name}_ncw", f"{method_name}_ncsw", "g-chromVAR", "SCAVENGE", "benchmark"]
 
-    self_en_ablation_legend_list = [f"{method_name}_en", f"{method_name}_en_ncw", f"{method_name}_en_nsw", f"{method_name}_en_ncsw"]
-    self_en_all_legend_list = [f"{method_name}_en", f"{method_name}_en_ncw", f"{method_name}_en_nsw", f"{method_name}_en_ncsw", "SCAVENGE_en"]
+    self_en_ablation_legend_list = [f"{method_name}_en", f"{method_name}_en_m_knn", f"{method_name}_en_ncw", f"{method_name}_en_nsw", f"{method_name}_en_ncsw"]
+    self_en_all_legend_list = [f"{method_name}_en", f"{method_name}_en_m_knn", f"{method_name}_en_ncw", f"{method_name}_en_nsw", f"{method_name}_en_ncsw", "SCAVENGE_en"]
 
     show_legend_list = {
         "all": legend_list,
@@ -417,7 +421,10 @@ if __name__ == '__main__':
         "CD14+_GD01927, Orrù V. et al",
         "RDW_GD01071, Chen MH. et al",
         "LC_GD01045, Chen MH. et al",
-        "CD8+_GD01821, Orrù V. et al"
+        "CD8+_GD01821, Orrù V. et al",
+        "CD4+_GD01513, Orrù V. et al",
+        "NK_GD01471, Orrù V. et al",
+        "B_GD01625, Orrù V. et al"
     ]
 
     plot(
@@ -439,10 +446,10 @@ if __name__ == '__main__':
     )
 
     """
-    exec _compare_params_.py
+    exec _compare_score_.py
     """
 
-    for sheet_name in ["Loop4", "Loop5"]:
+    for sheet_name in ["loop4", "loop5"]:
         plot_noise(
             adata_file=f"{base_path}/data/trs_method_score_stability_{sheet_name}.h5ad",
             data_file=f"{base_path}/data/trs_method_score_stability_{sheet_name}.txt",

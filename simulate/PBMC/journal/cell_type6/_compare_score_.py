@@ -333,7 +333,7 @@ def create_method_score(score1: str, score2: str) -> Tuple[AnnData, AnnData]:
     return score_adata, score_adata_group
 
 
-def score_stability(_trait_info_: DataFrame, files: dict) -> Tuple[AnnData, DataFrame]:
+def score_stability(files: dict, _trait_list_: list = None) -> Tuple[AnnData, DataFrame]:
     noise_keys = list(files.keys())
     noise_keys.sort()
 
@@ -347,7 +347,10 @@ def score_stability(_trait_info_: DataFrame, files: dict) -> Tuple[AnnData, Data
 
     for i in range(len(noise_keys)):
         adata_i = sciv.fl.read_h5ad(files[noise_keys[i]])
-        adata_i = adata_i[_trait_info_["id"], :]
+
+        if _trait_list_ is not None:
+            adata_i = adata_i[_trait_list_, :]
+
         map_df = sciv.pp.adata_map_df(adata_i, column="value")
         map_df.insert(0, "noise", noise_keys[i])
         data_list.append(map_df)
@@ -405,64 +408,69 @@ if __name__ == '__main__':
 
     trait_list: list = list(trait_info["f_trait_code"])
     trait_id_list: list = list(trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str))
-
-    """
-    `set_score`:
-        View information on your own method related indicators.
-    `set_compare_score`:
-        Comparative methods: `SCAVENGE`, `g-chromVAR`
-        View the relevant indicators for each trait based on the simulation data results.
-    Calculate relevant indicator information: `Accuracy`, `Recall`, `F1`, `AUROC`, `AUPRC`
-    """
-
-    set_score(adata_file=f"{base_path}/data/trs.h5ad", filename="trait_score.txt")
-    set_compare_score(f"{compare_path}/GSE139369_ELM_sim_6/GSE139369_ELM_sim_6_trs.h5ad")
-
-    """
-    Organize the results of relevant indicators and calculate the average integration based on the relevant indicators.
-    """
-
-    score, score_group = create_method_score(
-        score1=f"{base_path}/data/trait_score.txt",
-        score2=f"{compare_path}/GSE139369_ELM_sim_6/trait_score.txt"
-    )
-    sciv.fl.save_h5ad(score, f"{base_path}/data/trs_method_score.h5ad")
-    sciv.fl.save_h5ad(score_group, f"{base_path}/data/trs_method_score_group.h5ad")
-
-    """
-    Noise effect data
-    """
-
+    #
+    # """
+    # `set_score`:
+    #     View information on your own method related indicators.
+    # `set_compare_score`:
+    #     Comparative methods: `SCAVENGE`, `g-chromVAR`
+    #     View the relevant indicators for each trait based on the simulation data results.
+    # Calculate relevant indicator information: `Accuracy`, `Recall`, `F1`, `AUROC`, `AUPRC`
+    # """
+    #
+    # set_score(adata_file=f"{base_path}/data/trs.h5ad", filename="trait_score.txt")
+    # set_compare_score(f"{compare_path}/GSE139369_ELM_sim_6/GSE139369_ELM_sim_6_trs.h5ad")
+    #
+    # """
+    # Organize the results of relevant indicators and calculate the average integration based on the relevant indicators.
+    # """
+    #
+    # score, score_group = create_method_score(
+    #     score1=f"{base_path}/data/trait_score.txt",
+    #     score2=f"{compare_path}/GSE139369_ELM_sim_6/trait_score.txt"
+    # )
+    # sciv.fl.save_h5ad(score, f"{base_path}/data/trs_method_score.h5ad")
+    # sciv.fl.save_h5ad(score_group, f"{base_path}/data/trs_method_score_group.h5ad")
+    #
+    # """
+    # Noise effect data
+    # """
+    #
     noise_rates = np.array(range(1, 20)) / 20
+    #
+    # for noise in noise_rates:
+    #
+    #     set_score(adata_file=f"{base_path}/data_{noise}/trs.h5ad")
+    #     set_compare_score(f"{compare_path}/GSE139369_ELM_sim_6_{noise}/GSE139369_ELM_sim_6_trs_{noise}.h5ad")
+    #
+    #     score, score_group = create_method_score(
+    #         score1=f"{base_path}/data_{noise}/trait_score.txt",
+    #         score2=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/trait_score.txt"
+    #     )
+    #     sciv.fl.save_h5ad(score, f"{base_path}/data_{noise}/trs_method_score.h5ad")
+    #     sciv.fl.save_h5ad(score_group, f"{base_path}/data_{noise}/trs_method_score_group.h5ad")
+
+    score_group_files = {0: f"{base_path}/data/trs_method_score_group.h5ad"}
 
     for noise in noise_rates:
+        score_group_files.update({noise: f"{base_path}/data_{noise}/trs_method_score_group.h5ad"})
 
-        set_score(adata_file=f"{base_path}/data_{noise}/trs.h5ad")
-        set_compare_score(f"{compare_path}/GSE139369_ELM_sim_6_{noise}/GSE139369_ELM_sim_6_trs_{noise}.h5ad")
+    stability_adata, stability_data = score_stability(score_group_files)
+    sciv.fl.save_h5ad(stability_adata, f"{base_path}/data/trs_method_score_stability_loop4.h5ad")
+    stability_data.to_csv(f"{base_path}/data/trs_method_score_stability_loop4.txt", sep="\t", index=False)
 
-        score, score_group = create_method_score(
-            score1=f"{base_path}/data_{noise}/trait_score.txt",
-            score2=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/trait_score.txt"
-        )
-        sciv.fl.save_h5ad(score, f"{base_path}/data_{noise}/trs_method_score.h5ad")
-        sciv.fl.save_h5ad(score_group, f"{base_path}/data_{noise}/trs_method_score_group.h5ad")
+    del stability_data, stability_adata
 
     """
     Group each rate and form the resulting results.
     run _compare_plot_.py
     """
 
-    for sheet_name in ["Loop4", "Loop5"]:
-        _trait_info_ = pd.read_excel(trait_anno_file, sheet_name=sheet_name)
-        _trait_info_["id"] = _trait_info_["f_trait_abbr"].astype(str) + ", " + _trait_info_["f_author"].astype(str)
+    trait_good_data = pd.read_excel(f"{file_path}/simulate/PBMC/journal/cell_type6/data/traits_0.5_50.xlsx")
+    trait_good_list = trait_good_data["f_trait_abbr"].astype(str) + ", " + trait_good_data["f_author"].astype(str)
 
-        score_group_files = {0: f"{base_path}/data/trs_method_score_group.h5ad"}
+    stability_adata, stability_data = score_stability(score_group_files, trait_good_list)
+    sciv.fl.save_h5ad(stability_adata, f"{base_path}/data/trs_method_score_stability_loop5.h5ad")
+    stability_data.to_csv(f"{base_path}/data/trs_method_score_stability_loop5.txt", sep="\t", index=False)
 
-        for noise in noise_rates:
-            score_group_files.update({noise: f"{base_path}/data_{noise}/trs_method_score_group.h5ad"})
-
-        stability_adata, stability_data = score_stability(_trait_info_, score_group_files)
-        sciv.fl.save_h5ad(stability_adata, f"{base_path}/data/trs_method_score_stability_{sheet_name}.h5ad")
-        stability_data.to_csv(f"{base_path}/data/trs_method_score_stability_{sheet_name}.txt", sep="\t", index=False)
-
-        del _trait_info_, sheet_name
+    del stability_data, stability_adata
