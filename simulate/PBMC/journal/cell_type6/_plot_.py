@@ -99,11 +99,15 @@ scavenge_trs = add_trs_anno(scavenge_trs)
 scavenge_trs.layers["scavenge"] = scavenge_trs.X
 
 trait_list = [
-    "CD14+_GD01933, Orrù V. et al",
+    "CD14+_GD01927, Orrù V. et al",
     "RDW_GD01071, Chen MH. et al",
-    "LC_GD01120, Vuckovic D. et al",
+    "LC_GD01045, Chen MH. et al",
     "CD8+_GD01821, Orrù V. et al",
     "CD4+_GD01513, Orrù V. et al",
+    "NK_GD01471, Orrù V. et al",
+    "B_GD01625, Orrù V. et al",
+    "CD14+_GD01933, Orrù V. et al",
+    "LC_GD01120, Vuckovic D. et al",
     "Lym, Wang, Q.S. et al.",
     "RBC_GD01135, Vuckovic D. et al",
     "MP_GD01126, Vuckovic D. et al",

@@ -565,28 +565,24 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
     )
 
 
-def plot_noise(adata_file: str, data_file: str, name: str, output: str, trait_list: list = None):
+def plot_noise(adata_file: str, data_file: str, name: str, output: str):
 
     adata = sciv.fl.read_h5ad(adata_file)
-    stability_data = pd.read_table(data_file, header=0)
-
-    if trait_list is not None:
-        adata = adata[trait_list, :]
-        stability_data = stability_data[stability_data["id"].isin(trait_list)]
+    _stability_data_ = pd.read_table(data_file, header=0)
 
     new_output = os.path.join(output, name)
     file.makedirs(new_output)
 
     sciv.pl.heatmap(adata.T, width=8.5, height=3.2, square=False, annot=True, x_name="Noise", y_name="Indicator", output=os.path.join(new_output, f"score_noise_mean_heatmap.pdf"))
 
-    # need_stability_data = stability_data[stability_data["noise"] <= 0.85]
+    # need_stability_data = _stability_data_[_stability_data_["noise"] <= 0.85]
     x_ticks = np.round(np.linspace(0, 0.95, 20), 2)
-    sciv.pl.base_line(stability_data, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, x_name="Noise", y_name="Score", legend="Method", legend_list=self_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}.pdf"))
-    sciv.pl.base_line(stability_data, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, y_limit=(0, 1), x_name="Noise", y_name="Score", legend="Method", legend_list=self_en_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_en.pdf"))
-    sciv.pl.base_line(stability_data, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, y_limit=(0, 1), x_name="Noise", y_name="Score", legend="Method", legend_list=self_ablation_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_ablation.pdf"))
-    sciv.pl.base_line(stability_data, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, x_name="Noise", y_name="Score", legend="Method", legend_list=self_all_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_all.pdf"))
-    sciv.pl.base_line(stability_data, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, y_limit=(0, 1), x_name="Noise", y_name="Score", legend="Method", legend_list=self_en_ablation_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_en_ablation.pdf"))
-    sciv.pl.base_line(stability_data, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, x_name="Noise", y_name="Score", legend="Method", legend_list=self_en_all_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_en_all.pdf"))
+    sciv.pl.base_line(_stability_data_, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, x_name="Noise", y_name="Score", legend="Method", legend_list=self_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}.pdf"))
+    sciv.pl.base_line(_stability_data_, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, y_limit=(0, 1), x_name="Noise", y_name="Score", legend="Method", legend_list=self_en_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_en.pdf"))
+    sciv.pl.base_line(_stability_data_, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, y_limit=(0, 1), x_name="Noise", y_name="Score", legend="Method", legend_list=self_ablation_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_ablation.pdf"))
+    sciv.pl.base_line(_stability_data_, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, x_name="Noise", y_name="Score", legend="Method", legend_list=self_all_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_all.pdf"))
+    sciv.pl.base_line(_stability_data_, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, y_limit=(0, 1), x_name="Noise", y_name="Score", legend="Method", legend_list=self_en_ablation_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_en_ablation.pdf"))
+    sciv.pl.base_line(_stability_data_, width=3, x="noise", y="value", label="sub_label", x_ticks=x_ticks, x_name="Noise", y_name="Score", legend="Method", legend_list=self_en_all_legend_list, output=os.path.join(new_output, f"score_noise_{method_name}_en_all.pdf"))
 
 
 def variant_size_plot(score_group_file: str, output: str, threshold: float = 0, variant_sizes: list = None):
@@ -737,52 +733,52 @@ if __name__ == '__main__':
         f"{method_name}_en_ablation": self_en_ablation_legend_list,
         f"{method_name}_en_all_ablation": self_en_all_legend_list,
     }
-
-    """
-    `set_score`:
-        View information on your own method related indicators.
-    `set_compare_score`:
-        Comparative methods: `SCAVENGE`, `g-chromVAR`
-        View the relevant indicators for each trait based on the simulation data results.
-    Calculate relevant indicator information: `Accuracy`, `Recall`, `F1`, `AUROC`, `AUPRC`
-    """
-
-    set_score(adata_file=f"{base_path}/data/trs.h5ad", filename="trait_score.txt")
-    set_compare_score(f"{compare_path}/GSE139369_ELM_sim_6/GSE139369_ELM_sim_6_trs.h5ad")
-
-    # Organize the results of relevant indicators and calculate the average integration based on the relevant indicators.
-    score, score_group = create_method_score(
-        score1=f"{base_path}/data/trait_score.txt",
-        score2=f"{compare_path}/GSE139369_ELM_sim_6/trait_score.txt"
-    )
-    sciv.fl.save_h5ad(score, f"{base_path}/data/trs_method_score.h5ad")
-    sciv.fl.save_h5ad(score_group, f"{base_path}/data/trs_method_score_group.h5ad")
+    #
+    # """
+    # `set_score`:
+    #     View information on your own method related indicators.
+    # `set_compare_score`:
+    #     Comparative methods: `SCAVENGE`, `g-chromVAR`
+    #     View the relevant indicators for each trait based on the simulation data results.
+    # Calculate relevant indicator information: `Accuracy`, `Recall`, `F1`, `AUROC`, `AUPRC`
+    # """
+    #
+    # set_score(adata_file=f"{base_path}/data/trs.h5ad", filename="trait_score.txt")
+    # set_compare_score(f"{compare_path}/GSE139369_ELM_sim_6/GSE139369_ELM_sim_6_trs.h5ad")
+    #
+    # # Organize the results of relevant indicators and calculate the average integration based on the relevant indicators.
+    # score, score_group = create_method_score(
+    #     score1=f"{base_path}/data/trait_score.txt",
+    #     score2=f"{compare_path}/GSE139369_ELM_sim_6/trait_score.txt"
+    # )
+    # sciv.fl.save_h5ad(score, f"{base_path}/data/trs_method_score.h5ad")
+    # sciv.fl.save_h5ad(score_group, f"{base_path}/data/trs_method_score_group.h5ad")
 
     # Noise effect data
     noise_rates = np.array(range(1, 20)) / 20
-
-    for noise in noise_rates:
-
-        set_score(adata_file=f"{base_path}/data_{noise}/trs.h5ad")
-        set_compare_score(f"{compare_path}/GSE139369_ELM_sim_6_{noise}/GSE139369_ELM_sim_6_trs_{noise}.h5ad")
-
-        score, score_group = create_method_score(
-            score1=f"{base_path}/data_{noise}/trait_score.txt",
-            score2=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/trait_score.txt"
-        )
-        sciv.fl.save_h5ad(score, f"{base_path}/data_{noise}/trs_method_score.h5ad")
-        sciv.fl.save_h5ad(score_group, f"{base_path}/data_{noise}/trs_method_score_group.h5ad")
-
+    #
+    # for noise in noise_rates:
+    #
+    #     set_score(adata_file=f"{base_path}/data_{noise}/trs.h5ad")
+    #     set_compare_score(f"{compare_path}/GSE139369_ELM_sim_6_{noise}/GSE139369_ELM_sim_6_trs_{noise}.h5ad")
+    #
+    #     score, score_group = create_method_score(
+    #         score1=f"{base_path}/data_{noise}/trait_score.txt",
+    #         score2=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/trait_score.txt"
+    #     )
+    #     sciv.fl.save_h5ad(score, f"{base_path}/data_{noise}/trs_method_score.h5ad")
+    #     sciv.fl.save_h5ad(score_group, f"{base_path}/data_{noise}/trs_method_score_group.h5ad")
+    #
     score_group_files = {0: f"{base_path}/data/trs_method_score_group.h5ad"}
 
     for noise in noise_rates:
         score_group_files.update({noise: f"{base_path}/data_{noise}/trs_method_score_group.h5ad"})
-
-    stability_adata, stability_data = score_stability(score_group_files)
-    sciv.fl.save_h5ad(stability_adata, f"{base_path}/data/trs_method_score_stability_loop4.h5ad")
-    stability_data.to_csv(f"{base_path}/data/trs_method_score_stability_loop4.txt", sep="\t", index=False)
-
-    del stability_data, stability_adata
+    #
+    # stability_adata, stability_data = score_stability(score_group_files)
+    # sciv.fl.save_h5ad(stability_adata, f"{base_path}/data/trs_method_score_stability_loop4.h5ad")
+    # stability_data.to_csv(f"{base_path}/data/trs_method_score_stability_loop4.txt", sep="\t", index=False)
+    #
+    # del stability_data, stability_adata
 
     """
     Plot
@@ -885,7 +881,7 @@ if __name__ == '__main__':
     Group each rate and form the resulting results.
     """
 
-    trait_good_data = pd.read_excel(f"{trait_path}/traits_0.5_50.xlsx")
+    trait_good_data = pd.read_excel(f"{trait_path}/traits_{threshold_value}_{variant_size_value}.xlsx")
     trait_good_list = trait_good_data["f_trait_abbr"].astype(str) + ", " + trait_good_data["f_author"].astype(str)
 
     stability_adata, stability_data = score_stability(score_group_files, trait_good_list)
@@ -906,11 +902,14 @@ if __name__ == '__main__':
             output=f"{plot_path}/compare"
         )
 
+    def _loop5_noise_(_, data):
+        return data[trait_good_list, :]
+
     for noise in noise_rates:
         plot(
             score_file=f"{base_path}/data_{noise}/trs_method_score.h5ad",
             score_group_file=f"{base_path}/data_{noise}/trs_method_score_group.h5ad",
             name=f"score_{noise}",
             output=f"{plot_path}/compare",
-            callback=_loop5_
+            callback=_loop5_noise_
         )
