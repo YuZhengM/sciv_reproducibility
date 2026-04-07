@@ -10,6 +10,8 @@ plot_output: str = "/work/home/ac1dyrvmyl/keti/topic/plot/33184180/feat"
 
 trs = sciv.fl.read_h5ad(f"{base_path}/trs.h5ad")
 
+print(trs.uns)
+
 trs_diff = sciv.pp.get_difference_genes(trs, "tissue")
 trs_diff.var.index.name = 'index'
 sciv.fl.save_h5ad(trs_diff, f"{base_path}/trs_difference_trait.h5ad")

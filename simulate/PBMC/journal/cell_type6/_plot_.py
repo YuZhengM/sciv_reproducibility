@@ -2,6 +2,7 @@
 
 import os.path
 
+import numpy as np
 import pandas as pd
 from anndata import AnnData
 from yzm_file import StaticMethod
@@ -25,11 +26,7 @@ def add_trs_anno(adata: AnnData) -> AnnData:
 
 # read trait information
 file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
-# file_path: str = "/mnt/e/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility"
-# file_path: str = "E:/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility"
-# noinspection DuplicatedCode
-trait_anno_file: str = f"{file_path}/simulate/PBMC/journal/cell_type6/data/traits.xlsx"
-trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop4")
+trait_info = pd.read_excel(f"{file_path}/simulate/PBMC/journal/cell_type6/data/traits_0.5_50.xlsx")
 
 clusters = "cell_type"
 columns = ("latent_umap1", "latent_umap2")
@@ -97,6 +94,18 @@ scavenge_trs.obs.index = scavenge_trs.obs["barcodes"].astype(str)
 scavenge_trs = add_trs_anno(scavenge_trs)
 
 scavenge_trs.layers["scavenge"] = scavenge_trs.X
+scavenge_trs.layers["scavenge_z_score"] = sciv.tl.z_score_marginal(scavenge_trs.X, axis=0)[0]
+scavenge_trs.layers["gchromvar_z_score"] = sciv.tl.z_score_marginal(scavenge_trs.layers["gchromvar"], axis=0)[0]
+
+traits = []
+
+for _tl_ in trs.var["f_trait_label2"].unique():
+    _tl_data_ = trs.var[trs.var["f_trait_label2"] == _tl_]
+    if _tl_data_.size <= 4:
+        traits.extend(_tl_data_.index.tolist())
+    else:
+        traits.extend(_tl_data_.index[np.argsort(_tl_data_["association_score"])][-3:].tolist())
+    del _tl_data_, _tl_
 
 trait_list = [
     "CD14+_GD01927, Orrù V. et al",
@@ -105,14 +114,12 @@ trait_list = [
     "CD8+_GD01821, Orrù V. et al",
     "CD4+_GD01513, Orrù V. et al",
     "NK_GD01471, Orrù V. et al",
-    "B_GD01625, Orrù V. et al",
-    "CD14+_GD01933, Orrù V. et al",
-    "LC_GD01120, Vuckovic D. et al",
-    "Lym, Wang, Q.S. et al.",
-    "RBC_GD01135, Vuckovic D. et al",
-    "MP_GD01126, Vuckovic D. et al",
-    "MC_GD01068, Chen MH. et al"
+    "B_GD01625, Orrù V. et al"
 ]
+
+traits.extend(trait_list)
+
+traits = list(set(traits))
 
 _output_: str = f"{plot_output}/cluster"
 file.makedirs(_output_)
@@ -157,18 +164,18 @@ sciv.pl.heatmap_annotation(
     row_name="f_trait_label2",
     col_name="cell_type2",
     category_height=1.5,
-    anno_specific_labels=trait_list,
+    anno_specific_labels=traits,
     row_split=3,
     # row_split=_trs_cluster_.var["f_trait_label2"],
     row_split_gap=0.6,
     x_label_rotation=65,
-    cluster_method="median",
+    # cluster_method="median",
     # cluster_method="ward",
-    cluster_metric="euclidean",
+    # cluster_metric="euclidean",
     # cluster_metric="cityblock",
     # cluster_metric="jaccard",
-    # row_cluster=True,
-    # col_cluster=True,
+    row_cluster=True,
+    col_cluster=True,
     label_size=9,
     fontsize=9,
     # cmap="viridis",
@@ -182,7 +189,7 @@ sciv.pl.heatmap_annotation(
 
 del layer, _output_, _trs_cluster_
 
-for layer in ["gchromvar", "scavenge"]:
+for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
     _output_: str = f"{plot_output}/heatmap/{layer}"
     file.makedirs(_output_)
     _trs_cluster_ = sciv.pp.adata_group(scavenge_trs, clusters, extra_column="cell_type2", layer=layer, axis=1)
@@ -201,7 +208,7 @@ for layer in ["gchromvar", "scavenge"]:
         row_name="f_trait_label2",
         col_name="cell_type2",
         category_height=1.5,
-        anno_specific_labels=trait_list,
+        anno_specific_labels=traits,
         row_split=3,
         # row_split=_trs_cluster_.var["f_trait_label2"],
         row_split_gap=0.6,
@@ -223,7 +230,6 @@ for layer in ["gchromvar", "scavenge"]:
         col_show_names=True,
         output=f"{_output_}/heatmap_{layer}_mean.pdf"
     )
-
     del layer, _output_, _trs_cluster_
 
 _output_: str = f"{plot_output}/kde"

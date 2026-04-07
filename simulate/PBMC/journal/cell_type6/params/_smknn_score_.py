@@ -131,7 +131,7 @@ if __name__ == '__main__':
     trait_anno_file: str = f"{file_path}/simulate/PBMC/journal/cell_type6/data/traits.xlsx"
     trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop4")
 
-    # ['CD4', 'CD8', 'Ery', 'Mono']
+    # ['CD4', 'CD8', 'Ery', 'Mono', 'B', 'NK']
     trait_cluster_map: dict = dict(zip(trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str), [t.split(",") if len(t.split(",")) > 1 else t for t in trait_info["f_cell_type_map"]]))
 
     trait_list: list = list(trait_info["f_trait_code"])
