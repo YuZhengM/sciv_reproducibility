@@ -51,7 +51,7 @@ def form_score_df(df: pd.DataFrame) -> pd.DataFrame:
     )
 
 
-def draw_3d_plot(df: pd.DataFrame) -> None:
+def draw_3d_plot(df: pd.DataFrame, name: str) -> None:
     sciv.ul.file_method("SM-kNN-plot").makedirs(f"{plot_output}/scatter_3d")
 
     for weight_ in weight_list:
@@ -77,7 +77,7 @@ def draw_3d_plot(df: pd.DataFrame) -> None:
             size=15,
             elev=10,
             azim=-70,
-            output=f"{plot_output}/scatter_3d/smknn_{weight_}.pdf"
+            output=f"{plot_output}/scatter_3d/smknn_{name}_{weight_}.pdf"
         )
 
 
@@ -135,18 +135,26 @@ if __name__ == '__main__':
 
     score_file: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim_6_smknn/data/trait_score_smknn.txt"
     score_data = pd.read_table(score_file)
-    score_data = score_data[["id", 'sciv_accuracy', 'sciv_recall', 'sciv_f1', 'sciv_auroc', 'sciv_auprc',
-                             'param_name', 'param_value']]
+    score_data = score_data[["id", 'sciv_accuracy', 'sciv_recall', 'sciv_f1', 'sciv_auroc', 'sciv_auprc', 'param_name', 'param_value']]
 
     k_list, or_k_list, weight_list = set_weight_list()
 
     scavenge_score_file: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_6/trait_score.txt"
     scavenge_trait_list = scavenge_good_trait_list()
 
-    score_data_filter = score_data[score_data["id"].isin(scavenge_trait_list)]
+    """
+    All traits
+    """
 
     score_data_melted = form_score_df(score_data)
-    score_data_filter_melted = form_score_df(score_data_filter)
+    draw_3d_plot(score_data_melted, "all")
+    draw_line_radar_plot(score_data_melted, "all")
 
-    draw_3d_plot(score_data_filter_melted)
+    """
+    SCAVENGE good traits
+    """
+
+    score_data_filter = score_data[score_data["id"].isin(scavenge_trait_list)]
+    score_data_filter_melted = form_score_df(score_data_filter)
+    draw_3d_plot(score_data_filter_melted, "scavenge_good")
     draw_line_radar_plot(score_data_filter_melted, "scavenge_good")

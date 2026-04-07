@@ -195,7 +195,7 @@ if __name__ == '__main__':
     enrichment_threshold_data = form_params_file(enrichment_threshold_array, "enrichment_threshold")
     params_all_data_list.append(enrichment_threshold_data)
 
-    credible_threshold_array = [0, 0.5, 1, 1.5, 2, 2.5, 3]
+    credible_threshold_array = [-3, -2.5, -2, -1.5, -0.1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3]
     credible_threshold_data = form_params_file(credible_threshold_array, "credible_threshold")
     params_all_data_list.append(credible_threshold_data)
 
@@ -208,6 +208,7 @@ if __name__ == '__main__':
     #                         pd.read_table(f"{base_path}_diff_peak_value/data/trait_score_diff_peak_value.txt"),
     #                         pd.read_table(f"{base_path}_epsilon/data/trait_score_epsilon.txt"),
     #                         pd.read_table(f"{base_path}_gamma/data/trait_score_gamma.txt"),
+    #                         pd.read_table(f"{base_path}_p/data/trait_score_p.txt"),
     #                         pd.read_table(f"{base_path}_enrichment_gamma/data/trait_score_enrichment_gamma.txt"),
     #                         pd.read_table(f"{base_path}_enrichment_threshold/data/trait_score_enrichment_threshold.txt"),
     #                         pd.read_table(f"{base_path}_credible_threshold/data/trait_score_credible_threshold.txt")]

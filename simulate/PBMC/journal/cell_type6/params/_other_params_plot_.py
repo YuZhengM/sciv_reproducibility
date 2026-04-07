@@ -29,9 +29,27 @@ if __name__ == '__main__':
         value_name='score'
     )
 
+    param_name_type = {
+        "max_epochs": int,
+        "early_stopping_patience": int,
+        "lr": float,
+        "resolution": float,
+        "kernel": str,
+        "local_k": int,
+        "diff_peak_value": str,
+        "epsilon": float,
+        "gamma": float,
+        "p": int,
+        "enrichment_gamma": float,
+        "enrichment_threshold": str,
+        "credible_threshold": float
+    }
+
     for param in param_names:
         sciv.ul.log("other_params_plot").info("Start parameter {}".format(param))
         trait_score_param = trait_score_params[trait_score_params['param_name'] == param]
+
+        trait_score_param["param_value"] = trait_score_param["param_value"].astype(param_name_type[param])
 
         sciv.pl.base_line(
             trait_score_param,
