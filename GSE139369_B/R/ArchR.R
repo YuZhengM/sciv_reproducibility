@@ -9,8 +9,8 @@ addArchRThreads(threads = 16)
 label <- "GSE139369_B"
 
 # path
-# path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE139369_B/ArchR"
-path <- "/mnt/l/keti/topic/comparison_result/scATAC/GSE139369_B/ArchR"
+path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE139369_B/ArchR"
+# path <- "/mnt/l/keti/topic/comparison_result/scATAC/GSE139369_B/ArchR"
 setwd(path)
 
 # fragments file
@@ -205,3 +205,5 @@ seGroupMotif <- getGroupSE(ArchRProj = proj_info, useMatrix = "MotifMatrix", gro
 saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 # proj_info <- loadArchRProject(label)
 
+markerMotifs <- getFeatures(proj_info, useMatrix = "MotifMatrix")
+plotVarDev <- getVarDeviations(proj_info, name = "MotifMatrix", plot = TRUE)

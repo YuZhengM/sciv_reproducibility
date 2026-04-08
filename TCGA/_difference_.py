@@ -12,7 +12,7 @@ trs = sciv.fl.read_h5ad(f"{base_path}/trs.h5ad")
 
 print(trs.uns)
 
-trs_diff = sciv.pp.get_difference_genes(trs, "tissue")
+trs_diff = sciv.pp.get_difference_genes(trs, "cancer_type")
 trs_diff.var.index.name = 'index'
 sciv.fl.save_h5ad(trs_diff, f"{base_path}/trs_difference_trait.h5ad")
 
@@ -20,7 +20,7 @@ trs_diff_df = sciv.pp.adata_map_df(trs_diff, "log2_fold_change", layer="log2_fol
 trs_diff_df["p_value"] = sciv.pp.adata_map_df(trs_diff, "p_value", layer="p_value")["p_value"]
 
 trs_diff_df_top = trs_diff_df[(trs_diff_df["log2_fold_change"] > 2.0) & (trs_diff_df["p_value"] < 0.01)]
-trs_diff_df_top = trs_diff_df_top[["tissue", "id", 'log2_fold_change', 'p_value']]
+trs_diff_df_top = trs_diff_df_top[["cancer_type", "id", 'log2_fold_change', 'p_value']]
 
 trait_id_list = trs_diff_df_top["id"].unique().tolist()
 
@@ -28,21 +28,21 @@ trs_diff_adata = trs[:, trait_id_list]
 sciv.fl.save_h5ad(trs_diff_adata, f"{base_path}/trs_difference_filter_trs.h5ad")
 
 
-trs_diff_tissue_adata = sciv.pp.adata_group(trs_diff_adata, "tissue")
-sciv.fl.save_h5ad(trs_diff_tissue_adata, f"{base_path}/tissue_type_trs_difference_filter_trs.h5ad")
-# trs_diff_tissue_adata = sciv.fl.read_h5ad(f"{base_path}/tissue_type_trs_difference_filter_trs.h5ad")
+trs_diff_cancer_type_adata = sciv.pp.adata_group(trs_diff_adata, "cancer_type")
+sciv.fl.save_h5ad(trs_diff_cancer_type_adata, f"{base_path}/cancer_type_trs_difference_filter_trs.h5ad")
+# trs_diff_cancer_type_adata = sciv.fl.read_h5ad(f"{base_path}/cancer_type_trs_difference_filter_trs.h5ad")
 
-trs_diff_adata.obs["tissue__cell_type"] = trs_diff_adata.obs["tissue"].astype(str) + "__" + trs_diff_adata.obs["cell_type"].astype(str)
-trs_diff_cell_type_adata = sciv.pp.adata_group(trs_diff_adata, "tissue__cell_type")
-trs_diff_cell_type_adata.obs["tissue"] = trs_diff_cell_type_adata.obs["tissue__cell_type"].str.split("__", expand=True)[0]
-trs_diff_cell_type_adata.obs["cell_type"] = trs_diff_cell_type_adata.obs["tissue__cell_type"].str.split("__", expand=True)[1]
+trs_diff_adata.obs["cancer_type__cell_type"] = trs_diff_adata.obs["cancer_type"].astype(str) + "__" + trs_diff_adata.obs["cell_type"].astype(str)
+trs_diff_cell_type_adata = sciv.pp.adata_group(trs_diff_adata, "cancer_type__cell_type")
+trs_diff_cell_type_adata.obs["cancer_type"] = trs_diff_cell_type_adata.obs["cancer_type__cell_type"].str.split("__", expand=True)[0]
+trs_diff_cell_type_adata.obs["cell_type"] = trs_diff_cell_type_adata.obs["cancer_type__cell_type"].str.split("__", expand=True)[1]
 sciv.fl.save_h5ad(trs_diff_cell_type_adata, f"{base_path}/cell_type_trs_difference_filter_trs.h5ad")
 # trs_diff_cell_type_adata = sciv.fl.read_h5ad(f"{base_path}/cell_type_trs_difference_filter_trs.h5ad")
 
-trs_diff_tissue_adata.var.to_excel(f"{base_path}/tissue_type_trs_difference_filter_trs.xlsx")
+trs_diff_cancer_type_adata.var.to_excel(f"{base_path}/cancer_type_trs_difference_filter_trs.xlsx")
 
 sciv.pl.heatmap_annotation(
-    adata=trs_diff_tissue_adata.T,
+    adata=trs_diff_cancer_type_adata.T,
     width=5,
     height=7,
     title="TRS",
@@ -52,10 +52,10 @@ sciv.pl.heatmap_annotation(
     col_legend=True,
     row_anno_label=False,
     col_anno_label=True,
-    x_name="Tissue type",
+    x_name="Cancer type",
     y_name="Trait",
-    # row_name="f_tissue_type",
-    col_name="tissue",
+    # row_name="f_cancer_type",
+    col_name="cancer_type",
     # category_height=1.5,
     # row_split=3,
     # row_split_gap=0.6,
@@ -89,7 +89,7 @@ sciv.pl.heatmap_annotation(
     col_anno_label=True,
     x_name="Cell type",
     y_name="Trait",
-    # row_name="f_tissue_type",
+    # row_name="f_cancer_type",
     col_name="tissue",
     # category_height=1.5,
     # row_split=3,

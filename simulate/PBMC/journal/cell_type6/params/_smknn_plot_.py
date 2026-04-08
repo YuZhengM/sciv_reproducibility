@@ -81,7 +81,7 @@ def draw_3d_plot(df: pd.DataFrame, name: str) -> None:
         )
 
 
-def draw_line_radar_plot(df: pd.DataFrame, name: str) -> None:
+def draw_line_radar_plot(df: pd.DataFrame, name: str, min_value: float = 0) -> None:
     sciv.ul.file_method("SM-kNN-plot").makedirs(f"{plot_output}/line")
     sciv.ul.file_method("SM-kNN-plot").makedirs(f"{plot_output}/radar")
 
@@ -89,7 +89,7 @@ def draw_line_radar_plot(df: pd.DataFrame, name: str) -> None:
     df["or_k"] = df["or_k"].astype(int)
     df["weight"] = df["weight"].astype(float)
 
-    def _core_(param: str, legend: str, min_value: float) -> None:
+    def _core_(param: str, legend: str) -> None:
         param_score_df = df.groupby([param, legend], as_index=False).mean(numeric_only=True)
         param_score_df = param_score_df.sort_values(param)
 
@@ -120,14 +120,14 @@ def draw_line_radar_plot(df: pd.DataFrame, name: str) -> None:
             output=f"{plot_output}/radar/smknn_{name}_{param}_{legend}.pdf"
         )
 
-    _core_(param="k", legend="weight", min_value=0.5)
-    _core_(param="or_k", legend="weight", min_value=0.5)
+    _core_(param="k", legend="weight")
+    _core_(param="or_k", legend="weight")
 
-    _core_(param="k", legend="or_k", min_value=0.5)
-    _core_(param="weight", legend="or_k", min_value=0.5)
+    _core_(param="k", legend="or_k")
+    _core_(param="weight", legend="or_k")
 
-    _core_(param="or_k", legend="k", min_value=0.5)
-    _core_(param="weight", legend="k", min_value=0.5)
+    _core_(param="or_k", legend="k")
+    _core_(param="weight", legend="k")
 
 
 if __name__ == '__main__':
@@ -157,4 +157,4 @@ if __name__ == '__main__':
     score_data_filter = score_data[score_data["id"].isin(scavenge_trait_list)]
     score_data_filter_melted = form_score_df(score_data_filter)
     draw_3d_plot(score_data_filter_melted, "scavenge_good")
-    draw_line_radar_plot(score_data_filter_melted, "scavenge_good")
+    draw_line_radar_plot(score_data_filter_melted, "scavenge_good", 0.5)
