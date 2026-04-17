@@ -28,7 +28,7 @@ sciv.fl.save_h5ad(trs_finish, f"{base_path}/trs_with_cell_type_3d.h5ad")
 cancer_type_trs = sciv.pp.adata_group(trs_finish, "cancer_type")
 sciv.fl.save_h5ad(cancer_type_trs, f"{base_path}/cancer_type_trs_finish.h5ad")
 
-trs.obs["cancer_cell_type"] = trs.obs["cancer_type"].astype(str) + "__" + trs.obs["cell_type"].astype(str)
+trs_finish.obs["cancer_cell_type"] = trs_finish.obs["cancer_type"].astype(str) + "__" + trs_finish.obs["cell_type"].astype(str)
 cell_type_trs = sciv.pp.adata_group(trs_finish, "cancer_cell_type")
 sciv.fl.save_h5ad(cell_type_trs, f"{base_path}/cell_type_trs_finish.h5ad")
 

@@ -36,7 +36,7 @@ sciv.fl.save_h5ad(trs_finish, f"{base_path}/trs_finish.h5ad")
 tissue_type_trs = sciv.pp.adata_group(trs_finish, "tissue")
 sciv.fl.save_h5ad(tissue_type_trs, f"{base_path}/tissue_type_trs_finish.h5ad")
 
-trs.obs["tissue_cell_type"] = trs.obs["tissue"].astype(str) + "__" + trs.obs["cell_type"].astype(str)
+trs_finish.obs["tissue_cell_type"] = trs_finish.obs["tissue"].astype(str) + "__" + trs_finish.obs["cell_type"].astype(str)
 cell_type_trs = sciv.pp.adata_group(trs_finish, "tissue_cell_type")
 sciv.fl.save_h5ad(cell_type_trs, f"{base_path}/cell_type_trs_finish.h5ad")
 
