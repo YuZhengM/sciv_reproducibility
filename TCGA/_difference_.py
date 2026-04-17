@@ -7,6 +7,7 @@ file = StaticMethod("TCGA")
 
 base_path: str = "/work/home/ac1dyrvmyl/keti/topic/result/TCGA/data"
 plot_output: str = "/work/home/ac1dyrvmyl/keti/topic/plot/TCGA/feat"
+file.makedirs(plot_output)
 
 trs = sciv.fl.read_h5ad(f"{base_path}/trs.h5ad")
 
@@ -90,7 +91,7 @@ sciv.pl.heatmap_annotation(
     x_name="Cell type",
     y_name="Trait",
     # row_name="f_cancer_type",
-    col_name="tissue",
+    col_name="cancer_type",
     # category_height=1.5,
     # row_split=3,
     # row_split_gap=0.6,

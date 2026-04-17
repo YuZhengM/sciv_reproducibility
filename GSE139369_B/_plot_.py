@@ -155,3 +155,7 @@ sciv.pl.box_trait(
     is_sort=False,
     output=_output_
 )
+
+
+_adata_df_ = _adata_df_[_adata_df_["id"] == trait]
+sciv.pl.pseudo_time_score(_adata_df_, "", "value", output=f"{_output_}/heatmap_{layer}_mean.pdf")

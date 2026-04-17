@@ -153,7 +153,7 @@ _trs_cluster_ = _trs_cluster_[cell_type_sort, :].copy()
 sciv.pl.heatmap_annotation(
     adata=_trs_cluster_.T,
     width=3,
-    height=15,
+    height=5,
     title="TRS",
     label="Mean TRS",
     is_sort=False,
@@ -197,7 +197,7 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
     sciv.pl.heatmap_annotation(
         adata=_trs_cluster_.T,
         width=3,
-        height=15,
+        height=5,
         title="TRS",
         label="Mean TRS",
         is_sort=False,
@@ -218,8 +218,8 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
         # cluster_metric="euclidean",
         # cluster_metric="cityblock",
         # cluster_metric="jaccard",
-        # row_cluster=True,
-        # col_cluster=True,
+        row_cluster=True,
+        col_cluster=True,
         label_size=9,
         fontsize=9,
         # cmap="viridis",
