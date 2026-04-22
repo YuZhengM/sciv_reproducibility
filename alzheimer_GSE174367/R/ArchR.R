@@ -4,14 +4,13 @@ library(BSgenome.Hsapiens.UCSC.hg19)
 library(BSgenome.Hsapiens.UCSC.hg38)
 
 addArchRGenome("hg38")
-addArchRThreads(threads = 32)
+addArchRThreads(threads = 8)
 
 label <- "GSE174367_alzheimer"
 
 # path
 # path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE174367/ArchR"
-# path <- "/mnt/l/keti/topic/comparison_result/scATAC/GSE174367/ArchR"
-path <- "/root/private_data/keti/topic/comparison_result/scATAC/GSE174367/ArchR"
+path <- "/mnt/h/keti/topic/comparison_result/scATAC/GSE174367/ArchR"
 setwd(path)
 
 # fragments file

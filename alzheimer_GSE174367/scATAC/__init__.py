@@ -10,8 +10,10 @@ if __name__ == '__main__':
     print("run...")
 
     label: str = "GSE174367_AD"
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE174367"
-    output_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/GSE174367/data"
+    # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE174367"
+    base_path: str = "/mnt/h/keti/topic/comparison_result/scATAC/GSE174367"
+    # output_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/GSE174367/data"
+    output_path: str = "/mnt/j/keti/scATAC/GSE174367/data"
 
     """
     These two files can be downloaded from https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE174367
@@ -46,10 +48,9 @@ if __name__ == '__main__':
     size = (adata.var["end"] - adata.var["start"]).mean()
     print(size)
 
-    # Gene expression (shape: 22583, 34421)
-    gene_file: str = os.path.join(output_path, label, f"{label}_gene_expression_data.h5ad")
     sc_atac_file: str = os.path.join(output_path, label, f"{label}_snapATAC2.h5ad")
-    sc_atac_adata, _, _ = sciv.pp.get_sc_atac(
+    # scATAC-seq (shape: 22567, 3031053)
+    sciv.pp.get_sc_atac(
         fragment_file=f"{fragments_file}.gz",
         h5ad_file=sc_atac_file,
         genome_anno=snap.genome.hg38,
@@ -57,30 +58,26 @@ if __name__ == '__main__':
         bin_size=1000
     )
 
+    # scATAC-seq data
+    sc_atac_adata = sciv.fl.read_sc_atac(sc_atac_file, annotation_file=demand_anno_file)
+    sc_atac_adata.obs.to_csv(os.path.join(output_path, label, "annotation_stdn.txt"), sep="\t", index=False, encoding="utf-8", lineterminator="\n")
+    """ This `GSE174367_AD_finish.h5ad` file is used as input for running the `sciv` method later. """
+    sciv.fl.save_h5ad(sc_atac_adata, os.path.join(output_path, label, f"{label}_finish.h5ad"))
+    sciv.fl.to_meta(sc_atac_adata, os.path.join(output_path, label, "meta"), field="integer")
+
+    # Gene expression (shape: 22583, 34421)
+    gene_file: str = os.path.join(output_path, label, f"{label}_gene_expression_data.h5ad")
     gene_adata = sciv.pp.get_gene_expression(
-        fragment_file=f"{fragments_file}.gz",
-        h5ad_file=sc_atac_file,
+        adata=sc_atac_adata,
         genome_anno=snap.genome.hg38,
-        min_tsse=0.25,
-        bin_size=1000,
         gene_save_file=gene_file
     )
-
-    # scATAC-seq data
-    sc_atac_data = sciv.fl.read_sc_atac(sc_atac_file, annotation_file=demand_anno_file)
-    # filter shape: 22583 × 382934
-    sc_atac_data_filter = sciv.pp.filter_data(sc_atac_data)
-    sc_atac_data.obs.to_csv(os.path.join(output_path, label, "annotation_stdn.txt"), sep="\t", index=False, encoding="utf-8", lineterminator="\n")
-    """ This `GSE174367_AD_finish.h5ad` file is used as input for running the `sciv` method later. """
-    sciv.fl.save_h5ad(sc_atac_data_filter, os.path.join(output_path, label, f"{label}_finish.h5ad"))
-    sciv.fl.to_meta(sc_atac_data_filter, os.path.join(output_path, label, "meta"), field="integer")
 
     # Difference genes (shape: 34421 × 7)
     diff_genes_file: str = os.path.join(output_path, label, f"{label}_difference_gene.h5ad")
     diff_genes_adata = sciv.pp.get_difference_genes(
         adata=gene_adata,
-        cluster="cell_type",
-        cell_anno=demand_anno_info,
+        groupby="cell_type",
         diff_genes_file=diff_genes_file
     )
 
@@ -104,25 +101,17 @@ if __name__ == '__main__':
     # TF activity
     tf_file: str = os.path.join(output_path, label, f"{label}_tf_activity_data.h5ad")
     sciv.pp.get_tf_data(
-        fragment_file=f"{fragments_file}.gz",
-        h5ad_file=sc_atac_file,
+        adata=sc_atac_adata,
         genome_anno=snap.genome.hg38,
-        min_tsse=0.25,
-        bin_size=1000,
-        cluster="cell_type",
-        cell_anno=demand_anno_info,
+        groupby="cell_type",
         tf_save_file=tf_file
     )
 
     # Difference peaks
     diff_peaks_file: str = os.path.join(output_path, label, f"{label}_difference_peak.h5ad")
     sciv.pp.get_difference_peaks(
-        fragment_file=f"{fragments_file}.gz",
-        h5ad_file=sc_atac_file,
+        adata=sc_atac_adata,
         genome_anno=snap.genome.hg38,
-        min_tsse=0.25,
-        bin_size=1000,
-        cluster="cell_type",
-        cell_anno=demand_anno_info,
+        groupby="cell_type",
         diff_peaks_save_file=diff_peaks_file
     )

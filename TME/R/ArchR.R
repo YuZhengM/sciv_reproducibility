@@ -4,13 +4,13 @@ library(BSgenome.Hsapiens.UCSC.hg19)
 library(BSgenome.Hsapiens.UCSC.hg38)
 
 addArchRGenome("hg19")
-addArchRThreads(threads = 16)
+addArchRThreads(threads = 8)
 
 label <- "GSE129785_TME"
 
 # path
-path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE129785/ArchR"
-path <- "/mnt/l/keti/topic/comparison_result/scATAC/GSE129785/ArchR"
+# path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE129785/ArchR"
+path <- "/mnt/h/keti/topic/comparison_result/scATAC/GSE129785/ArchR"
 setwd(path)
 
 # fragments file
@@ -26,7 +26,7 @@ ArrowFiles <- createArrowFiles(
   addGeneScoreMat = TRUE
 )
 
-# 双峰得分
+# Doublet scores
 doubletScores <- addDoubletScores(
   input = ArrowFiles,
   k = 10, #Refers to how many cells near a "pseudo-doublet" to count.
@@ -34,7 +34,7 @@ doubletScores <- addDoubletScores(
   LSIMethod = 1
 )
 
-# 形成项目文件
+# Project
 proj_info <- ArchRProject(
   ArrowFiles = ArrowFiles,
   outputDirectory = label,
@@ -44,10 +44,10 @@ proj_info <- ArchRProject(
 saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 # proj_info <- loadArchRProject(label)
 
-# 去除双峰
+# Remove doublets
 proj_info <- filterDoublets(proj_info)
 
-# 降维
+# Dimension reduction
 proj_info <- addIterativeLSI(
   ArchRProj = proj_info,
   useMatrix = "TileMatrix",
@@ -87,7 +87,7 @@ proj_info <- addTSNE(
   check_duplicates = FALSE
 )
 
-# 得到 ArchR 项目中的 barcodes
+# Get ArchR project barcodes
 cellNames <- data.frame(names=proj_info$cellNames)
 samplesBarcodes <- separate(data = cellNames, col = names, into = c("sample", "barcode"), sep = "#", remove = F)
 head(samplesBarcodes)
@@ -99,7 +99,7 @@ barcodesFile$barcodes <- gsub("#", "_", barcodesFile$barcodes)
 barcodesFile <- separate(data = barcodesFile, col = "barcodes", into = c("barcode", "batch"), sep = "-", remove = F)
 head(barcodesFile)
 
-# 合并信息
+# Merge information
 barcodesInfo <- plyr::join(x = samplesBarcodes, y = barcodesFile, by = "barcode", type = "left", match = "first")
 head(barcodesInfo)
 
@@ -112,10 +112,10 @@ proj_info <- addGroupCoverages(ArchRProj = proj_info, groupBy = "cell_type")
 saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 # proj_info <- loadArchRProject(label)
 
-# 添加基因得分权重 MAGIC
+# Add gene score weights MAGIC weights
 proj_info <- addImputeWeights(proj_info)
 
-# MACS2 软件进行 Peak calling
+# MACS2 software for Peak calling
 pathToMacs2 <- findMacs2()
 
 # MACS2
@@ -130,7 +130,7 @@ proj_info <- addPeakMatrix(proj_info)
 saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 # proj_info <- loadArchRProject(label)
 
-# 基因得分计算
+# Gene score calculation
 markersGS <- getMarkerFeatures(
   ArchRProj = proj_info,
   useMatrix = "GeneScoreMatrix",
@@ -164,7 +164,7 @@ save(markerPeaks, markerListPeaks, file=paste0(path, "/", label, "_peak_data.rda
 
 
 
-# 添加 Motif 富集 Motif Enrichment in Differential Peaks
+# Add Motif Enrichment Motif Enrichment in Differential Peaks
 if("Motif" %ni% names(proj_info@peakAnnotation)){
     proj_info <- addMotifAnnotations(ArchRProj = proj_info, motifSet = "cisbp", name = "Motif")
 }

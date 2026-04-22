@@ -1,37 +1,48 @@
 # -*- coding: UTF-8 -*-
-
-from yzm_file import StaticMethod
+import pandas as pd
 import sciv
+from pandas import DataFrame
 
-file = StaticMethod("33184180")
+file = sciv.ul.file_method("33184180_difference")
 
-base_path: str = "/work/home/ac1dyrvmyl/keti/topic/result/33184180/data"
-plot_output: str = "/work/home/ac1dyrvmyl/keti/topic/plot/33184180/feat"
+base_path: str = "/work/home/ac1dyrvmyl/keti/topic/result/33184180/data/difference"
+plot_output: str = "/work/home/ac1dyrvmyl/keti/topic/plot/33184180/feat/difference"
+
+trait_info: DataFrame = pd.read_excel("")
+
+file.makedirs(base_path)
+file.makedirs(plot_output)
 
 trs = sciv.fl.read_h5ad(f"{base_path}/trs.h5ad")
 
 print(trs.uns)
 
+# Differences in tissue types
 trs_diff = sciv.pp.get_difference_genes(trs, "tissue")
 trs_diff.var.index.name = 'index'
 sciv.fl.save_h5ad(trs_diff, f"{base_path}/trs_difference_trait.h5ad")
+# trs_diff = sciv.fl.read_h5ad(f"{base_path}/trs_difference_trait.h5ad")
 
+# Convert AnnData to DataFrame format
 trs_diff_df = sciv.pp.adata_map_df(trs_diff, "log2_fold_change", layer="log2_fold_change")
 trs_diff_df["p_value"] = sciv.pp.adata_map_df(trs_diff, "p_value", layer="p_value")["p_value"]
 
+# Obtain traits with differences
 trs_diff_df_top = trs_diff_df[(trs_diff_df["log2_fold_change"] > 2.0) & (trs_diff_df["p_value"] < 0.01)]
 trs_diff_df_top = trs_diff_df_top[["tissue", "id", 'log2_fold_change', 'p_value']]
 
+# Obtain TRS results for differential traits
 trait_id_list = trs_diff_df_top["id"].unique().tolist()
-
 trs_diff_adata = trs[:, trait_id_list]
 sciv.fl.save_h5ad(trs_diff_adata, f"{base_path}/trs_difference_filter_trs.h5ad")
+# trs_diff_adata = sciv.fl.read_h5ad(f"{base_path}/trs_difference_filter_trs.h5ad")
 
-
+# Grouping values based on organizational type
 trs_diff_tissue_adata = sciv.pp.adata_group(trs_diff_adata, "tissue")
 sciv.fl.save_h5ad(trs_diff_tissue_adata, f"{base_path}/tissue_type_trs_difference_filter_trs.h5ad")
 # trs_diff_tissue_adata = sciv.fl.read_h5ad(f"{base_path}/tissue_type_trs_difference_filter_trs.h5ad")
 
+# Grouping values based on cell types
 trs_diff_adata.obs["tissue__cell_type"] = trs_diff_adata.obs["tissue"].astype(str) + "__" + trs_diff_adata.obs["cell_type"].astype(str)
 trs_diff_cell_type_adata = sciv.pp.adata_group(trs_diff_adata, "tissue__cell_type")
 trs_diff_cell_type_adata.obs["tissue"] = trs_diff_cell_type_adata.obs["tissue__cell_type"].str.split("__", expand=True)[0]
@@ -39,6 +50,7 @@ trs_diff_cell_type_adata.obs["cell_type"] = trs_diff_cell_type_adata.obs["tissue
 sciv.fl.save_h5ad(trs_diff_cell_type_adata, f"{base_path}/cell_type_trs_difference_filter_trs.h5ad")
 # trs_diff_cell_type_adata = sciv.fl.read_h5ad(f"{base_path}/cell_type_trs_difference_filter_trs.h5ad")
 
+# Export differential trait information
 trs_diff_tissue_adata.var.to_excel(f"{base_path}/tissue_type_trs_difference_filter_trs.xlsx")
 
 sciv.pl.heatmap_annotation(

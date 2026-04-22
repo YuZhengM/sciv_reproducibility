@@ -166,7 +166,7 @@ if __name__ == '__main__':
 
     noise_rates = np.array(range(1, 20)) / 20
 
-    # form_cell_type_data("simulate_6")
+    form_cell_type_data("simulate_6")
     # exec R/simATAC.R
     # merge_simulated_data("simulate_6")
     simulated_robustness_data("simulate_6")
