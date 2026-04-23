@@ -61,8 +61,7 @@ if __name__ == '__main__':
     # scATAC-seq data
     sc_atac_adata = sciv.fl.read_sc_atac(sc_atac_file, annotation_file=demand_anno_file)
     sc_atac_adata.obs.to_csv(os.path.join(output_path, label, "annotation_stdn.txt"), sep="\t", index=False, encoding="utf-8", lineterminator="\n")
-    """ This `GSE174367_AD_finish.h5ad` file is used as input for running the `sciv` method later. """
-    sciv.fl.save_h5ad(sc_atac_adata, os.path.join(output_path, label, f"{label}_finish.h5ad"))
+    sciv.fl.save_h5ad(sc_atac_adata, sc_atac_file)
     sciv.fl.to_meta(sc_atac_adata, os.path.join(output_path, label, "meta"), field="integer")
 
     # Gene expression (shape: 22583, 34421)
@@ -89,10 +88,8 @@ if __name__ == '__main__':
     # Perform enrichment analysis on gene sets with `Log2(Fold change)` values greater than 1
     enrichment_by_log2_fold_change = sciv.pp.get_gene_enrichment(adata=diff_genes_adata, layer="log2_fold_change", threshold=1, is_top=False, is_order_or_lt=False)
     enrichment_by_log2_fold_change["source_field"] = "log2_fold_change"
-    # The significant genes corresponding to `Adjusted P value` in any cell type are greater than 1000
     enrichment_by_adjusted_p_value = sciv.pp.get_gene_enrichment(adata=diff_genes_adata, layer="adjusted_p_value", top_number=1000)
     enrichment_by_adjusted_p_value["source_field"] = "adjusted_p_value"
-    # The significant genes corresponding to `P value` in any cell type are greater than 1000
     enrichment_by_p_value = sciv.pp.get_gene_enrichment(adata=diff_genes_adata, layer="p_value", top_number=1000)
     enrichment_by_p_value["source_field"] = "p_value"
     enrichment = pd.concat([enrichment_by_score, enrichment_by_log2_fold_change, enrichment_by_adjusted_p_value, enrichment_by_p_value], axis=0, ignore_index=True)
@@ -115,3 +112,5 @@ if __name__ == '__main__':
         groupby="cell_type",
         diff_peaks_save_file=diff_peaks_file
     )
+
+    sciv.fl.save_h5ad(sc_atac_adata, sc_atac_file)

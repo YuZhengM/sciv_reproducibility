@@ -20,5 +20,3 @@ adata.obs.to_csv(f"/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/GSE174367/data/G
 adata.obs.to_csv(f"/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE174367/ArchR/annotation_stdn.txt", sep="\t", index=False, encoding="utf-8", lineterminator="\n")
 
 ```
-
-

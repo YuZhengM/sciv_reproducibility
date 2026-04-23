@@ -19,7 +19,7 @@ if __name__ == '__main__':
     log_path = f"{topic_path}/result/TCGA/log"
 
     # scATAC-seq data
-    sc_atac_file = f"{scatac_path}/TCGA/data/TCGA/TCGA_sc_atac_snapATAC2.h5ad"
+    sc_atac_file = f"{scatac_path}/TCGA/data/TCGA/TCGA_sc_atac_finish.h5ad"
 
     # set cache data path
     sciv.ul.project_cache_path = cache_path
