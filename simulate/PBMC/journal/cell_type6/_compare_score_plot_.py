@@ -39,7 +39,7 @@ def get_score(
         # Determine whether it is an enrichment indicator
         if not is_enrichment:
             # Obtain ground true and predicted labels
-            new_df, cluster_size, cluster_list = sciv.ul.get_real_predict_label(df=trait_df, map_cluster=trait_cluster_map[trait], clusters=clusters, value="value")
+            new_df, cluster_size, cluster_list = sciv.ul.get_real_predict_label(df=trait_df, map_groupby=trait_cluster_map[trait], groupby=clusters, value="value")
         else:
             new_df = trait_df.copy()
             # Obtain the true cell type(s) of interest in this trait
@@ -733,52 +733,52 @@ if __name__ == '__main__':
         f"{method_name}_en_ablation": self_en_ablation_legend_list,
         f"{method_name}_en_all_ablation": self_en_all_legend_list,
     }
-    #
-    # """
-    # `set_score`:
-    #     View information on your own method related indicators.
-    # `set_compare_score`:
-    #     Comparative methods: `SCAVENGE`, `g-chromVAR`
-    #     View the relevant indicators for each trait based on the simulation data results.
-    # Calculate relevant indicator information: `Accuracy`, `Recall`, `F1`, `AUROC`, `AUPRC`
-    # """
-    #
-    # set_score(adata_file=f"{base_path}/data/trs.h5ad", filename="trait_score.txt")
-    # set_compare_score(f"{compare_path}/GSE139369_ELM_sim_6/GSE139369_ELM_sim_6_trs.h5ad")
-    #
-    # # Organize the results of relevant indicators and calculate the average integration based on the relevant indicators.
-    # score, score_group = create_method_score(
-    #     score1=f"{base_path}/data/trait_score.txt",
-    #     score2=f"{compare_path}/GSE139369_ELM_sim_6/trait_score.txt"
-    # )
-    # sciv.fl.save_h5ad(score, f"{base_path}/data/trs_method_score.h5ad")
-    # sciv.fl.save_h5ad(score_group, f"{base_path}/data/trs_method_score_group.h5ad")
+
+    """
+    `set_score`:
+        View information on your own method related indicators.
+    `set_compare_score`:
+        Comparative methods: `SCAVENGE`, `g-chromVAR`
+        View the relevant indicators for each trait based on the simulation data results.
+    Calculate relevant indicator information: `Accuracy`, `Recall`, `F1`, `AUROC`, `AUPRC`
+    """
+
+    set_score(adata_file=f"{base_path}/data/trs.h5ad", filename="trait_score.txt")
+    set_compare_score(f"{compare_path}/GSE139369_ELM_sim_6/GSE139369_ELM_sim_6_trs.h5ad")
+
+    # Organize the results of relevant indicators and calculate the average integration based on the relevant indicators.
+    score, score_group = create_method_score(
+        score1=f"{base_path}/data/trait_score.txt",
+        score2=f"{compare_path}/GSE139369_ELM_sim_6/trait_score.txt"
+    )
+    sciv.fl.save_h5ad(score, f"{base_path}/data/trs_method_score.h5ad")
+    sciv.fl.save_h5ad(score_group, f"{base_path}/data/trs_method_score_group.h5ad")
 
     # Noise effect data
     noise_rates = np.array(range(1, 20)) / 20
-    #
-    # for noise in noise_rates:
-    #
-    #     set_score(adata_file=f"{base_path}/data_{noise}/trs.h5ad")
-    #     set_compare_score(f"{compare_path}/GSE139369_ELM_sim_6_{noise}/GSE139369_ELM_sim_6_trs_{noise}.h5ad")
-    #
-    #     score, score_group = create_method_score(
-    #         score1=f"{base_path}/data_{noise}/trait_score.txt",
-    #         score2=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/trait_score.txt"
-    #     )
-    #     sciv.fl.save_h5ad(score, f"{base_path}/data_{noise}/trs_method_score.h5ad")
-    #     sciv.fl.save_h5ad(score_group, f"{base_path}/data_{noise}/trs_method_score_group.h5ad")
-    #
+
+    for noise in noise_rates:
+
+        set_score(adata_file=f"{base_path}/data_{noise}/trs.h5ad")
+        set_compare_score(f"{compare_path}/GSE139369_ELM_sim_6_{noise}/GSE139369_ELM_sim_6_trs_{noise}.h5ad")
+
+        score, score_group = create_method_score(
+            score1=f"{base_path}/data_{noise}/trait_score.txt",
+            score2=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/trait_score.txt"
+        )
+        sciv.fl.save_h5ad(score, f"{base_path}/data_{noise}/trs_method_score.h5ad")
+        sciv.fl.save_h5ad(score_group, f"{base_path}/data_{noise}/trs_method_score_group.h5ad")
+
     score_group_files = {0: f"{base_path}/data/trs_method_score_group.h5ad"}
 
     for noise in noise_rates:
         score_group_files.update({noise: f"{base_path}/data_{noise}/trs_method_score_group.h5ad"})
-    #
-    # stability_adata, stability_data = score_stability(score_group_files)
-    # sciv.fl.save_h5ad(stability_adata, f"{base_path}/data/trs_method_score_stability_loop4.h5ad")
-    # stability_data.to_csv(f"{base_path}/data/trs_method_score_stability_loop4.txt", sep="\t", index=False)
-    #
-    # del stability_data, stability_adata
+
+    stability_adata, stability_data = score_stability(score_group_files)
+    sciv.fl.save_h5ad(stability_adata, f"{base_path}/data/trs_method_score_stability_loop4.h5ad")
+    stability_data.to_csv(f"{base_path}/data/trs_method_score_stability_loop4.txt", sep="\t", index=False)
+
+    del stability_data, stability_adata
 
     """
     Plot

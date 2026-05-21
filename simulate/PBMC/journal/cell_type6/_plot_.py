@@ -274,9 +274,9 @@ for trait in trait_list:
     file.makedirs(_output_)
     sciv.pl.pie_trait(
         _adata_df_,
-        trait_cluster_map=trait_cluster_map,
+        trait_groupby_map=trait_cluster_map,
         trait_name=trait,
-        clusters=clusters,
+        groupby=clusters,
         colors=[cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]], "#DDDDDD"],
         fontsize=14,
         show=False,
@@ -351,9 +351,9 @@ for trait in trait_list:
         file.makedirs(_output_)
         sciv.pl.pie_trait(
             _adata_df_,
-            trait_cluster_map=trait_cluster_map,
+            trait_groupby_map=trait_cluster_map,
             trait_name=trait,
-            clusters=clusters,
+            groupby=clusters,
             colors=[cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]], "#DDDDDD"],
             fontsize=14,
             show=False,
@@ -410,7 +410,7 @@ for trait in trait_list:
         trait_name=trait,
         title="TRS",
         sort_column="value",
-        clusters="cell_type",
+        groupby="cell_type",
         is_ticks=False,
         ground_true=trait_cluster_map[trait],
         colors=["#DDDDDD", cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]]],
@@ -427,7 +427,7 @@ for trait in trait_list:
             trait_name=trait,
             title="TRS",
             sort_column="value",
-            clusters="cell_type",
+            groupby="cell_type",
             is_ticks=False,
             ground_true=trait_cluster_map[trait],
             colors=["#DDDDDD", cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]]],
@@ -524,9 +524,9 @@ for layer in trs.layers:
 
         sciv.pl.pie_trait(
             _adata_df_,
-            trait_cluster_map=trait_cluster_map,
+            trait_groupby_map=trait_cluster_map,
             trait_name=_trait_,
-            clusters=clusters,
+            groupby=clusters,
             colors=[cell_type_color_map[trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str) else trait_cluster_map[_trait_][0]], "#DDDDDD"],
             fontsize=14,
             show=False,
@@ -613,9 +613,9 @@ for layer in scavenge_trs.layers:
 
         sciv.pl.pie_trait(
             _adata_df_,
-            trait_cluster_map=trait_cluster_map,
+            trait_groupby_map=trait_cluster_map,
             trait_name=_trait_,
-            clusters=clusters,
+            groupby=clusters,
             colors=[cell_type_color_map[trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str) else trait_cluster_map[_trait_][0]], "#DDDDDD"],
             fontsize=14,
             show=False,
@@ -645,8 +645,8 @@ for layer in scavenge_trs.layers:
 
 del _trait_
 
-base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim_graduation/data"
-# base_path: str = "L:/keti/topic/result/GSE139369_ELM_sim_graduation/data"
+base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim_6/data"
+# base_path: str = "L:/keti/topic/result/GSE139369_ELM_sim_6/data"
 cc_data = sciv.fl.read_h5ad(os.path.join(base_path, "cc_data.h5ad"))
 
 _output_: str = f"{plot_output}/graph"
@@ -654,12 +654,12 @@ file.makedirs(_output_)
 
 for i in range(5):
     sciv.pl.communities_graph(
-        adata=cc_data, title="SM-kNN", node_size=4, clusters=clusters,
+        adata=cc_data, title="SM-kNN", node_size=4, groupby=clusters,
         labels=cc_data.obs[clusters], start_color_index=0, color_step_size=1,
         output=f"{_output_}/cc_weight_graph_{i}.pdf"
     )
     sciv.pl.communities_graph(
-        adata=cc_data, layer="cell_mutual_knn", title="M-kNN", node_size=4, clusters=clusters,
+        adata=cc_data, layer="cell_mutual_knn", title="M-kNN", node_size=4, groupby=clusters,
         labels=cc_data.obs[clusters], start_color_index=0, color_step_size=1,
         output=f"{_output_}/cc_graph_{i}.pdf"
     )

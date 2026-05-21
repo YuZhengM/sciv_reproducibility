@@ -9,7 +9,7 @@ import pandas as pd
 from tqdm import tqdm
 from anndata import AnnData
 from pandas import DataFrame
-import sciv
+import sciv # version: 0.0.111
 from sciv.util import log
 
 

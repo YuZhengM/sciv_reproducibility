@@ -5,7 +5,7 @@ import os.path
 import pandas as pd
 from anndata import AnnData
 from yzm_file import StaticMethod
-import sciv
+import sciv # version: 0.0.111
 
 # noinspection DuplicatedCode
 file = StaticMethod("simulate_graduation_plot")

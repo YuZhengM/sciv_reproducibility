@@ -16,7 +16,7 @@ file.makedirs(plot_output)
 
 trs = sciv.fl.read_h5ad(f"{base_path}/trs.h5ad")
 
-print(trs.uns)
+print(trs)
 
 # Differences in tissue types
 trs_diff = sciv.pp.get_difference_genes(trs, "tissue")
@@ -152,7 +152,7 @@ trs_diff_df_top = trs_diff_df_top[["tissue__cell_type", "id", 'log2_fold_change'
 
 # Obtain TRS results for differential traits
 trait_id_list = trs_diff_df_top["id"].unique().tolist()
-del trs_diff_df_top, trs_diff_df_top
+del trs_diff_df_top
 # Export differential trait information
 trait_info_by_cell_type = trait_info[trait_info["f_trait_id"].isin(trait_id_list)]
 trait_info_by_cell_type.to_excel(f"{file_output}/trs_diff_filter_trs_by_cell_type.xlsx")

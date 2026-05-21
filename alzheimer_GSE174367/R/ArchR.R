@@ -29,7 +29,6 @@ ArrowFiles <- createArrowFiles(
   addGeneScoreMat = TRUE
 )
 
-# 双峰得分
 doubletScores <- addDoubletScores(
   input = ArrowFiles,
   k = 10, #Refers to how many cells near a "pseudo-doublet" to count.
@@ -37,7 +36,6 @@ doubletScores <- addDoubletScores(
   LSIMethod = 1
 )
 
-# 形成项目文件
 proj_info <- ArchRProject(
   ArrowFiles = ArrowFiles,
   outputDirectory = label,
@@ -47,10 +45,8 @@ proj_info <- ArchRProject(
 saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 # proj_info <- loadArchRProject(label)
 
-# 去除双峰
 proj_info <- filterDoublets(proj_info)
 
-# 降维
 proj_info <- addIterativeLSI(
   ArchRProj = proj_info,
   useMatrix = "TileMatrix",
@@ -93,23 +89,22 @@ proj_info <- addTSNE(
 saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 # proj_info <- loadArchRProject(label)
 
-# 得到 ArchR 项目中的 barcodes
+# Add cell type annotation
 cellNames <- data.frame(names=proj_info$cellNames)
 samplesBarcodes <- separate(data = cellNames, col = names, into = c("sample", "barcode"), sep = "#", remove = F)
 head(samplesBarcodes)
 
-# barcodes file
 barcodesFile <- read.table(paste0(path, "/annotation_stdn.txt"), sep="\t", quote="\"", header = TRUE, comment.char = "")
 head(barcodesFile)
 
-# 合并信息
 barcodesInfo <- plyr::join(x = samplesBarcodes, y = barcodesFile, by = "barcode", type = "left", match = "first")
 barcodesInfo <- barcodesInfo[!is.na(barcodesInfo$cell_type),]
 colNames = c("barcode", "names", "sample", "n_fragment", "frac_dup", "frac_mito", "tsse", "doublet_probability", "doublet_score", "barcodes", "batch_id", "batch", "age", "sex", "pmi", "tangle_stage", "plaque_stage", "diagnosis", "rin", "cluster", "cell_type", "n_genes", "n_counts", "X_scvi_batch", "X_scvi_labels", "clusters", "latent_umap1", "latent_umap2", "latent_tsne1", "latent_tsne2")
 barcodesInfo <- barcodesInfo[, colNames]
 head(barcodesInfo)
+nrow(barcodesInfo)
 
-# 22566, 22497
+# 22478
 idxCellNames <- BiocGenerics::which(proj_info$cellNames %in% barcodesInfo$names)
 
 archr_exec <- function(projSubset, groupBy = "cell_type") {

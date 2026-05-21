@@ -16,7 +16,7 @@ file.makedirs(plot_output)
 
 trs = sciv.fl.read_h5ad(f"{base_path}/trs.h5ad")
 
-print(trs.uns)
+print(trs)
 
 trs_diff = sciv.pp.get_difference_genes(trs, "cancer_type")
 trs_diff.var.index.name = 'index'
@@ -207,7 +207,7 @@ sciv.pl.heatmap_annotation(
     # y_label_rotation=0,
     row_show_names=True,
     col_show_names=True,
-    output=f"{plot_output}/heatmap_trs_diff_mean.png"
+    output=f"{plot_output}/heatmap_trs_diff_mean_by_cell_type_show_tissue.png"
 )
 del trs_diff_cancer_type_adata
 
@@ -242,6 +242,6 @@ sciv.pl.heatmap_annotation(
     # y_label_rotation=0,
     row_show_names=True,
     col_show_names=True,
-    output=f"{plot_output}/heatmap_trs_diff_cell_type_mean.png"
+    output=f"{plot_output}/heatmap_trs_diff_cell_type_mean_by_cell_type_show_cell.png"
 )
 del trs_diff_cell_type_adata

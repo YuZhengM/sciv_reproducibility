@@ -5,7 +5,7 @@ import os.path
 import numpy as np
 import pandas as pd
 from yzm_file import StaticMethod
-import sciv
+import sciv # version: 0.0.111
 
 
 def plot(score_file: str, score_group_file: str, name: str, output: str, callback=None):

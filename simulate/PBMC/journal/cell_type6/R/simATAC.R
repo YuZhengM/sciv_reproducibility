@@ -42,8 +42,6 @@ for (cell_type in cell_types) {
 
   # simATAC
   object <- newsimATACCount()
-  # To approach the real data, set the parameters `noise.mean = -0.3` and `noise.sd = 0.3`
-  object <- setParameters(object, species = genome, noise.mean = -0.3, noise.sd = 0.3)
   object <- simATACEstimate(as(data, "CsparseMatrix"))
   sim <- simATACSimulate(object, nCells = cell_count[match(cell_type, cell_types)], species = genome, bin.coordinate.file = paste0(sim_path, "/peaks_sim.bed"))
 
