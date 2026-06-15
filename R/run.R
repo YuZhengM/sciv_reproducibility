@@ -1,12 +1,14 @@
 
-library_path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/code"
+# library_path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/code"
 # library_path <- "/public/home/ac1dyrvmyl/keti/topic/code"
+library_path <- "/work/home/ac1dyrvmyl/keti/topic/code"
 source(paste0(library_path, "/library.R"))
 source(paste0(library_path, "/static_function.R"))
 source(paste0(library_path, "/integration.R"))
 # source(paste0(library_path, "/integration_muti.R"))
-path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic"
+# path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic"
 # path <- "/public/home/ac1dyrvmyl/keti/topic"
+path <- "/work/home/ac1dyrvmyl/keti/topic"
 
 # simulate/PBMC/journal/cell_type4
 core_process(
@@ -31,15 +33,7 @@ for (n in noises) {
 }
 
 # simulate/PBMC/journal/cell_type6
-core_process(
-  path=paste0(path, "/comparison_result/scATAC/GSE139369"),
-  base_path=paste0(path, "/comparison_result/sc_variant"),
-  identifier="GSE139369_ELM_sim_6",
-  genome="hg19",
-  layer="counts"
-)
-
-noises <- as.character(c(1:19) / 20)
+noises <- as.character(c(0:9) / 10)
 
 for (n in noises) {
   core_process(

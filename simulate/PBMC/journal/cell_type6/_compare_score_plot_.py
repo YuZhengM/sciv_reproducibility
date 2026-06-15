@@ -1,7 +1,7 @@
 # -*- coding: UTF-8 -*-
 
 import os.path
-from typing import Tuple
+from typing import Tuple, Any
 from multiprocessing import Pool
 
 import numpy as np
@@ -19,17 +19,26 @@ def get_score(
     layer: str = None,
     clusters: str = "cell_type",
     is_enrichment: bool = False
-) -> Tuple[list, list, list, list, list]:
+) -> tuple[
+    list[Any], list[Any], list[Any], list[Any], list[Any], list[Any], list[Any], list[Any], list[Any], list[Any], list[
+        Any], list[Any]]:
     log("simulate").info(f"Run {'X' if layer is None else layer}")
     # Convert to DataFrame format
     df = sciv.pp.adata_map_df(adata, column="value", layer=layer)
 
     # Create a list of storage score indicators (`Accuracy`, `Recall`, `F1`, `AUC`)
-    accuracies = []
-    recalls = []
-    f1s = []
-    aurocs = []
-    auprcs = []
+    accuracy_list = []
+    precision_list = []
+    recall_list = []
+    f1_list = []
+    specificity_list = []
+    mcc_list = []
+    auroc_list = []
+    auprc_list = []
+    brier_list = []
+    cross_entropy_list = []
+    roc_curve_data_list = []
+    pr_curve_data_list = []
 
     # Process each trait
     for trait in tqdm(trait_id_list):
@@ -60,16 +69,27 @@ def get_score(
             new_df.insert(0, "predict_label", new_df["value"].values)
 
         # Score
-        acc, rec, f1, _, _, auroc, auprc = sciv.tl.binary_indicator(new_df["true_label"], new_df["predict_label"])
+        accuracy, precision, recall, f1, specificity, mcc = sciv.tl.evaluate_classification_metrics(new_df["true_label"], new_df["predict_label"])
+        auroc, auprc, brier, cross_entropy, roc_curve_data, pr_curve_data = sciv.tl.evaluate_probability_metrics(new_df["true_label"], new_df["value"])
 
         # Add
-        accuracies.append(acc)
-        recalls.append(rec)
-        f1s.append(f1)
-        aurocs.append(auroc)
-        auprcs.append(auprc)
+        accuracy_list.append(accuracy)
+        precision_list.append(precision)
+        recall_list.append(recall)
+        f1_list.append(f1)
+        specificity_list.append(specificity)
+        mcc_list.append(mcc)
+        auroc_list.append(auroc)
+        auprc_list.append(auprc)
+        brier_list.append(auprc)
+        cross_entropy_list.append(cross_entropy)
+        roc_curve_data_list.append(roc_curve_data)
+        pr_curve_data_list.append(pr_curve_data)
 
-    return accuracies, recalls, f1s, aurocs, auprcs
+    return (
+        accuracy_list, precision_list, recall_list, f1_list, specificity_list, mcc_list,
+        auroc_list, auprc_list, brier_list, cross_entropy_list, roc_curve_data_list, pr_curve_data_list
+    )
 
 
 def set_compare_score(adata_file: str, clusters: str = "cell_type", filename: str = "trait_score.txt"):
@@ -101,12 +121,24 @@ def set_compare_score(adata_file: str, clusters: str = "cell_type", filename: st
     pool.join()
 
     for info, result in results.items():
-        accuracies, recalls, f1s, aurocs, auprcs = result.get()
-        adata.var[f"{info}_accuracy"] = accuracies
-        adata.var[f"{info}_recall"] = recalls
-        adata.var[f"{info}_f1"] = f1s
-        adata.var[f"{info}_auroc"] = aurocs
-        adata.var[f"{info}_auprc"] = auprcs
+        (
+            accuracy_list, precision_list, recall_list, f1_list, specificity_list, mcc_list,
+            auroc_list, auprc_list, brier_list, cross_entropy_list, roc_curve_data_list, pr_curve_data_list
+         ) = result.get()
+        adata.var[f"{info}_accuracy"] = accuracy_list
+        adata.var[f"{info}_precision"] = precision_list
+        adata.var[f"{info}_recall"] = recall_list
+        adata.var[f"{info}_f1"] = f1_list
+        adata.var[f"{info}_specificity"] = specificity_list
+        adata.var[f"{info}_mcc"] = mcc_list
+        adata.var[f"{info}_auroc"] = auroc_list
+        adata.var[f"{info}_auprc"] = auprc_list
+        adata.var[f"{info}_brier"] = brier_list
+        adata.var[f"{info}_cross_entropy"] = cross_entropy_list
+        adata.uns["score"][info] = {
+            "roc": roc_curve_data_list,
+            "prc": pr_curve_data_list
+        }
 
     print(adata)
     adata.var.to_csv(os.path.join(os.path.dirname(adata_file), filename), sep="\t", index=False)

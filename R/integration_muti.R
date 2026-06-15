@@ -1,43 +1,32 @@
-###################################################################
-# path: scATAC 输入路径
-#    {path}/{identifier}_ATAC.rds
-# base_path: 整合的基本路径
-#    {base_path}/scATAC
-#    {base_path}/variant
-#    {base_path}/result
-###################################################################
-###################################################################
-# path: scATAC 输入路径
-# base_path: 整合的基本路径
-# identifier: 数据的标识符
-# genome: scATAC 的参考基因组
-# layer: RDS 文件中是 counts 数据的层
-###################################################################
+########################################################################################################################
+# 此代码由智谱清言模型生成
+########################################################################################################################
+library(future.apply)
+
+# 1. 将日志函数定义在外面，或者确保它不捕获内部大对象
+log_msg_global <- function(msg, log_file) {
+  time_stamp <- format(Sys.time(), "%Y-%m-%d %H:%M:%S")
+  full_msg <- paste0("[", time_stamp, "] ", msg, "\n")
+  cat(full_msg)
+  cat(full_msg, file = log_file, append = TRUE)
+}
+
 core_process <- function(path, base_path, identifier, genome, layer) {
+
+  # 2. 在函数开头调大 future 的限制 (例如设为 5GB，足够传输 SE_gvar，但阻止传输整个环境)
+  options(future.globals.maxSize = 20 * 1024^3)
 
   # 处理路径
   scATAC_path <- paste0(base_path, "/scATAC")
-  # 中间处理数据路径
   identifier_path <- paste0(scATAC_path, "/", identifier)
-  # 存放结果路径
   result_path <- paste0(base_path, "/result/", identifier)
-  # 读取突变文件的路径
   variant_path <- paste0(base_path, "/variant/", identifier, "/", genome)
+  log_path <- paste0(base_path, "/log")
 
-  if (!dir.exists(base_path)) {
-    dir.create(base_path, recursive=T)
-  }
-
-  if (!dir.exists(scATAC_path)) {
-    dir.create(scATAC_path, recursive=T)
-  }
-
-  if (!dir.exists(identifier_path)) {
-    dir.create(identifier_path, recursive=T)
-  }
-
-  if (!dir.exists(result_path)) {
-    dir.create(result_path, recursive=T)
+  # 创建目录
+  dirs_to_create <- c(base_path, scATAC_path, identifier_path, result_path, log_path)
+  for (d in dirs_to_create) {
+    if (!dir.exists(d)) dir.create(d, recursive = TRUE)
   }
 
   all_data_file <- paste0(identifier_path, "/", identifier, "_all.rda")
@@ -47,52 +36,51 @@ core_process <- function(path, base_path, identifier, genome, layer) {
 
   # load data
   load(all_data_file)
-  # 得到所有突变文件
   variantFiles <- list.files(variant_path, pattern = "\\.bed$", full.names = TRUE)
 
-  # Set parameters for parallel computing
-  cl.cores <- detectCores()
-  print0("Number of threads", cl.cores - 1)
-  cl <- makeCluster(cl.cores, type="FORK")
+  main_log_file <- paste0(log_path, "/", identifier, "_main.log")
+  log_msg_global(paste0("Number of threads: ", availableCores() - 1), main_log_file)
 
-  clusterExport(cl, list(
-    "identifier_path", "genome", "result_path", "SE_gvar", "SE_gvar_bg", "mutualknn30", "counts_mat", "expectation", "fragments_per_sample", "print0"
-  ), envir=environment())
-  clusterEvalQ(cl, {
-    library(Matrix)
-    library(SCAVENGE)
-    library(chromVAR)
-    library(gchromVAR)
-    library(SummarizedExperiment)
-    library(data.table)
-    library(dplyr)
-    library(BSgenome.Hsapiens.UCSC.hg38)
-    library(BSgenome.Hsapiens.UCSC.hg19)
-    library(igraph)
-    library(Seurat)
-    library(tidyverse)
-    library(stringr)
-    library(magick)
-    library(Metrics)
-    library(circlize)
-    library(filesstrings)
-    library(parallel)
-    library(doParallel)
-  })
-  parLapply(cl, variantFiles, function(trait_file) {
-    # 结果文件
-    result_file_path <- paste0(result_path, "/", identifier, "__", genome, "__", basename(trait_file), "__mat.txt")
-    # 若结果文件已经存在, 则执行下一个
-    if (file.exists(result_file_path)) {
-      print0("Already executed", identifier, genome, trait_file, "file")
+  plan(multisession, workers = availableCores() - 1)
+
+  future_lapply(variantFiles, function(trait_file) {
+
+    # 3. 在子进程中直接拼接路径，使用外部的 log_msg_global
+    task_log_file <- paste0(log_path, "/", identifier, "__", genome, "__", basename(trait_file), ".log")
+    log_msg_global(paste0("开始处理: ", basename(trait_file)), task_log_file)
+
+    result_file <- paste0(result_path, "/", identifier, "__", genome, "__", basename(trait_file), "__mat.txt")
+    result_rda_file <- paste0(result_path, "/", identifier, "__", genome, "__", basename(trait_file), "__mat2_info.rda")
+
+    if (file.exists(result_file) && file.exists(result_rda_file)) {
+      log_msg_global(paste0("已存在, 跳过: ", basename(trait_file)), task_log_file)
+      return(invisible(NULL))
+    }
+
+    log_msg_global(paste0("执行核心计算: ", basename(trait_file)), task_log_file)
+
+    fit <- tryCatch({
+      integration_process(identifier, genome, trait_file, result_path, SE_gvar, SE_gvar_bg, mutualknn30, counts_mat, expectation, fragments_per_sample)
+    }, error = function(e) {
+      return(list(status = "error", message = conditionMessage(e)))
+    }, warning = function(w) {
+      log_msg_global(paste0("警告产生: ", conditionMessage(w)), task_log_file)
+      tryCatch({
+         integration_process(identifier, genome, trait_file, result_path, SE_gvar, SE_gvar_bg, mutualknn30, counts_mat, expectation, fragments_per_sample)
+      }, error = function(e2) {
+         return(list(status = "error", message = conditionMessage(e2)))
+      })
+    })
+
+    if (!is.null(fit$status) && fit$status == "error") {
+      log_msg_global(paste0("❌ 执行错误: ", basename(trait_file), " | 错误信息: ", fit$message), task_log_file)
+      if (file.exists(result_file)) file.remove(result_file)
+      if (file.exists(result_rda_file)) file.remove(result_rda_file)
     } else {
-      fit <- try(integration_process(identifier, genome, trait_file, result_path, SE_gvar, SE_gvar_bg, mutualknn30, counts_mat, expectation, fragments_per_sample, result_file_path), silent=TRUE)
-      if ('try-error' %in% class(fit)) {
-        print0("Execute", identifier, genome, trait_file, "Error occurred, execute the next one")
-      }
+      log_msg_global(paste0("✅ 执行成功: ", basename(trait_file)), task_log_file)
     }
   })
 
-  stopCluster(cl)
-
+  plan(sequential)
+  log_msg_global(paste0("全部任务完成: ", identifier), main_log_file)
 }
