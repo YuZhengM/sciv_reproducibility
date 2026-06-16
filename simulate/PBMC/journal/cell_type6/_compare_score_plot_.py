@@ -20,8 +20,9 @@ def get_score(
     clusters: str = "cell_type",
     is_enrichment: bool = False
 ) -> tuple[
-    list[Any], list[Any], list[Any], list[Any], list[Any], list[Any], list[Any], list[Any], list[Any], list[Any], list[
-        Any], list[Any]]:
+    list[float], list[float], list[float], list[float], list[float],
+    list[float], list[float], list[float], dict[str, Any]
+]:
     log("simulate").info(f"Run {'X' if layer is None else layer}")
     # Convert to DataFrame format
     df = sciv.pp.adata_map_df(adata, column="value", layer=layer)
@@ -35,10 +36,7 @@ def get_score(
     mcc_list = []
     auroc_list = []
     auprc_list = []
-    brier_list = []
-    cross_entropy_list = []
-    roc_curve_data_list = []
-    pr_curve_data_list = []
+    roc_pr_curve_data_dict = {}
 
     # Process each trait
     for trait in tqdm(trait_id_list):
@@ -70,7 +68,7 @@ def get_score(
 
         # Score
         accuracy, precision, recall, f1, specificity, mcc = sciv.tl.evaluate_classification_metrics(new_df["true_label"], new_df["predict_label"])
-        auroc, auprc, brier, cross_entropy, roc_curve_data, pr_curve_data = sciv.tl.evaluate_probability_metrics(new_df["true_label"], new_df["value"])
+        auroc, auprc, _, _, roc_curve_data, pr_curve_data = sciv.tl.evaluate_probability_metrics(new_df["true_label"], new_df["value"])
 
         # Add
         accuracy_list.append(accuracy)
@@ -81,14 +79,15 @@ def get_score(
         mcc_list.append(mcc)
         auroc_list.append(auroc)
         auprc_list.append(auprc)
-        brier_list.append(auprc)
-        cross_entropy_list.append(cross_entropy)
-        roc_curve_data_list.append(roc_curve_data)
-        pr_curve_data_list.append(pr_curve_data)
+
+        roc_pr_curve_data_dict.update({trait: {
+            "roc": roc_curve_data,
+            "prc": pr_curve_data
+        }})
 
     return (
         accuracy_list, precision_list, recall_list, f1_list, specificity_list, mcc_list,
-        auroc_list, auprc_list, brier_list, cross_entropy_list, roc_curve_data_list, pr_curve_data_list
+        auroc_list, auprc_list, roc_pr_curve_data_dict
     )
 
 
@@ -107,7 +106,7 @@ def set_compare_score(adata_file: str, clusters: str = "cell_type", filename: st
     # Set scores
     results = {}
 
-    pool = Pool(processes=3)
+    pool = Pool(processes=4)
 
     for info, param in {
         "scavenge": (adata, None, clusters, False),
@@ -120,27 +119,37 @@ def set_compare_score(adata_file: str, clusters: str = "cell_type", filename: st
     pool.close()
     pool.join()
 
+    adata.uns["score"] = {}
+    new_cols = {}
+
     for info, result in results.items():
         (
             accuracy_list, precision_list, recall_list, f1_list, specificity_list, mcc_list,
-            auroc_list, auprc_list, brier_list, cross_entropy_list, roc_curve_data_list, pr_curve_data_list
+            auroc_list, auprc_list, roc_pr_curve_data_dict
          ) = result.get()
-        adata.var[f"{info}_accuracy"] = accuracy_list
-        adata.var[f"{info}_precision"] = precision_list
-        adata.var[f"{info}_recall"] = recall_list
-        adata.var[f"{info}_f1"] = f1_list
-        adata.var[f"{info}_specificity"] = specificity_list
-        adata.var[f"{info}_mcc"] = mcc_list
-        adata.var[f"{info}_auroc"] = auroc_list
-        adata.var[f"{info}_auprc"] = auprc_list
-        adata.var[f"{info}_brier"] = brier_list
-        adata.var[f"{info}_cross_entropy"] = cross_entropy_list
-        adata.uns["score"][info] = {
-            "roc": roc_curve_data_list,
-            "prc": pr_curve_data_list
-        }
+        new_cols[f"{info}_accuracy"] = accuracy_list
+        new_cols[f"{info}_precision"] = precision_list
+        new_cols[f"{info}_recall"] = recall_list
+        new_cols[f"{info}_f1"] = f1_list
+        new_cols[f"{info}_specificity"] = specificity_list
+        new_cols[f"{info}_mcc"] = mcc_list
+        new_cols[f"{info}_auroc"] = auroc_list
+        new_cols[f"{info}_auprc"] = auprc_list
+        adata.uns["score"][info] = roc_pr_curve_data_dict
+
+    adata.var = pd.concat([adata.var, pd.DataFrame(new_cols, index=adata.var.index)], axis=1)
+
+    for col in adata.var.columns:
+        if adata.var[col].dtype == 'object':
+            adata.var[col] = adata.var[col].fillna('').astype(str)
 
     print(adata)
+
+    sciv.fl.save_h5ad(
+        adata,
+        os.path.join(os.path.dirname(adata_file), os.path.splitext(os.path.basename(adata_file))[0] + "_metrics.h5ad")
+    )
+
     adata.var.to_csv(os.path.join(os.path.dirname(adata_file), filename), sep="\t", index=False)
 
 
@@ -157,7 +166,7 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
 
     results = {}
 
-    pool = Pool(processes=11)
+    pool = Pool(processes=16)
 
     for info, param in {
         method_name: (adata, None, clusters, False),
@@ -178,155 +187,152 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
     pool.close()
     pool.join()
 
+    adata.uns["score"] = {}
+    new_cols = {}
+
     for info, result in results.items():
-        accuracies, recalls, f1s, aurocs, auprcs = result.get()
-        adata.var[f"{info}_accuracy"] = accuracies
-        adata.var[f"{info}_recall"] = recalls
-        adata.var[f"{info}_f1"] = f1s
-        adata.var[f"{info}_auroc"] = aurocs
-        adata.var[f"{info}_auprc"] = auprcs
+        (
+            accuracy_list, precision_list, recall_list, f1_list, specificity_list, mcc_list,
+            auroc_list, auprc_list, roc_pr_curve_data_dict
+         ) = result.get()
+        new_cols[f"{info}_accuracy"] = accuracy_list
+        new_cols[f"{info}_precision"] = precision_list
+        new_cols[f"{info}_recall"] = recall_list
+        new_cols[f"{info}_f1"] = f1_list
+        new_cols[f"{info}_specificity"] = specificity_list
+        new_cols[f"{info}_mcc"] = mcc_list
+        new_cols[f"{info}_auroc"] = auroc_list
+        new_cols[f"{info}_auprc"] = auprc_list
+        adata.uns["score"][info] = roc_pr_curve_data_dict
+
+    adata.var = pd.concat([adata.var, pd.DataFrame(new_cols, index=adata.var.index)], axis=1)
+
+    for col in adata.var.columns:
+        if adata.var[col].dtype == 'object':
+            adata.var[col] = adata.var[col].fillna('').astype(str)
 
     print(adata)
+
+    sciv.fl.save_h5ad(
+        adata,
+        os.path.join(os.path.dirname(adata_file), os.path.splitext(os.path.basename(adata_file))[0] + "_metrics.h5ad")
+    )
+
     adata.var.to_csv(os.path.join(os.path.dirname(adata_file), filename), sep="\t", index=False)
     return adata.var
 
 
 def create_method_score(score1: str, score2: str) -> Tuple[AnnData, AnnData]:
+    score_list = ["accuracy", "precision", "recall", "f1", "specificity", "mcc", "auroc", "auprc"]
+
+    self_method_list = [
+        method_name, f"{method_name}_ncw", f"{method_name}_nsw", f"{method_name}_ncsw", f"{method_name}_m_knn",
+        "benchmark", f"{method_name}_en", f"{method_name}_en_ncw", f"{method_name}_en_nsw", f"{method_name}_en_ncsw",
+        f"{method_name}_en_m_knn"
+    ]
+
+    compare_method_list = ["gchromvar", "scavenge", "scavenge_en"]
+
+    self_method_columns = ["id", "pp_sum", "pp_mean", "count", "labels", "seed_cell_threshold", "seed_cell_threshold_nw"]
+    self_method_score_list = []
+
+    for _method_ in self_method_list:
+
+        for _score_ in score_list:
+            self_method_score_list.append(f"{_method_}_{_score_}")
+
+    self_method_columns.extend(self_method_score_list)
+
+    scavenge_columns = ["id"]
+    scavenge_score_list = []
+
+    for _method_ in compare_method_list:
+
+        for _score_ in score_list:
+            scavenge_score_list.append(f"{_method_}_{_score_}")
+
+    scavenge_columns.extend(scavenge_score_list)
+
     # read file
-    self_method = pd.read_table(score1)[[
-        "id", "pp_sum", "pp_mean", "count", "labels", "seed_cell_threshold", "seed_cell_threshold_nw",
-        f"{method_name}_accuracy", f"{method_name}_recall", f"{method_name}_f1", f"{method_name}_auroc", f"{method_name}_auprc",
-        f"{method_name}_ncw_accuracy", f"{method_name}_ncw_recall", f"{method_name}_ncw_f1", f"{method_name}_ncw_auroc", f"{method_name}_ncw_auprc",
-        f"{method_name}_nsw_accuracy", f"{method_name}_nsw_recall", f"{method_name}_nsw_f1", f"{method_name}_nsw_auroc", f"{method_name}_nsw_auprc",
-        f"{method_name}_ncsw_accuracy", f"{method_name}_ncsw_recall", f"{method_name}_ncsw_f1", f"{method_name}_ncsw_auroc", f"{method_name}_ncsw_auprc",
-        f"{method_name}_m_knn_accuracy", f"{method_name}_m_knn_recall", f"{method_name}_m_knn_f1", f"{method_name}_m_knn_auroc", f"{method_name}_m_knn_auprc",
-        "benchmark_accuracy", "benchmark_recall", "benchmark_f1", "benchmark_auroc", "benchmark_auprc",
-        f"{method_name}_en_accuracy", f"{method_name}_en_recall", f"{method_name}_en_f1", f"{method_name}_en_auroc", f"{method_name}_en_auprc",
-        f"{method_name}_en_ncw_accuracy", f"{method_name}_en_ncw_recall", f"{method_name}_en_ncw_f1", f"{method_name}_en_ncw_auroc", f"{method_name}_en_ncw_auprc",
-        f"{method_name}_en_nsw_accuracy", f"{method_name}_en_nsw_recall", f"{method_name}_en_nsw_f1", f"{method_name}_en_nsw_auroc", f"{method_name}_en_nsw_auprc",
-        f"{method_name}_en_ncsw_accuracy", f"{method_name}_en_ncsw_recall", f"{method_name}_en_ncsw_f1", f"{method_name}_en_ncsw_auroc", f"{method_name}_en_ncsw_auprc",
-        f"{method_name}_en_m_knn_accuracy", f"{method_name}_en_m_knn_recall", f"{method_name}_en_m_knn_f1", f"{method_name}_en_m_knn_auroc", f"{method_name}_en_m_knn_auprc"
-    ]]
-    scavenge = pd.read_table(score2)[[
-        "id", "scavenge_accuracy", "scavenge_recall", "scavenge_f1", "scavenge_auroc", "scavenge_auprc",
-        "gchromvar_accuracy", "gchromvar_recall", "gchromvar_f1", "gchromvar_auroc", "gchromvar_auprc",
-        "scavenge_en_accuracy", "scavenge_en_recall", "scavenge_en_f1", "scavenge_en_auroc", "scavenge_en_auprc",
-    ]]
+    self_method = pd.read_table(score1)[self_method_columns]
+    scavenge = pd.read_table(score2)[scavenge_columns]
     method_score = pd.merge(self_method, scavenge, how="inner", on="id")
 
     _method_trait_info_ = method_score[["id", "pp_sum", "pp_mean", "count", "labels", "seed_cell_threshold", "seed_cell_threshold_nw"]]
     _method_trait_info_.index = _method_trait_info_["id"].astype(str)
 
-    method_score_names = [
-        f"{method_name}_accuracy", f"{method_name}_recall", f"{method_name}_f1", f"{method_name}_auroc", f"{method_name}_auprc",
-        f"{method_name}_ncw_accuracy", f"{method_name}_ncw_recall", f"{method_name}_ncw_f1", f"{method_name}_ncw_auroc", f"{method_name}_ncw_auprc",
-        f"{method_name}_nsw_accuracy", f"{method_name}_nsw_recall", f"{method_name}_nsw_f1", f"{method_name}_nsw_auroc", f"{method_name}_nsw_auprc",
-        f"{method_name}_ncsw_accuracy", f"{method_name}_ncsw_recall", f"{method_name}_ncsw_f1", f"{method_name}_ncsw_auroc", f"{method_name}_ncsw_auprc",
-        f"{method_name}_m_knn_accuracy", f"{method_name}_m_knn_recall", f"{method_name}_m_knn_f1", f"{method_name}_m_knn_auroc", f"{method_name}_m_knn_auprc",
-        "benchmark_accuracy", "benchmark_recall", "benchmark_f1", "benchmark_auroc", "benchmark_auprc",
-        f"{method_name}_en_accuracy", f"{method_name}_en_recall", f"{method_name}_en_f1", f"{method_name}_en_auroc", f"{method_name}_en_auprc",
-        f"{method_name}_en_ncw_accuracy", f"{method_name}_en_ncw_recall", f"{method_name}_en_ncw_f1", f"{method_name}_en_ncw_auroc", f"{method_name}_en_ncw_auprc",
-        f"{method_name}_en_nsw_accuracy", f"{method_name}_en_nsw_recall", f"{method_name}_en_nsw_f1", f"{method_name}_en_nsw_auroc", f"{method_name}_en_nsw_auprc",
-        f"{method_name}_en_ncsw_accuracy", f"{method_name}_en_ncsw_recall", f"{method_name}_en_ncsw_f1", f"{method_name}_en_ncsw_auroc", f"{method_name}_en_ncsw_auprc",
-        f"{method_name}_en_m_knn_accuracy", f"{method_name}_en_m_knn_recall", f"{method_name}_en_m_knn_f1", f"{method_name}_en_m_knn_auroc", f"{method_name}_en_m_knn_auprc",
-        "gchromvar_accuracy", "gchromvar_recall", "gchromvar_f1", "gchromvar_auroc", "gchromvar_auprc",
-        "scavenge_accuracy", "scavenge_recall", "scavenge_f1", "scavenge_auroc", "scavenge_auprc",
-        "scavenge_en_accuracy", "scavenge_en_recall", "scavenge_en_f1", "scavenge_en_auroc", "scavenge_en_auprc"
-    ]
-    score_labels = [
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC"
-    ]
-    is_en = [
-        False, False, False, False, False,
-        False, False, False, False, False,
-        False, False, False, False, False,
-        False, False, False, False, False,
-        False, False, False, False, False,
-        False, False, False, False, False,
-        True, True, True, True, True,
-        True, True, True, True, True,
-        True, True, True, True, True,
-        True, True, True, True, True,
-        True, True, True, True, True,
-        False, False, False, False, False,
-        False, False, False, False, False,
-        True, True, True, True, True
-    ]
-    method_score_sub_labels = [
-        method_name, method_name, method_name, method_name, method_name,
-        f"{method_name}_ncw", f"{method_name}_ncw", f"{method_name}_ncw", f"{method_name}_ncw", f"{method_name}_ncw",
-        f"{method_name}_nsw", f"{method_name}_nsw", f"{method_name}_nsw", f"{method_name}_nsw", f"{method_name}_nsw",
-        f"{method_name}_ncsw", f"{method_name}_ncsw", f"{method_name}_ncsw", f"{method_name}_ncsw", f"{method_name}_ncsw",
-        f"{method_name}_m_knn", f"{method_name}_m_knn", f"{method_name}_m_knn", f"{method_name}_m_knn", f"{method_name}_m_knn",
-        "benchmark", "benchmark", "benchmark", "benchmark", "benchmark",
-        f"{method_name}_en", f"{method_name}_en", f"{method_name}_en", f"{method_name}_en", f"{method_name}_en",
-        f"{method_name}_en_ncw", f"{method_name}_en_ncw", f"{method_name}_en_ncw", f"{method_name}_en_ncw", f"{method_name}_en_ncw",
-        f"{method_name}_en_nsw", f"{method_name}_en_nsw", f"{method_name}_en_nsw", f"{method_name}_en_nsw", f"{method_name}_en_nsw",
-        f"{method_name}_en_ncsw", f"{method_name}_en_ncsw", f"{method_name}_en_ncsw", f"{method_name}_en_ncsw", f"{method_name}_en_ncsw",
-        f"{method_name}_en_m_knn", f"{method_name}_en_m_knn", f"{method_name}_en_m_knn", f"{method_name}_en_m_knn", f"{method_name}_en_m_knn",
-        "g-chromVAR", "g-chromVAR", "g-chromVAR", "g-chromVAR", "g-chromVAR",
-        "SCAVENGE", "SCAVENGE", "SCAVENGE", "SCAVENGE", "SCAVENGE",
-        "SCAVENGE_en", "SCAVENGE_en", "SCAVENGE_en", "SCAVENGE_en", "SCAVENGE_en"
-    ]
-    method_score_labels = [
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        "g-chromVAR", "g-chromVAR", "g-chromVAR", "g-chromVAR", "g-chromVAR",
-        "SCAVENGE", "SCAVENGE", "SCAVENGE", "SCAVENGE", "SCAVENGE",
-        "SCAVENGE", "SCAVENGE", "SCAVENGE", "SCAVENGE", "SCAVENGE"
+    method_score_names = []
+    method_score_names.extend(self_method_score_list)
+    method_score_names.extend(scavenge_score_list)
+
+    score_capitalize_list = ["Accuracy", "Precision", "Recall", "F1", "Specificity", "MCC", "auROC", "auPRC"]
+
+    score_labels = []
+
+    for _ in range(len(self_method_list) + len(compare_method_list)):
+        score_labels.extend(score_capitalize_list)
+
+    all_method_list: list[str] = []
+    all_method_list.extend(self_method_list)
+    all_method_list.extend(compare_method_list)
+
+    is_en = []
+
+    for _method_ in all_method_list:
+        _is_en_ = _method_.find("en")
+        is_en.extend([_is_en_ for _ in score_list])
+
+    all_method_capitalize_list = [
+        method_capitalize_name, f"{method_capitalize_name}_ncw", f"{method_capitalize_name}_nsw", f"{method_capitalize_name}_ncsw", f"{method_capitalize_name}_m_knn",
+        "Benchmark", f"{method_capitalize_name}_en", f"{method_capitalize_name}_en_ncw", f"{method_capitalize_name}_en_nsw", f"{method_capitalize_name}_en_ncsw",
+        f"{method_capitalize_name}_en_m_knn", "g-chromVAR", "SCAVENGE", "SCAVENGE_en"
     ]
 
+    method_score_sub_labels = []
+
+    for _method_ in all_method_capitalize_list:
+        method_score_sub_labels.extend([_method_ for _ in score_list])
+
+    all_method_capitalize_belonging_list = [
+        method_capitalize_name, method_capitalize_name, method_capitalize_name, method_capitalize_name, method_capitalize_name,
+        "Benchmark", method_capitalize_name, method_capitalize_name, method_capitalize_name, method_capitalize_name,
+        method_capitalize_name, "g-chromVAR", "SCAVENGE", "SCAVENGE"
+    ]
+
+    method_score_labels = []
+
+    for _method_ in all_method_capitalize_belonging_list:
+        method_score_labels.extend([_method_ for _ in score_list])
+
     method_score_group_names = [
-        method_name,
-        f"{method_name}_ncw",
-        f"{method_name}_nsw",
-        f"{method_name}_ncsw",
-        f"{method_name}_m_knn",
-        "benchmark",
-        f"{method_name}_en",
-        f"{method_name}_en_ncw",
-        f"{method_name}_en_nsw",
-        f"{method_name}_en_ncsw",
-        f"{method_name}_en_m_knn",
+        method_capitalize_name,
+        f"{method_capitalize_name}_ncw",
+        f"{method_capitalize_name}_nsw",
+        f"{method_capitalize_name}_ncsw",
+        f"{method_capitalize_name}_m_knn",
+        "Benchmark",
+        f"{method_capitalize_name}_en",
+        f"{method_capitalize_name}_en_ncw",
+        f"{method_capitalize_name}_en_nsw",
+        f"{method_capitalize_name}_en_ncsw",
+        f"{method_capitalize_name}_en_m_knn",
         "g-chromVAR",
         "SCAVENGE",
         "SCAVENGE_en",
     ]
 
     method_score_group_labels = [
-        method_name,
-        method_name,
-        method_name,
-        method_name,
-        method_name,
-        "benchmark",
-        method_name,
-        method_name,
-        method_name,
-        method_name,
-        method_name,
+        method_capitalize_name,
+        method_capitalize_name,
+        method_capitalize_name,
+        method_capitalize_name,
+        method_capitalize_name,
+        "Benchmark",
+        method_capitalize_name,
+        method_capitalize_name,
+        method_capitalize_name,
+        method_capitalize_name,
+        method_capitalize_name,
         "g-chromVAR",
         "SCAVENGE",
         "SCAVENGE",
@@ -731,13 +737,19 @@ if __name__ == '__main__':
     file = StaticMethod("compare")
 
     method_name: str = "sciv"
+    method_capitalize_name: str = "SCIV"
 
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim_6"
-    plot_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369_ELM_sim_6"
-    compare_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC"
+    # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim_6"
+    # plot_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369_ELM_sim_6"
+    # compare_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC"
+
+    base_path: str = "/work/home/ac1dyrvmyl/keti/topic/result/GSE139369_ELM_sim_6"
+    plot_path: str = "/work/home/ac1dyrvmyl/keti/topic/plot/GSE139369_ELM_sim_6"
+    compare_path: str = "/work/home/ac1dyrvmyl/keti/topic/comparison_result/sc_variant/scATAC"
 
     # read trait information
-    trait_path: str = f"/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility/simulate/PBMC/journal/cell_type6/data"
+    # trait_path: str = f"/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility/simulate/PBMC/journal/cell_type6/data"
+    trait_path: str = f"/work/home/ac1dyrvmyl/keti/project_code/sciv_reproducibility/simulate/PBMC/journal/cell_type6/data"
     trait_info = pd.read_excel(os.path.join(trait_path, "traits.xlsx"), sheet_name="Loop4")
     trait_info.index = trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str)
 
@@ -747,14 +759,31 @@ if __name__ == '__main__':
     trait_list: list = list(trait_info["f_trait_code"])
     trait_id_list: list = list(trait_info.index)
 
-    legend_list = [method_name, f'{method_name}_m_knn', f'{method_name}_ncw', f'{method_name}_nsw', f'{method_name}_ncsw', f'{method_name}_en', f'{method_name}_en_m_knn', f'{method_name}_en_ncw', f'{method_name}_en_nsw', f'{method_name}_en_ncsw', 'SCAVENGE_en', 'SCAVENGE', 'g-chromVAR', 'benchmark']
-    self_legend_list = [method_name, "SCAVENGE", "g-chromVAR", "benchmark"]
-    self_en_legend_list = [f"{method_name}_en", "SCAVENGE_en"]
-    self_ablation_legend_list = [method_name, f"{method_name}_m_knn", f"{method_name}_nsw", f"{method_name}_ncw", f"{method_name}_ncsw"]
-    self_all_legend_list = [method_name, f"{method_name}_m_knn", f"{method_name}_nsw", f"{method_name}_ncw", f"{method_name}_ncsw", "g-chromVAR", "SCAVENGE", "benchmark"]
+    legend_list = [
+        method_capitalize_name, f'{method_capitalize_name}_m_knn', f'{method_capitalize_name}_ncw',
+        f'{method_capitalize_name}_nsw', f'{method_capitalize_name}_ncsw', f'{method_capitalize_name}_en',
+        f'{method_capitalize_name}_en_m_knn', f'{method_capitalize_name}_en_ncw', f'{method_capitalize_name}_en_nsw',
+        f'{method_capitalize_name}_en_ncsw', 'SCAVENGE_en', 'SCAVENGE', 'g-chromVAR', 'Benchmark'
+    ]
+    self_legend_list = [method_capitalize_name, "SCAVENGE", "g-chromVAR", "Benchmark"]
+    self_en_legend_list = [f"{method_capitalize_name}_en", "SCAVENGE_en"]
+    self_ablation_legend_list = [
+        method_capitalize_name, f"{method_capitalize_name}_m_knn", f"{method_capitalize_name}_nsw",
+        f"{method_capitalize_name}_ncw", f"{method_capitalize_name}_ncsw"
+    ]
+    self_all_legend_list = [
+        method_capitalize_name, f"{method_capitalize_name}_m_knn", f"{method_capitalize_name}_nsw",
+        f"{method_capitalize_name}_ncw", f"{method_capitalize_name}_ncsw", "g-chromVAR", "SCAVENGE", "Benchmark"
+    ]
 
-    self_en_ablation_legend_list = [f"{method_name}_en", f"{method_name}_en_m_knn", f"{method_name}_en_ncw", f"{method_name}_en_nsw", f"{method_name}_en_ncsw"]
-    self_en_all_legend_list = [f"{method_name}_en", f"{method_name}_en_m_knn", f"{method_name}_en_ncw", f"{method_name}_en_nsw", f"{method_name}_en_ncsw", "SCAVENGE_en"]
+    self_en_ablation_legend_list = [
+        f"{method_capitalize_name}_en", f"{method_capitalize_name}_en_m_knn", f"{method_capitalize_name}_en_ncw",
+        f"{method_capitalize_name}_en_nsw", f"{method_capitalize_name}_en_ncsw"
+    ]
+    self_en_all_legend_list = [
+        f"{method_capitalize_name}_en", f"{method_capitalize_name}_en_m_knn", f"{method_capitalize_name}_en_ncw",
+        f"{method_capitalize_name}_en_nsw", f"{method_capitalize_name}_en_ncsw", "SCAVENGE_en"
+    ]
 
     show_legend_list = {
         "all": legend_list,
@@ -775,40 +804,30 @@ if __name__ == '__main__':
     Calculate relevant indicator information: `Accuracy`, `Recall`, `F1`, `AUROC`, `AUPRC`
     """
 
-    set_score(adata_file=f"{base_path}/data/trs.h5ad", filename="trait_score.txt")
-    set_compare_score(f"{compare_path}/GSE139369_ELM_sim_6/GSE139369_ELM_sim_6_trs.h5ad")
-
-    # Organize the results of relevant indicators and calculate the average integration based on the relevant indicators.
-    score, score_group = create_method_score(
-        score1=f"{base_path}/data/trait_score.txt",
-        score2=f"{compare_path}/GSE139369_ELM_sim_6/trait_score.txt"
-    )
-    sciv.fl.save_h5ad(score, f"{base_path}/data/trs_method_score.h5ad")
-    sciv.fl.save_h5ad(score_group, f"{base_path}/data/trs_method_score_group.h5ad")
-
     # Noise effect data
-    noise_rates = np.array(range(1, 20)) / 20
+    noise_rates = np.array(range(0, 10)) / 10
 
     for noise in noise_rates:
-
-        set_score(adata_file=f"{base_path}/data_{noise}/trs.h5ad")
-        set_compare_score(f"{compare_path}/GSE139369_ELM_sim_6_{noise}/GSE139369_ELM_sim_6_trs_{noise}.h5ad")
+        noise = "0" if noise == 0.0 else str(noise)
+        set_score(adata_file=f"{base_path}/noise_{noise}/data/trs.h5ad")
+        set_compare_score(adata_file=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/GSE139369_ELM_sim_6_trs_{noise}.h5ad")
 
         score, score_group = create_method_score(
-            score1=f"{base_path}/data_{noise}/trait_score.txt",
+            score1=f"{base_path}/noise_{noise}/data/trait_score.txt",
             score2=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/trait_score.txt"
         )
-        sciv.fl.save_h5ad(score, f"{base_path}/data_{noise}/trs_method_score.h5ad")
-        sciv.fl.save_h5ad(score_group, f"{base_path}/data_{noise}/trs_method_score_group.h5ad")
+        sciv.fl.save_h5ad(score, f"{base_path}/noise_{noise}/data/trs_method_score.h5ad")
+        sciv.fl.save_h5ad(score_group, f"{base_path}/noise_{noise}/data/trs_method_score_group.h5ad")
 
-    score_group_files = {0: f"{base_path}/data/trs_method_score_group.h5ad"}
+    score_group_files = {}
 
     for noise in noise_rates:
-        score_group_files.update({noise: f"{base_path}/data_{noise}/trs_method_score_group.h5ad"})
+        noise = "0" if noise == 0.0 else str(noise)
+        score_group_files.update({noise: f"{base_path}/noise_{noise}/data/trs_method_score_group.h5ad"})
 
     stability_adata, stability_data = score_stability(score_group_files)
-    sciv.fl.save_h5ad(stability_adata, f"{base_path}/data/trs_method_score_stability_loop4.h5ad")
-    stability_data.to_csv(f"{base_path}/data/trs_method_score_stability_loop4.txt", sep="\t", index=False)
+    sciv.fl.save_h5ad(stability_adata, f"{base_path}/trs_method_score_stability_loop4.h5ad")
+    stability_data.to_csv(f"{base_path}/trs_method_score_stability_loop4.txt", sep="\t", index=False)
 
     del stability_data, stability_adata
 
@@ -834,45 +853,45 @@ if __name__ == '__main__':
     variant_size_list.extend(list(range(50, 1001, 50)))
 
     variant_size_plot(
-        score_group_file=f"{base_path}/data/trs_method_score_group.h5ad",
+        score_group_file=f"{base_path}/noise_0/data/trs_method_score_group.h5ad",
         output=f"{plot_path}/compare",
         variant_sizes=variant_size_list
     )
 
     variant_size_plot(
-        score_group_file=f"{base_path}/data/trs_method_score_group.h5ad",
+        score_group_file=f"{base_path}/noise_0/data/trs_method_score_group.h5ad",
         output=f"{plot_path}/compare",
         threshold=threshold_value,
         variant_sizes=variant_size_list
     )
 
     score_trait_count(
-        score_group_file=f"{base_path}/data/trs_method_score_group.h5ad",
+        score_group_file=f"{base_path}/noise_0/data/trs_method_score_group.h5ad",
         output=f"{plot_path}/compare",
         threshold=threshold_value,
         variant_size=0
     )
 
     score_trait_count(
-        score_group_file=f"{base_path}/data/trs_method_score_group.h5ad",
+        score_group_file=f"{base_path}/noise_0/data/trs_method_score_group.h5ad",
         output=f"{plot_path}/compare",
         threshold=threshold_value,
         variant_size=variant_size_value
     )
 
     score_trait_advantage_count(
-        score_group_file=f"{base_path}/data/trs_method_score_group.h5ad",
+        score_group_file=f"{base_path}/noise_0/data/trs_method_score_group.h5ad",
         output=f"{plot_path}/compare"
     )
 
     score_trait_advantage_count(
-        score_group_file=f"{base_path}/data/trs_method_score_group.h5ad",
+        score_group_file=f"{base_path}/noise_0/data/trs_method_score_group.h5ad",
         output=f"{plot_path}/compare",
         threshold=threshold_value
     )
 
     score_trait_advantage_count(
-        score_group_file=f"{base_path}/data/trs_method_score_group.h5ad",
+        score_group_file=f"{base_path}/noise_0/data/trs_method_score_group.h5ad",
         output=f"{plot_path}/compare",
         threshold=threshold_value,
         variant_size=variant_size_value
@@ -894,16 +913,16 @@ if __name__ == '__main__':
     ]
 
     plot(
-        score_file=f"{base_path}/data/trs_method_score.h5ad",
-        score_group_file=f"{base_path}/data/trs_method_score_group.h5ad",
+        score_file=f"{base_path}/noise_0/data/trs_method_score.h5ad",
+        score_group_file=f"{base_path}/noise_0/data/trs_method_score_group.h5ad",
         name="score",
         output=f"{plot_path}/compare"
     )
 
     # This result plots are the main text images of the article
     plot(
-        score_file=f"{base_path}/data/trs_method_score.h5ad",
-        score_group_file=f"{base_path}/data/trs_method_score_group.h5ad",
+        score_file=f"{base_path}/noise_0/data/trs_method_score.h5ad",
+        score_group_file=f"{base_path}/noise_0/data/trs_method_score_group.h5ad",
         name="score_loop5",
         output=f"{plot_path}/compare",
         callback=_loop5_
@@ -917,8 +936,8 @@ if __name__ == '__main__':
     trait_good_list = trait_good_data["f_trait_abbr"].astype(str) + ", " + trait_good_data["f_author"].astype(str)
 
     stability_adata, stability_data = score_stability(score_group_files, trait_good_list)
-    sciv.fl.save_h5ad(stability_adata, f"{base_path}/data/trs_method_score_stability_loop5.h5ad")
-    stability_data.to_csv(f"{base_path}/data/trs_method_score_stability_loop5.txt", sep="\t", index=False)
+    sciv.fl.save_h5ad(stability_adata, f"{base_path}/trs_method_score_stability_loop5.h5ad")
+    stability_data.to_csv(f"{base_path}/trs_method_score_stability_loop5.txt", sep="\t", index=False)
 
     del stability_data, stability_adata
 
@@ -928,8 +947,8 @@ if __name__ == '__main__':
 
     for sheet_name in ["loop4", "loop5"]:
         plot_noise(
-            adata_file=f"{base_path}/data/trs_method_score_stability_{sheet_name}.h5ad",
-            data_file=f"{base_path}/data/trs_method_score_stability_{sheet_name}.txt",
+            adata_file=f"{base_path}/trs_method_score_stability_{sheet_name}.h5ad",
+            data_file=f"{base_path}/trs_method_score_stability_{sheet_name}.txt",
             name=f"score_stability_{sheet_name}",
             output=f"{plot_path}/compare"
         )
@@ -939,8 +958,8 @@ if __name__ == '__main__':
 
     for noise in noise_rates:
         plot(
-            score_file=f"{base_path}/data_{noise}/trs_method_score.h5ad",
-            score_group_file=f"{base_path}/data_{noise}/trs_method_score_group.h5ad",
+            score_file=f"{base_path}/noise_{noise}/data/trs_method_score.h5ad",
+            score_group_file=f"{base_path}/noise_{noise}/data/trs_method_score_group.h5ad",
             name=f"score_{noise}",
             output=f"{plot_path}/compare",
             callback=_loop5_noise_
