@@ -284,9 +284,9 @@ def create_method_score(score1: str, score2: str) -> Tuple[AnnData, AnnData]:
         is_en.extend([_is_en_ for _ in score_list])
 
     all_method_capitalize_list = [
-        method_capitalize_name, f"{method_capitalize_name}_ncw", f"{method_capitalize_name}_nsw", f"{method_capitalize_name}_ncsw", f"{method_capitalize_name}_m_knn",
-        "Benchmark", f"{method_capitalize_name}_en", f"{method_capitalize_name}_en_ncw", f"{method_capitalize_name}_en_nsw", f"{method_capitalize_name}_en_ncsw",
-        f"{method_capitalize_name}_en_m_knn", "g-chromVAR", "SCAVENGE", "SCAVENGE_en"
+        method_name, f"{method_name}_ncw", f"{method_name}_nsw", f"{method_name}_ncsw", f"{method_name}_m_knn",
+        "Benchmark", f"{method_name}_en", f"{method_name}_en_ncw", f"{method_name}_en_nsw", f"{method_name}_en_ncsw",
+        f"{method_name}_en_m_knn", "g-chromVAR", "SCAVENGE", "SCAVENGE_en"
     ]
 
     method_score_sub_labels = []
@@ -295,9 +295,9 @@ def create_method_score(score1: str, score2: str) -> Tuple[AnnData, AnnData]:
         method_score_sub_labels.extend([_method_ for _ in score_list])
 
     all_method_capitalize_belonging_list = [
-        method_capitalize_name, method_capitalize_name, method_capitalize_name, method_capitalize_name, method_capitalize_name,
-        "Benchmark", method_capitalize_name, method_capitalize_name, method_capitalize_name, method_capitalize_name,
-        method_capitalize_name, "g-chromVAR", "SCAVENGE", "SCAVENGE"
+        method_name, method_name, method_name, method_name, method_name,
+        "Benchmark", method_name, method_name, method_name, method_name,
+        method_name, "g-chromVAR", "SCAVENGE", "SCAVENGE"
     ]
 
     method_score_labels = []
@@ -306,34 +306,34 @@ def create_method_score(score1: str, score2: str) -> Tuple[AnnData, AnnData]:
         method_score_labels.extend([_method_ for _ in score_list])
 
     method_score_group_names = [
-        method_capitalize_name,
-        f"{method_capitalize_name}_ncw",
-        f"{method_capitalize_name}_nsw",
-        f"{method_capitalize_name}_ncsw",
-        f"{method_capitalize_name}_m_knn",
+        method_name,
+        f"{method_name}_ncw",
+        f"{method_name}_nsw",
+        f"{method_name}_ncsw",
+        f"{method_name}_m_knn",
         "Benchmark",
-        f"{method_capitalize_name}_en",
-        f"{method_capitalize_name}_en_ncw",
-        f"{method_capitalize_name}_en_nsw",
-        f"{method_capitalize_name}_en_ncsw",
-        f"{method_capitalize_name}_en_m_knn",
+        f"{method_name}_en",
+        f"{method_name}_en_ncw",
+        f"{method_name}_en_nsw",
+        f"{method_name}_en_ncsw",
+        f"{method_name}_en_m_knn",
         "g-chromVAR",
         "SCAVENGE",
         "SCAVENGE_en",
     ]
 
     method_score_group_labels = [
-        method_capitalize_name,
-        method_capitalize_name,
-        method_capitalize_name,
-        method_capitalize_name,
-        method_capitalize_name,
+        method_name,
+        method_name,
+        method_name,
+        method_name,
+        method_name,
         "Benchmark",
-        method_capitalize_name,
-        method_capitalize_name,
-        method_capitalize_name,
-        method_capitalize_name,
-        method_capitalize_name,
+        method_name,
+        method_name,
+        method_name,
+        method_name,
+        method_name,
         "g-chromVAR",
         "SCAVENGE",
         "SCAVENGE",
@@ -665,7 +665,7 @@ def variant_size_plot(score_group_file: str, output: str, threshold: float = 0, 
 
     data_group = sciv.fl.read_h5ad(score_group_file)
 
-    self_value = sciv.ul.to_dense(data_group[:, method_capitalize_name].X, is_array=True).flatten()
+    self_value = sciv.ul.to_dense(data_group[:, method_name].X, is_array=True).flatten()
     scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].X, is_array=True).flatten()
     gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].X, is_array=True).flatten()
     data_group = data_group[((self_value > threshold) | (scavenge_value > threshold) | (gchromvar_value > threshold)), :]
@@ -712,7 +712,7 @@ def score_trait_count(score_group_file: str, output: str, threshold: float = 0, 
 
     data_group = sciv.fl.read_h5ad(score_group_file)
 
-    self_value = sciv.ul.to_dense(data_group[:, method_capitalize_name].X, is_array=True).flatten()
+    self_value = sciv.ul.to_dense(data_group[:, method_name].X, is_array=True).flatten()
     scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].X, is_array=True).flatten()
     gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].X, is_array=True).flatten()
 
@@ -726,13 +726,13 @@ def score_trait_count(score_group_file: str, output: str, threshold: float = 0, 
     if gchromvar_value_max >= threshold:
         sciv.pl.three_venn(
             self_data, scavenge_data, gchromvar_data,
-            method_capitalize_name, "SCAVENGE", "g-chromVAR",
+            method_name.upper(), "SCAVENGE", "g-chromVAR",
             close=True,
             output=os.path.join(new_output, f"score_trait_count_{method_name}_{threshold}_{variant_size}.pdf")
         )
     else:
         sciv.pl.two_venn(
-            self_data, scavenge_data, method_capitalize_name, "SCAVENGE",
+            self_data, scavenge_data, method_name.upper(), "SCAVENGE",
             close=True,
             output=os.path.join(new_output, f"score_trait_count_{method_name}_{threshold}_{variant_size}.pdf")
         )
@@ -744,12 +744,12 @@ def score_trait_advantage_count(score_group_file: str, output: str, threshold: f
 
     data_group = sciv.fl.read_h5ad(score_group_file)
 
-    self_value = sciv.ul.to_dense(data_group[:, method_capitalize_name].X, is_array=True).flatten()
+    self_value = sciv.ul.to_dense(data_group[:, method_name].X, is_array=True).flatten()
     scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].X, is_array=True).flatten()
     gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].X, is_array=True).flatten()
     data_group = data_group[((self_value > threshold) | (scavenge_value > threshold) | (gchromvar_value > threshold)) & (data_group.obs["count"] > variant_size), :]
 
-    self_value = sciv.ul.to_dense(data_group[:, method_capitalize_name].X, is_array=True).flatten()
+    self_value = sciv.ul.to_dense(data_group[:, method_name].X, is_array=True).flatten()
     scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].X, is_array=True).flatten()
     gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].X, is_array=True).flatten()
 
@@ -758,7 +758,7 @@ def score_trait_advantage_count(score_group_file: str, output: str, threshold: f
 
     sciv.pl.base_pie(
         [_size1_, self_value.size - _size1_],
-        labels=[method_capitalize_name, "SCAVENGE"],
+        labels=[method_name.upper(), "SCAVENGE"],
         colors=["#66c2a5", "#fc8d62"],
         close=True,
         output=os.path.join(new_output, f"score_trait_advantage_{method_name}_scavenge_{threshold}_{variant_size}.pdf")
@@ -766,7 +766,7 @@ def score_trait_advantage_count(score_group_file: str, output: str, threshold: f
 
     sciv.pl.base_pie(
         [_size2_, self_value.size - _size2_],
-        labels=[method_capitalize_name, "g-chromVAR"],
+        labels=[method_name.upper(), "g-chromVAR"],
         colors=["#66c2a5", "#fc8d62"],
         close=True,
         output=os.path.join(new_output, f"score_trait_advantage_{method_name}_gchromvar_{threshold}_{variant_size}.pdf")
@@ -779,7 +779,6 @@ if __name__ == '__main__':
     file = StaticMethod("compare")
 
     method_name: str = "sciv"
-    method_capitalize_name: str = "SCIV"
 
     # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim_6"
     # plot_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369_ELM_sim_6"
@@ -802,29 +801,29 @@ if __name__ == '__main__':
     trait_id_list: list = list(trait_info.index)
 
     legend_list = [
-        method_capitalize_name, f'{method_capitalize_name}_m_knn', f'{method_capitalize_name}_ncw',
-        f'{method_capitalize_name}_nsw', f'{method_capitalize_name}_ncsw', f'{method_capitalize_name}_en',
-        f'{method_capitalize_name}_en_m_knn', f'{method_capitalize_name}_en_ncw', f'{method_capitalize_name}_en_nsw',
-        f'{method_capitalize_name}_en_ncsw', 'SCAVENGE_en', 'SCAVENGE', 'g-chromVAR', 'Benchmark'
+        method_name, f'{method_name}_m_knn', f'{method_name}_ncw',
+        f'{method_name}_nsw', f'{method_name}_ncsw', f'{method_name}_en',
+        f'{method_name}_en_m_knn', f'{method_name}_en_ncw', f'{method_name}_en_nsw',
+        f'{method_name}_en_ncsw', 'SCAVENGE_en', 'SCAVENGE', 'g-chromVAR', 'Benchmark'
     ]
-    self_legend_list = [method_capitalize_name, "SCAVENGE", "g-chromVAR", "Benchmark"]
-    self_en_legend_list = [f"{method_capitalize_name}_en", "SCAVENGE_en"]
+    self_legend_list = [method_name, "SCAVENGE", "g-chromVAR", "Benchmark"]
+    self_en_legend_list = [f"{method_name}_en", "SCAVENGE_en"]
     self_ablation_legend_list = [
-        method_capitalize_name, f"{method_capitalize_name}_m_knn", f"{method_capitalize_name}_nsw",
-        f"{method_capitalize_name}_ncw", f"{method_capitalize_name}_ncsw"
+        method_name, f"{method_name}_m_knn", f"{method_name}_nsw",
+        f"{method_name}_ncw", f"{method_name}_ncsw"
     ]
     self_all_legend_list = [
-        method_capitalize_name, f"{method_capitalize_name}_m_knn", f"{method_capitalize_name}_nsw",
-        f"{method_capitalize_name}_ncw", f"{method_capitalize_name}_ncsw", "g-chromVAR", "SCAVENGE", "Benchmark"
+        method_name, f"{method_name}_m_knn", f"{method_name}_nsw",
+        f"{method_name}_ncw", f"{method_name}_ncsw", "g-chromVAR", "SCAVENGE", "Benchmark"
     ]
 
     self_en_ablation_legend_list = [
-        f"{method_capitalize_name}_en", f"{method_capitalize_name}_en_m_knn", f"{method_capitalize_name}_en_ncw",
-        f"{method_capitalize_name}_en_nsw", f"{method_capitalize_name}_en_ncsw"
+        f"{method_name}_en", f"{method_name}_en_m_knn", f"{method_name}_en_ncw",
+        f"{method_name}_en_nsw", f"{method_name}_en_ncsw"
     ]
     self_en_all_legend_list = [
-        f"{method_capitalize_name}_en", f"{method_capitalize_name}_en_m_knn", f"{method_capitalize_name}_en_ncw",
-        f"{method_capitalize_name}_en_nsw", f"{method_capitalize_name}_en_ncsw", "SCAVENGE_en"
+        f"{method_name}_en", f"{method_name}_en_m_knn", f"{method_name}_en_ncw",
+        f"{method_name}_en_nsw", f"{method_name}_en_ncsw", "SCAVENGE_en"
     ]
 
     show_legend_list = {
@@ -878,7 +877,7 @@ if __name__ == '__main__':
     """
 
     def _loop_(data_group, data, threshold: float, variant_size: int):
-        self_value = sciv.ul.to_dense(data_group[:, method_capitalize_name].X, is_array=True).flatten()
+        self_value = sciv.ul.to_dense(data_group[:, method_name].X, is_array=True).flatten()
         scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].X, is_array=True).flatten()
         gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].X, is_array=True).flatten()
         data_loop = data[((self_value > threshold) | (scavenge_value > threshold) | (gchromvar_value > threshold)) & (data_group.obs["count"] > variant_size), :]
