@@ -9,8 +9,9 @@ import sciv
 if __name__ == '__main__':
     # base path
     # noinspection DuplicatedCode
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+    # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
     # base_path: str = "/public/home/ac1dyrvmyl/keti"
+    base_path: str = "/work/home/ac1dyrvmyl/keti"
 
     # path
     scatac_path: str = f"{base_path}/scATAC"
@@ -32,7 +33,7 @@ if __name__ == '__main__':
     or_k_array[0] = 1
     weight_array = np.array(range(0, 11)) / 10
 
-    _save_path_ = f"{topic_path}/result/GSE139369_ELM_sim_6_smknn/data"
+    _save_path_ = f"{topic_path}/result/GSE139369_ELM_sim_6/noise_0/data_smknn"
 
     for _k_ in k_array:
         for _or_k_ in or_k_array:

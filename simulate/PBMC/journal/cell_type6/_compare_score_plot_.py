@@ -15,6 +15,57 @@ from yzm_file import StaticMethod
 from sciv.util import to_sparse, to_dense, log, collection
 
 
+def subset_and_sort_adata(
+    adata: AnnData,
+    column: str,
+    target_list: list[str]
+) -> AnnData:
+    """
+    根据 var 中的某一列筛选 AnnData，并严格按照 target_list 的顺序进行排序。
+
+    Parameters:
+    -----------
+    adata : ad.AnnData
+        输入的 AnnData 对象。
+    column : str
+        var 表中用于筛选和排序的列名 (例如 "score_labels")。
+    target_list : list[str]
+        期望保留且作为排序依据的列表 (例如 indicator_list)。
+
+    Returns:
+    --------
+    ad.AnnData
+        筛选并排序后的 AnnData 对象。
+    """
+    # 1. 基础校验
+    if column not in adata.var.columns:
+        raise ValueError(f"列 '{column}' 不存在于 adata.var 中。可用的列有: {list(adata.var.columns)}")
+
+    if not target_list:
+        raise ValueError("target_list 不能为空。")
+
+    # 2. 筛选出在 target_list 中的行，并 copy 避免 SettingWithCopyWarning
+    temp_var = adata.var[adata.var[column].isin(target_list)].copy()
+
+    if temp_var.empty:
+        raise ValueError(f"在 adata.var['{column}'] 中未找到与 target_list 匹配的任何数据。")
+
+    # 3. 将目标列转为 Categorical 类型，强制按照 target_list 的顺序排列
+    temp_var[column] = pd.Categorical(
+        temp_var[column],
+        categories=target_list,
+        ordered=True
+    )
+
+    # 4. 排序并获取排序后的索引 (即特征名/基因名)
+    sorted_indices = temp_var.sort_values(column).index
+
+    # 5. 使用排序后的索引切片原 AnnData
+    adata_sorted = adata[:, sorted_indices].copy()
+
+    return adata_sorted
+
+
 def get_score(
     adata: AnnData,
     layer: str = None,
@@ -47,7 +98,9 @@ def get_score(
         # Determine whether it is an enrichment indicator
         if not is_enrichment:
             # Obtain ground true and predicted labels
-            new_df, cluster_size, cluster_list = sciv.ul.get_real_predict_label(df=trait_df, map_groupby=trait_cluster_map[trait], groupby=clusters, value="value")
+            new_df, cluster_size, cluster_list = sciv.ul.get_real_predict_label(
+                df=trait_df, map_groupby=trait_cluster_map[trait], groupby=clusters, value="value"
+            )
         else:
             new_df = trait_df.copy()
             # Obtain the true cell type(s) of interest in this trait
@@ -68,8 +121,12 @@ def get_score(
             new_df.insert(0, "predict_label", new_df["value"].values)
 
         # Score
-        accuracy, precision, recall, f1, specificity, mcc = sciv.tl.evaluate_classification_metrics(new_df["true_label"], new_df["predict_label"])
-        auroc, auprc, _, _, roc_curve_data, pr_curve_data = sciv.tl.evaluate_probability_metrics(new_df["true_label"], new_df["value"])
+        accuracy, precision, recall, f1, specificity, mcc = sciv.tl.evaluate_classification_metrics(
+            new_df["true_label"], new_df["predict_label"]
+        )
+        auroc, auprc, _, _, roc_curve_data, pr_curve_data = sciv.tl.evaluate_probability_metrics(
+            new_df["true_label"], new_df["value"]
+        )
 
         # Add
         accuracy_list.append(accuracy)
@@ -416,27 +473,9 @@ def score_stability(files: dict, _trait_list_: list = None) -> Tuple[AnnData, Da
     return ann_data, data
 
 
-def form_params_file(params: collection, name: str, _trait_info_data_: DataFrame) -> DataFrame:
-
-    params_data_list = []
-
-    for param in params:
-        params_data = set_score(adata_file=f"{base_path}_{name}/data/trs_{name}_{param}.h5ad", filename=f"trait_score_{param}.txt")
-        params_data = params_data[params_data["id"].isin(_trait_info_data_["id"].tolist())]
-        params_data["param_name"] = name
-        params_data["param_value"] = param
-        params_data_list.append(params_data)
-        del params_data
-
-    params_data = pd.concat(params_data_list, axis=0)
-    params_data.to_csv(f"{base_path}_{name}/data/trait_score_{name}.txt", sep="\t", index=False, encoding="utf-8", lineterminator="\n")
-
-    return params_data
-
-
 def plot(score_file: str, score_group_file: str, name: str, output: str, callback=None):
     data = sciv.fl.read_h5ad(score_file)
-    data = data[:, data.var["score_labels"].isin(indicator_list)]
+    data = subset_and_sort_adata(data, "score_labels", indicator_list)
     data_group = sciv.fl.read_h5ad(score_group_file)
 
     if callback is not None:
@@ -456,9 +495,8 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         ****: p <= 1.00e-04
     ci: 95
     """
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 2))
-
     # noinspection DuplicatedCode
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 2.5))
     sciv.pl.bar_significance(
         df,
         x="score_labels",
@@ -470,12 +508,13 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         ci=95,
         x_name="Indicator",
         y_name="Score",
-        # anchor=method_name,
+        anchor=method_name,
+        y_limit=(-0.03, 1),
         line_width=0.4,
         close=True,
         output=os.path.join(new_output, f"{name}_{method_name}.pdf")
     )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2.3, 2))
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2.3, 2.5))
     sciv.pl.bar_significance(
         df,
         x="score_labels",
@@ -488,12 +527,13 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         x_rotation=65,
         x_name="Indicator",
         y_name="Score",
-        # anchor=f"{method_name}_en",
+        anchor=f"{method_name}_en",
+        y_limit=(0, 1),
         line_width=0.4,
         close=True,
         output=os.path.join(new_output, f"{name}_{method_name}_en.pdf")
     )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4.3, 2))
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4.3, 2.5))
     # noinspection DuplicatedCode
     sciv.pl.bar_significance(
         df,
@@ -506,14 +546,17 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         ci=95,
         x_name="Indicator",
         y_name="Score",
-        y_limit=(0.0, 1),
+        y_limit=(-0.03, 1),
         line_width=0.4,
         close=True,
         output=os.path.join(new_output, f"{name}_{method_name}_ablation.pdf")
     )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 2.5))
     sciv.pl.bar_significance(
-        df, x="score_labels", y="value", hue="sub_label",
+        df,
+        x="score_labels",
+        y="value",
+        hue="sub_label",
         legend="Method",
         hue_order=self_en_ablation_legend_list,
         legend_list=self_en_ablation_legend_list,
@@ -526,7 +569,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         output=os.path.join(new_output, f"{name}_{method_name}_en_ablation.pdf")
     )
     # noinspection DuplicatedCode
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4.5, 1.3))
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4.5, 1.8))
     sciv.pl.bar_significance(
         df,
         x="score_labels",
@@ -536,22 +579,26 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         hue_order=self_all_legend_list,
         legend_list=self_all_legend_list,
         ci=95,
+        y_limit=(-0.03, 1),
         x_name="Indicator",
         y_name="Score",
         line_width=0.4,
         close=True,
         output=os.path.join(new_output, f"{name}_{method_name}_all_ablation.pdf")
     )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4.5, 1.3))
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4.5, 1.8))
     sciv.pl.bar_significance(
-        df, x="score_labels", y="value", hue="sub_label",
+        df,
+        x="score_labels",
+        y="value",
+        hue="sub_label",
         legend="Method",
         hue_order=self_en_all_legend_list,
         legend_list=self_en_all_legend_list,
         ci=95,
+        y_limit=(-0.03, 1),
         x_name="Indicator",
         y_name="Score",
-        # anchor=f"{method_name}_en",
         line_width=0.4,
         close=True,
         output=os.path.join(new_output, f"{name}_{method_name}_en_all_ablation.pdf")
@@ -560,6 +607,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
     # score_group = data_group[data_group.obs.sort_values("labels").index]
     # sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(15, 10))
     # sciv.pl.heatmap(score_group, annot=True, x_name="Indicator", y_name="Trait", output=os.path.join(new_output, f"{name}_mean_heatmap.pdf"))
+    # sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(15, 10))
     # sciv.pl.heatmap(score_group, layer="sum", annot=True, x_name="Indicator", y_name="Trait", output=os.path.join(new_output, f"{name}_sum_heatmap.pdf"))
 
     # trait
@@ -572,7 +620,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
     df_trait_sort_bar = df_trait_sort_bar.sort_values(by="Method", kind='mergesort')
     print(df_trait_sort_bar)
 
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.7, 2))
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.7, 2.5))
     sciv.pl.bar_significance(
         df_trait_sort_bar,
         x="x_index",
@@ -581,6 +629,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         legend="Method",
         legend_list=self_legend_list,
         ci=95,
+        y_limit=(-0.03, 1),
         x_rotation=65,
         x_name="Trait",
         y_name="Score",
@@ -592,7 +641,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
     df_trait_sort_bar = df_trait_sort.copy()
     df_trait_sort_bar["Method"] = pd.Categorical(df_trait_sort_bar["sub_label"], categories=self_en_legend_list, ordered=True)
     df_trait_sort_bar = df_trait_sort_bar.sort_values(by="Method", kind='mergesort')
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2.5))
     sciv.pl.bar_significance(
         df_trait_sort_bar,
         x="x_index",
@@ -605,6 +654,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         x_name="Trait",
         y_name="Score",
         line_width=0.4,
+        y_limit=(0, 1),
         close=True,
         output=os.path.join(new_output, f"{name}_{method_name}_en_traits.pdf")
     )
@@ -619,48 +669,87 @@ def plot_noise(adata_file: str, data_file: str, name: str, output: str):
     file.makedirs(new_output)
 
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(8.5, 3.2))
-    sciv.pl.heatmap(adata.T, square=False, annot=True, x_name="Noise", y_name="Indicator", close=True,
-                    output=os.path.join(new_output, f"score_noise_mean_heatmap.pdf"))
+    sciv.pl.heatmap(
+        adata.T,
+        square=False,
+        annot=True,
+        x_name="Noise",
+        y_name="Indicator",
+        close=True,
+        output=os.path.join(new_output, f"score_noise_mean_heatmap.pdf")
+    )
 
     # need_stability_data = _stability_data_[_stability_data_["noise"] <= 0.85]
     x_ticks = np.round(np.linspace(0, 0.95, 20), 2)
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
     sciv.pl.base_line(
         _stability_data_,
-        x="noise", y="value", label="sub_label", x_ticks=x_ticks,
-        x_name="Noise", y_name="Score", legend="Method", legend_list=self_legend_list,
+        x="noise",
+        y="value",
+        label="sub_label",
+        x_ticks=x_ticks,
+        x_name="Noise",
+        y_name="Score",
+        legend="Method",
+        legend_list=self_legend_list,
         close=True,
         output=os.path.join(new_output, f"score_noise_{method_name}.pdf")
     )
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
     sciv.pl.base_line(
         _stability_data_,
-        x="noise", y="value", label="sub_label", x_ticks=x_ticks,
-        y_limit=(0, 1), x_name="Noise", y_name="Score", legend="Method", legend_list=self_en_legend_list,
+        x="noise",
+        y="value",
+        label="sub_label",
+        x_ticks=x_ticks,
+        y_limit=(0, 1),
+        x_name="Noise",
+        y_name="Score",
+        legend="Method",
+        legend_list=self_en_legend_list,
         close=True,
         output=os.path.join(new_output, f"score_noise_{method_name}_en.pdf")
     )
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
     sciv.pl.base_line(
         _stability_data_,
-        x="noise", y="value", label="sub_label", x_ticks=x_ticks,
-        y_limit=(0, 1), x_name="Noise", y_name="Score", legend="Method", legend_list=self_ablation_legend_list,
+        x="noise",
+        y="value",
+        label="sub_label",
+        x_ticks=x_ticks,
+        y_limit=(0, 1),
+        x_name="Noise",
+        y_name="Score",
+        legend="Method",
+        legend_list=self_ablation_legend_list,
         close=True,
         output=os.path.join(new_output, f"score_noise_{method_name}_ablation.pdf")
     )
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
     sciv.pl.base_line(
         _stability_data_,
-        x="noise", y="value", label="sub_label", x_ticks=x_ticks,
-        x_name="Noise", y_name="Score", legend="Method", legend_list=self_all_legend_list,
+        x="noise",
+        y="value",
+        label="sub_label",
+        x_ticks=x_ticks,
+        x_name="Noise",
+        y_name="Score",
+        legend="Method",
+        legend_list=self_all_legend_list,
         close=True,
         output=os.path.join(new_output, f"score_noise_{method_name}_all.pdf")
     )
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
     sciv.pl.base_line(
         _stability_data_,
-        x="noise", y="value", label="sub_label", x_ticks=x_ticks,
-        y_limit=(0, 1), x_name="Noise", y_name="Score", legend="Method",
+        x="noise",
+        y="value",
+        label="sub_label",
+        x_ticks=x_ticks,
+        y_limit=(0, 1),
+        x_name="Noise",
+        y_name="Score",
+        legend="Method",
         legend_list=self_en_ablation_legend_list,
         close=True,
         output=os.path.join(new_output, f"score_noise_{method_name}_en_ablation.pdf")
@@ -668,8 +757,14 @@ def plot_noise(adata_file: str, data_file: str, name: str, output: str):
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
     sciv.pl.base_line(
         _stability_data_,
-        x="noise", y="value", label="sub_label", x_ticks=x_ticks,
-        x_name="Noise", y_name="Score", legend="Method", legend_list=self_en_all_legend_list,
+        x="noise",
+        y="value",
+        label="sub_label",
+        x_ticks=x_ticks,
+        x_name="Noise",
+        y_name="Score",
+        legend="Method",
+        legend_list=self_en_all_legend_list,
         close=True,
         output=os.path.join(new_output, f"score_noise_{method_name}_en_all.pdf")
     )
@@ -832,23 +927,23 @@ if __name__ == '__main__':
     # Noise effect data
     noise_rates = np.array(range(0, 10)) / 10
 
-    for noise in noise_rates:
-        noise = "0" if noise == 0.0 else str(noise)
-        set_score(adata_file=f"{base_path}/noise_{noise}/data/trs.h5ad")
-        set_compare_score(adata_file=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/GSE139369_ELM_sim_6_trs_{noise}.h5ad")
+    # for noise in noise_rates:
+    #     noise = "0" if noise == 0.0 else str(noise)
+    #     set_score(adata_file=f"{base_path}/noise_{noise}/data/trs.h5ad")
+    #     set_compare_score(adata_file=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/GSE139369_ELM_sim_6_trs_{noise}.h5ad")
+    #
+    #     score = create_method_score(
+    #         score1=f"{base_path}/noise_{noise}/data/trait_score.txt",
+    #         score2=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/trait_score.txt"
+    #     )
+    #     sciv.fl.save_h5ad(score, f"{base_path}/noise_{noise}/data/trs_method_score.h5ad")
 
-        score = create_method_score(
-            score1=f"{base_path}/noise_{noise}/data/trait_score.txt",
-            score2=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/trait_score.txt"
-        )
-        sciv.fl.save_h5ad(score, f"{base_path}/noise_{noise}/data/trs_method_score.h5ad")
-
-    indicator_list: list[str] = ["Accuracy", "F1", "Specificity", "MCC", "auROC", "auPRC"]
+    indicator_list: list[str] = ["auROC", "auPRC", "Accuracy", "F1", "MCC"]
 
     for noise in noise_rates:
         noise = "0" if noise == 0.0 else str(noise)
         score = sciv.fl.read_h5ad(f"{base_path}/noise_{noise}/data/trs_method_score.h5ad")
-        score = score[:, score.var["score_labels"].isin(indicator_list)]
+        score = subset_and_sort_adata(score, "score_labels", indicator_list)
         score_group = create_method_score_group(score)
         sciv.fl.save_h5ad(score_group, f"{base_path}/noise_{noise}/data/trs_method_score_group.h5ad")
 
@@ -922,7 +1017,8 @@ if __name__ == '__main__':
         self_value = sciv.ul.to_dense(data_group[:, method_name].X, is_array=True).flatten()
         scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].X, is_array=True).flatten()
         gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].X, is_array=True).flatten()
-        data_loop = data[((self_value > threshold) | (scavenge_value > threshold) | (gchromvar_value > threshold)) & (data_group.obs["count"] > variant_size), :]
+        data_loop = data[((self_value > threshold) | (scavenge_value > threshold) | (gchromvar_value > threshold))
+                         & (data_group.obs["count"] > variant_size), :]
         loop_traits = pd.merge(data_loop.obs, trait_info, left_index=True, right_index=True, how="inner")
         loop_traits = loop_traits[trait_info.columns]
         loop_traits.to_excel(os.path.join(trait_path, f"traits_{threshold}_{variant_size}.xlsx"), index=False)

@@ -19,7 +19,7 @@ def sciv_core(
 ):
 
     # path
-    save_path = f"{topic_path}/result/GSE139369_ELM_sim_6_{name}/data"
+    save_path = f"{topic_path}/result/GSE139369_ELM_sim_6/noise_0/data_{name}"
 
     for param in params:
 
@@ -52,7 +52,8 @@ def sciv_core(
 if __name__ == '__main__':
     # base path
     # noinspection DuplicatedCode
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+    # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+    base_path: str = "/work/home/ac1dyrvmyl/keti"
 
     # path
     scatac_path: str = f"{base_path}/scATAC"
