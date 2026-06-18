@@ -131,15 +131,15 @@ def draw_line_radar_plot(df: pd.DataFrame, name: str, min_value: float = 0) -> N
 
 
 if __name__ == '__main__':
-    plot_output: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369_ELM_sim_6/smknn"
+    plot_output: str = "/root/private_data/keti/topic/plot/GSE139369_ELM_sim_6/smknn"
 
-    score_file: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim_6_smknn/data/trait_score_smknn.txt"
+    score_file: str = "/root/private_data/keti/topic/result/GSE139369_ELM_sim_6_smknn/data/trait_score_smknn.txt"
     score_data = pd.read_table(score_file)
     score_data = score_data[["id", 'sciv_accuracy', 'sciv_recall', 'sciv_f1', 'sciv_auroc', 'sciv_auprc', 'param_name', 'param_value']]
 
     k_list, or_k_list, weight_list = set_weight_list()
 
-    scavenge_score_file: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_6/trait_score.txt"
+    scavenge_score_file: str = "/root/private_data/keti/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_6/trait_score.txt"
     scavenge_trait_list = scavenge_good_trait_list()
 
     """

@@ -10,8 +10,8 @@ if __name__ == '__main__':
 
     method_name: str = "sciv"
 
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim_6"
-    plot_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369_ELM_sim_6/params_score"
+    base_path: str = "/root/private_data/keti/topic/result/GSE139369_ELM_sim_6"
+    plot_path: str = "/root/private_data/keti/topic/plot/GSE139369_ELM_sim_6/params_score"
     sciv.ul.file_method("other_params_plot").makedirs(plot_path)
 
     trait_score_params = pd.read_table(f"{base_path}/data/trait_score_params.txt")
