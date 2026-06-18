@@ -486,17 +486,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
 
     df = sciv.pp.adata_map_df(data)
 
-    """
-    p-value annotation legend:
-          ns: 5.00e-02 < p <= 1.00e+00
-           *: 1.00e-02 < p <= 5.00e-02
-          **: 1.00e-03 < p <= 1.00e-02
-         ***: 1.00e-04 < p <= 1.00e-03
-        ****: p <= 1.00e-04
-    ci: 95
-    """
-    # noinspection DuplicatedCode
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 2.5))
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 1.8))
     sciv.pl.bar_significance(
         df,
         x="score_labels",
@@ -508,14 +498,12 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         ci=95,
         x_name="Indicator",
         y_name="Score",
-        anchor=method_name,
-        test="Wilcoxon",
         y_limit=(-0.03, 1),
         line_width=0.4,
         close=True,
         output=os.path.join(new_output, f"{name}_{method_name}.pdf")
     )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2.3, 2.5))
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2.3, 1.8))
     sciv.pl.bar_significance(
         df,
         x="score_labels",
@@ -528,15 +516,12 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         x_rotation=65,
         x_name="Indicator",
         y_name="Score",
-        anchor=f"{method_name}_en",
-        test="Wilcoxon",
         y_limit=(0, 1),
         line_width=0.4,
         close=True,
         output=os.path.join(new_output, f"{name}_{method_name}_en.pdf")
     )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4.3, 2.5))
-    # noinspection DuplicatedCode
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4.3, 1.8))
     sciv.pl.bar_significance(
         df,
         x="score_labels",
@@ -550,12 +535,10 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         y_name="Score",
         y_limit=(0, 1),
         line_width=0.4,
-        anchor=method_name,
-        test="Wilcoxon",
         close=True,
         output=os.path.join(new_output, f"{name}_{method_name}_ablation.pdf")
     )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 2.5))
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.8))
     sciv.pl.bar_significance(
         df,
         x="score_labels",
@@ -569,8 +552,6 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         x_name="Indicator",
         y_name="Score",
         line_width=0.4,
-        anchor=f"{method_name}_en",
-        test="Wilcoxon",
         close=True,
         output=os.path.join(new_output, f"{name}_{method_name}_en_ablation.pdf")
     )
@@ -647,7 +628,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
     df_trait_sort_bar = df_trait_sort.copy()
     df_trait_sort_bar["Method"] = pd.Categorical(df_trait_sort_bar["sub_label"], categories=self_en_legend_list, ordered=True)
     df_trait_sort_bar = df_trait_sort_bar.sort_values(by="Method", kind='mergesort')
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 1.8))
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.7, 1.8))
     sciv.pl.bar_significance(
         df_trait_sort_bar,
         x="x_index",
@@ -674,7 +655,7 @@ def plot_noise(adata_file: str, data_file: str, name: str, output: str):
     new_output = os.path.join(output, name)
     file.makedirs(new_output)
 
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(8.5, 3.2))
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4.25, 3.2))
     sciv.pl.heatmap(
         adata.T,
         square=False,
@@ -1085,11 +1066,11 @@ if __name__ == '__main__':
 
     traits = [
         "CD14+_GD01927, Orrù V. et al",
-        "RDW_GD01071, Chen MH. et al",
-        "LC_GD01045, Chen MH. et al",
+        "RBC_GD01040, Chen MH. et al",
+        "LP_PA00897, Pan-UKB team",
         "CD8+_GD01821, Orrù V. et al",
-        "CD4+_GD01513, Orrù V. et al",
-        "NK_GD01471, Orrù V. et al",
+        "CD4+_GD01640, Orrù V. et al",
+        "NK_GD01469, Orrù V. et al",
         "B_GD01625, Orrù V. et al"
     ]
 

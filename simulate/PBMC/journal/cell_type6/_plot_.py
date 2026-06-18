@@ -245,10 +245,13 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
 # sciv.pl.kde(trs, layer="trs", axis=0, title="TRS (scale)", output=f"{_output_}/kde_trs_legend.pdf")
 
 trait_list = [
-    "CD14+_GD01933, Orrù V. et al",
-    "RDW_GD01071, Chen MH. et al",
-    "LC_GD01045, Chen MH. et al",
-    "CD8+_GD01821, Orrù V. et al"
+    "CD14+_GD01927, Orrù V. et al",
+    "RBC_GD01040, Chen MH. et al",
+    "LP_PA00897, Pan-UKB team",
+    "CD8+_GD01821, Orrù V. et al",
+    "CD4+_GD01640, Orrù V. et al",
+    "NK_GD01469, Orrù V. et al",
+    "B_GD01625, Orrù V. et al"
 ]
 
 for trait in trait_list:
@@ -256,7 +259,7 @@ for trait in trait_list:
     file.makedirs(_output_)
     _adata_df_ = sciv.pp.adata_map_df(trs[:, trait], column="value", layer="trs")
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2.5, 1.5))
-    fig, _ = sciv.pl.box(
+    fig, ax = sciv.pl.box(
         _adata_df_,
         x=clusters,
         y="value",
@@ -267,8 +270,15 @@ for trait in trait_list:
         close=False,
         output=f"{_output_}/{trait}_trs_box.pdf"
     )
-    plt.title(trait, fontsize=9)
-    sciv.ul.plot_end(fig, x_name="Cell type", y_name="TRS", output=f"{_output_}/{trait}_trs_box.pdf")
+
+    for spine in ax.spines.values():
+        spine.set_visible(True)
+        spine.set_color('#E0E0E0')
+        spine.set_linewidth(0.5)
+
+    ax.yaxis.grid(True, linestyle='--', alpha=0.9)
+    ax.set_axisbelow(True)
+    sciv.ul.plot_end(fig, x_name="Cell type", y_name="TRS", title=trait, output=f"{_output_}/{trait}_trs_box.pdf")
 
     _output_: str = f"{plot_output}/pie/sciv"
     file.makedirs(_output_)
@@ -323,6 +333,8 @@ for trait in trait_list:
         size=1.0,
         layers=["trs"],
         title="TRS",
+        x_name="UMAP1",
+        y_name="UMAP2",
         start_color_index=0,
         color_step_size=0,
         output=_output_
@@ -333,7 +345,7 @@ for trait in trait_list:
         file.makedirs(_output_)
         _adata_df_ = sciv.pp.adata_map_df(scavenge_trs[:, trait], column="value", layer=_layer_)
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2.5, 1.5))
-        fig, _ = sciv.pl.box(
+        fig, ax = sciv.pl.box(
             _adata_df_,
             x=clusters,
             y="value",
@@ -343,8 +355,16 @@ for trait in trait_list:
             is_sort=False,
             close=False
         )
-        plt.title(trait, fontsize=9)
-        sciv.ul.plot_end(fig, x_name="Cell type", y_name="TRS", output=f"{_output_}/{trait}_trs_box.pdf")
+
+        for spine in ax.spines.values():
+            spine.set_visible(True)
+            spine.set_color('#E0E0E0')
+            spine.set_linewidth(0.5)
+
+        ax.yaxis.grid(True, linestyle='--', alpha=0.9)
+        ax.set_axisbelow(True)
+        sciv.ul.plot_end(fig, x_name="Cell type", y_name="Z-score" if _layer_ == "gchromvar" else "TRS",
+                         title=trait, output=f"{_output_}/{trait}_trs_box.pdf")
 
         _output_: str = f"{plot_output}/pie/{_layer_}"
         file.makedirs(_output_)
@@ -402,6 +422,8 @@ for trait in trait_list:
             size=1.0,
             layers=[_layer_],
             title="TRS",
+            x_name="UMAP1",
+            y_name="UMAP2",
             start_color_index=0,
             color_step_size=0,
             output=_output_
@@ -477,7 +499,7 @@ sciv.pl.scatter(
 )
 
 for layer in trs.layers:
-    _adata_df_ = sciv.pp.adata_map_df(trs, column="value", layer=layer)
+    _adata_df_ = sciv.pp.adata_map_df(trs[:,_trait_], column="value", layer=layer)
     _output_: str = f"{plot_output}/{_trait_}/sciv/{layer}"
     file.makedirs(_output_)
     if layer.startswith("tre"):
@@ -489,6 +511,8 @@ for layer in trs.layers:
             number=False,
             size=1.0,
             layers=[layer],
+            x_name="UMAP1",
+            y_name="UMAP2",
             title="Enrichment",
             start_color_index=0,
             color_step_size=0,
@@ -532,6 +556,8 @@ for layer in trs.layers:
             coordinates=columns,
             size=1.0,
             layers=[layer],
+            x_name="UMAP1",
+            y_name="UMAP2",
             title="TRS", # Depending on the situation, due to batch size, TRS is written here
             start_color_index=0,
             color_step_size=0,
@@ -558,7 +584,7 @@ for layer in trs.layers:
         sciv.ul.plot_end(fig, output=f"{_output_}/{_trait_}_trs_pie.pdf")
 
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2.5, 1.5))
-    fig, _ = sciv.pl.box(
+    fig, ax = sciv.pl.box(
         _adata_df_,
         x=clusters,
         y="value",
@@ -568,8 +594,15 @@ for layer in trs.layers:
         is_sort=False,
         close=False
     )
-    plt.title(_trait_, fontsize=9)
-    sciv.ul.plot_end(fig, x_name="Cell type", y_name="TRS", output=f"{_output_}/{_trait_}_trs_box.pdf")
+
+    for spine in ax.spines.values():
+        spine.set_visible(True)
+        spine.set_color('#E0E0E0')
+        spine.set_linewidth(0.5)
+
+    ax.yaxis.grid(True, linestyle='--', alpha=0.9)
+    ax.set_axisbelow(True)
+    sciv.ul.plot_end(fig, x_name="Cell type", y_name="TRS", title=_trait_, output=f"{_output_}/{_trait_}_trs_box.pdf")
 
 for layer in scavenge_trs.layers:
     _adata_df_ = sciv.pp.adata_map_df(scavenge_trs, column="value", layer=layer)
@@ -594,6 +627,8 @@ for layer in scavenge_trs.layers:
                     else trait_cluster_map[_trait_][0]
                 ]
             ),
+            x_name="UMAP1",
+            y_name="UMAP2",
             legend={1: "Enrichment", 0: "Conservative"},
             output=_output_
         )
@@ -627,6 +662,8 @@ for layer in scavenge_trs.layers:
             coordinates=columns,
             size=1.0,
             layers=[layer],
+            x_name="UMAP1",
+            y_name="UMAP2",
             title="TRS", # Depending on the situation, due to batch size, TRS is written here
             start_color_index=0,
             color_step_size=0,
@@ -653,7 +690,7 @@ for layer in scavenge_trs.layers:
         sciv.ul.plot_end(fig, output=f"{_output_}/{_trait_}_trs_pie.pdf")
 
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2.5, 1.5))
-    fig, _ = sciv.pl.box(
+    fig, ax = sciv.pl.box(
         _adata_df_,
         x=clusters,
         y="value",
@@ -663,8 +700,15 @@ for layer in scavenge_trs.layers:
         is_sort=False,
         close=False
     )
-    plt.title(_trait_, fontsize=9)
-    sciv.ul.plot_end(fig, x_name="Cell type", y_name="TRS", output=f"{_output_}/{_trait_}_trs_box.pdf")
+
+    for spine in ax.spines.values():
+        spine.set_visible(True)
+        spine.set_color('#E0E0E0')
+        spine.set_linewidth(0.5)
+
+    ax.yaxis.grid(True, linestyle='--', alpha=0.9)
+    ax.set_axisbelow(True)
+    sciv.ul.plot_end(fig, x_name="Cell type", y_name="TRS", title=_trait_, output=f"{_output_}/{_trait_}_trs_box.pdf")
 
 del _trait_
 
