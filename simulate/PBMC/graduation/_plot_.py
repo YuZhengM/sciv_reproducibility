@@ -291,7 +291,7 @@ for trait in trait_list:
 
     _output_: str = f"{plot_output}/scatter_trait/sciv"
     file.makedirs(_output_)
-    sciv.pl.scatter_trait(
+    sciv.pl.scatter_element(
         trs,
         columns=columns,
         height=1.5,
@@ -369,7 +369,7 @@ for trait in trait_list:
 
         _output_: str = f"{plot_output}/scatter_trait/{_layer_}"
         file.makedirs(_output_)
-        sciv.pl.scatter_trait(
+        sciv.pl.scatter_element(
             scavenge_trs,
             columns=columns,
             height=1.5,
@@ -454,7 +454,7 @@ for layer in trs.layers:
     _output_: str = f"{plot_output}/{_trait_}/sciv/{layer}"
     file.makedirs(_output_)
     if layer.startswith("tre"):
-        sciv.pl.scatter_trait(
+        sciv.pl.scatter_element(
             trs,
             trait_name=_trait_,
             columns=columns,
@@ -491,7 +491,7 @@ for layer in trs.layers:
         )
 
     else:
-        sciv.pl.scatter_trait(
+        sciv.pl.scatter_element(
             trs,
             trait_name=_trait_,
             columns=columns,
@@ -543,7 +543,7 @@ for layer in scavenge_trs.layers:
     _output_: str = f"{plot_output}/{_trait_}/scavenge/{layer}"
     file.makedirs(_output_)
     if layer.startswith("scavenge_en"):
-        sciv.pl.scatter_trait(
+        sciv.pl.scatter_element(
             scavenge_trs,
             trait_name=_trait_,
             columns=columns,
@@ -580,7 +580,7 @@ for layer in scavenge_trs.layers:
         )
 
     else:
-        sciv.pl.scatter_trait(
+        sciv.pl.scatter_element(
             scavenge_trs,
             trait_name=_trait_,
             columns=columns,

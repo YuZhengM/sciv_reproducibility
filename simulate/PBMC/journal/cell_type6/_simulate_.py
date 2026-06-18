@@ -6,6 +6,7 @@ from typing import Union
 
 import numpy as np
 import snapatac2 as snap
+from matplotlib import pyplot as plt
 
 from yzm_file import StaticMethod
 
@@ -121,8 +122,10 @@ def merge_simulated_data(sim_label: str):
         plot_output = os.path.join(output, "plot")
         util.makedirs(plot_output)
 
-        sciv.pl.scatter_base(adata.obs, x="UMAP1", y="UMAP2", hue="cell_type", output=os.path.join(plot_output, f"umap"))
-        sciv.pl.scatter_base(adata.obs, x="tsne1", y="tsne2", hue="cell_type", output=os.path.join(plot_output, f"tsne"))
+        sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+        sciv.pl.scatter(adata.obs, x="UMAP1", y="UMAP2", hue="cell_type", output=os.path.join(plot_output, f"umap"))
+        sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+        sciv.pl.scatter(adata.obs, x="tsne1", y="tsne2", hue="cell_type", output=os.path.join(plot_output, f"tsne"))
 
         sciv.fl.save_h5ad(adata, os.path.join(output, f"GSE139369_ELM_sim.h5ad"))
         # Form metadata

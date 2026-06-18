@@ -21,7 +21,7 @@ def get_score(
     is_enrichment: bool = False
 ) -> tuple[
     list[float], list[float], list[float], list[float], list[float],
-    list[float], list[float], list[float], dict[str, Any]
+    list[float], list[float], list[float]
 ]:
     log("simulate").info(f"Run {'X' if layer is None else layer}")
     # Convert to DataFrame format
@@ -36,7 +36,6 @@ def get_score(
     mcc_list = []
     auroc_list = []
     auprc_list = []
-    roc_pr_curve_data_dict = {}
 
     # Process each trait
     for trait in tqdm(trait_id_list):
@@ -72,7 +71,7 @@ def get_score(
         accuracy, precision, recall, f1, specificity, mcc = sciv.tl.evaluate_classification_metrics(
             new_df["true_label"], new_df["predict_label"]
         )
-        auroc, auprc, _, _, roc_curve_data, pr_curve_data = sciv.tl.evaluate_probability_metrics(
+        auroc, auprc, _, _, _, _ = sciv.tl.evaluate_probability_metrics(
             new_df["true_label"], new_df["value"]
         )
 
@@ -86,14 +85,9 @@ def get_score(
         auroc_list.append(auroc)
         auprc_list.append(auprc)
 
-        roc_pr_curve_data_dict.update({trait: {
-            "roc": roc_curve_data,
-            "prc": pr_curve_data
-        }})
-
     return (
         accuracy_list, precision_list, recall_list, f1_list, specificity_list, mcc_list,
-        auroc_list, auprc_list, roc_pr_curve_data_dict
+        auroc_list, auprc_list
     )
 
 
@@ -137,7 +131,7 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
     for info, result in results.items():
         (
             accuracy_list, precision_list, recall_list, f1_list, specificity_list, mcc_list,
-            auroc_list, auprc_list, roc_pr_curve_data_dict
+            auroc_list, auprc_list
          ) = result.get()
         new_cols[f"{info}_accuracy"] = accuracy_list
         new_cols[f"{info}_precision"] = precision_list
@@ -147,7 +141,6 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
         new_cols[f"{info}_mcc"] = mcc_list
         new_cols[f"{info}_auroc"] = auroc_list
         new_cols[f"{info}_auprc"] = auprc_list
-        adata.uns["score"][info] = roc_pr_curve_data_dict
 
     adata.var = pd.concat([adata.var, pd.DataFrame(new_cols, index=adata.var.index)], axis=1)
 

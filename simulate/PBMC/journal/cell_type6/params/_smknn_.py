@@ -42,7 +42,7 @@ if __name__ == '__main__':
                     continue
 
                 # run
-                _trs_ = sciv.ml.core(
+                _trs_ = sciv.ml.trs(
                     adata=sc_atac,
                     variants=variants,
                     trait_info=trait_info,

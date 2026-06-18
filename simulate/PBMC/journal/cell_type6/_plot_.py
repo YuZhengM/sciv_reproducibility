@@ -6,11 +6,10 @@ import numpy as np
 import pandas as pd
 from anndata import AnnData
 from matplotlib import pyplot as plt
-from yzm_file import StaticMethod
 import sciv
 
 # noinspection DuplicatedCode
-file = StaticMethod("simulate_cell_type6_plot")
+file = sciv.ul.file_method("simulate_cell_type6_plot")
 
 # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
 # base_path: str = "/mnt/l/keti"
@@ -115,16 +114,16 @@ trait_list = [
 ]
 
 traits.extend(trait_list)
-
 traits = list(set(traits))
 
 _output_: str = f"{plot_output}/cluster"
 file.makedirs(_output_)
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-sciv.pl.scatter_atac(
-    trs,
-    groupby=clusters,
-    columns=("latent_umap1", "latent_umap2"),
+sciv.pl.scatter(
+    df=trs.obs,
+    x="latent_umap1",
+    y="latent_umap2",
+    hue=clusters,
     is_text=True,
     size=0.5,
     start_color_index=0,
@@ -135,10 +134,11 @@ sciv.pl.scatter_atac(
 )
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-sciv.pl.scatter_atac(
-    trs,
-    groupby=clusters,
-    columns=("latent_tsne1", "latent_tsne2"),
+sciv.pl.scatter(
+    df=trs.obs,
+    x="latent_tsne1",
+    y="latent_tsne2",
+    hue=clusters,
     is_text=True,
     size=0.5,
     start_color_index=0,
@@ -278,7 +278,12 @@ for trait in trait_list:
         value="value",
         groupby=clusters,
         fontsize=14,
-        colors=[cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]], "#DDDDDD"],
+        colors=[
+            cell_type_color_map[
+                trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]
+            ],
+            "#DDDDDD"
+        ],
         close=False
     )
     plt.title(trait, fontsize=9)
@@ -289,15 +294,20 @@ for trait in trait_list:
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(1.5, 1.5))
     sciv.pl.bar_rate_plot(
         adata=trs,
+        layer="tre",
         title="Enrichment",
-        trait_name=trait,
+        element_name=trait,
+        value="value",
         dir_name="enrichment",
-        color=(cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]], "#d7d7d7"),
+        color=(
+            cell_type_color_map[
+                trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]
+            ],
+            "#d7d7d7"
+        ),
         groupby=clusters,
         groupby_sort=cell_type_sort,
-        layer="tre",
         text_left_move=0.15,
-        column="value",
         plot_output=_output_,
         **{"edgecolor": 'none', "linewidth": 0}
     )
@@ -305,66 +315,78 @@ for trait in trait_list:
     _output_: str = f"{plot_output}/scatter_trait/sciv"
     file.makedirs(_output_)
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 1.5))
-    sciv.pl.scatter_trait(
+    sciv.pl.scatter_element(
         trs,
-        columns=columns,
+        element_name=trait,
+        coordinates=columns,
         size=1.0,
         layers=["trs"],
         title="TRS",
         start_color_index=0,
         color_step_size=0,
-        trait_name=trait,
         output=_output_
     )
 
     for _layer_ in ["gchromvar", "scavenge"]:
         _output_: str = f"{plot_output}/box/{_layer_}"
         file.makedirs(_output_)
-        _adata_df_ = sciv.pp.adata_map_df(scavenge_trs, column="value", layer=_layer_)
+        _adata_df_ = sciv.pp.adata_map_df(scavenge_trs[:, trait], column="value", layer=_layer_)
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 1.5))
-        sciv.pl.box_trait(
+        fig, _ = sciv.pl.box(
             _adata_df_,
-            trait_name=trait,
-            x_name="Cell type",
-            y_name="TRS",
-            value="value",
-            title="TRS",
-            groupby=clusters,
+            x=clusters,
+            y="value",
             rotation=0,
             line_width=0.3,
             whis=1000,
             is_sort=False,
-            output=_output_
+            close=False
         )
+        plt.title(trait, fontsize=9)
+        sciv.ul.plot_end(fig, x_name="Cell type", y_name="TRS", output=f"{_output_}/{trait}_trs_box.pdf")
 
         _output_: str = f"{plot_output}/pie/{_layer_}"
         file.makedirs(_output_)
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-        sciv.pl.pie_trait(
-            _adata_df_,
-            trait_groupby_map=trait_cluster_map,
-            trait_name=trait,
+        fig, _ = sciv.pl.pie_label(
+            df=_adata_df_,
+            map_groupby=trait_cluster_map[trait],
+            value="value",
             groupby=clusters,
-            colors=[cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]], "#DDDDDD"],
             fontsize=14,
-            output=_output_
+            colors=[
+                cell_type_color_map[
+                    trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str)
+                    else trait_cluster_map[trait][0]
+                ],
+                "#DDDDDD"
+            ],
+            close=False
         )
+        plt.title(trait, fontsize=9)
+        sciv.ul.plot_end(fig, output=f"{_output_}/{trait}_trs_pie.pdf")
 
         if _layer_ == "scavenge":
             _output_: str = f"{plot_output}/rate_bar/{_layer_}"
             file.makedirs(_output_)
             sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(1.5, 1.5))
-            sciv.pl.rate_bar_plot(
+            sciv.pl.bar_rate_plot(
                 adata=scavenge_trs,
+                layer="scavenge_enrichment",
                 title="Enrichment",
-                trait_name=trait,
+                element_name=trait,
                 dir_name="enrichment",
-                color=(cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]], "#d7d7d7"),
+                value="value",
+                color=(
+                    cell_type_color_map[
+                        trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str)
+                        else trait_cluster_map[trait][0]
+                    ],
+                    "#d7d7d7"
+                ),
                 groupby=clusters,
                 groupby_sort=cell_type_sort,
-                layer="scavenge_enrichment",
                 text_left_move=0.15,
-                column="value",
                 plot_output=_output_,
                 **{"edgecolor": 'none', "linewidth": 0}
             )
@@ -372,58 +394,63 @@ for trait in trait_list:
         _output_: str = f"{plot_output}/scatter_trait/{_layer_}"
         file.makedirs(_output_)
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 1.5))
-        sciv.pl.scatter_trait(
+        sciv.pl.scatter_element(
             scavenge_trs,
-            columns=columns,
+            element_name=trait,
+            coordinates=columns,
             size=1.0,
             layers=[_layer_],
             title="TRS",
             start_color_index=0,
             color_step_size=0,
-            trait_name=trait,
-            show=False,
-            close=True,
             output=_output_
         )
 
 for trait in trait_list:
-    _adata_df_ = sciv.pp.adata_map_df(trs, column="value", layer="trs")
+    _adata_df_ = sciv.pp.adata_map_df(trs[:, trait], column="value", layer="trs")
     _output_: str = f"{plot_output}/barcode/sciv"
     file.makedirs(_output_)
-    sciv.pl.barcode_trait(
-        _adata_df_,
-        trait_name=trait,
-        title="TRS",
+    sciv.pl.barcode(
+        df=_adata_df_,
+        groupby=clusters,
         sort_column="value",
-        groupby="cell_type",
         is_ticks=False,
+        colors=[
+            "#DDDDDD",
+            cell_type_color_map[
+                trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]
+            ]
+        ],
         ground_true=trait_cluster_map[trait],
-        colors=["#DDDDDD", cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]]],
-        suffix="svg",
-        output=_output_
+        title=trait,
+        output=os.path.join(_output_, f"{trait}_score_rank.pdf")
     )
 
     for _layer_ in ["gchromvar", "scavenge"]:
-        _adata_df_ = sciv.pp.adata_map_df(scavenge_trs, column="value", layer=_layer_)
+        _adata_df_ = sciv.pp.adata_map_df(scavenge_trs[:, trait], column="value", layer=_layer_)
         _output_: str = f"{plot_output}/barcode/{_layer_}"
         file.makedirs(_output_)
-        sciv.pl.barcode_trait(
-            _adata_df_,
-            trait_name=trait,
-            title="TRS",
+        sciv.pl.barcode(
+            df=_adata_df_,
+            groupby=clusters,
             sort_column="value",
-            groupby="cell_type",
             is_ticks=False,
+            colors=[
+                "#DDDDDD",
+                cell_type_color_map[
+                    trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str)
+                    else trait_cluster_map[trait][0]
+                ]
+            ],
             ground_true=trait_cluster_map[trait],
-            colors=["#DDDDDD", cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]]],
-            suffix="svg",
-            output=_output_
+            title=trait,
+            output=os.path.join(_output_, f"{trait}_score_rank.pdf")
         )
 
 _trait_: str = trait_list[1]
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
 file.makedirs(f"{plot_output}/{_trait_}/scavenge/scavenge_seed_cell")
-sciv.pl.scatter_base(
+sciv.pl.scatter(
     sciv.pp.adata_map_df(scavenge_trs[:,_trait_].copy(), column="value", layer="scavenge_seed_cell").sort_values("value"),
     x=columns[0],
     y=columns[1],
@@ -436,7 +463,7 @@ sciv.pl.scatter_base(
 )
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
 file.makedirs(f"{plot_output}/{_trait_}/sciv/seed_cell_weight")
-sciv.pl.scatter_base(
+sciv.pl.scatter(
     sciv.pp.adata_map_df(trs[:,_trait_].copy(), column="value", layer="seed_cell_weight").sort_values("value"),
     x=columns[0],
     y=columns[1],
@@ -454,42 +481,54 @@ for layer in trs.layers:
     file.makedirs(_output_)
     if layer.startswith("tre"):
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-        sciv.pl.scatter_trait(
+        sciv.pl.scatter_element(
             trs,
-            trait_name=_trait_,
-            columns=columns,
+            element_name=_trait_,
+            coordinates=columns,
             number=False,
             size=1.0,
             layers=[layer],
             title="Enrichment",
             start_color_index=0,
             color_step_size=0,
-            type_colors=("#c7c7c7", cell_type_color_map[trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str) else trait_cluster_map[_trait_][0]]),
+            type_colors=(
+                "#c7c7c7",
+                cell_type_color_map[
+                    trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str)
+                    else trait_cluster_map[_trait_][0]
+                ]
+            ),
             legend={1: "Enrichment", 0: "Conservative"},
             output=_output_
         )
 
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(1.5, 1.5))
-        sciv.pl.rate_bar_plot(
+        sciv.pl.bar_rate_plot(
             adata=trs,
-            title="Enrichment",
-            trait_name=_trait_,
-            dir_name="enrichment",
-            color=(cell_type_color_map[trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str) else trait_cluster_map[_trait_][0]], "#d7d7d7"),
-            groupby=clusters,
             layer=layer,
+            value="value",
+            element_name=_trait_,
+            title="Enrichment",
+            dir_name="enrichment",
+            color=(
+                cell_type_color_map[
+                    trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str)
+                    else trait_cluster_map[_trait_][0]
+                ],
+                "#d7d7d7"
+            ),
+            groupby=clusters,
             text_left_move=0.15,
-            column="value",
             plot_output=_output_,
             **{"edgecolor": 'none', "linewidth": 0}
         )
 
     else:
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-        sciv.pl.scatter_trait(
+        sciv.pl.scatter_element(
             trs,
-            trait_name=_trait_,
-            columns=columns,
+            element_name=_trait_,
+            coordinates=columns,
             size=1.0,
             layers=[layer],
             title="TRS", # Depending on the situation, due to batch size, TRS is written here
@@ -499,31 +538,37 @@ for layer in trs.layers:
         )
 
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-        sciv.pl.pie_trait(
-            _adata_df_,
-            trait_groupby_map=trait_cluster_map,
-            trait_name=_trait_,
+        fig, _ = sciv.pl.pie_label(
+            df=_adata_df_,
+            map_groupby=trait_cluster_map[_trait_],
+            value="value",
             groupby=clusters,
-            colors=[cell_type_color_map[trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str) else trait_cluster_map[_trait_][0]], "#DDDDDD"],
             fontsize=14,
-            output=_output_
+            colors=[
+                cell_type_color_map[
+                    trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str)
+                    else trait_cluster_map[_trait_][0]
+                ],
+                "#DDDDDD"
+            ],
+            close=False
         )
+        plt.title(_trait_, fontsize=9)
+        sciv.ul.plot_end(fig, output=f"{_output_}/{_trait_}_trs_pie.pdf")
 
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 1.5))
-    sciv.pl.box_trait(
+    fig, _ = sciv.pl.box(
         _adata_df_,
-        trait_name=_trait_,
-        x_name="Cell type",
-        y_name="TRS",
-        value="value",
-        title="TRS",
-        groupby=clusters,
+        x=clusters,
+        y="value",
         rotation=0,
         line_width=0.3,
         whis=1000,
         is_sort=False,
-        output=_output_
+        close=False
     )
+    plt.title(_trait_, fontsize=9)
+    sciv.ul.plot_end(fig, x_name="Cell type", y_name="TRS", output=f"{_output_}/{_trait_}_trs_box.pdf")
 
 for layer in scavenge_trs.layers:
     _adata_df_ = sciv.pp.adata_map_df(scavenge_trs, column="value", layer=layer)
@@ -531,42 +576,54 @@ for layer in scavenge_trs.layers:
     file.makedirs(_output_)
     if layer.startswith("scavenge_en"):
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-        sciv.pl.scatter_trait(
+        sciv.pl.scatter_element(
             scavenge_trs,
-            trait_name=_trait_,
-            columns=columns,
+            element_name=_trait_,
+            coordinates=columns,
             number=False,
             size=1.0,
             layers=[layer],
             title="Enrichment",
             start_color_index=0,
             color_step_size=0,
-            type_colors=("#c7c7c7", cell_type_color_map[trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str) else trait_cluster_map[_trait_][0]]),
+            type_colors=(
+                "#c7c7c7",
+                cell_type_color_map[
+                    trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str)
+                    else trait_cluster_map[_trait_][0]
+                ]
+            ),
             legend={1: "Enrichment", 0: "Conservative"},
             output=_output_
         )
 
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(1.5, 1.5))
-        sciv.pl.rate_bar_plot(
+        sciv.pl.bar_rate_plot(
             adata=scavenge_trs,
-            title="Enrichment",
-            trait_name=_trait_,
-            dir_name="enrichment",
-            color=(cell_type_color_map[trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str) else trait_cluster_map[_trait_][0]], "#d7d7d7"),
-            groupby=clusters,
             layer=layer,
+            title="Enrichment",
+            element_name=_trait_,
+            dir_name="enrichment",
+            color=(
+                cell_type_color_map[
+                    trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str)
+                    else trait_cluster_map[_trait_][0]
+                ],
+                "#d7d7d7"
+            ),
+            value="value",
+            groupby=clusters,
             text_left_move=0.15,
-            column="value",
             plot_output=_output_,
             **{"edgecolor": 'none', "linewidth": 0}
         )
 
     else:
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-        sciv.pl.scatter_trait(
+        sciv.pl.scatter_element(
             scavenge_trs,
-            trait_name=_trait_,
-            columns=columns,
+            element_name=_trait_,
+            coordinates=columns,
             size=1.0,
             layers=[layer],
             title="TRS", # Depending on the situation, due to batch size, TRS is written here
@@ -576,33 +633,37 @@ for layer in scavenge_trs.layers:
         )
 
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-        sciv.pl.pie_trait(
-            _adata_df_,
-            trait_groupby_map=trait_cluster_map,
-            trait_name=_trait_,
+        fig, _ = sciv.pl.pie_label(
+            df=_adata_df_,
+            map_groupby=trait_cluster_map[_trait_],
+            value="value",
             groupby=clusters,
-            colors=[cell_type_color_map[trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str) else trait_cluster_map[_trait_][0]], "#DDDDDD"],
             fontsize=14,
-            output=_output_
+            colors=[
+                cell_type_color_map[
+                    trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str)
+                    else trait_cluster_map[_trait_][0]
+                ],
+                "#DDDDDD"
+            ],
+            close=False
         )
+        plt.title(_trait_, fontsize=9)
+        sciv.ul.plot_end(fig, output=f"{_output_}/{_trait_}_trs_pie.pdf")
 
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 1.5))
-    sciv.pl.box_trait(
+    fig, _ = sciv.pl.box(
         _adata_df_,
-        trait_name=_trait_,
-        x_name="Cell type",
-        y_name="TRS",
-        value="value",
-        title="TRS",
-        groupby=clusters,
+        x=clusters,
+        y="value",
         rotation=0,
         line_width=0.3,
         whis=1000,
         is_sort=False,
-        show=False,
-        close=True,
-        output=_output_
+        close=False
     )
+    plt.title(_trait_, fontsize=9)
+    sciv.ul.plot_end(fig, x_name="Cell type", y_name="TRS", output=f"{_output_}/{_trait_}_trs_box.pdf")
 
 del _trait_
 
@@ -620,7 +681,7 @@ for i in range(5):
     sciv.pl.communities_graph(
         adata=cc_data,
         title="SM-kNN",
-        node_size=4,
+        node_size=1,
         groupby=clusters,
         labels=cc_data.obs[clusters],
         start_color_index=0,
@@ -632,7 +693,7 @@ for i in range(5):
         adata=cc_data,
         layer="cell_mutual_knn",
         title="M-kNN",
-        node_size=4,
+        node_size=1,
         groupby=clusters,
         labels=cc_data.obs[clusters],
         start_color_index=0,

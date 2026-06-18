@@ -39,7 +39,7 @@ if __name__ == '__main__':
     sc_atac = sciv.fl.read_h5ad(file=sc_atac_file)
 
     # run
-    trs = sciv.ml.core(
+    trs = sciv.ml.trs(
         adata=sc_atac,
         variants=variants,
         trait_info=trait_info,
@@ -61,7 +61,7 @@ if __name__ == '__main__':
         sc_atac_layer = sciv.fl.read_h5ad(f"{scatac_path}/GSE139369/simulate/GSE139369_ELM_sim/GSE139369_ELM_sim_{noise}.h5ad")
 
         # run
-        trs = sciv.ml.core(
+        trs = sciv.ml.trs(
             adata=sc_atac_layer,
             variants=variants,
             trait_info=trait_info,

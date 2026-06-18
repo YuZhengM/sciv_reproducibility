@@ -11,7 +11,7 @@ from sciv.util import collection, track_with_memory, number
 @track_with_memory(10)
 def _run_core_(param: Union[str, number], name: str, save_path: str) -> None:
     # run
-    trs = sciv.ml.core(
+    trs = sciv.ml.trs(
         adata=sc_atac,
         variants=variants,
         trait_info=trait_info,

@@ -28,7 +28,7 @@ if __name__ == '__main__':
     sc_atac = sciv.fl.read_sc_atac(resource=sc_atac_path)
 
     # run
-    trs = sciv.ml.core(
+    trs = sciv.ml.trs(
         adata=sc_atac,
         variants=variants,
         trait_info=trait_info,

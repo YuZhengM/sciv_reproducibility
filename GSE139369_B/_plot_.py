@@ -114,7 +114,7 @@ _layer_ = "trs"
 _output_: str = f"{plot_output}/{trait}/sciv"
 file.makedirs(_output_)
 _adata_df_ = sciv.pp.adata_map_df(trs, column="value", layer=_layer_)
-sciv.pl.scatter_trait(
+sciv.pl.scatter_element(
     trs,
     columns=columns,
     right=0.8,

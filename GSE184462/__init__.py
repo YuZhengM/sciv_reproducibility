@@ -46,7 +46,7 @@ if __name__ == '__main__':
         sc_atac = sciv.fl.read_h5ad(file=sc_atac_file)
 
         # run
-        trs = sciv.ml.core(
+        trs = sciv.ml.trs(
             adata=sc_atac,
             cell_rate=0.005,
             variants=variants,

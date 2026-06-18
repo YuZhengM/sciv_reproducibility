@@ -12,7 +12,7 @@ from anndata import AnnData
 from pandas import DataFrame
 import sciv
 from yzm_file import StaticMethod
-from sciv.util import to_sparse, to_dense, log, collection
+from sciv.util import to_sparse, to_dense, log
 
 
 def subset_and_sort_adata(
@@ -682,7 +682,7 @@ def plot_noise(adata_file: str, data_file: str, name: str, output: str):
     # need_stability_data = _stability_data_[_stability_data_["noise"] <= 0.85]
     x_ticks = np.round(np.linspace(0, 0.95, 20), 2)
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
-    sciv.pl.base_line(
+    sciv.pl.line(
         _stability_data_,
         x="noise",
         y="value",
@@ -692,11 +692,10 @@ def plot_noise(adata_file: str, data_file: str, name: str, output: str):
         y_name="Score",
         legend="Method",
         legend_list=self_legend_list,
-        close=True,
         output=os.path.join(new_output, f"score_noise_{method_name}.pdf")
     )
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
-    sciv.pl.base_line(
+    sciv.pl.line(
         _stability_data_,
         x="noise",
         y="value",
@@ -707,11 +706,10 @@ def plot_noise(adata_file: str, data_file: str, name: str, output: str):
         y_name="Score",
         legend="Method",
         legend_list=self_en_legend_list,
-        close=True,
         output=os.path.join(new_output, f"score_noise_{method_name}_en.pdf")
     )
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
-    sciv.pl.base_line(
+    sciv.pl.line(
         _stability_data_,
         x="noise",
         y="value",
@@ -722,11 +720,10 @@ def plot_noise(adata_file: str, data_file: str, name: str, output: str):
         y_name="Score",
         legend="Method",
         legend_list=self_ablation_legend_list,
-        close=True,
         output=os.path.join(new_output, f"score_noise_{method_name}_ablation.pdf")
     )
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
-    sciv.pl.base_line(
+    sciv.pl.line(
         _stability_data_,
         x="noise",
         y="value",
@@ -736,11 +733,10 @@ def plot_noise(adata_file: str, data_file: str, name: str, output: str):
         y_name="Score",
         legend="Method",
         legend_list=self_all_legend_list,
-        close=True,
         output=os.path.join(new_output, f"score_noise_{method_name}_all.pdf")
     )
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
-    sciv.pl.base_line(
+    sciv.pl.line(
         _stability_data_,
         x="noise",
         y="value",
@@ -751,11 +747,10 @@ def plot_noise(adata_file: str, data_file: str, name: str, output: str):
         y_name="Score",
         legend="Method",
         legend_list=self_en_ablation_legend_list,
-        close=True,
         output=os.path.join(new_output, f"score_noise_{method_name}_en_ablation.pdf")
     )
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
-    sciv.pl.base_line(
+    sciv.pl.line(
         _stability_data_,
         x="noise",
         y="value",
@@ -765,7 +760,6 @@ def plot_noise(adata_file: str, data_file: str, name: str, output: str):
         y_name="Score",
         legend="Method",
         legend_list=self_en_all_legend_list,
-        close=True,
         output=os.path.join(new_output, f"score_noise_{method_name}_en_all.pdf")
     )
 
@@ -801,7 +795,7 @@ def variant_size_plot(score_group_file: str, output: str, threshold: float = 0, 
     score_group_all_data = pd.concat(score_group_data_list, axis=0, ignore_index=True)
 
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(7, 2))
-    sciv.pl.base_line(
+    sciv.pl.line(
         score_group_all_data,
         x="variant_size",
         y="value",
@@ -812,7 +806,6 @@ def variant_size_plot(score_group_file: str, output: str, threshold: float = 0, 
         y_name="Score",
         legend="Method",
         legend_list=self_legend_list,
-        close=True,
         output=os.path.join(new_output, f"score_variant_size_{method_name}_{threshold}.pdf")
     )
 
@@ -836,17 +829,22 @@ def score_trait_count(score_group_file: str, output: str, threshold: float = 0, 
 
     if gchromvar_value_max >= threshold:
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-        sciv.pl.three_venn(
-            self_data, scavenge_data, gchromvar_data,
-            method_name.upper(), "SCAVENGE", "g-chromVAR",
-            close=True,
+        sciv.pl.venn_three(
+            self_data,
+            scavenge_data,
+            gchromvar_data,
+            method_name.upper(),
+            "SCAVENGE",
+            "g-chromVAR",
             output=os.path.join(new_output, f"score_trait_count_{method_name}_{threshold}_{variant_size}.pdf")
         )
     else:
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-        sciv.pl.two_venn(
-            self_data, scavenge_data, method_name.upper(), "SCAVENGE",
-            close=True,
+        sciv.pl.venn_two(
+            self_data,
+            scavenge_data,
+            method_name.upper(),
+            "SCAVENGE",
             output=os.path.join(new_output, f"score_trait_count_{method_name}_{threshold}_{variant_size}.pdf")
         )
 
@@ -870,20 +868,18 @@ def score_trait_advantage_count(score_group_file: str, output: str, threshold: f
     _size2_ = np.count_nonzero(self_value >= gchromvar_value)
 
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-    sciv.pl.base_pie(
+    sciv.pl.pie(
         [_size1_, self_value.size - _size1_],
         labels=[method_name.upper(), "SCAVENGE"],
         colors=["#66c2a5", "#fc8d62"],
-        close=True,
         output=os.path.join(new_output, f"score_trait_advantage_{method_name}_scavenge_{threshold}_{variant_size}.pdf")
     )
 
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-    sciv.pl.base_pie(
+    sciv.pl.pie(
         [_size2_, self_value.size - _size2_],
         labels=[method_name.upper(), "g-chromVAR"],
         colors=["#66c2a5", "#fc8d62"],
-        close=True,
         output=os.path.join(new_output, f"score_trait_advantage_{method_name}_gchromvar_{threshold}_{variant_size}.pdf")
     )
 

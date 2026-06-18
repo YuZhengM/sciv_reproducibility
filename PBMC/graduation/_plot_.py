@@ -410,7 +410,7 @@ for trait in traits:
         colors=["#DDDDDD", cell_type_color_map[trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]]],
         output=_output_
     )
-    sciv.pl.scatter_trait(
+    sciv.pl.scatter_element(
         trs,
         columns=columns,
         right=0.8,
@@ -448,7 +448,7 @@ for trait in traits:
             output=_output_
         )
         del _adata_df_
-        sciv.pl.scatter_trait(
+        sciv.pl.scatter_element(
             scavenge_trs,
             columns=columns,
             right=0.8,

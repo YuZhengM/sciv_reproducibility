@@ -152,7 +152,7 @@ def draw_plot(adata: AnnData, _base_plot_path_):
         if _layer_.startswith("tre") or _layer_.startswith("scavenge_en"):
             for trait_cluster_map in trait_cluster_map_list:
                 for k, v in trait_cluster_map.items():
-                    sciv.pl.scatter_trait(
+                    sciv.pl.scatter_element(
                         adata,
                         columns=columns,
                         number=False,
@@ -171,7 +171,7 @@ def draw_plot(adata: AnnData, _base_plot_path_):
         else:
             for trait_cluster_map in trait_cluster_map_list:
                 for k, v in trait_cluster_map.items():
-                    sciv.pl.scatter_trait(
+                    sciv.pl.scatter_element(
                         adata,
                         columns=columns,
                         height=3,

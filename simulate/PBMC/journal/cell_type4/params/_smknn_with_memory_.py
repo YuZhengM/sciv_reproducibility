@@ -13,7 +13,7 @@ def run_smknn_model(sc_atac_, variants_, trait_info_, save_path_, k_, or_k_, wei
     suffix = f"{k_}_{or_k_}_{weight_}"
 
     # run
-    _trs_ = sciv.ml.core(
+    _trs_ = sciv.ml.trs(
         adata=sc_atac_,
         variants=variants_,
         trait_info=trait_info_,

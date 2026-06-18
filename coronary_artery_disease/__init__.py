@@ -39,7 +39,7 @@ if __name__ == '__main__':
     sc_atac = sc_atac[sc_atac.obs["cell_type"] != "unknown", :]
 
     # run
-    trs = sciv.ml.core(
+    trs = sciv.ml.trs(
         adata=sc_atac,
         variants=variants,
         trait_info=trait_info,

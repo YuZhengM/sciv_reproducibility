@@ -27,7 +27,7 @@ def sciv_core(
             continue
 
         # run
-        trs = sciv.ml.core(
+        trs = sciv.ml.trs(
             adata=sc_atac,
             variants=variants,
             trait_info=trait_info,
