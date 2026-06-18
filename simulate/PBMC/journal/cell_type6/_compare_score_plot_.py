@@ -509,6 +509,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         x_name="Indicator",
         y_name="Score",
         anchor=method_name,
+        test="Wilcoxon",
         y_limit=(-0.03, 1),
         line_width=0.4,
         close=True,
@@ -528,6 +529,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         x_name="Indicator",
         y_name="Score",
         anchor=f"{method_name}_en",
+        test="Wilcoxon",
         y_limit=(0, 1),
         line_width=0.4,
         close=True,
@@ -546,8 +548,10 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         ci=95,
         x_name="Indicator",
         y_name="Score",
-        y_limit=(-0.03, 1),
+        y_limit=(0, 1),
         line_width=0.4,
+        anchor=method_name,
+        test="Wilcoxon",
         close=True,
         output=os.path.join(new_output, f"{name}_{method_name}_ablation.pdf")
     )
@@ -565,6 +569,8 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         x_name="Indicator",
         y_name="Score",
         line_width=0.4,
+        anchor=f"{method_name}_en",
+        test="Wilcoxon",
         close=True,
         output=os.path.join(new_output, f"{name}_{method_name}_en_ablation.pdf")
     )
@@ -596,7 +602,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         hue_order=self_en_all_legend_list,
         legend_list=self_en_all_legend_list,
         ci=95,
-        y_limit=(-0.03, 1),
+        y_limit=(0, 1),
         x_name="Indicator",
         y_name="Score",
         line_width=0.4,
@@ -620,7 +626,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
     df_trait_sort_bar = df_trait_sort_bar.sort_values(by="Method", kind='mergesort')
     print(df_trait_sort_bar)
 
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.7, 2.5))
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.7, 1.8))
     sciv.pl.bar_significance(
         df_trait_sort_bar,
         x="x_index",
@@ -641,7 +647,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
     df_trait_sort_bar = df_trait_sort.copy()
     df_trait_sort_bar["Method"] = pd.Categorical(df_trait_sort_bar["sub_label"], categories=self_en_legend_list, ordered=True)
     df_trait_sort_bar = df_trait_sort_bar.sort_values(by="Method", kind='mergesort')
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2.5))
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 1.8))
     sciv.pl.bar_significance(
         df_trait_sort_bar,
         x="x_index",
