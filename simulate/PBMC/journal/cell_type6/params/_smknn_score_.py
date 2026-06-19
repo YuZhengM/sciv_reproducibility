@@ -2,7 +2,6 @@
 
 import os.path
 from multiprocessing import Pool
-from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -92,7 +91,6 @@ def get_score(
 
 
 def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "trait_score.txt") -> DataFrame:
-    # noinspection DuplicatedCode
     adata = sciv.fl.read_h5ad(adata_file)
     adata = adata[:, trait_list].copy()
     adata.var.rename_axis("index", inplace=True)
@@ -100,70 +98,24 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
     adata_var["id"] = adata_var["f_trait_abbr"].astype(str) + ", " + adata_var["f_author"].astype(str)
     adata_var.index = adata_var["id"].astype(str)
     adata.var = adata_var
-    print(adata)
 
-    results = {}
+    result = get_score(adata, clusters=clusters)
 
-    pool = Pool(processes=16)
-
-    for info, param in {
-        method_name: (adata, None, clusters, False),
-        f"{method_name}_ncw": (adata, "trs_ncw", clusters, False),
-        f"{method_name}_nsw": (adata, "trs_nsw", clusters, False),
-        f"{method_name}_ncsw": (adata, "trs_ncsw", clusters, False),
-        f"{method_name}_m_knn": (adata, "trs_m_knn", clusters, False),
-        "benchmark": (adata, "benchmark", clusters, False),
-        f"{method_name}_en": (adata, "tre", clusters, True),
-        f"{method_name}_en_ncw": (adata, "tre_ncw", clusters, True),
-        f"{method_name}_en_nsw": (adata, "tre_nsw", clusters, True),
-        f"{method_name}_en_ncsw": (adata, "tre_ncsw", clusters, True),
-        f"{method_name}_en_m_knn": (adata, "tre_m_knn", clusters, True)
-    }.items():
-        result = pool.apply_async(get_score, param)
-        results.update({info: result})
-
-    pool.close()
-    pool.join()
-
-    adata.uns["score"] = {}
-    new_cols = {}
-
-    for info, result in results.items():
-        (
-            accuracy_list, precision_list, recall_list, f1_list, specificity_list, mcc_list,
-            auroc_list, auprc_list
-         ) = result.get()
-        new_cols[f"{info}_accuracy"] = accuracy_list
-        new_cols[f"{info}_precision"] = precision_list
-        new_cols[f"{info}_recall"] = recall_list
-        new_cols[f"{info}_f1"] = f1_list
-        new_cols[f"{info}_specificity"] = specificity_list
-        new_cols[f"{info}_mcc"] = mcc_list
-        new_cols[f"{info}_auroc"] = auroc_list
-        new_cols[f"{info}_auprc"] = auprc_list
+    new_cols = {
+        f"sciv_accuracy": result[0], f"sciv_precision": result[1], f"sciv_recall": result[2],
+        f"sciv_f1": result[3], f"sciv_specificity": result[4], f"sciv_mcc": result[5], f"sciv_auroc": result[6],
+        f"sciv_auprc": result[7]
+    }
 
     adata.var = pd.concat([adata.var, pd.DataFrame(new_cols, index=adata.var.index)], axis=1)
-
-    for col in adata.var.columns:
-        if adata.var[col].dtype == 'object':
-            adata.var[col] = adata.var[col].fillna('').astype(str)
-
-    print(adata)
-
-    sciv.fl.save_h5ad(
-        adata,
-        os.path.join(os.path.dirname(adata_file), os.path.splitext(os.path.basename(adata_file))[0] + "_metrics.h5ad")
-    )
-
     adata.var.to_csv(os.path.join(os.path.dirname(adata_file), filename), sep="\t", index=False)
     return adata.var
 
 
 def form_params_file(params: collection, name: str, _trait_id_list_: list) -> DataFrame:
-    
     def _process_single_param(param):
         params_data = set_score(
-            adata_file=f"{base_path}_{name}/data/trs_{name}_{param}.h5ad",
+            adata_file=f"{base_path}/data_{name}/trs_{name}_{param}.h5ad",
             filename=f"trait_score_{param}.txt"
         )
         params_data = params_data[params_data["id"].isin(_trait_id_list_)]
@@ -176,7 +128,10 @@ def form_params_file(params: collection, name: str, _trait_id_list_: list) -> Da
         delayed(_process_single_param)(param) for param in tqdm(params)
     )
     params_data_all = pd.concat(params_data_list, axis=0)
-    params_data_all.to_csv(f"{base_path}_{name}/data/trait_score_{name}.txt", sep="\t", index=False, encoding="utf-8", lineterminator="\n")
+    params_data_all.to_csv(
+        f"{base_path}/data_{name}/trait_score_{name}.txt", sep="\t", index=False, encoding="utf-8",
+        lineterminator="\n"
+    )
 
     return params_data_all
 
@@ -186,16 +141,17 @@ if __name__ == '__main__':
 
     method_name: str = "sciv"
 
-    base_path: str = "/root/private_data/keti/topic/result/GSE139369_ELM_sim_6"
-    compare_path: str = "/root/private_data/keti/topic/comparison_result/sc_variant/scATAC"
+    base_path: str = "/public/home/ac1dyrvmyl/keti/topic/result/GSE139369_ELM_sim_6/noise_0"
 
     # read trait information
-    file_path: str = "/root/private_data/keti/project_code/sciv_reproducibility"
+    file_path: str = "/public/home/ac1dyrvmyl/keti/project_code/sciv_reproducibility"
     trait_anno_file: str = f"{file_path}/simulate/PBMC/journal/cell_type6/data/traits.xlsx"
     trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop4")
 
     # ['CD4', 'CD8', 'Ery', 'Mono', 'B', 'NK']
-    trait_cluster_map: dict = dict(zip(trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str), [t.split(",") if len(t.split(",")) > 1 else t for t in trait_info["f_cell_type_map"]]))
+    trait_cluster_map: dict = dict(
+        zip(trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str),
+            [t.split(",") if len(t.split(",")) > 1 else t for t in trait_info["f_cell_type_map"]]))
 
     trait_list: list = list(trait_info["f_trait_code"])
     trait_id_list: list = list(trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str))
@@ -221,4 +177,3 @@ if __name__ == '__main__':
                 k_or_k_weight_array.append(f"{_k_}_{_or_k_}_{_weight_}")
 
     form_params_file(k_or_k_weight_array, "smknn", trait_id_list)
-

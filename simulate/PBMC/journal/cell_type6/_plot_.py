@@ -300,16 +300,14 @@ for trait in trait_list:
     plt.title(trait, fontsize=9)
     sciv.ul.plot_end(fig, output=f"{_output_}/{trait}_trs_pie.pdf")
 
-    _output_: str = f"{plot_output}/rate_bar/sciv"
+    _output_: str = f"{plot_output}/bar_class/sciv"
     file.makedirs(_output_)
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(1.5, 1.5))
-    sciv.pl.bar_rate_plot(
-        adata=trs,
-        layer="tre",
+    _adata_tre_df_ = sciv.pp.adata_map_df(trs[:, trait], column="value", layer="tre")
+    _adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_tre_df_, value="value", groupby=clusters)
+    sciv.pl.bar_class(
+        df=_adata_df_complete_,
         title="Enrichment",
-        element_name=trait,
-        value="value",
-        dir_name="enrichment",
         color=(
             cell_type_color_map[
                 trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][0]
@@ -319,7 +317,7 @@ for trait in trait_list:
         groupby=clusters,
         groupby_sort=cell_type_sort,
         text_left_move=0.15,
-        plot_output=_output_,
+        output=f"{_output_}/{trait}_trs_bar_class.pdf",
         **{"edgecolor": 'none', "linewidth": 0}
     )
 
@@ -388,27 +386,25 @@ for trait in trait_list:
         sciv.ul.plot_end(fig, output=f"{_output_}/{trait}_trs_pie.pdf")
 
         if _layer_ == "scavenge":
-            _output_: str = f"{plot_output}/rate_bar/{_layer_}"
+            _output_: str = f"{plot_output}/bar_class/{_layer_}"
             file.makedirs(_output_)
             sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(1.5, 1.5))
-            sciv.pl.bar_rate_plot(
-                adata=scavenge_trs,
-                layer="scavenge_enrichment",
+            _adata_en_df_ = sciv.pp.adata_map_df(scavenge_trs[:, trait], column="value", layer="scavenge_enrichment")
+            _adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_en_df_, value="value", groupby=clusters)
+            sciv.pl.bar_class(
+                df=_adata_df_complete_,
                 title="Enrichment",
-                element_name=trait,
-                dir_name="enrichment",
-                value="value",
                 color=(
                     cell_type_color_map[
-                        trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str)
-                        else trait_cluster_map[trait][0]
+                        trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][
+                            0]
                     ],
                     "#d7d7d7"
                 ),
                 groupby=clusters,
                 groupby_sort=cell_type_sort,
                 text_left_move=0.15,
-                plot_output=_output_,
+                output=f"{_output_}/{trait}_trs_bar_class.pdf",
                 **{"edgecolor": 'none', "linewidth": 0}
             )
 
@@ -502,6 +498,7 @@ for layer in trs.layers:
     _adata_df_ = sciv.pp.adata_map_df(trs[:,_trait_], column="value", layer=layer)
     _output_: str = f"{plot_output}/{_trait_}/sciv/{layer}"
     file.makedirs(_output_)
+
     if layer.startswith("tre"):
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
         sciv.pl.scatter_element(
@@ -528,13 +525,11 @@ for layer in trs.layers:
         )
 
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(1.5, 1.5))
-        sciv.pl.bar_rate_plot(
-            adata=trs,
-            layer=layer,
-            value="value",
-            element_name=_trait_,
+        _adata_en_df_ = sciv.pp.adata_map_df(trs[:, _trait_], column="value", layer="tre")
+        _adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_en_df_, value="value", groupby=clusters)
+        sciv.pl.bar_class(
+            df=_adata_df_complete_,
             title="Enrichment",
-            dir_name="enrichment",
             color=(
                 cell_type_color_map[
                     trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str)
@@ -543,8 +538,9 @@ for layer in trs.layers:
                 "#d7d7d7"
             ),
             groupby=clusters,
+            groupby_sort=cell_type_sort,
             text_left_move=0.15,
-            plot_output=_output_,
+            output=f"{_output_}/{_trait_}_trs_bar_class.pdf",
             **{"edgecolor": 'none', "linewidth": 0}
         )
 
@@ -608,6 +604,7 @@ for layer in scavenge_trs.layers:
     _adata_df_ = sciv.pp.adata_map_df(scavenge_trs, column="value", layer=layer)
     _output_: str = f"{plot_output}/{_trait_}/scavenge/{layer}"
     file.makedirs(_output_)
+
     if layer.startswith("scavenge_en"):
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
         sciv.pl.scatter_element(
@@ -634,12 +631,12 @@ for layer in scavenge_trs.layers:
         )
 
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(1.5, 1.5))
-        sciv.pl.bar_rate_plot(
-            adata=scavenge_trs,
-            layer=layer,
+        _adata_en_df_ = sciv.pp.adata_map_df(scavenge_trs[:, _trait_], column="value", layer="scavenge_enrichment")
+        _adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_en_df_, value="value", groupby=clusters)
+        print(_adata_df_complete_)
+        sciv.pl.bar_class(
+            df=_adata_df_complete_,
             title="Enrichment",
-            element_name=_trait_,
-            dir_name="enrichment",
             color=(
                 cell_type_color_map[
                     trait_cluster_map[_trait_] if isinstance(trait_cluster_map[_trait_], str)
@@ -647,10 +644,10 @@ for layer in scavenge_trs.layers:
                 ],
                 "#d7d7d7"
             ),
-            value="value",
             groupby=clusters,
+            groupby_sort=cell_type_sort,
             text_left_move=0.15,
-            plot_output=_output_,
+            output=f"{_output_}/{_trait_}_trs_bar_class.pdf",
             **{"edgecolor": 'none', "linewidth": 0}
         )
 

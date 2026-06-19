@@ -628,7 +628,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
     df_trait_sort_bar = df_trait_sort.copy()
     df_trait_sort_bar["Method"] = pd.Categorical(df_trait_sort_bar["sub_label"], categories=self_en_legend_list, ordered=True)
     df_trait_sort_bar = df_trait_sort_bar.sort_values(by="Method", kind='mergesort')
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.7, 1.8))
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 1.8))
     sciv.pl.bar_significance(
         df_trait_sort_bar,
         x="x_index",
