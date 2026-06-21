@@ -1,11 +1,10 @@
 # -*- coding: UTF-8 -*-
 
 import os.path
-from typing import Any
-from multiprocessing import Pool
 
 import numpy as np
 import pandas as pd
+from joblib import Parallel, delayed
 from tqdm import tqdm
 from anndata import AnnData
 from pandas import DataFrame
@@ -91,7 +90,6 @@ def get_score(
 
 
 def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "trait_score.txt") -> DataFrame:
-    # noinspection DuplicatedCode
     adata = sciv.fl.read_h5ad(adata_file)
     adata = adata[:, trait_list].copy()
     adata.var.rename_axis("index", inplace=True)
@@ -99,86 +97,48 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
     adata_var["id"] = adata_var["f_trait_abbr"].astype(str) + ", " + adata_var["f_author"].astype(str)
     adata_var.index = adata_var["id"].astype(str)
     adata.var = adata_var
-    print(adata)
 
-    results = {}
+    result = get_score(adata, clusters=clusters)
 
-    pool = Pool(processes=16)
-
-    for info, param in {
-        method_name: (adata, None, clusters, False),
-        f"{method_name}_ncw": (adata, "trs_ncw", clusters, False),
-        f"{method_name}_nsw": (adata, "trs_nsw", clusters, False),
-        f"{method_name}_ncsw": (adata, "trs_ncsw", clusters, False),
-        f"{method_name}_m_knn": (adata, "trs_m_knn", clusters, False),
-        "benchmark": (adata, "benchmark", clusters, False),
-        f"{method_name}_en": (adata, "tre", clusters, True),
-        f"{method_name}_en_ncw": (adata, "tre_ncw", clusters, True),
-        f"{method_name}_en_nsw": (adata, "tre_nsw", clusters, True),
-        f"{method_name}_en_ncsw": (adata, "tre_ncsw", clusters, True),
-        f"{method_name}_en_m_knn": (adata, "tre_m_knn", clusters, True)
-    }.items():
-        result = pool.apply_async(get_score, param)
-        results.update({info: result})
-
-    pool.close()
-    pool.join()
-
-    adata.uns["score"] = {}
-    new_cols = {}
-
-    for info, result in results.items():
-        (
-            accuracy_list, precision_list, recall_list, f1_list, specificity_list, mcc_list,
-            auroc_list, auprc_list
-         ) = result.get()
-        new_cols[f"{info}_accuracy"] = accuracy_list
-        new_cols[f"{info}_precision"] = precision_list
-        new_cols[f"{info}_recall"] = recall_list
-        new_cols[f"{info}_f1"] = f1_list
-        new_cols[f"{info}_specificity"] = specificity_list
-        new_cols[f"{info}_mcc"] = mcc_list
-        new_cols[f"{info}_auroc"] = auroc_list
-        new_cols[f"{info}_auprc"] = auprc_list
+    new_cols = {
+        f"sciv_accuracy": result[0], f"sciv_precision": result[1], f"sciv_recall": result[2],
+        f"sciv_f1": result[3], f"sciv_specificity": result[4], f"sciv_mcc": result[5], f"sciv_auroc": result[6],
+        f"sciv_auprc": result[7]
+    }
 
     adata.var = pd.concat([adata.var, pd.DataFrame(new_cols, index=adata.var.index)], axis=1)
-
-    for col in adata.var.columns:
-        if adata.var[col].dtype == 'object':
-            adata.var[col] = adata.var[col].fillna('').astype(str)
-
-    print(adata)
-
-    sciv.fl.save_h5ad(
-        adata,
-        os.path.join(os.path.dirname(adata_file), os.path.splitext(os.path.basename(adata_file))[0] + "_metrics.h5ad")
-    )
-
     adata.var.to_csv(os.path.join(os.path.dirname(adata_file), filename), sep="\t", index=False)
     return adata.var
 
 
-def form_params_file(params: collection, name: str) -> DataFrame:
-
-    params_data_list = []
-
-    for param in params:
-        params_data = set_score(adata_file=f"{base_path}_{name}/data/trs_{name}_{param}.h5ad", filename=f"trait_score_{param}.txt")
+def form_params_file(params: collection, name: str, _trait_id_list_: list) -> DataFrame:
+    def _process_single_param(param):
+        params_data = set_score(
+            adata_file=f"{base_path}/data_{name}/trs_{name}_{param}.h5ad",
+            filename=f"trait_score_{param}.txt"
+        )
+        params_data = params_data[params_data["id"].isin(_trait_id_list_)]
         params_data["param_name"] = name
         params_data["param_value"] = param
-        params_data_list.append(params_data)
-        del params_data
+        return params_data
 
-    params_data = pd.concat(params_data_list, axis=0)
-    params_data.to_csv(f"{base_path}_{name}/data/trait_score_{name}.txt", sep="\t", index=False, encoding="utf-8", lineterminator="\n")
+    # 使用并行加速处理
+    params_data_list = Parallel(n_jobs=-1, backend='loky')(
+        delayed(_process_single_param)(param) for param in tqdm(params)
+    )
+    params_data_all = pd.concat(params_data_list, axis=0)
+    params_data_all.to_csv(
+        f"{base_path}/data_{name}/trait_score_{name}.txt", sep="\t", index=False, encoding="utf-8",
+        lineterminator="\n"
+    )
 
-    return params_data
+    return params_data_all
 
 if __name__ == '__main__':
 
     method_name: str = "sciv"
 
-    base_path: str = "/root/private_data/keti/topic/result/GSE139369_ELM_sim_6"
+    base_path: str = "/root/private_data/keti/topic/result/GSE139369_ELM_sim_6/noise_0"
     compare_path: str = "/root/private_data/keti/topic/comparison_result/sc_variant/scATAC"
 
     # read trait information
@@ -187,65 +147,70 @@ if __name__ == '__main__':
     trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop4")
 
     # ['CD4', 'CD8', 'Ery', 'Mono', 'B', 'NK']
-    trait_cluster_map: dict = dict(zip(trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str), [t.split(",") if len(t.split(",")) > 1 else t for t in trait_info["f_cell_type_map"]]))
+    trait_cluster_map: dict = dict(
+        zip(
+            trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str),
+            [t.split(",") if len(t.split(",")) > 1 else t for t in trait_info["f_cell_type_map"]]
+        )
+    )
 
     trait_list: list = list(trait_info["f_trait_code"])
     trait_id_list: list = list(trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str))
 
     params_all_data_list = []
 
-    max_epochs_array = np.array(range(0, 1001, 25))
+    max_epochs_array = np.array(range(0, 851, 25))
     max_epochs_array[0] = 1
-    max_epochs_data = form_params_file(max_epochs_array, "max_epochs")
+    max_epochs_data = form_params_file(max_epochs_array, "max_epochs", trait_id_list)
     params_all_data_list.append(max_epochs_data)
 
     early_stopping_patience_array = np.array(range(0, 101, 5)).astype(int)
     early_stopping_patience_array[0] = 2
-    early_stopping_patience_data = form_params_file(early_stopping_patience_array, "early_stopping_patience")
+    early_stopping_patience_data = form_params_file(early_stopping_patience_array, "early_stopping_patience", trait_id_list)
     params_all_data_list.append(early_stopping_patience_data)
 
     lr_array = [1e-2, 1e-3, 1e-4, 1e-5, 1e-6]
-    lr_data = form_params_file(lr_array, "lr")
+    lr_data = form_params_file(lr_array, "lr", trait_id_list)
     params_all_data_list.append(lr_data)
 
     resolution_array = np.array(range(1, 21)) / 10
-    resolution_data = form_params_file(resolution_array, "resolution")
+    resolution_data = form_params_file(resolution_array, "resolution", trait_id_list)
     params_all_data_list.append(resolution_data)
 
     kernel_array = ["laplacian", "gaussian"]
-    kernel_data = form_params_file(kernel_array, "kernel")
+    kernel_data = form_params_file(kernel_array, "kernel", trait_id_list)
     params_all_data_list.append(kernel_data)
 
     local_k_array = np.array(range(5, 31, 5))
-    local_k_data = form_params_file(local_k_array, "local_k")
+    local_k_data = form_params_file(local_k_array, "local_k", trait_id_list)
     params_all_data_list.append(local_k_data)
 
     diff_peak_value_array = ['emp_effect', 'bayes_factor', 'emp_prob1', 'all']
-    diff_peak_value_data = form_params_file(diff_peak_value_array, "diff_peak_value")
+    diff_peak_value_data = form_params_file(diff_peak_value_array, "diff_peak_value", trait_id_list)
     params_all_data_list.append(diff_peak_value_data)
 
     epsilon_array = [0.1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6]
-    epsilon_data = form_params_file(epsilon_array, "epsilon")
+    epsilon_data = form_params_file(epsilon_array, "epsilon", trait_id_list)
     params_all_data_list.append(epsilon_data)
 
     gamma_array = [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15]
-    gamma_data = form_params_file(gamma_array, "gamma")
+    gamma_data = form_params_file(gamma_array, "gamma", trait_id_list)
     params_all_data_list.append(gamma_data)
 
     p_array = [1, 2, 3]
-    p_data = form_params_file(p_array, "p")
+    p_data = form_params_file(p_array, "p", trait_id_list)
     params_all_data_list.append(p_data)
 
     enrichment_gamma_array = [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15]
-    enrichment_gamma_data = form_params_file(enrichment_gamma_array, "enrichment_gamma")
+    enrichment_gamma_data = form_params_file(enrichment_gamma_array, "enrichment_gamma", trait_id_list)
     params_all_data_list.append(enrichment_gamma_data)
 
     enrichment_threshold_array = ['golden', 'half', 'e', 'pi', 'none']
-    enrichment_threshold_data = form_params_file(enrichment_threshold_array, "enrichment_threshold")
+    enrichment_threshold_data = form_params_file(enrichment_threshold_array, "enrichment_threshold", trait_id_list)
     params_all_data_list.append(enrichment_threshold_data)
 
     credible_threshold_array = [-3, -2.5, -2, -1.5, -0.1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3]
-    credible_threshold_data = form_params_file(credible_threshold_array, "credible_threshold")
+    credible_threshold_data = form_params_file(credible_threshold_array, "credible_threshold", trait_id_list)
     params_all_data_list.append(credible_threshold_data)
 
     # params_all_data_list = [pd.read_table(f"{base_path}_max_epochs/data/trait_score_max_epochs.txt"),

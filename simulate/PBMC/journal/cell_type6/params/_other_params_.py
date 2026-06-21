@@ -69,7 +69,7 @@ if __name__ == '__main__':
     sc_atac = sciv.fl.read_h5ad(file=sc_atac_file)
 
     # run resolution
-    max_epochs_array = np.array(range(0, 1001, 25))
+    max_epochs_array = np.array(range(0, 851, 25))
     max_epochs_array[0] = 1
     sciv_core(max_epochs_array, "max_epochs")
 

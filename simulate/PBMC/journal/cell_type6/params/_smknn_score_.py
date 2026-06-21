@@ -1,7 +1,6 @@
 # -*- coding: UTF-8 -*-
 
 import os.path
-from multiprocessing import Pool
 
 import numpy as np
 import pandas as pd
@@ -150,8 +149,11 @@ if __name__ == '__main__':
 
     # ['CD4', 'CD8', 'Ery', 'Mono', 'B', 'NK']
     trait_cluster_map: dict = dict(
-        zip(trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str),
-            [t.split(",") if len(t.split(",")) > 1 else t for t in trait_info["f_cell_type_map"]]))
+        zip(
+            trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str),
+            [t.split(",") if len(t.split(",")) > 1 else t for t in trait_info["f_cell_type_map"]]
+        )
+    )
 
     trait_list: list = list(trait_info["f_trait_code"])
     trait_id_list: list = list(trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str))

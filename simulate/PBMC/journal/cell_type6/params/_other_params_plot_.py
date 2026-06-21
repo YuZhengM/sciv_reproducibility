@@ -4,20 +4,20 @@ import os.path
 
 import pandas as pd
 import sciv
+from matplotlib import pyplot as plt
 
 if __name__ == '__main__':
     print("run...")
 
     method_name: str = "sciv"
 
-    base_path: str = "/root/private_data/keti/topic/result/GSE139369_ELM_sim_6"
+    base_path: str = "/root/private_data/keti/topic/result/GSE139369_ELM_sim_6/noise_0"
     plot_path: str = "/root/private_data/keti/topic/plot/GSE139369_ELM_sim_6/params_score"
     sciv.ul.file_method("other_params_plot").makedirs(plot_path)
 
     trait_score_params = pd.read_table(f"{base_path}/data/trait_score_params.txt")
 
-    indicator_columns = ['sciv_accuracy', 'sciv_recall', 'sciv_f1', 'sciv_auroc', 'sciv_auprc',
-                         'sciv_en_accuracy', 'sciv_en_recall', 'sciv_en_f1', 'sciv_en_auroc', 'sciv_en_auprc']
+    indicator_columns = ['sciv_accuracy', 'sciv_f1', 'sciv_mcc', 'sciv_auroc', 'sciv_auprc']
 
     param_names = trait_score_params["param_name"].unique()
 
@@ -51,30 +51,16 @@ if __name__ == '__main__':
 
         trait_score_param["param_value"] = trait_score_param["param_value"].astype(param_name_type[param])
 
-        sciv.pl.base_line(
+        sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 2))
+        sciv.pl.line(
             trait_score_param,
-            width=5,
             x="param_value",
             y="score",
             x_name=param,
             y_name="Score",
             label="score_type",
             legend="Indicator",
-            legend_list=['sciv_accuracy', 'sciv_recall', 'sciv_f1', 'sciv_auroc', 'sciv_auprc'],
+            legend_list=indicator_columns,
             close=True,
             output=os.path.join(plot_path, f"score_{param}.pdf")
-        )
-
-        sciv.pl.base_line(
-            trait_score_param,
-            width=5,
-            x="param_value",
-            y="score",
-            x_name=param,
-            y_name="Score",
-            label="score_type",
-            legend="Indicator",
-            legend_list=['sciv_en_accuracy', 'sciv_en_recall', 'sciv_en_f1', 'sciv_en_auroc', 'sciv_en_auprc'],
-            close=True,
-            output=os.path.join(plot_path, f"score_en_{param}.pdf")
         )

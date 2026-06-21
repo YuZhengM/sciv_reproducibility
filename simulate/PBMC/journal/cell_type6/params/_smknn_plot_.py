@@ -4,13 +4,14 @@ from typing import Tuple
 
 import sciv
 import pandas as pd
+from matplotlib import pyplot as plt
 
 
 def scavenge_good_trait_list() -> list:
     scavenge_score_data = pd.read_table(scavenge_score_file)
     # 1. 选择要保留的列和需要转置的列
     keep_cols = ['id', 'f_trait_id', 'f_trait_index', 'f_trait_code']
-    melt_cols = ['scavenge_accuracy', 'scavenge_recall', 'scavenge_f1', 'scavenge_auroc', 'scavenge_auprc']
+    melt_cols = ['scavenge_accuracy', 'scavenge_f1', 'scavenge_mcc', 'scavenge_auroc', 'scavenge_auprc']
 
     # 2. 使用 melt 函数进行转置
     scavenge_score_data_melted = scavenge_score_data[keep_cols + melt_cols].melt(
@@ -42,7 +43,7 @@ def set_weight_list() -> Tuple[list, list, list]:
 def form_score_df(df: pd.DataFrame) -> pd.DataFrame:
     # 保留的列和需要转置的列
     weight_keep_cols = ['id', 'k', 'or_k', 'weight']
-    score_columns = ['sciv_accuracy', 'sciv_recall', 'sciv_f1', 'sciv_auroc', 'sciv_auprc']
+    score_columns = ['sciv_accuracy', 'sciv_f1', 'sciv_mcc', 'sciv_auroc', 'sciv_auprc']
 
     return df[weight_keep_cols + score_columns].melt(
         id_vars=weight_keep_cols,  # 作为标识符的列（保留的列）
@@ -62,6 +63,7 @@ def draw_3d_plot(df: pd.DataFrame, name: str) -> None:
 
         weight_score_df["k"] = weight_score_df["k"].astype(int)
         weight_score_df["or_k"] = weight_score_df["or_k"].astype(int)
+        sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
         sciv.pl.scatter_3d(
             df=weight_score_df,
             x="k",
@@ -93,9 +95,9 @@ def draw_line_radar_plot(df: pd.DataFrame, name: str, min_value: float = 0) -> N
         param_score_df = df.groupby([param, legend], as_index=False).mean(numeric_only=True)
         param_score_df = param_score_df.sort_values(param)
 
-        sciv.pl.base_line(
+        sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
+        sciv.pl.line(
             data=param_score_df,
-            width=3,
             x=param,
             y="metric_value",
             label=legend,
@@ -107,7 +109,8 @@ def draw_line_radar_plot(df: pd.DataFrame, name: str, min_value: float = 0) -> N
             output=f"{plot_output}/line/smknn_{name}_{param}_{legend}.pdf"
         )
 
-        sciv.pl.base_radar(
+        sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2), subplot_kw={'projection': 'polar'})
+        sciv.pl.radar_base(
             df=param_score_df,
             ax_x=param,
             ax_y="metric_value",
@@ -131,15 +134,19 @@ def draw_line_radar_plot(df: pd.DataFrame, name: str, min_value: float = 0) -> N
 
 
 if __name__ == '__main__':
-    plot_output: str = "/root/private_data/keti/topic/plot/GSE139369_ELM_sim_6/smknn"
+    base_path: str = "/root/private_data/keti"
 
-    score_file: str = "/root/private_data/keti/topic/result/GSE139369_ELM_sim_6_smknn/data/trait_score_smknn.txt"
+    plot_output: str = f"{base_path}/topic/plot/GSE139369_ELM_sim_6/smknn"
+
+    score_file: str = f"{base_path}/topic/result/GSE139369_ELM_sim_6/noise_0/data_smknn/trait_score_smknn.txt"
     score_data = pd.read_table(score_file)
-    score_data = score_data[["id", 'sciv_accuracy', 'sciv_recall', 'sciv_f1', 'sciv_auroc', 'sciv_auprc', 'param_name', 'param_value']]
+    score_data = score_data[
+        ["id", 'sciv_accuracy', 'sciv_f1', 'sciv_mcc', 'sciv_auroc', 'sciv_auprc', 'param_name', 'param_value']
+    ]
 
     k_list, or_k_list, weight_list = set_weight_list()
 
-    scavenge_score_file: str = "/root/private_data/keti/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_6/trait_score.txt"
+    scavenge_score_file: str = f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_6_0/trait_score.txt"
     scavenge_trait_list = scavenge_good_trait_list()
 
     """

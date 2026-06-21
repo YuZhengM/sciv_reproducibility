@@ -2,7 +2,6 @@
 
 import os
 
-import pandas as pd
 import sciv
 
 if __name__ == '__main__':
@@ -10,7 +9,7 @@ if __name__ == '__main__':
     # base path
     # noinspection DuplicatedCode
     # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
-    base_path: str = "/work/home/ac1dyrvmyl/keti"
+    base_path: str = "/public/home/ac1dyrvmyl/keti"
 
     # path
     scatac_path: str = f"{base_path}/scATAC"
@@ -42,25 +41,18 @@ if __name__ == '__main__':
 
     print(trs)
 
-    trs = sciv.fl.read_h5ad(f"{save_path}/trs.h5ad")
-
     trait_code = "CAUSALdb_CCSRBCC_PE00176_12236"
-    gene_list = ["KRT5", "CASC15", "TGM3", "ASIP", "PADI6", "NOX4", "GRM5", "TUBB3", "VPS9D1-AS1", "TYR", "SLC45A2"]
-    magma_anno_file = f"{base_path}/database/sc_variant/table/magma/hg19_anno/t_magma_96.txt"
-    gene_variant_map = pd.read_table(magma_anno_file, header=None)
-    gene_variant_map.columns = ["trait_id", "gene_id", "gene_name", "rsId"]
-    gene_variant_map = gene_variant_map[(gene_variant_map["trait_id"] == "trait_id_1496") & (gene_variant_map["gene_name"].isin(gene_list))]
 
-    # gene knock
-    knock_info: dict = gene_variant_map.groupby('gene_name')['rsId'].apply(list).to_dict()
+    sc_atac = sciv.fl.read_h5ad(f"{save_path}/sc_atac.h5ad")
+    da_peaks = sciv.fl.read_h5ad(f"{save_path}/da_peaks.h5ad")
+    cc_data = sciv.fl.read_h5ad(f"{save_path}/cc_data.h5ad")
 
-    # variant knock
-    knock_info["rs11611584_rs11170164__knock"] = ["rs11611584", "rs11170164"]
-
-    knock_trs = sciv.ml.knock(
-        trs=trs,
+    vrs = sciv.ml.vrs(
+        adata=trs,
         sc_atac=sc_atac,
-        knock_trait=trait_code,
-        knock_info=knock_info,
-        is_add_control=True
+        da_peaks=da_peaks,
+        cc_data=cc_data,
+        trait=trait_code
     )
+
+    sciv.fl.save_h5ad(vrs, f"{save_path}/vrs.h5ad")
