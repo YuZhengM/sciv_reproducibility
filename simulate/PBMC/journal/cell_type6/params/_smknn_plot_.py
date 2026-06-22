@@ -43,9 +43,8 @@ def set_weight_list() -> Tuple[list, list, list]:
 def form_score_df(df: pd.DataFrame) -> pd.DataFrame:
     # 保留的列和需要转置的列
     weight_keep_cols = ['id', 'k', 'or_k', 'weight']
-    score_columns = ['sciv_accuracy', 'sciv_f1', 'sciv_mcc', 'sciv_auroc', 'sciv_auprc']
 
-    return df[weight_keep_cols + score_columns].melt(
+    return df[weight_keep_cols + indicator_column_list].melt(
         id_vars=weight_keep_cols,  # 作为标识符的列（保留的列）
         var_name='metric_name',  # 新列名：存放转置后的列名
         value_name='metric_value'  # 新列名：存放对应的值
@@ -140,9 +139,16 @@ if __name__ == '__main__':
 
     score_file: str = f"{base_path}/topic/result/GSE139369_ELM_sim_6/noise_0/data_smknn/trait_score_smknn.txt"
     score_data = pd.read_table(score_file)
-    score_data = score_data[
-        ["id", 'sciv_accuracy', 'sciv_f1', 'sciv_mcc', 'sciv_auroc', 'sciv_auprc', 'param_name', 'param_value']
-    ]
+
+    indicator_columns = ['sciv_accuracy', 'sciv_f1', 'sciv_mcc', 'sciv_auroc', 'sciv_auprc']
+    indicator_en_columns = ['sciv_en_accuracy', 'sciv_en_f1', 'sciv_en_mcc', 'sciv_en_auroc', 'sciv_en_auprc']
+    indicator_column_list = []
+    indicator_column_list.extend(indicator_columns)
+    indicator_column_list.extend(indicator_en_columns)
+    all_column_list = ["id", 'param_name', 'param_value']
+    all_column_list.extend(indicator_column_list)
+
+    score_data = score_data[all_column_list]
 
     k_list, or_k_list, weight_list = set_weight_list()
 
@@ -153,15 +159,29 @@ if __name__ == '__main__':
     All traits
     """
 
-    score_data_melted = form_score_df(score_data)
+    score_data_melted_all = form_score_df(score_data)
+
+    score_data_melted = score_data_melted_all[score_data_melted_all["metric_name"].isin(indicator_columns)]
+    score_data_melted_en = score_data_melted_all[score_data_melted_all["metric_name"].isin(indicator_en_columns)]
+
     draw_3d_plot(score_data_melted, "all")
     draw_line_radar_plot(score_data_melted, "all")
+
+    draw_3d_plot(score_data_melted_en, "all_en")
+    draw_line_radar_plot(score_data_melted_en, "all_en")
 
     """
     SCAVENGE good traits
     """
 
     score_data_filter = score_data[score_data["id"].isin(scavenge_trait_list)]
-    score_data_filter_melted = form_score_df(score_data_filter)
+    score_data_filter_melted_all = form_score_df(score_data_filter)
+
+    score_data_filter_melted = score_data_filter_melted_all[score_data_filter_melted_all["metric_name"].isin(indicator_columns)]
+    score_data_filter_melted_en = score_data_filter_melted_all[score_data_filter_melted_all["metric_name"].isin(indicator_en_columns)]
+
     draw_3d_plot(score_data_filter_melted, "scavenge_good")
     draw_line_radar_plot(score_data_filter_melted, "scavenge_good", 0.5)
+
+    draw_3d_plot(score_data_filter_melted_en, "scavenge_good_en")
+    draw_line_radar_plot(score_data_filter_melted_en, "scavenge_good_en", 0.5)

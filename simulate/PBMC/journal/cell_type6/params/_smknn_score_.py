@@ -1,6 +1,7 @@
 # -*- coding: UTF-8 -*-
 
 import os.path
+from multiprocessing import Pool
 
 import numpy as np
 import pandas as pd
@@ -98,13 +99,17 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
     adata_var.index = adata_var["id"].astype(str)
     adata.var = adata_var
 
-    result = get_score(adata, clusters=clusters)
+    new_cols = {}
+    metrics = ["accuracy", "precision", "recall", "f1", "specificity", "mcc", "auroc", "auprc"]
 
-    new_cols = {
-        f"sciv_accuracy": result[0], f"sciv_precision": result[1], f"sciv_recall": result[2],
-        f"sciv_f1": result[3], f"sciv_specificity": result[4], f"sciv_mcc": result[5], f"sciv_auroc": result[6],
-        f"sciv_auprc": result[7]
-    }
+    for info, param in {
+        method_name: (adata, None, clusters, False),
+        f"{method_name}_en": (adata, "tre", clusters, True)
+    }.items():
+        result = get_score(*param)
+
+        for metric, values in zip(metrics, result):
+            new_cols[f"{info}_{metric}"] = values
 
     adata.var = pd.concat([adata.var, pd.DataFrame(new_cols, index=adata.var.index)], axis=1)
     adata.var.to_csv(os.path.join(os.path.dirname(adata_file), filename), sep="\t", index=False)

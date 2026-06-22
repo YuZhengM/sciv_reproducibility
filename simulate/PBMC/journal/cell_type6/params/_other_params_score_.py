@@ -98,13 +98,17 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
     adata_var.index = adata_var["id"].astype(str)
     adata.var = adata_var
 
-    result = get_score(adata, clusters=clusters)
+    new_cols = {}
+    metrics = ["accuracy", "precision", "recall", "f1", "specificity", "mcc", "auroc", "auprc"]
 
-    new_cols = {
-        f"sciv_accuracy": result[0], f"sciv_precision": result[1], f"sciv_recall": result[2],
-        f"sciv_f1": result[3], f"sciv_specificity": result[4], f"sciv_mcc": result[5], f"sciv_auroc": result[6],
-        f"sciv_auprc": result[7]
-    }
+    for info, param in {
+        method_name: (adata, None, clusters, False),
+        f"{method_name}_en": (adata, "tre", clusters, True)
+    }.items():
+        result = get_score(*param)
+
+        for metric, values in zip(metrics, result):
+            new_cols[f"{info}_{metric}"] = values
 
     adata.var = pd.concat([adata.var, pd.DataFrame(new_cols, index=adata.var.index)], axis=1)
     adata.var.to_csv(os.path.join(os.path.dirname(adata_file), filename), sep="\t", index=False)
@@ -134,8 +138,8 @@ def form_params_file(params: collection, name: str, _trait_id_list_: list) -> Da
 
     return params_data_all
 
-if __name__ == '__main__':
 
+if __name__ == '__main__':
     method_name: str = "sciv"
 
     base_path: str = "/root/private_data/keti/topic/result/GSE139369_ELM_sim_6/noise_0"
@@ -166,7 +170,8 @@ if __name__ == '__main__':
 
     early_stopping_patience_array = np.array(range(0, 101, 5)).astype(int)
     early_stopping_patience_array[0] = 2
-    early_stopping_patience_data = form_params_file(early_stopping_patience_array, "early_stopping_patience", trait_id_list)
+    early_stopping_patience_data = form_params_file(early_stopping_patience_array, "early_stopping_patience",
+                                                    trait_id_list)
     params_all_data_list.append(early_stopping_patience_data)
 
     lr_array = [1e-2, 1e-3, 1e-4, 1e-5, 1e-6]
@@ -201,7 +206,8 @@ if __name__ == '__main__':
     p_data = form_params_file(p_array, "p", trait_id_list)
     params_all_data_list.append(p_data)
 
-    enrichment_gamma_array = [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15]
+    enrichment_gamma_array = [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14,
+                              0.15]
     enrichment_gamma_data = form_params_file(enrichment_gamma_array, "enrichment_gamma", trait_id_list)
     params_all_data_list.append(enrichment_gamma_data)
 
@@ -228,4 +234,5 @@ if __name__ == '__main__':
     #                         pd.read_table(f"{base_path}_credible_threshold/data/trait_score_credible_threshold.txt")]
 
     params_all_data = pd.concat(params_all_data_list, axis=0)
-    params_all_data.to_csv(f"{base_path}/data/trait_score_params.txt", sep="\t", index=False, encoding="utf-8", lineterminator="\n")
+    params_all_data.to_csv(f"{base_path}/data/trait_score_params.txt", sep="\t", index=False, encoding="utf-8",
+                           lineterminator="\n")

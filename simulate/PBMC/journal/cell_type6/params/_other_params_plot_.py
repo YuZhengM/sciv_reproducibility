@@ -17,14 +17,18 @@ if __name__ == '__main__':
 
     trait_score_params = pd.read_table(f"{base_path}/data/trait_score_params.txt")
 
+    indicator_column_list = []
     indicator_columns = ['sciv_accuracy', 'sciv_f1', 'sciv_mcc', 'sciv_auroc', 'sciv_auprc']
+    indicator_en_columns = ['sciv_en_accuracy', 'sciv_en_f1', 'sciv_en_mcc', 'sciv_en_auroc', 'sciv_en_auprc']
+    indicator_column_list.extend(indicator_columns)
+    indicator_column_list.extend(indicator_en_columns)
 
     param_names = trait_score_params["param_name"].unique()
 
     # Use melt to convert a wide table to a long table
     trait_score_params = trait_score_params.melt(
         id_vars=['id', 'param_name', 'param_value'],
-        value_vars=indicator_columns,
+        value_vars=indicator_column_list,
         var_name='score_type',
         value_name='score'
     )
@@ -63,4 +67,18 @@ if __name__ == '__main__':
             legend_list=indicator_columns,
             close=True,
             output=os.path.join(plot_path, f"score_{param}.pdf")
+        )
+
+        sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 2))
+        sciv.pl.line(
+            trait_score_param,
+            x="param_value",
+            y="score",
+            x_name=param,
+            y_name="Score",
+            label="score_type",
+            legend="Indicator",
+            legend_list=indicator_en_columns,
+            close=True,
+            output=os.path.join(plot_path, f"score_en_{param}.pdf")
         )
