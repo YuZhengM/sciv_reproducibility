@@ -267,8 +267,7 @@ for trait in trait_list:
         line_width=0.3,
         whis=1000,
         is_sort=False,
-        close=False,
-        output=f"{_output_}/{trait}_trs_box.pdf"
+        close=False
     )
 
     for spine in ax.spines.values():

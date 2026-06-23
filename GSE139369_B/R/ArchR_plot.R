@@ -2,8 +2,8 @@ library(ArchR)
 
 label <- "GSE139369_B"
 
-path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE139369_B/ArchR"
-# path <- "/mnt/l/keti/topic/comparison_result/scATAC/GSE139369_B/ArchR"
+# path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE139369_B/ArchR"
+path <- "/mnt/h/keti/topic/comparison_result/scATAC/GSE139369_B/ArchR"
 setwd(path)
 
 # project
@@ -284,6 +284,8 @@ head(proj_info$Monocle_B_solo)
 
 p_B_solo <- plotTrajectory(proj_info, trajectory = "Monocle_B_solo", colorBy = "cellColData", name = "Monocle_B_solo", addArrow = FALSE)
 plotPDF(p_B_solo, name = "Plot-B-Traj-Monocle_B_solo-UMAP.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 5, height = 5)
+
+write.table(proj_info@cellColData, file = paste0(path, "/cell_anno_with_pseudo_time.txt"), sep = '\t', row.names=T, col.names=T, quote = F)
 
 # proj_info <- addImputeWeights(proj_info)
 

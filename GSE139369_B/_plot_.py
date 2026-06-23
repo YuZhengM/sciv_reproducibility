@@ -2,12 +2,17 @@
 
 import os.path
 
+import numpy as np
 import pandas as pd
 from anndata import AnnData
-from yzm_file import StaticMethod
 import sciv
+from matplotlib import pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap, Normalize
 
-file = StaticMethod("GSE139369_B")
+file = sciv.ul.file_method("GSE139369_B")
+
+# base_path = "/public/home/lcq/rgzn/yuzhengmin/keti"
+base_path = "/mnt/h/keti"
 
 
 # noinspection DuplicatedCode
@@ -22,19 +27,20 @@ def add_trs_anno(adata: AnnData) -> AnnData:
 
 
 # read trait information
-file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
+file_path: str = f"{base_path}/project_code/sciv_reproducibility"
 trait_anno_file: str = f"{file_path}/GSE139369_B/data/traits.xlsx"
 trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop1")
 
 clusters = "cell_type"
 columns = ("UMAP1", "UMAP2")
 
-base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_B/data"
-plot_output = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369_B/feat"
+data_path: str = f"{base_path}/topic/result/GSE139369_B/data"
+plot_output = f"{base_path}/topic/plot/GSE139369_B/feat"
 
-trs = sciv.fl.read_h5ad(os.path.join(base_path, "trs.h5ad"))
+trs = sciv.fl.read_h5ad(os.path.join(data_path, "trs.h5ad"))
 
-need_columns = ['barcodes', 'cell_type', 'clusters', 'UMAP1', 'UMAP2', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2']
+need_columns = ['barcodes', 'cell_type', 'clusters', 'UMAP1', 'UMAP2', 'latent_umap1', 'latent_umap2', 'latent_tsne1',
+                'latent_tsne2']
 trs = add_trs_anno(trs)
 
 trs.layers["trs"] = trs.X
@@ -42,26 +48,18 @@ sciv.ml.association_score(trs)
 
 _output_: str = f"{plot_output}/cluster"
 file.makedirs(_output_)
-sciv.pl.scatter_atac(
-    trs,
-    clusters=clusters,
-    columns=columns,
+
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.scatter(
+    trs.obs,
+    x=columns[0],
+    y=columns[1],
+    hue=clusters,
     is_text=True,
     size=0.5,
+    title="Seed cells",
     text_fontsize=3,
     output=f"{_output_}/atac_umap_text_{clusters}.pdf"
-)
-
-_output_: str = f"{plot_output}/cluster"
-file.makedirs(_output_)
-sciv.pl.scatter_atac(
-    trs,
-    clusters=clusters,
-    columns=("latent_tsne1", "latent_tsne2"),
-    is_text=True,
-    size=0.5,
-    text_fontsize=3,
-    output=f"{_output_}/atac_latent_tsne_text_{clusters}.pdf"
 )
 
 cell_type_sort = ['HSC', 'LMPP', 'CLP', 'Pro-B', 'Pre-B', 'Naive B', 'Memory B', 'Plasma B']
@@ -70,10 +68,9 @@ layer = "trs"
 _output_: str = f"{plot_output}/heatmap/{layer}"
 file.makedirs(_output_)
 _trs_cluster_ = sciv.pp.adata_group(trs, clusters, layer=layer, axis=1, method="mean")
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 3))
 sciv.pl.heatmap_annotation(
     adata=_trs_cluster_.T[:, cell_type_sort].copy(),
-    width=3.5,
-    height=3,
     title="TRS",
     label="Mean TRS",
     is_sort=False,
@@ -90,7 +87,7 @@ sciv.pl.heatmap_annotation(
     # col_cluster=True,
     # cmap="viridis",
     cmap="Oranges",
-    # x_label_rotation=0,
+    x_label_rotation=65,
     # y_label_rotation=0,
     row_show_names=True,
     col_show_names=True,
@@ -99,29 +96,19 @@ sciv.pl.heatmap_annotation(
     output=f"{_output_}/heatmap_{layer}_mean.pdf"
 )
 
-
-_output_: str = f"{plot_output}/kde"
-file.makedirs(_output_)
-sciv.pl.kde(trs, layer="trs_source", axis=0, title="TRS (source)", output=f"{_output_}/kde_trs_source.pdf", is_legend=False)
-sciv.pl.kde(trs, layer="trs", axis=0, title="TRS (scale)", output=f"{_output_}/kde_trs.pdf", is_legend=False)
-sciv.pl.kde(trs, layer="trs_source", axis=0, title="TRS (source)", output=f"{_output_}/kde_trs_source_legend.pdf")
-sciv.pl.kde(trs, layer="trs", axis=0, title="TRS (scale)", output=f"{_output_}/kde_trs_legend.pdf")
-
-
 trait = "ALL, Fulong Yu. et al"
 
 _layer_ = "trs"
 _output_: str = f"{plot_output}/{trait}/sciv"
 file.makedirs(_output_)
-_adata_df_ = sciv.pp.adata_map_df(trs, column="value", layer=_layer_)
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
 sciv.pl.scatter_element(
     trs,
-    columns=columns,
-    right=0.8,
-    size=1,
+    coordinates=columns,
+    size=0.5,
     layers=[_layer_],
     title="TRS",
-    trait_name=trait,
+    element_name=trait,
     output=_output_
 )
 
@@ -133,29 +120,122 @@ palette = [
     "#7288BE",  # Pre-B - 天蓝
     "#80A6C6",  # Naive B - 浅蓝
     "#8AC4C5",  # Memory B - 青蓝
-    "#A0D2BB"   # Plasma B - 淡青
+    "#A0D2BB"  # Plasma B - 淡青
 ]
 
-sciv.pl.box_trait(
+_adata_df_ = sciv.pp.adata_map_df(trs[:, trait], column="value", layer=_layer_)
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(1.5, 2.5))
+fig, ax = sciv.pl.box(
     _adata_df_,
-    trait_name=trait,
-    x_name="Cell type",
-    y_name="TRS",
-    value="value",
-    title="TRS",
-    clusters=clusters,
-    order_names=cell_type_sort,
-    palette=palette,
+    x=clusters,
+    y="value",
     rotation=65,
-    width=8,
-    height=2.5,
-    bottom=0,
+    palette=palette,
+    orient='h',
+    order_names=cell_type_sort,
     line_width=0.3,
-    whis=10000,
+    whis=1000,
     is_sort=False,
-    output=_output_
+    close=False
 )
 
+for spine in ax.spines.values():
+    spine.set_visible(True)
+    spine.set_color('#E0E0E0')
+    spine.set_linewidth(0.5)
 
-_adata_df_ = _adata_df_[_adata_df_["id"] == trait]
-sciv.pl.pseudo_time_score(_adata_df_, "", "value", output=f"{_output_}/heatmap_{layer}_mean.pdf")
+ax.yaxis.grid(True, linestyle='--', alpha=0.9)
+ax.set_axisbelow(True)
+sciv.ul.plot_end(fig, x_name="TRS", y_name="Cell type", title=trait, output=f"{_output_}/{trait}_trs_box.pdf")
+
+pseudo_time_file = f"{base_path}/topic/comparison_result/scATAC/GSE139369_B/ArchR/cell_anno_with_pseudo_time.txt"
+pseudo_time_data = pd.read_table(pseudo_time_file, sep="\t")
+
+_adata_df_.index = "GSE139369_B#" + _adata_df_["barcodes"].astype(str)
+_adata_df_pseudo_time_ = pd.merge(_adata_df_, pseudo_time_data, how="left", left_index=True, right_index=True)
+_adata_df_pseudo_time_ = _adata_df_pseudo_time_[~pd.isna(_adata_df_pseudo_time_)["B"]]
+
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 2))
+sciv.pl.pseudo_time_score(
+    _adata_df_pseudo_time_,
+    "B",
+    "value",
+    size=1.0,
+    line_width=1,
+    polyorder=2,
+    output=f"{_output_}/{trait}_pseudo_time_score.pdf"
+)
+
+# TF
+tf_activity = sciv.fl.read_h5ad("/mnt/m/keti/scATAC/GSE139369/data/GSE139369_B/GSE139369_B_chromVAR_tf_activity.h5ad")
+tf_cell_anno = tf_activity.obs
+tf_cell_anno.index = "GSE139369_B#" + tf_cell_anno["barcodes"].astype(str)
+
+_tf_cell_anno_pseudo_time_ = pd.merge(tf_cell_anno, pseudo_time_data, how="inner", left_index=True, right_index=True)
+_tf_cell_anno_pseudo_time_ = _tf_cell_anno_pseudo_time_[~pd.isna(_tf_cell_anno_pseudo_time_)["B"]]
+
+tf_activity_need = tf_activity[_tf_cell_anno_pseudo_time_.index]
+
+tf_pseudo_time_coors = sciv.tl.pearsonr(_tf_cell_anno_pseudo_time_["B"].values, tf_activity_need.X, axis=0)
+
+tf_info = tf_activity_need.var.copy()
+tf_info["trs_pearsonr"] = tf_pseudo_time_coors
+tf_info.sort_values(by="trs_pearsonr", ascending=False, inplace=True)
+
+top_5 = tf_info[["name", "trs_pearsonr"]].head(5)
+bottom_5 = tf_info[["name", "trs_pearsonr"]].tail(5)
+selected_data = pd.concat([top_5, bottom_5])
+
+size = tf_info["name"].size
+
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 2))
+
+# 创建自定义颜色映射：橙色 -> 灰色 -> 蓝色
+colors = ["#2b79ab", "#dbdbdb", "#e2a237"]
+cmap = LinearSegmentedColormap.from_list('orange_white_blue', colors, N=256)
+norm = Normalize(vmin=-1, vmax=1)
+color_values = cmap(norm(tf_info["trs_pearsonr"]))
+fig, ax = sciv.pl.bar(tf_info["name"], tf_info["trs_pearsonr"], color=color_values, close=False)
+
+ax.set_xtick(labels=[])
+ax.set_xticklabels(labels=[])
+ax.tick_params(axis='x', length=0)
+
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+ax.spines['bottom'].set_visible(False)
+
+ax.spines['left'].set_position(('data', -14))
+ax.spines['left'].set_color('#333333')
+ax.spines['left'].set_linewidth(0.5)
+ax.tick_params(axis='y', colors='#333333', labelcolor='black')
+
+# 遍历 DataFrame 的行
+for i, (index, row) in enumerate(selected_data.iterrows()):
+    tf = row['name']
+    corr = row['trs_pearsonr']
+    # 根据相关性值确定位置（正相关在左边，负相关在右边）
+    if corr > 0:
+        x_start = ax.get_xticklabels()[i].get_position()[0]
+        x_pos = x_start + i * 50
+        y_pos = corr - (corr / 5.1) * (i - 1)
+    else:
+        x_start = ax.get_xticklabels()[size - (10 - i)].get_position()[0]
+        x_pos = x_start - (10 - i) * 50
+        y_pos = corr - (corr / 5.1) * (9 - i)
+    # 绘制连接线
+    ax.plot([x_start, x_pos], [corr, y_pos], 'k-', linewidth=0.5)
+    # 添加文本框
+    ax.text(x_pos, y_pos, tf, fontsize=7, ha='center', va='center',
+            bbox=dict(boxstyle='round,pad=0.2', facecolor='white', edgecolor='black', alpha=0.8))
+
+ax.yaxis.grid(True, linestyle='--', alpha=0.9)
+ax.set_axisbelow(True)
+
+sciv.ul.plot_end(
+    fig,
+    title="Correlation between TF motif activities and ALL–TRS across cells in the trajectory",
+    x_name="TF",
+    y_name="Pearson correlation",
+    output=f"{_output_}/{trait}_tf_trs_pearson_correlation.pdf"
+)
