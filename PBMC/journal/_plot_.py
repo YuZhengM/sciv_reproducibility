@@ -5,10 +5,9 @@ import os.path
 import numpy as np
 import pandas as pd
 from anndata import AnnData
-from yzm_file import StaticMethod
 import sciv
 
-file = StaticMethod("PBMC")
+file = sciv.ul.file_method("PBMC")
 
 
 # noinspection DuplicatedCode
@@ -519,7 +518,7 @@ for _trait_, _color_ in {
         _output_: str = f"{plot_output}/{_trait_}/{_layer_}"
         file.makedirs(_output_)
         _adata_df_ = sciv.pp.adata_map_df(scavenge_trs, column="value", layer=_layer_)
-        sciv.pl.pie_trait(
+        sciv.pl.pie_label(
             _adata_df_,
             trait_cluster_map=trait_cluster_map,
             trait_name=_trait_,
@@ -528,7 +527,7 @@ for _trait_, _color_ in {
             fontsize=15,
             output=_output_
         )
-        sciv.pl.barcode_trait(
+        sciv.pl.barcode(
             _adata_df_,
             trait_name=_trait_,
             title="TRS",

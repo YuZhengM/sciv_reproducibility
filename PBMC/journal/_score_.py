@@ -5,29 +5,36 @@ from typing import Tuple
 
 import numpy as np
 import pandas as pd
+import sciv
+
 from tqdm import tqdm
 from anndata import AnnData
 from pandas import DataFrame
-import sciv
+from sciv.util import log
 
 
 def get_score(
     adata: AnnData,
-    info: str,
     layer: str = None,
     clusters: str = "cell_type",
     is_enrichment: bool = False
-) -> None:
-    print(f"Run {'X' if layer is None else layer}")
+) -> tuple[
+    list[float], list[float], list[float], list[float], list[float],
+    list[float], list[float], list[float]
+]:
+    log("simulate").info(f"Run {'X' if layer is None else layer}")
     # Convert to DataFrame format
     df = sciv.pp.adata_map_df(adata, column="value", layer=layer)
 
     # Create a list of storage score indicators (`Accuracy`, `Recall`, `F1`, `AUC`)
-    accuracies = []
-    recalls = []
-    f1s = []
-    aurocs = []
-    auprcs = []
+    accuracy_list = []
+    precision_list = []
+    recall_list = []
+    f1_list = []
+    specificity_list = []
+    mcc_list = []
+    auroc_list = []
+    auprc_list = []
 
     # Process each trait
     for trait in tqdm(trait_id_list):
@@ -37,13 +44,16 @@ def get_score(
         # Determine whether it is an enrichment indicator
         if not is_enrichment:
             # Obtain ground true and predicted labels
-            new_df, cluster_size, cluster_list = sciv.ul.get_real_predict_label(df=trait_df, map_cluster=trait_cluster_map[trait], clusters=clusters, value="value")
+            new_df, cluster_size, cluster_list = sciv.ul.get_real_predict_label(
+                df=trait_df, map_groupby=trait_cluster_map[trait], groupby=clusters, value="value"
+            )
         else:
             new_df = trait_df.copy()
             # Obtain the true cell type(s) of interest in this trait
             map_cluster = trait_cluster_map[trait]
             # Obtain the type of positive set clustering corresponding to the trait
             cluster_list: list = []
+
             if isinstance(map_cluster, str):
                 cluster_list.append(map_cluster)
             else:
@@ -57,20 +67,27 @@ def get_score(
             new_df.insert(0, "predict_label", new_df["value"].values)
 
         # Score
-        acc, rec, f1, _, _, auroc, auprc = sciv.tl.binary_indicator(new_df["true_label"], new_df["predict_label"])
+        accuracy, precision, recall, f1, specificity, mcc = sciv.tl.evaluate_classification_metrics(
+            new_df["true_label"], new_df["predict_label"]
+        )
+        auroc, auprc, _, _, _, _ = sciv.tl.evaluate_probability_metrics(
+            new_df["true_label"], new_df["value"]
+        )
 
         # Add
-        accuracies.append(acc)
-        recalls.append(rec)
-        f1s.append(f1)
-        aurocs.append(auroc)
-        auprcs.append(auprc)
+        accuracy_list.append(accuracy)
+        precision_list.append(precision)
+        recall_list.append(recall)
+        f1_list.append(f1)
+        specificity_list.append(specificity)
+        mcc_list.append(mcc)
+        auroc_list.append(auroc)
+        auprc_list.append(auprc)
 
-    adata.var[f"{info}_accuracy"] = accuracies
-    adata.var[f"{info}_recall"] = recalls
-    adata.var[f"{info}_f1"] = f1s
-    adata.var[f"{info}_auroc"] = aurocs
-    adata.var[f"{info}_auprc"] = auprcs
+    return (
+        accuracy_list, precision_list, recall_list, f1_list, specificity_list, mcc_list,
+        auroc_list, auprc_list
+    )
 
 
 def set_compare_score(adata_file: str, clusters: str = "cell_type", filename: str = "trait_score.txt"):
@@ -85,9 +102,24 @@ def set_compare_score(adata_file: str, clusters: str = "cell_type", filename: st
     adata.var = adata_var
     print(adata)
     # Set scores
-    get_score(adata, info="scavenge", clusters=clusters)
-    get_score(adata, info="gchromvar", layer="gchromvar", clusters=clusters)
-    get_score(adata, info="scavenge_en", layer="scavenge_enrichment", clusters=clusters, is_enrichment=True)
+    get_score(adata, clusters=clusters)
+    get_score(adata, layer="gchromvar", clusters=clusters)
+    get_score(adata, layer="scavenge_enrichment", clusters=clusters, is_enrichment=True)
+
+    new_cols = {}
+    metrics = ["accuracy", "precision", "recall", "f1", "specificity", "mcc", "auroc", "auprc"]
+
+    for info, param in {
+        "scavenge": (adata, None, clusters, False),
+        "gchromvar": (adata, "gchromvar", clusters, False),
+        "scavenge_en": (adata, "scavenge_enrichment", clusters, True)
+    }.items():
+        result = get_score(*param)
+
+        for metric, values in zip(metrics, result):
+            new_cols[f"{info}_{metric}"] = values
+
+    adata.var = pd.concat([adata.var, pd.DataFrame(new_cols, index=adata.var.index)], axis=1)
     adata.var.to_csv(os.path.join(os.path.dirname(adata_file), filename), sep="\t", index=False)
 
 
@@ -101,8 +133,20 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
     adata_var.index = adata_var["id"].astype(str)
     adata.var = adata_var
     print(adata)
-    get_score(adata, info=method_name, clusters=clusters)
-    get_score(adata, info=f"{method_name}_en", layer="tre", clusters=clusters, is_enrichment=True)
+
+    new_cols = {}
+    metrics = ["accuracy", "precision", "recall", "f1", "specificity", "mcc", "auroc", "auprc"]
+
+    for info, param in {
+        method_name: (adata, None, clusters, False),
+        f"{method_name}_en": (adata, "tre", clusters, True)
+    }.items():
+        result = get_score(*param)
+
+        for metric, values in zip(metrics, result):
+            new_cols[f"{info}_{metric}"] = values
+
+    adata.var = pd.concat([adata.var, pd.DataFrame(new_cols, index=adata.var.index)], axis=1)
     adata_var.to_csv(os.path.join(os.path.dirname(adata_file), filename), sep="\t", index=False)
     return adata_var
 
