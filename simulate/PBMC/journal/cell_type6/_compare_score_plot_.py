@@ -1008,7 +1008,7 @@ if __name__ == '__main__':
         return data_loop
 
 
-    threshold_value: float = 0.5
+    threshold_value: float = 0.6
     variant_size_value: int = 50
 
     variant_size_list: list = list(range(0, 51, 10))

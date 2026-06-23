@@ -156,15 +156,7 @@ _adata_df_pseudo_time_ = pd.merge(_adata_df_, pseudo_time_data, how="left", left
 _adata_df_pseudo_time_ = _adata_df_pseudo_time_[~pd.isna(_adata_df_pseudo_time_)["B"]]
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 2))
-sciv.pl.pseudo_time_score(
-    _adata_df_pseudo_time_,
-    "B",
-    "value",
-    size=1.0,
-    line_width=1,
-    polyorder=2,
-    output=f"{_output_}/{trait}_pseudo_time_score.pdf"
-)
+sciv.pl.pseudo_time_score(_adata_df_pseudo_time_, "B", "value", output=f"{_output_}/{trait}_pseudo_time_score.pdf")
 
 # TF
 tf_activity = sciv.fl.read_h5ad("/mnt/m/keti/scATAC/GSE139369/data/GSE139369_B/GSE139369_B_chromVAR_tf_activity.h5ad")
@@ -197,7 +189,6 @@ norm = Normalize(vmin=-1, vmax=1)
 color_values = cmap(norm(tf_info["trs_pearsonr"]))
 fig, ax = sciv.pl.bar(tf_info["name"], tf_info["trs_pearsonr"], color=color_values, close=False)
 
-ax.set_xtick(labels=[])
 ax.set_xticklabels(labels=[])
 ax.tick_params(axis='x', length=0)
 
@@ -209,6 +200,15 @@ ax.spines['left'].set_position(('data', -14))
 ax.spines['left'].set_color('#333333')
 ax.spines['left'].set_linewidth(0.5)
 ax.tick_params(axis='y', colors='#333333', labelcolor='black')
+
+# 添加颜色条，调整高度和标题位置（改为水平方向）
+sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
+sm.set_array([])
+cbar = plt.colorbar(sm, ax=ax, orientation='horizontal', pad=0.05, aspect=10)  # 改为水平方向
+cbar.ax.set_position([0.7, 0.75, 0.15, 0.05]) # left, bottom, width, height
+cbar.ax.tick_params(length=2, width=0.5, colors='#333333', labelcolor='black')
+cbar.outline.set_linewidth(0.5)
+cbar.set_label('Pearson correlation', rotation=0, labelpad=-20, ha='center', va='bottom', fontsize=6)  # 水平方向调整标签
 
 # 遍历 DataFrame 的行
 for i, (index, row) in enumerate(selected_data.iterrows()):
@@ -238,4 +238,26 @@ sciv.ul.plot_end(
     x_name="TF",
     y_name="Pearson correlation",
     output=f"{_output_}/{trait}_tf_trs_pearson_correlation.pdf"
+)
+
+cell_tf_activity_adata = tf_activity_need[_tf_cell_anno_pseudo_time_.sort_values(by="B").index, selected_data['name'].index].copy()
+
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 2.5))
+sciv.pl.heatmap_annotation(
+    adata=cell_tf_activity_adata.T,
+    title="TF activities",
+    label="Mean TF activities",
+    is_sort=False,
+    row_legend=True,
+    col_legend=True,
+    x_name="Cell",
+    y_name="TF",
+    col_name="cell_type",
+    anno_specific_labels=selected_data['name'],
+    row_split=selected_data['name'],
+    row_split_gap=1.5,
+    label_size=9,
+    fontsize=9,
+    cmap="Oranges",
+    output=f"{_output_}/{trait}_cell_tf_activity_heatmap.pdf"
 )

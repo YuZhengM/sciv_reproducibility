@@ -93,16 +93,6 @@ scavenge_trs.layers["scavenge"] = scavenge_trs.X
 scavenge_trs.layers["scavenge_z_score"] = sciv.tl.z_score_marginal(scavenge_trs.X, axis=0)[0]
 scavenge_trs.layers["gchromvar_z_score"] = sciv.tl.z_score_marginal(scavenge_trs.layers["gchromvar"], axis=0)[0]
 
-traits = []
-
-for _tl_ in trs.var["f_trait_label2"].unique():
-    _tl_data_ = trs.var[trs.var["f_trait_label2"] == _tl_]
-    if _tl_data_.size <= 4:
-        traits.extend(_tl_data_.index.tolist())
-    else:
-        traits.extend(_tl_data_.index[np.argsort(_tl_data_["association_score"])][-3:].tolist())
-    del _tl_data_, _tl_
-
 trait_list = [
     "CD14+_GD01927, Orrù V. et al",
     "RDW_GD01071, Chen MH. et al",
@@ -112,6 +102,20 @@ trait_list = [
     "NK_GD01471, Orrù V. et al",
     "B_GD01625, Orrù V. et al"
 ]
+
+score_group_file = f"{base_path}/topic/result/GSE139369_ELM_sim_6/noise_0/data/trs_method_score_group.h5ad"
+score_group_data = sciv.fl.read_h5ad(score_group_file)
+score_group_data = score_group_data[trs.var.index, ]
+score_group_data.obs = pd.merge(score_group_data.obs, trs.var, how="left", left_index=True, right_index=True)
+
+score_group_data_df = sciv.pp.adata_map_df(score_group_data[:, "sciv"], "value")
+
+traits = []
+
+for _tl_ in score_group_data_df['f_trait_label2'].unique():
+    _tl_data_ = score_group_data_df[score_group_data_df['f_trait_label'] == _tl_]
+    traits.extend(_tl_data_['id_x'].iloc[np.argsort(_tl_data_["value"])[-5:]].tolist())
+    del _tl_data_, _tl_
 
 traits.extend(trait_list)
 traits = list(set(traits))
@@ -148,12 +152,34 @@ sciv.pl.scatter(
     output=f"{_output_}/atac_tsne_text_{clusters}.pdf"
 )
 
+trait_label_sort = [
+    "B cell",
+    "CD4+",
+    "CD4+, CD8+",
+    "CD4+, CD8dim",
+    "Lymphocyte",
+    "CD8dim",
+    "CD8+",
+    "Natural killer",
+    "Monocyte",
+    "CD14+",
+    "Red blood cell"
+]
+
+# 获取 trait_label 列
+trait_labels = trs.var['f_trait_label']
+sort_mapping = {label: i for i, label in enumerate(trait_label_sort)}
+sort_values = trait_labels.map(lambda x: sort_mapping.get(x, len(trait_label_sort)))
+sorted_indices = sort_values.sort_values().index
+trs = trs[:, sorted_indices]
+
 layer = "trs"
 _output_: str = f"{plot_output}/heatmap/{layer}"
 file.makedirs(_output_)
+# "B", "CD4", "CD8", "NK", "Mono", "Ery"
 _trs_cluster_ = sciv.pp.adata_group(trs, clusters, extra_column="cell_type2", layer=layer, axis=1, method="mean")
 _trs_cluster_ = _trs_cluster_[cell_type_sort, :].copy()
-sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 5))
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 5))
 sciv.pl.heatmap_annotation(
     adata=_trs_cluster_.T,
     title="TRS",
@@ -167,8 +193,9 @@ sciv.pl.heatmap_annotation(
     col_name="cell_type2",
     category_height=1.5,
     anno_specific_labels=traits,
-    row_split=3,
-    # row_split=_trs_cluster_.var["f_trait_label2"],
+    row_score_name="association_score",
+    # row_split=_trs_cluster_.var["f_trait_label"].unique().size,
+    # row_split=_trs_cluster_.var["f_trait_label"],
     row_split_gap=0.6,
     x_label_rotation=65,
     # cluster_method="median",
@@ -176,8 +203,8 @@ sciv.pl.heatmap_annotation(
     # cluster_metric="euclidean",
     # cluster_metric="cityblock",
     # cluster_metric="jaccard",
-    row_cluster=True,
-    col_cluster=True,
+    # row_cluster=True,
+    # col_cluster=True,
     label_size=9,
     fontsize=9,
     # cmap="viridis",
@@ -195,8 +222,8 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
     _output_: str = f"{plot_output}/heatmap/{layer}"
     file.makedirs(_output_)
     _trs_cluster_ = sciv.pp.adata_group(scavenge_trs, clusters, extra_column="cell_type2", layer=layer, axis=1)
-    _trs_cluster_ = _trs_cluster_[cell_type_sort, :].copy()
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 5))
+    _trs_cluster_ = _trs_cluster_[cell_type_sort, trs.var.index].copy()
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2.5, 5))
     sciv.pl.heatmap_annotation(
         adata=_trs_cluster_.T,
         title="TRS",
@@ -210,7 +237,7 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
         col_name="cell_type2",
         category_height=1.5,
         anno_specific_labels=traits,
-        row_split=3,
+        # row_split=3,
         # row_split=_trs_cluster_.var["f_trait_label2"],
         row_split_gap=0.6,
         x_label_rotation=65,
@@ -219,8 +246,8 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
         # cluster_metric="euclidean",
         # cluster_metric="cityblock",
         # cluster_metric="jaccard",
-        row_cluster=True,
-        col_cluster=True,
+        # row_cluster=True,
+        # col_cluster=True,
         label_size=9,
         fontsize=9,
         # cmap="viridis",
