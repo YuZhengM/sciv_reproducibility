@@ -151,81 +151,82 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
     return adata_var
 
 
-def create_method_score(score1: str, score2: str) -> Tuple[AnnData, AnnData]:
+def create_method_score(score1: str, score2: str) -> AnnData:
+    score_list = ["accuracy", "precision", "recall", "f1", "specificity", "mcc", "auroc", "auprc"]
+
+    self_method_list = [method_name, f"{method_name}_en"]
+
+    compare_method_list = ["gchromvar", "scavenge", "scavenge_en"]
+
+    self_method_columns = ["id", "pp_sum", "pp_mean", "count", "labels", "seed_cell_threshold"]
+    self_method_score_list = []
+
+    for _method_ in self_method_list:
+
+        for _score_ in score_list:
+            self_method_score_list.append(f"{_method_}_{_score_}")
+
+    self_method_columns.extend(self_method_score_list)
+
+    scavenge_columns = ["id"]
+    scavenge_score_list = []
+
+    for _method_ in compare_method_list:
+
+        for _score_ in score_list:
+            scavenge_score_list.append(f"{_method_}_{_score_}")
+
+    scavenge_columns.extend(scavenge_score_list)
+
     # read file
-    self_method = pd.read_table(score1)[[
-        "id", "pp_sum", "pp_mean", "count", "labels", "seed_cell_threshold",
-        f"{method_name}_accuracy", f"{method_name}_recall", f"{method_name}_f1", f"{method_name}_auroc", f"{method_name}_auprc",
-        f"{method_name}_en_accuracy", f"{method_name}_en_recall", f"{method_name}_en_f1", f"{method_name}_en_auroc", f"{method_name}_en_auprc"
-    ]]
-    scavenge = pd.read_table(score2)[[
-        "id", "scavenge_accuracy", "scavenge_recall", "scavenge_f1", "scavenge_auroc", "scavenge_auprc",
-        "gchromvar_accuracy", "gchromvar_recall", "gchromvar_f1", "gchromvar_auroc", "gchromvar_auprc",
-        "scavenge_en_accuracy", "scavenge_en_recall", "scavenge_en_f1", "scavenge_en_auroc", "scavenge_en_auprc",
-    ]]
+    self_method = pd.read_table(score1)[self_method_columns]
+    scavenge = pd.read_table(score2)[scavenge_columns]
     method_score = pd.merge(self_method, scavenge, how="inner", on="id")
 
-    _trait_info_ = method_score[["id", "pp_sum", "pp_mean", "count", "labels", "seed_cell_threshold"]]
-    _trait_info_.index = _trait_info_["id"].astype(str)
+    _method_trait_info_ = method_score[["id", "pp_sum", "pp_mean", "count", "labels", "seed_cell_threshold"]]
+    _method_trait_info_.index = _method_trait_info_["id"].astype(str)
 
-    method_score_names = [
-        f"{method_name}_accuracy", f"{method_name}_recall", f"{method_name}_f1", f"{method_name}_auroc", f"{method_name}_auprc",
-        f"{method_name}_en_accuracy", f"{method_name}_en_recall", f"{method_name}_en_f1", f"{method_name}_en_auroc", f"{method_name}_en_auprc",
-        "gchromvar_accuracy", "gchromvar_recall", "gchromvar_f1", "gchromvar_auroc", "gchromvar_auprc",
-        "scavenge_accuracy", "scavenge_recall", "scavenge_f1", "scavenge_auroc", "scavenge_auprc",
-        "scavenge_en_accuracy", "scavenge_en_recall", "scavenge_en_f1", "scavenge_en_auroc", "scavenge_en_auprc"
-    ]
-    score_labels = [
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC",
-        "Accuracy", "Recall", "F1", "AUROC", "AUPRC"
-    ]
-    is_en = [
-        False, False, False, False, False,
-        True, True, True, True, True,
-        False, False, False, False, False,
-        False, False, False, False, False,
-        True, True, True, True, True
-    ]
-    method_score_sub_labels = [
-        method_name, method_name, method_name, method_name, method_name,
-        f"{method_name}_en", f"{method_name}_en", f"{method_name}_en", f"{method_name}_en", f"{method_name}_en",
-        "g-chromVAR", "g-chromVAR", "g-chromVAR", "g-chromVAR", "g-chromVAR",
-        "SCAVENGE", "SCAVENGE", "SCAVENGE", "SCAVENGE", "SCAVENGE",
-        "SCAVENGE_en", "SCAVENGE_en", "SCAVENGE_en", "SCAVENGE_en", "SCAVENGE_en"
-    ]
-    method_score_labels = [
-        method_name, method_name, method_name, method_name, method_name,
-        method_name, method_name, method_name, method_name, method_name,
-        "g-chromVAR", "g-chromVAR", "g-chromVAR", "g-chromVAR", "g-chromVAR",
-        "SCAVENGE", "SCAVENGE", "SCAVENGE", "SCAVENGE", "SCAVENGE",
-        "SCAVENGE", "SCAVENGE", "SCAVENGE", "SCAVENGE", "SCAVENGE"
-    ]
+    method_score_names = []
+    method_score_names.extend(self_method_score_list)
+    method_score_names.extend(scavenge_score_list)
 
-    method_score_group_names = [
-        method_name,
-        f"{method_name}_en",
-        "g-chromVAR",
-        "SCAVENGE",
-        "SCAVENGE_en"
-    ]
+    score_capitalize_list = ["Accuracy", "Precision", "Recall", "F1", "Specificity", "MCC", "auROC", "auPRC"]
 
-    method_score_group_labels = [
-        method_name,
-        method_name,
-        "g-chromVAR",
-        "SCAVENGE",
-        "SCAVENGE"
-    ]
+    score_labels = []
 
-    print(f"Method score type len: {len(method_score_names)}")
+    for _ in range(len(self_method_list) + len(compare_method_list)):
+        score_labels.extend(score_capitalize_list)
+
+    all_method_list: list[str] = []
+    all_method_list.extend(self_method_list)
+    all_method_list.extend(compare_method_list)
+
+    is_en = []
+
+    for _method_ in all_method_list:
+        _is_en_ = _method_.find("en")
+        is_en.extend([_is_en_ for _ in score_list])
+
+    all_method_capitalize_list = [method_name, f"{method_name}_en", "g-chromVAR", "SCAVENGE", "SCAVENGE_en"]
+
+    method_score_sub_labels = []
+
+    for _method_ in all_method_capitalize_list:
+        method_score_sub_labels.extend([_method_ for _ in score_list])
+
+    all_method_capitalize_belonging_list = [method_name, method_name, "g-chromVAR", "SCAVENGE", "SCAVENGE"]
+
+    method_score_labels = []
+
+    for _method_ in all_method_capitalize_belonging_list:
+        method_score_labels.extend([_method_ for _ in score_list])
+
+    log("simulate").info(f"Method score type len: {len(method_score_names)}")
 
     score_data = method_score[method_score_names]
 
     matrix = np.array(score_data.values)
-    print(f"score matrix: {matrix.shape}")
+    log("simulate").info(f"score matrix: {matrix.shape}")
     matrix_sum = matrix.sum(axis=0)
     matrix_mean = matrix.mean(axis=0)
 
@@ -243,15 +244,35 @@ def create_method_score(score1: str, score2: str) -> Tuple[AnnData, AnnData]:
     method_info["id"] = method_info["name"]
     method_info.index = method_info["id"].astype(str)
 
-    score_adata = AnnData(matrix, obs=_trait_info_, var=method_info)
+    score_adata = AnnData(matrix, obs=_method_trait_info_, var=method_info)
     print(score_adata)
+    return score_adata
+
+
+def create_method_score_group(score_adata) -> AnnData:
+
+    method_score_group_names = [
+        method_name,
+        f"{method_name}_en",
+        "g-chromVAR",
+        "SCAVENGE",
+        "SCAVENGE_en",
+    ]
+
+    method_score_group_labels = [
+        method_name,
+        method_name,
+        "g-chromVAR",
+        "SCAVENGE",
+        "SCAVENGE",
+    ]
 
     score_adata_group = sciv.pp.adata_group(score_adata, "sub_label", axis=0, method=("mean", "sum", "median", "max", "min"))
     score_adata_group = score_adata_group[:, method_score_group_names]
     score_adata_group.var["label"] = method_score_group_labels
     print(score_adata_group)
 
-    return score_adata, score_adata_group
+    return score_adata_group
 
 
 if __name__ == '__main__':
@@ -289,9 +310,10 @@ if __name__ == '__main__':
     Organize the results of relevant indicators and calculate the average integration based on the relevant indicators.
     """
 
-    score, score_group = create_method_score(
+    score = create_method_score(
         score1=f"{base_path}/data/trait_score.txt",
         score2=f"{compare_path}/GSE139369/trait_score.txt"
     )
     sciv.fl.save_h5ad(score, f"{base_path}/data/trs_method_score.h5ad")
+    score_group = create_method_score_group(score_adata=score)
     sciv.fl.save_h5ad(score_group, f"{base_path}/data/trs_method_score_group.h5ad")
