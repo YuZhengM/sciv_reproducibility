@@ -200,6 +200,8 @@ ax.spines['left'].set_color('#333333')
 ax.spines['left'].set_linewidth(0.5)
 ax.tick_params(axis='y', colors='#333333', labelcolor='black')
 
+ax.set_ylim((-1, 1))
+
 # 添加颜色条，调整高度和标题位置（改为水平方向）
 sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
 sm.set_array([])

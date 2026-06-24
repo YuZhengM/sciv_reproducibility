@@ -274,7 +274,6 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
 trait_list = [
     "CD14+_GD01927, Orrù V. et al",
     "RBC_GD01040, Chen MH. et al",
-    "LP_PA00897, Pan-UKB team",
     "CD8+_GD01821, Orrù V. et al",
     "CD4+_GD01640, Orrù V. et al",
     "NK_GD01469, Orrù V. et al",

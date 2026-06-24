@@ -11,59 +11,7 @@ from tqdm import tqdm
 from anndata import AnnData
 from pandas import DataFrame
 import sciv
-from yzm_file import StaticMethod
-from sciv.util import to_sparse, to_dense, log
-
-
-def subset_and_sort_adata(
-    adata: AnnData,
-    column: str,
-    target_list: list[str]
-) -> AnnData:
-    """
-    根据 var 中的某一列筛选 AnnData，并严格按照 target_list 的顺序进行排序。
-
-    Parameters:
-    -----------
-    adata : ad.AnnData
-        输入的 AnnData 对象。
-    column : str
-        var 表中用于筛选和排序的列名 (例如 "score_labels")。
-    target_list : list[str]
-        期望保留且作为排序依据的列表 (例如 indicator_list)。
-
-    Returns:
-    --------
-    ad.AnnData
-        筛选并排序后的 AnnData 对象。
-    """
-    # 1. 基础校验
-    if column not in adata.var.columns:
-        raise ValueError(f"列 '{column}' 不存在于 adata.var 中。可用的列有: {list(adata.var.columns)}")
-
-    if not target_list:
-        raise ValueError("target_list 不能为空。")
-
-    # 2. 筛选出在 target_list 中的行，并 copy 避免 SettingWithCopyWarning
-    temp_var = adata.var[adata.var[column].isin(target_list)].copy()
-
-    if temp_var.empty:
-        raise ValueError(f"在 adata.var['{column}'] 中未找到与 target_list 匹配的任何数据。")
-
-    # 3. 将目标列转为 Categorical 类型，强制按照 target_list 的顺序排列
-    temp_var[column] = pd.Categorical(
-        temp_var[column],
-        categories=target_list,
-        ordered=True
-    )
-
-    # 4. 排序并获取排序后的索引 (即特征名/基因名)
-    sorted_indices = temp_var.sort_values(column).index
-
-    # 5. 使用排序后的索引切片原 AnnData
-    adata_sorted = adata[:, sorted_indices].copy()
-
-    return adata_sorted
+from sciv.util import to_sparse, to_dense, log, file_method
 
 
 def get_score(
@@ -473,6 +421,57 @@ def score_stability(files: dict, _trait_list_: list = None) -> Tuple[AnnData, Da
     return ann_data, data
 
 
+def subset_and_sort_adata(
+    adata: AnnData,
+    column: str,
+    target_list: list[str]
+) -> AnnData:
+    """
+    根据 var 中的某一列筛选 AnnData，并严格按照 target_list 的顺序进行排序。
+
+    Parameters:
+    -----------
+    adata : ad.AnnData
+        输入的 AnnData 对象。
+    column : str
+        var 表中用于筛选和排序的列名 (例如 "score_labels")。
+    target_list : list[str]
+        期望保留且作为排序依据的列表 (例如 indicator_list)。
+
+    Returns:
+    --------
+    ad.AnnData
+        筛选并排序后的 AnnData 对象。
+    """
+    # 1. 基础校验
+    if column not in adata.var.columns:
+        raise ValueError(f"列 '{column}' 不存在于 adata.var 中。可用的列有: {list(adata.var.columns)}")
+
+    if not target_list:
+        raise ValueError("target_list 不能为空。")
+
+    # 2. 筛选出在 target_list 中的行，并 copy 避免 SettingWithCopyWarning
+    temp_var = adata.var[adata.var[column].isin(target_list)].copy()
+
+    if temp_var.empty:
+        raise ValueError(f"在 adata.var['{column}'] 中未找到与 target_list 匹配的任何数据。")
+
+    # 3. 将目标列转为 Categorical 类型，强制按照 target_list 的顺序排列
+    temp_var[column] = pd.Categorical(
+        temp_var[column],
+        categories=target_list,
+        ordered=True
+    )
+
+    # 4. 排序并获取排序后的索引 (即特征名/基因名)
+    sorted_indices = temp_var.sort_values(column).index
+
+    # 5. 使用排序后的索引切片原 AnnData
+    adata_sorted = adata[:, sorted_indices].copy()
+
+    return adata_sorted
+
+
 def plot(score_file: str, score_group_file: str, name: str, output: str, callback=None):
     data = sciv.fl.read_h5ad(score_file)
     data = subset_and_sort_adata(data, "score_labels", indicator_list)
@@ -874,21 +873,20 @@ def score_trait_advantage_count(score_group_file: str, output: str, threshold: f
 if __name__ == '__main__':
     print("run...")
 
-    file = StaticMethod("compare")
+    file = file_method("compare")
 
     method_name: str = "sciv"
 
-    # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim_6"
-    # plot_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369_ELM_sim_6"
-    # compare_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC"
+    # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+    # base_path: str = "/work/home/ac1dyrvmyl/keti"
+    base_path: str = "/mnt/h/keti"
 
-    base_path: str = "/work/home/ac1dyrvmyl/keti/topic/result/GSE139369_ELM_sim_6"
-    plot_path: str = "/work/home/ac1dyrvmyl/keti/topic/plot/GSE139369_ELM_sim_6"
-    compare_path: str = "/work/home/ac1dyrvmyl/keti/topic/comparison_result/sc_variant/scATAC"
+    sciv_path: str = f"{base_path}/topic/result/GSE139369_ELM_sim_6"
+    plot_path: str = f"{base_path}/topic/plot/GSE139369_ELM_sim_6"
+    compare_path: str = f"{base_path}/topic/comparison_result/sc_variant/scATAC"
 
     # read trait information
-    # trait_path: str = f"/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility/simulate/PBMC/journal/cell_type6/data"
-    trait_path: str = f"/work/home/ac1dyrvmyl/keti/project_code/sciv_reproducibility/simulate/PBMC/journal/cell_type6/data"
+    trait_path: str = f"{base_path}/project_code/sciv_reproducibility/simulate/PBMC/journal/cell_type6/data"
     trait_info = pd.read_excel(os.path.join(trait_path, "traits.xlsx"), sheet_name="Loop4")
     trait_info.index = trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str)
 
@@ -925,20 +923,20 @@ if __name__ == '__main__':
 
     for noise in noise_rates:
         noise = "0" if noise == 0.0 else str(noise)
-        score = sciv.fl.read_h5ad(f"{base_path}/noise_{noise}/data/trs_method_score.h5ad")
+        score = sciv.fl.read_h5ad(f"{sciv_path}/noise_{noise}/data/trs_method_score.h5ad")
         score = subset_and_sort_adata(score, "score_labels", indicator_list)
         score_group = create_method_score_group(score)
-        sciv.fl.save_h5ad(score_group, f"{base_path}/noise_{noise}/data/trs_method_score_group.h5ad")
+        sciv.fl.save_h5ad(score_group, f"{sciv_path}/noise_{noise}/data/trs_method_score_group.h5ad")
 
     score_group_files = {}
 
     for noise in noise_rates:
         noise = "0" if noise == 0.0 else str(noise)
-        score_group_files.update({noise: f"{base_path}/noise_{noise}/data/trs_method_score_group.h5ad"})
+        score_group_files.update({noise: f"{sciv_path}/noise_{noise}/data/trs_method_score_group.h5ad"})
 
     stability_adata, stability_data = score_stability(score_group_files)
-    sciv.fl.save_h5ad(stability_adata, f"{base_path}/trs_method_score_stability_loop4.h5ad")
-    stability_data.to_csv(f"{base_path}/trs_method_score_stability_loop4.txt", sep="\t", index=False)
+    sciv.fl.save_h5ad(stability_adata, f"{sciv_path}/trs_method_score_stability_loop4.h5ad")
+    stability_data.to_csv(f"{sciv_path}/trs_method_score_stability_loop4.txt", sep="\t", index=False)
 
     del stability_data, stability_adata
 
@@ -1015,45 +1013,45 @@ if __name__ == '__main__':
     variant_size_list.extend(list(range(50, 1001, 50)))
 
     variant_size_plot(
-        score_group_file=f"{base_path}/noise_0/data/trs_method_score_group.h5ad",
+        score_group_file=f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad",
         output=f"{plot_path}/compare",
         variant_sizes=variant_size_list
     )
 
     variant_size_plot(
-        score_group_file=f"{base_path}/noise_0/data/trs_method_score_group.h5ad",
+        score_group_file=f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad",
         output=f"{plot_path}/compare",
         threshold=threshold_value,
         variant_sizes=variant_size_list
     )
 
     score_trait_count(
-        score_group_file=f"{base_path}/noise_0/data/trs_method_score_group.h5ad",
+        score_group_file=f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad",
         output=f"{plot_path}/compare",
         threshold=threshold_value,
         variant_size=0
     )
 
     score_trait_count(
-        score_group_file=f"{base_path}/noise_0/data/trs_method_score_group.h5ad",
+        score_group_file=f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad",
         output=f"{plot_path}/compare",
         threshold=threshold_value,
         variant_size=variant_size_value
     )
 
     score_trait_advantage_count(
-        score_group_file=f"{base_path}/noise_0/data/trs_method_score_group.h5ad",
+        score_group_file=f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad",
         output=f"{plot_path}/compare"
     )
 
     score_trait_advantage_count(
-        score_group_file=f"{base_path}/noise_0/data/trs_method_score_group.h5ad",
+        score_group_file=f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad",
         output=f"{plot_path}/compare",
         threshold=threshold_value
     )
 
     score_trait_advantage_count(
-        score_group_file=f"{base_path}/noise_0/data/trs_method_score_group.h5ad",
+        score_group_file=f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad",
         output=f"{plot_path}/compare",
         threshold=threshold_value,
         variant_size=variant_size_value
@@ -1067,7 +1065,6 @@ if __name__ == '__main__':
     traits = [
         "CD14+_GD01927, Orrù V. et al",
         "RBC_GD01040, Chen MH. et al",
-        "LP_PA00897, Pan-UKB team",
         "CD8+_GD01821, Orrù V. et al",
         "CD4+_GD01640, Orrù V. et al",
         "NK_GD01469, Orrù V. et al",
@@ -1075,16 +1072,16 @@ if __name__ == '__main__':
     ]
 
     plot(
-        score_file=f"{base_path}/noise_0/data/trs_method_score.h5ad",
-        score_group_file=f"{base_path}/noise_0/data/trs_method_score_group.h5ad",
+        score_file=f"{sciv_path}/noise_0/data/trs_method_score.h5ad",
+        score_group_file=f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad",
         name="score",
         output=f"{plot_path}/compare"
     )
 
     # This result plots are the main text images of the article
     plot(
-        score_file=f"{base_path}/noise_0/data/trs_method_score.h5ad",
-        score_group_file=f"{base_path}/noise_0/data/trs_method_score_group.h5ad",
+        score_file=f"{sciv_path}/noise_0/data/trs_method_score.h5ad",
+        score_group_file=f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad",
         name="score_loop5",
         output=f"{plot_path}/compare",
         callback=_loop5_
@@ -1098,8 +1095,8 @@ if __name__ == '__main__':
     trait_good_list = trait_good_data["f_trait_abbr"].astype(str) + ", " + trait_good_data["f_author"].astype(str)
 
     stability_adata, stability_data = score_stability(score_group_files, trait_good_list)
-    sciv.fl.save_h5ad(stability_adata, f"{base_path}/trs_method_score_stability_loop5.h5ad")
-    stability_data.to_csv(f"{base_path}/trs_method_score_stability_loop5.txt", sep="\t", index=False)
+    sciv.fl.save_h5ad(stability_adata, f"{sciv_path}/trs_method_score_stability_loop5.h5ad")
+    stability_data.to_csv(f"{sciv_path}/trs_method_score_stability_loop5.txt", sep="\t", index=False)
 
     del stability_data, stability_adata
 
@@ -1109,8 +1106,8 @@ if __name__ == '__main__':
 
     for sheet_name in ["loop4", "loop5"]:
         plot_noise(
-            adata_file=f"{base_path}/trs_method_score_stability_{sheet_name}.h5ad",
-            data_file=f"{base_path}/trs_method_score_stability_{sheet_name}.txt",
+            adata_file=f"{sciv_path}/trs_method_score_stability_{sheet_name}.h5ad",
+            data_file=f"{sciv_path}/trs_method_score_stability_{sheet_name}.txt",
             name=f"score_stability_{sheet_name}",
             output=f"{plot_path}/compare"
         )
@@ -1124,9 +1121,31 @@ if __name__ == '__main__':
             continue
 
         plot(
-            score_file=f"{base_path}/noise_{noise}/data/trs_method_score.h5ad",
-            score_group_file=f"{base_path}/noise_{noise}/data/trs_method_score_group.h5ad",
+            score_file=f"{sciv_path}/noise_{noise}/data/trs_method_score.h5ad",
+            score_group_file=f"{sciv_path}/noise_{noise}/data/trs_method_score_group.h5ad",
             name=f"score_{noise}",
             output=f"{plot_path}/compare",
             callback=_loop5_noise_
         )
+
+    trs_metrics = sciv.fl.read_h5ad(f"{sciv_path}/noise_0/data/trs_metrics.h5ad")
+    trs_scavenge_metrics = sciv.fl.read_h5ad(f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_6_0/GSE139369_ELM_sim_6_trs_0_metrics.h5ad")
+
+    score_data = {}
+
+    for trait in traits:
+        score_data[trait] = {
+            "SCIV": trs_metrics.uns["score"]["sciv"][trait],
+            "SCAVENGE": trs_scavenge_metrics.uns["score"]["scavenge"][trait],
+            "g-chromVAR": trs_scavenge_metrics.uns["score"]["gchromvar"][trait],
+            "Benchmark": trs_metrics.uns["score"]["benchmark"][trait]
+        }
+
+    fig, axes, _ = sciv.pl.roc_prc(score_data, alpha=0.5, close=False)
+
+    for ax in axes:
+        for spine in ax.spines.values():
+            spine.set_color('#E0E0E0')
+            spine.set_linewidth(0.5)
+
+    sciv.ul.plot_end(fig,  output=f"{plot_path}/compare/score_loop5/traits_roc_prc.pdf")
