@@ -35,7 +35,7 @@ trait_info = pd.read_excel(f"{file_path}/simulate/PBMC/journal/cell_type6/data/t
 clusters = "cell_type"
 columns = ("latent_umap1", "latent_umap2")
 
-# Draw the color according to method `sciv.pl.scatter_atac` and obtain the color
+# Draw the color according to method `sciv.pl.scatter` and obtain the color
 # noinspection DuplicatedCode
 lymph_color = "#EF7C21"
 cd4_color = "#FF7F0E"
@@ -263,9 +263,9 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
 # _output_: str = f"{plot_output}/kde"
 # file.makedirs(_output_)
 # sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-# sciv.pl.kde(trs, layer="trs_source", axis=0, title="TRS (source)", output=f"{_output_}/kde_trs_source.pdf", is_legend=False)
+# sciv.pl.kde(trs, layer="trs_source", axis=0, title="TRS (source)", is_legend=False, output=f"{_output_}/kde_trs_source.pdf")
 # sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-# sciv.pl.kde(trs, layer="trs", axis=0, title="TRS (scale)", output=f"{_output_}/kde_trs.pdf", is_legend=False)
+# sciv.pl.kde(trs, layer="trs", axis=0, title="TRS (scale)", is_legend=False, output=f"{_output_}/kde_trs.pdf")
 # sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
 # sciv.pl.kde(trs, layer="trs_source", axis=0, title="TRS (source)", output=f"{_output_}/kde_trs_source_legend.pdf")
 # sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
@@ -298,8 +298,7 @@ for trait in trait_list:
 
     for spine in ax.spines.values():
         spine.set_visible(True)
-        spine.set_color('#E0E0E0')
-        spine.set_linewidth(0.5)
+        spine.set_color('#333333')
 
     ax.yaxis.grid(True, linestyle='--', alpha=0.9)
     ax.set_axisbelow(True)
@@ -356,10 +355,9 @@ for trait in trait_list:
         size=1.0,
         layers=["trs"],
         title="TRS",
+        bar_title="TRS",
         x_name="UMAP1",
         y_name="UMAP2",
-        start_color_index=0,
-        color_step_size=0,
         output=_output_
     )
 
@@ -381,8 +379,7 @@ for trait in trait_list:
 
         for spine in ax.spines.values():
             spine.set_visible(True)
-            spine.set_color('#E0E0E0')
-            spine.set_linewidth(0.5)
+            spine.set_color('#333333')
 
         ax.yaxis.grid(True, linestyle='--', alpha=0.9)
         ax.set_axisbelow(True)
@@ -443,6 +440,7 @@ for trait in trait_list:
             size=1.0,
             layers=[_layer_],
             title="TRS",
+            bar_title="TRS" if _layer_ == "scavenge" else "Z score",
             x_name="UMAP1",
             y_name="UMAP2",
             start_color_index=0,
@@ -535,6 +533,7 @@ for layer in trs.layers:
             layers=[layer],
             x_name="UMAP1",
             y_name="UMAP2",
+            bar_title="TRS",
             title="Enrichment",
             start_color_index=0,
             color_step_size=0,
@@ -579,7 +578,8 @@ for layer in trs.layers:
             layers=[layer],
             x_name="UMAP1",
             y_name="UMAP2",
-            title="TRS", # Depending on the situation, due to batch size, TRS is written here
+            title="TRS",
+            bar_title="TRS",
             start_color_index=0,
             color_step_size=0,
             output=_output_
@@ -618,8 +618,7 @@ for layer in trs.layers:
 
     for spine in ax.spines.values():
         spine.set_visible(True)
-        spine.set_color('#E0E0E0')
-        spine.set_linewidth(0.5)
+        spine.set_color('#333333')
 
     ax.yaxis.grid(True, linestyle='--', alpha=0.9)
     ax.set_axisbelow(True)
@@ -639,6 +638,7 @@ for layer in scavenge_trs.layers:
             number=False,
             size=1.0,
             layers=[layer],
+            bar_title="TRS" if layer != "gchromvar" else "Z score",
             title="Enrichment",
             start_color_index=0,
             color_step_size=0,
@@ -686,7 +686,8 @@ for layer in scavenge_trs.layers:
             layers=[layer],
             x_name="UMAP1",
             y_name="UMAP2",
-            title="TRS", # Depending on the situation, due to batch size, TRS is written here
+            bar_title="TRS" if layer != "gchromvar" else "Z score",
+            title="TRS" if layer != "gchromvar" else "Z score",
             start_color_index=0,
             color_step_size=0,
             output=_output_
@@ -725,8 +726,7 @@ for layer in scavenge_trs.layers:
 
     for spine in ax.spines.values():
         spine.set_visible(True)
-        spine.set_color('#E0E0E0')
-        spine.set_linewidth(0.5)
+        spine.set_color('#333333')
 
     ax.yaxis.grid(True, linestyle='--', alpha=0.9)
     ax.set_axisbelow(True)

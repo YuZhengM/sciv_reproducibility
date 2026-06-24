@@ -878,8 +878,8 @@ if __name__ == '__main__':
     method_name: str = "sciv"
 
     # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
-    # base_path: str = "/work/home/ac1dyrvmyl/keti"
-    base_path: str = "/mnt/h/keti"
+    base_path: str = "/work/home/ac1dyrvmyl/keti"
+    # base_path: str = "/mnt/h/keti"
 
     sciv_path: str = f"{base_path}/topic/result/GSE139369_ELM_sim_6"
     plot_path: str = f"{base_path}/topic/plot/GSE139369_ELM_sim_6"
@@ -1148,4 +1148,4 @@ if __name__ == '__main__':
             spine.set_color('#E0E0E0')
             spine.set_linewidth(0.5)
 
-    sciv.ul.plot_end(fig,  output=f"{plot_path}/compare/score_loop5/traits_roc_prc.pdf")
+    sciv.ul.plot_end(fig, output=f"{plot_path}/compare/score_loop5/traits_roc_prc.pdf")
