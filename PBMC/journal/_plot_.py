@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 from anndata import AnnData
 import sciv
+from matplotlib import pyplot as plt
 
 file = sciv.ul.file_method("PBMC")
 
@@ -22,10 +23,12 @@ def add_trs_anno(adata: AnnData) -> AnnData:
     return adata
 
 
-# read trait information
-# file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
-# file_path: str = "/mnt/e/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility"
-file_path: str = "/"
+# base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+# base_path: str = "/mnt/l/keti"
+# base_path: str = "L:/keti"
+base_path: str = "/work/home/ac1dyrvmyl/keti"
+
+file_path: str = f"{base_path}/project_code/sciv_reproducibility"
 trait_anno_file: str = f"{file_path}/PBMC/data/traits.xlsx"
 trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop5")
 
@@ -50,14 +53,10 @@ cell_types = ['01_HSC', '02_Early.Eryth', '03_Late.Eryth', '04_Early.Baso', '05_
 
 cell_type_color_map: dict = dict(zip(cell_types, type_colors))
 
-# base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369/data"
-# base_path: str = "/mnt/l/keti/topic/result/GSE139369/data"
-base_path: str = "L:/keti/topic/result/GSE139369/data"
-# plot_output = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369/feat"
-# plot_output = "/mnt/l/keti/topic/plot/GSE139369/feat"
-plot_output = "L:/keti/topic/plot/GSE139369/feat"
+data_path: str = f"{base_path}/topic/result/GSE139369/data"
+plot_output = f"{base_path}/topic/plot/GSE139369/feat"
 
-trs = sciv.fl.read_h5ad(os.path.join(base_path, "trs.h5ad"))
+trs = sciv.fl.read_h5ad(os.path.join(data_path, "trs.h5ad"))
 need_columns = ['barcodes', 'cell_type', 'clusters', 'UMAP1', 'UMAP2', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2']
 trs = add_trs_anno(trs)
 trs.layers["trs"] = trs.X
@@ -102,12 +101,8 @@ cell_type_sort = ['01_HSC', '02_Early.Eryth', '03_Late.Eryth', '04_Early.Baso', 
 
 trait_label_sort = ['Red blood cell', 'Granulocyte', 'White blood cell', 'CD14+', 'Monocyte', 'B cell', 'CD4+', 'CD4+, CD8+', 'Lymphocyte', 'CD8+', 'Natural killer']
 
-# base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC/GSE139369"
-# base_path: str = "/mnt/l/keti/topic/comparison_result/sc_variant/scATAC/GSE139369"
-base_path = "L:/keti/topic/comparison_result/sc_variant/scATAC/GSE139369"
-# noinspection DuplicatedCode
-scavenge_trs = sciv.fl.read_h5ad(os.path.join(base_path, "GSE139369_trs.h5ad"))
-# noinspection DuplicatedCode
+scavenge_data_path = f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369"
+scavenge_trs = sciv.fl.read_h5ad(os.path.join(scavenge_data_path, "GSE139369_trs.h5ad"))
 scavenge_trs = scavenge_trs[:, trait_info["f_trait_code"]]
 # scavenge_trs.obs.columns = ['sample_id', 'barcodes', 'cell_type', 'sample', 'umap_x', 'umap_y', 'tsse', 'index', 'cell_type_index']
 scavenge_trs.obs.rename_axis("index", inplace=True)
@@ -133,6 +128,7 @@ traits = []
 
 for _tl_ in trs.var["f_trait_label"].unique():
     _tl_data_ = trs.var[trs.var["f_trait_label"] == _tl_]
+
     if _tl_data_.size <= 2:
         traits.extend(_tl_data_.index.tolist())
     else:
@@ -146,17 +142,20 @@ traits.extend(["CD4+_GD01774, Orrù V. et al", "CD8+_GD01822, Orrù V. et al", "
 traits = list(set(traits))
 traits.sort()
 
-
 _output_: str = f"{plot_output}/cluster"
 file.makedirs(_output_)
-sciv.pl.scatter_atac(
-    trs,
-    clusters=clusters,
-    columns=columns,
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.scatter(
+    df=trs.obs,
+    x="latent_umap1",
+    y="latent_umap2",
+    hue=clusters,
     is_text=True,
     size=0.5,
-    text_fontsize=3,
-    type_colors=type_colors,
+    start_color_index=0,
+    color_step_size=1,
+    x_name="UMAP1",
+    y_name="UMAP2",
     output=f"{_output_}/atac_umap_text_{clusters}.pdf"
 )
 
@@ -165,10 +164,9 @@ _output_: str = f"{plot_output}/heatmap/{layer}"
 file.makedirs(_output_)
 _trs_cluster_ = sciv.pp.adata_group(trs, clusters, layer=layer, axis=1, method="mean")
 _trs_cluster_ = _trs_cluster_[cell_type_sort, :][:, df_trait_sort.index].copy()
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 4))
 sciv.pl.heatmap_annotation(
     adata=_trs_cluster_.T,
-    width=5,
-    height=4,
     title="TRS",
     label="Mean TRS",
     is_sort=False,
@@ -207,10 +205,9 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
     file.makedirs(_output_)
     _trs_cluster_ = sciv.pp.adata_group(scavenge_trs, clusters, layer=layer, axis=1, method="mean")
     _trs_cluster_ = _trs_cluster_[cell_type_sort, :][:, df_trait_sort.index].copy()
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 4))
     sciv.pl.heatmap_annotation(
         adata=_trs_cluster_.T,
-        width=5,
-        height=4,
         title="TRS",
         label=f"Mean TRS",
         is_sort=False,
@@ -269,10 +266,9 @@ _trs_cluster_ = _trs_cluster_[:, _trs_cluster_.var["f_trait_label"].isin(["Natur
 # _trs_cluster_ = _trs_cluster_[cell_type_sort, :][:, _subset_trait_list_].copy()
 _trs_cluster_ = _trs_cluster_[_subset_cell_type_list_, :][:, _subset_trait_list_].copy()
 
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(1.8, 2))
 sciv.pl.heatmap_annotation(
     adata=_trs_cluster_.T,
-    width=1.8,
-    height=2,
     title="TRS",
     label="Mean TRS",
     is_sort=False,
@@ -300,10 +296,9 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
     _trs_cluster_ = _trs_cluster_[:, _trs_cluster_.var["f_trait_label"].isin(["Natural killer", "CD4+", "CD4+, CD8+", "CD8+", "Lymphocyte"])].copy()
     # _trs_cluster_ = _trs_cluster_[cell_type_sort, :][:, _subset_trait_list_].copy()
     _trs_cluster_ = _trs_cluster_[_subset_cell_type_list_, :][:, _subset_trait_list_].copy()
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(1.4, 2))
     sciv.pl.heatmap_annotation(
         adata=_trs_cluster_.T,
-        width=1.4,
-        height=2,
         title="TRS",
         label=f"Mean TRS",
         is_sort=False,
@@ -332,41 +327,42 @@ for trait in traits:
     _layer_ = "trs"
     _output_: str = f"{plot_output}/{trait}/sciv"
     file.makedirs(_output_)
-    _adata_df_ = sciv.pp.adata_map_df(trs, column="value", layer=_layer_)
-    sciv.pl.box_trait(
+    _adata_df_ = sciv.pp.adata_map_df(trs[:, trait], column="value", layer=_layer_)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(8, 2.5))
+    fig, ax = sciv.pl.box(
         _adata_df_,
-        trait_name=trait,
-        x_name="Cell type",
-        y_name="TRS",
-        value="value",
-        title="TRS",
-        clusters=clusters,
-        order_names=cell_type_sort,
+        x=clusters,
+        y="value",
         rotation=65,
-        width=8,
-        height=2.5,
-        bottom=0,
         line_width=0.3,
-        whis=10000,
+        whis=1000,
         is_sort=False,
-        output=_output_
+        close=False
     )
-    del _adata_df_
-    sciv.pl.rate_circular_bar_plot(
-        adata=trs,
-        layer="tre",
-        title="Enrichment",
-        trait_name=trait,
-        dir_name="enrichment",
-        color='color',
-        clusters=clusters,
-        width=4,
-        height=4,
-        rotation=0,
-        is_angle=False,
+
+    for spine in ax.spines.values():
+        spine.set_visible(True)
+        spine.set_color('#333333')
+
+    ax.yaxis.grid(True, linestyle='--', alpha=0.9)
+    ax.set_axisbelow(True)
+    sciv.ul.plot_end(fig, x_name="Cell type", y_name="TRS", title=trait, output=f"{_output_}/{trait}_trs_box.pdf")
+
+    _adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_df_, value="value", extra_columns=['color'], groupby=clusters)
+    _adata_df_complete_ = _adata_df_complete_[_adata_df_complete_["value"] == 1].copy()
+    _adata_df_complete_ = _adata_df_complete_.sort_values(["value"], ascending=False)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 4))
+    sciv.pl.radar(
+        ax_x=_adata_df_complete_[clusters].tolist(),
+        ax_y=_adata_df_complete_["value"].tolist(),
+        title=f"Enrichment {trait}",
+        center_text=trait,
         y_limit=(-1, 1),
-        plot_output=_output_
+        rotation=0,
+        colors=_adata_df_complete_['color'],
+        output=f"{_output_}/{trait}_trs_radar_enrichment.pdf"
     )
+
     for _layer_ in ["gchromvar", "scavenge"]:
         _output_: str = f"{plot_output}/{trait}/{_layer_}"
         file.makedirs(_output_)

@@ -1064,10 +1064,9 @@ if __name__ == '__main__':
 
     traits = [
         "CD14+_GD01927, Orrù V. et al",
-        "RBC_GD01040, Chen MH. et al",
+        "RBC, Wang, Q.S. et al.",
         "CD8+_GD01821, Orrù V. et al",
         "CD4+_GD01640, Orrù V. et al",
-        "NK_GD01469, Orrù V. et al",
         "B_GD01625, Orrù V. et al"
     ]
 

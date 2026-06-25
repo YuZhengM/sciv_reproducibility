@@ -95,11 +95,9 @@ scavenge_trs.layers["gchromvar_z_score"] = sciv.tl.z_score_marginal(scavenge_trs
 
 trait_list = [
     "CD14+_GD01927, Orrù V. et al",
-    "RDW_GD01071, Chen MH. et al",
-    "LC_GD01045, Chen MH. et al",
+    "RBC, Wang, Q.S. et al.",
     "CD8+_GD01821, Orrù V. et al",
-    "CD4+_GD01513, Orrù V. et al",
-    "NK_GD01471, Orrù V. et al",
+    "CD4+_GD01640, Orrù V. et al",
     "B_GD01625, Orrù V. et al"
 ]
 
@@ -270,15 +268,6 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
 # sciv.pl.kde(trs, layer="trs_source", axis=0, title="TRS (source)", output=f"{_output_}/kde_trs_source_legend.pdf")
 # sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
 # sciv.pl.kde(trs, layer="trs", axis=0, title="TRS (scale)", output=f"{_output_}/kde_trs_legend.pdf")
-
-trait_list = [
-    "CD14+_GD01927, Orrù V. et al",
-    "RBC_GD01040, Chen MH. et al",
-    "CD8+_GD01821, Orrù V. et al",
-    "CD4+_GD01640, Orrù V. et al",
-    "NK_GD01469, Orrù V. et al",
-    "B_GD01625, Orrù V. et al"
-]
 
 for trait in trait_list:
     _output_: str = f"{plot_output}/box/sciv"
@@ -517,7 +506,15 @@ sciv.pl.scatter(
     output=f"{plot_output}/{_trait_}/sciv/seed_cell_weight/sciv_seed_cell_weight.pdf"
 )
 
-for layer in trs.layers:
+trs_layers = [
+    "cell_type_weight",
+    "init_trs_ncw",
+    "seed_cell_weight",
+    "tre",
+    "trs"
+]
+
+for layer in trs_layers:
     _adata_df_ = sciv.pp.adata_map_df(trs[:,_trait_], column="value", layer=layer)
     _output_: str = f"{plot_output}/{_trait_}/sciv/{layer}"
     file.makedirs(_output_)
@@ -624,7 +621,14 @@ for layer in trs.layers:
     ax.set_axisbelow(True)
     sciv.ul.plot_end(fig, x_name="Cell type", y_name="TRS", title=_trait_, output=f"{_output_}/{_trait_}_trs_box.pdf")
 
-for layer in scavenge_trs.layers:
+scavenge_trs_layers = [
+    "gchromvar",
+    "scavenge",
+    "scavenge_enrichment",
+    "scavenge_seed_cell"
+]
+
+for layer in scavenge_trs_layers:
     _adata_df_ = sciv.pp.adata_map_df(scavenge_trs, column="value", layer=layer)
     _output_: str = f"{plot_output}/{_trait_}/scavenge/{layer}"
     file.makedirs(_output_)
