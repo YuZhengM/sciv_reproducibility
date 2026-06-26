@@ -38,3 +38,26 @@ if __name__ == '__main__':
     )
 
     print(trs)
+
+    trait_code = "ALL_SCAVENGE"
+
+    # trs = sciv.fl.read_h5ad(f"{save_path}/trs.h5ad")
+    # variant_column_map: dict = {0: "chr", 1: "position", 3: "rsId", 4: "pp"}
+    # variants, _ = sciv.fl.read_variants(
+    #     files=[f"{topic_path}/comparison_result/sc_variant/variant/GSE139369_B/hg19/{trait_code}.bed"],
+    #     column_map=variant_column_map
+    # )
+    sc_atac = sciv.fl.read_h5ad(f"{save_path}/sc_atac.h5ad")
+    da_peaks = sciv.fl.read_h5ad(f"{save_path}/da_peaks.h5ad")
+    cc_data = sciv.fl.read_h5ad(f"{save_path}/cc_data.h5ad")
+
+    vrs = sciv.ml.vrs(
+        adata=trs,
+        sc_atac=sc_atac,
+        da_peaks=da_peaks,
+        cc_data=cc_data,
+        knock_variant=variants[trait_code],
+        trait=trait_code
+    )
+
+    sciv.fl.save_h5ad(vrs, f"{save_path}/vrs_{trait_code}.h5ad")

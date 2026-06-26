@@ -1136,11 +1136,10 @@ if __name__ == '__main__':
         score_data[trait] = {
             "SCIV": trs_metrics.uns["score"]["sciv"][trait],
             "SCAVENGE": trs_scavenge_metrics.uns["score"]["scavenge"][trait],
-            "g-chromVAR": trs_scavenge_metrics.uns["score"]["gchromvar"][trait],
-            "Benchmark": trs_metrics.uns["score"]["benchmark"][trait]
+            "g-chromVAR": trs_scavenge_metrics.uns["score"]["gchromvar"][trait]
         }
 
-    fig, axes, _ = sciv.pl.roc_prc(score_data, alpha=0.5, close=False)
+    fig, axes, _ = sciv.pl.roc_prc(score_data, alpha=0.5, line_width=0.5, marker_size=1.5, width=4.5, height=1.75, close=False)
 
     for ax in axes:
         for spine in ax.spines.values():
@@ -1148,3 +1147,14 @@ if __name__ == '__main__':
             spine.set_linewidth(0.5)
 
     sciv.ul.plot_end(fig, output=f"{plot_path}/compare/score_loop5/traits_roc_prc.pdf")
+
+    """
+    >>> trs_method_score_group = sciv.fl.read_h5ad(f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad")
+    2026-06-26 15:30:53 worker-0 SCIV_file_read[4680] INFO Reading AnnData file: /work/home/ac1dyrvmyl/keti/topic/result/GSE139369_ELM_sim_6/noise_0/data/trs_method_score_group.h5ad
+    >>> trs_method_score_group[traits, ["sciv", "g-chromVAR", "SCAVENGE"]].X.todense()
+    matrix([[0.96255816, 0.25089465, 0.72406056],
+            [1.        , 0.49535761, 0.82910961],
+            [1.        , 0.42631525, 0.83012146],
+            [0.99357079, 0.41933012, 0.56181412],
+            [1.        , 0.46694124, 0.79795797]])
+    """

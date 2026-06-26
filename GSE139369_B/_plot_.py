@@ -11,7 +11,8 @@ from matplotlib.colors import LinearSegmentedColormap, Normalize
 file = sciv.ul.file_method("GSE139369_B")
 
 # base_path = "/public/home/lcq/rgzn/yuzhengmin/keti"
-base_path = "/mnt/h/keti"
+# base_path = "/mnt/h/keti"
+base_path = "/work/home/ac1dyrvmyl/keti"
 
 
 # noinspection DuplicatedCode
