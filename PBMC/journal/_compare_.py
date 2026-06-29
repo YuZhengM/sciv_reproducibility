@@ -3,8 +3,8 @@
 import os.path
 
 import pandas as pd
-from yzm_file import StaticMethod
 import sciv
+from matplotlib import pyplot as plt
 
 
 def plot(score_file: str, score_group_file: str, name: str, output: str, callback=None):
@@ -29,7 +29,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
     ci: 95
     """
     # indicator
-    # noinspection DuplicatedCode
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 2))
     sciv.pl.bar_significance(
         df,
         x="score_labels",
@@ -38,15 +38,13 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         legend="Method",
         hue_order=self_legend_list,
         legend_list=self_legend_list,
-        width=3.5,
-        height=2,
         ci=95,
         x_name="Indicator",
         y_name="Score",
-        # anchor=method_name,
         line_width=0.4,
         output=os.path.join(new_output, f"{name}_{method_name}.pdf")
     )
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(1.8, 2))
     sciv.pl.bar_significance(
         df,
         x="score_labels",
@@ -55,13 +53,10 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         legend="Method",
         hue_order=self_en_legend_list,
         legend_list=self_en_legend_list,
-        width=1.8,
-        height=2,
         ci=95,
         x_rotation=65,
         x_name="Indicator",
         y_name="Score",
-        # anchor=f"{method_name}_en",
         line_width=0.4,
         output=os.path.join(new_output, f"{name}_{method_name}_en.pdf")
     )
@@ -70,12 +65,14 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
 if __name__ == '__main__':
     print("run...")
 
-    file = StaticMethod("compare")
+    file = sciv.ul.file_method("PBMC_compare")
+    # base_path: str = "public/home/lcq/rgzn/yuzhengmin/keti"
+    base_path: str = "/work/home/ac1dyrvmyl/keti"
 
     method_name: str = "sciv"
 
     legend_list = [method_name, f'{method_name}_en', 'SCAVENGE_en', 'SCAVENGE', 'g-chromVAR']
-    self_legend_list = [method_name, "SCAVENGE", "g-chromVAR", "benchmark"]
+    self_legend_list = [method_name, "SCAVENGE", "g-chromVAR"]
     self_en_legend_list = [f"{method_name}_en", "SCAVENGE_en"]
 
     show_legend_list = {
@@ -84,12 +81,10 @@ if __name__ == '__main__':
         f"{method_name}_en": self_en_legend_list
     }
 
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369"
-    # base_path: str = "L:/keti/topic/result/GSE139369"
-    plot_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369"
-    # plot_path: str = "L:/keti/topic/plot/GSE139369"
+    data_path: str = f"{base_path}/topic/result/GSE139369"
+    plot_path: str = f"{base_path}/topic/plot/GSE139369"
 
-    trait_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility/PBMC/journal/data"
+    trait_path: str = f"{base_path}/project_code/sciv_reproducibility/PBMC/journal/data"
     traits_info = pd.read_excel(os.path.join(trait_path, "traits.xlsx"), sheet_name="Loop4")
     traits_info.index = traits_info["f_trait_abbr_old"] + ", " + traits_info["f_author"]
 
@@ -118,8 +113,8 @@ if __name__ == '__main__':
 
 
     plot(
-        score_file=f"{base_path}/data/trs_method_score.h5ad",
-        score_group_file=f"{base_path}/data/trs_method_score_group.h5ad",
+        score_file=f"{data_path}/data/trs_method_score.h5ad",
+        score_group_file=f"{data_path}/data/trs_method_score_group.h5ad",
         name="score",
         output=f"{plot_path}/compare"
     )
@@ -132,8 +127,8 @@ if __name__ == '__main__':
                 return _loop_(data_group, data, _threshold_, _variant_size_)
 
             plot(
-                score_file=f"{base_path}/data/trs_method_score.h5ad",
-                score_group_file=f"{base_path}/data/trs_method_score_group.h5ad",
+                score_file=f"{data_path}/data/trs_method_score.h5ad",
+                score_group_file=f"{data_path}/data/trs_method_score_group.h5ad",
                 name=f"score_{_threshold_}_{_variant_size_}",
                 output=f"{plot_path}/compare",
                 callback=_filter_
@@ -143,8 +138,8 @@ if __name__ == '__main__':
         return _loop_(data_group, data, 0.45, 0, True)
 
     plot(
-        score_file=f"{base_path}/data/trs_method_score.h5ad",
-        score_group_file=f"{base_path}/data/trs_method_score_group.h5ad",
+        score_file=f"{data_path}/data/trs_method_score.h5ad",
+        score_group_file=f"{data_path}/data/trs_method_score_group.h5ad",
         name="score_top",
         output=f"{plot_path}/compare",
         callback=_filter_top_

@@ -7,7 +7,8 @@ import sciv
 if __name__ == '__main__':
 
     # base path
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+    # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+    base_path: str = "/work/home/ac1dyrvmyl/keti"
 
     # path
     scatac_path: str = f"{base_path}/scATAC"

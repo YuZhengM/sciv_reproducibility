@@ -1,7 +1,7 @@
 # -*- coding: UTF-8 -*-
 
 import os.path
-from typing import Tuple
+from multiprocessing import Pool
 
 import numpy as np
 import pandas as pd
@@ -101,25 +101,42 @@ def set_compare_score(adata_file: str, clusters: str = "cell_type", filename: st
     adata_var.index = adata_var["id"].astype(str)
     adata.var = adata_var
     print(adata)
-    # Set scores
-    get_score(adata, clusters=clusters)
-    get_score(adata, layer="gchromvar", clusters=clusters)
-    get_score(adata, layer="scavenge_enrichment", clusters=clusters, is_enrichment=True)
 
-    new_cols = {}
-    metrics = ["accuracy", "precision", "recall", "f1", "specificity", "mcc", "auroc", "auprc"]
+    # Set scores
+    results = {}
+
+    pool = Pool(processes=4)
 
     for info, param in {
         "scavenge": (adata, None, clusters, False),
         "gchromvar": (adata, "gchromvar", clusters, False),
         "scavenge_en": (adata, "scavenge_enrichment", clusters, True)
     }.items():
-        result = get_score(*param)
+        result = pool.apply_async(get_score, param)
+        results.update({info: result})
 
-        for metric, values in zip(metrics, result):
-            new_cols[f"{info}_{metric}"] = values
+    pool.close()
+    pool.join()
+
+    adata.uns["score"] = {}
+    new_cols = {}
+
+    for info, result in results.items():
+        (
+            accuracy_list, precision_list, recall_list, f1_list, specificity_list, mcc_list,
+            auroc_list, auprc_list
+         ) = result.get()
+        new_cols[f"{info}_accuracy"] = accuracy_list
+        new_cols[f"{info}_precision"] = precision_list
+        new_cols[f"{info}_recall"] = recall_list
+        new_cols[f"{info}_f1"] = f1_list
+        new_cols[f"{info}_specificity"] = specificity_list
+        new_cols[f"{info}_mcc"] = mcc_list
+        new_cols[f"{info}_auroc"] = auroc_list
+        new_cols[f"{info}_auprc"] = auprc_list
 
     adata.var = pd.concat([adata.var, pd.DataFrame(new_cols, index=adata.var.index)], axis=1)
+    print(adata)
     adata.var.to_csv(os.path.join(os.path.dirname(adata_file), filename), sep="\t", index=False)
 
 
@@ -134,21 +151,41 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
     adata.var = adata_var
     print(adata)
 
-    new_cols = {}
-    metrics = ["accuracy", "precision", "recall", "f1", "specificity", "mcc", "auroc", "auprc"]
+    results = {}
+
+    pool = Pool(processes=2)
 
     for info, param in {
         method_name: (adata, None, clusters, False),
         f"{method_name}_en": (adata, "tre", clusters, True)
     }.items():
-        result = get_score(*param)
+        result = pool.apply_async(get_score, param)
+        results.update({info: result})
 
-        for metric, values in zip(metrics, result):
-            new_cols[f"{info}_{metric}"] = values
+    pool.close()
+    pool.join()
+
+    adata.uns["score"] = {}
+    new_cols = {}
+
+    for info, result in results.items():
+        (
+            accuracy_list, precision_list, recall_list, f1_list, specificity_list, mcc_list,
+            auroc_list, auprc_list
+         ) = result.get()
+        new_cols[f"{info}_accuracy"] = accuracy_list
+        new_cols[f"{info}_precision"] = precision_list
+        new_cols[f"{info}_recall"] = recall_list
+        new_cols[f"{info}_f1"] = f1_list
+        new_cols[f"{info}_specificity"] = specificity_list
+        new_cols[f"{info}_mcc"] = mcc_list
+        new_cols[f"{info}_auroc"] = auroc_list
+        new_cols[f"{info}_auprc"] = auprc_list
 
     adata.var = pd.concat([adata.var, pd.DataFrame(new_cols, index=adata.var.index)], axis=1)
-    adata_var.to_csv(os.path.join(os.path.dirname(adata_file), filename), sep="\t", index=False)
-    return adata_var
+    print(adata)
+    adata.var.to_csv(os.path.join(os.path.dirname(adata_file), filename), sep="\t", index=False)
+    return adata.var
 
 
 def create_method_score(score1: str, score2: str) -> AnnData:
@@ -280,11 +317,12 @@ if __name__ == '__main__':
 
     method_name: str = "sciv"
 
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369"
-    compare_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC"
+    base_path: str = "/work/home/ac1dyrvmyl/keti"
+    data_path: str = f"{base_path}/topic/result/GSE139369"
+    compare_path: str = f"{base_path}/topic/comparison_result/sc_variant/scATAC"
 
     # read trait information
-    file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
+    file_path: str = f"{base_path}/project_code/sciv_reproducibility"
     trait_anno_file: str = f"{file_path}/PBMC/journal/data/traits.xlsx"
     trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop4")
 
@@ -300,10 +338,10 @@ if __name__ == '__main__':
     `set_compare_score`:
         Comparative methods: `SCAVENGE`, `g-chromVAR`
         View the relevant indicators for each trait based on the simulation data results.
-    Calculate relevant indicator information: `Accuracy`, `Recall`, `F1`, `AUROC`, `AUPRC`
+    Calculate relevant indicator information: "Accuracy", "F1", "Specificity", "MCC", "auROC", "auPRC"
     """
 
-    set_score(adata_file=f"{base_path}/data/trs.h5ad", filename=f"trait_score.txt")
+    set_score(adata_file=f"{data_path}/data/trs.h5ad", filename=f"trait_score.txt")
     set_compare_score(f"{compare_path}/GSE139369/GSE139369_trs.h5ad", clusters="f_cell_type")
 
     """
@@ -311,9 +349,9 @@ if __name__ == '__main__':
     """
 
     score = create_method_score(
-        score1=f"{base_path}/data/trait_score.txt",
+        score1=f"{data_path}/data/trait_score.txt",
         score2=f"{compare_path}/GSE139369/trait_score.txt"
     )
-    sciv.fl.save_h5ad(score, f"{base_path}/data/trs_method_score.h5ad")
+    sciv.fl.save_h5ad(score, f"{data_path}/data/trs_method_score.h5ad")
     score_group = create_method_score_group(score_adata=score)
-    sciv.fl.save_h5ad(score_group, f"{base_path}/data/trs_method_score_group.h5ad")
+    sciv.fl.save_h5ad(score_group, f"{data_path}/data/trs_method_score_group.h5ad")

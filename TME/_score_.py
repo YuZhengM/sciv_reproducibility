@@ -2,7 +2,6 @@
 
 import os.path
 from multiprocessing import Pool
-from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -13,57 +12,6 @@ import sciv
 from sciv.util import log
 
 
-def subset_and_sort_adata(
-    adata: AnnData,
-    column: str,
-    target_list: list[str]
-) -> AnnData:
-    """
-    根据 var 中的某一列筛选 AnnData，并严格按照 target_list 的顺序进行排序。
-
-    Parameters:
-    -----------
-    adata : ad.AnnData
-        输入的 AnnData 对象。
-    column : str
-        var 表中用于筛选和排序的列名 (例如 "score_labels")。
-    target_list : list[str]
-        期望保留且作为排序依据的列表 (例如 indicator_list)。
-
-    Returns:
-    --------
-    ad.AnnData
-        筛选并排序后的 AnnData 对象。
-    """
-    # 1. 基础校验
-    if column not in adata.var.columns:
-        raise ValueError(f"列 '{column}' 不存在于 adata.var 中。可用的列有: {list(adata.var.columns)}")
-
-    if not target_list:
-        raise ValueError("target_list 不能为空。")
-
-    # 2. 筛选出在 target_list 中的行，并 copy 避免 SettingWithCopyWarning
-    temp_var = adata.var[adata.var[column].isin(target_list)].copy()
-
-    if temp_var.empty:
-        raise ValueError(f"在 adata.var['{column}'] 中未找到与 target_list 匹配的任何数据。")
-
-    # 3. 将目标列转为 Categorical 类型，强制按照 target_list 的顺序排列
-    temp_var[column] = pd.Categorical(
-        temp_var[column],
-        categories=target_list,
-        ordered=True
-    )
-
-    # 4. 排序并获取排序后的索引 (即特征名/基因名)
-    sorted_indices = temp_var.sort_values(column).index
-
-    # 5. 使用排序后的索引切片原 AnnData
-    adata_sorted = adata[:, sorted_indices].copy()
-
-    return adata_sorted
-
-
 def get_score(
     adata: AnnData,
     layer: str = None,
@@ -71,7 +19,7 @@ def get_score(
     is_enrichment: bool = False
 ) -> tuple[
     list[float], list[float], list[float], list[float], list[float],
-    list[float], list[float], list[float], dict[str, Any]
+    list[float], list[float], list[float]
 ]:
     log("simulate").info(f"Run {'X' if layer is None else layer}")
     # Convert to DataFrame format
@@ -86,7 +34,6 @@ def get_score(
     mcc_list = []
     auroc_list = []
     auprc_list = []
-    roc_pr_curve_data_dict = {}
 
     # Process each trait
     for trait in tqdm(trait_id_list):
@@ -122,7 +69,7 @@ def get_score(
         accuracy, precision, recall, f1, specificity, mcc = sciv.tl.evaluate_classification_metrics(
             new_df["true_label"], new_df["predict_label"]
         )
-        auroc, auprc, _, _, roc_curve_data, pr_curve_data = sciv.tl.evaluate_probability_metrics(
+        auroc, auprc, _, _, _, _ = sciv.tl.evaluate_probability_metrics(
             new_df["true_label"], new_df["value"]
         )
 
@@ -136,18 +83,13 @@ def get_score(
         auroc_list.append(auroc)
         auprc_list.append(auprc)
 
-        roc_pr_curve_data_dict.update({trait: {
-            "roc": roc_curve_data,
-            "prc": pr_curve_data
-        }})
-
     return (
         accuracy_list, precision_list, recall_list, f1_list, specificity_list, mcc_list,
-        auroc_list, auprc_list, roc_pr_curve_data_dict
+        auroc_list, auprc_list
     )
 
 
-def set_compare_score(adata_file: str, clusters: str = "cell_type", filename: str = "trait_score.txt"):
+def set_compare_score(adata_file: str, clusters: str = "cell_type", filename: str = "trait_score.txt") -> None:
     # read file
     # noinspection DuplicatedCode
     adata = sciv.fl.read_h5ad(adata_file)
@@ -181,7 +123,7 @@ def set_compare_score(adata_file: str, clusters: str = "cell_type", filename: st
     for info, result in results.items():
         (
             accuracy_list, precision_list, recall_list, f1_list, specificity_list, mcc_list,
-            auroc_list, auprc_list, roc_pr_curve_data_dict
+            auroc_list, auprc_list
          ) = result.get()
         new_cols[f"{info}_accuracy"] = accuracy_list
         new_cols[f"{info}_precision"] = precision_list
@@ -191,25 +133,13 @@ def set_compare_score(adata_file: str, clusters: str = "cell_type", filename: st
         new_cols[f"{info}_mcc"] = mcc_list
         new_cols[f"{info}_auroc"] = auroc_list
         new_cols[f"{info}_auprc"] = auprc_list
-        adata.uns["score"][info] = roc_pr_curve_data_dict
 
     adata.var = pd.concat([adata.var, pd.DataFrame(new_cols, index=adata.var.index)], axis=1)
-
-    for col in adata.var.columns:
-        if adata.var[col].dtype == 'object':
-            adata.var[col] = adata.var[col].fillna('').astype(str)
-
     print(adata)
-
-    sciv.fl.save_h5ad(
-        adata,
-        os.path.join(os.path.dirname(adata_file), os.path.splitext(os.path.basename(adata_file))[0] + "_metrics.h5ad")
-    )
-
     adata.var.to_csv(os.path.join(os.path.dirname(adata_file), filename), sep="\t", index=False)
 
 
-def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "trait_score.txt") -> DataFrame:
+def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "trait_score.txt") -> None:
     # noinspection DuplicatedCode
     adata = sciv.fl.read_h5ad(adata_file)
     adata = adata[:, trait_list].copy()
@@ -240,7 +170,7 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
     for info, result in results.items():
         (
             accuracy_list, precision_list, recall_list, f1_list, specificity_list, mcc_list,
-            auroc_list, auprc_list, roc_pr_curve_data_dict
+            auroc_list, auprc_list
          ) = result.get()
         new_cols[f"{info}_accuracy"] = accuracy_list
         new_cols[f"{info}_precision"] = precision_list
@@ -250,24 +180,10 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
         new_cols[f"{info}_mcc"] = mcc_list
         new_cols[f"{info}_auroc"] = auroc_list
         new_cols[f"{info}_auprc"] = auprc_list
-        adata.uns["score"][info] = roc_pr_curve_data_dict
 
     adata.var = pd.concat([adata.var, pd.DataFrame(new_cols, index=adata.var.index)], axis=1)
-
-    for col in adata.var.columns:
-        if adata.var[col].dtype == 'object':
-            adata.var[col] = adata.var[col].fillna('').astype(str)
-
     print(adata)
-
-    sciv.fl.save_h5ad(
-        adata,
-        os.path.join(os.path.dirname(adata_file), os.path.splitext(os.path.basename(adata_file))[0] + "_metrics.h5ad")
-    )
-
     adata.var.to_csv(os.path.join(os.path.dirname(adata_file), filename), sep="\t", index=False)
-    return adata.var
-
 
 
 def create_method_score(score1: str, score2: str) -> AnnData:
@@ -424,7 +340,7 @@ if __name__ == '__main__':
     `set_compare_score`:
         Comparative methods: `SCAVENGE`, `g-chromVAR`
         View the relevant indicators for each trait based on the simulation data results.
-    Calculate relevant indicator information: `Accuracy`, `Recall`, `F1`, `AUROC`, `AUPRC`
+    Calculate relevant indicator information: "Accuracy", "F1", "Specificity", "MCC", "auROC", "auPRC"
     """
 
     set_score(adata_file=f"{base_path}/data/trs.h5ad", filename=f"trait_score.txt")
