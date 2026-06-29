@@ -5,13 +5,13 @@ import os.path
 import pandas as pd
 import snapatac2 as snap
 import sciv
+from matplotlib import pyplot as plt
 from pandas import DataFrame
-from yzm_file import StaticMethod
 
 if __name__ == '__main__':
     print("run...")
 
-    file = StaticMethod("TME")
+    file = sciv.ul.file_method("TME")
 
     label: str = "GSE129785_TME"
     base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE129785"
@@ -35,7 +35,21 @@ if __name__ == '__main__':
     anno_info.index = anno_info['barcodes'].astype(str)
     anno_info[['barcodes']].to_csv(f"{output_path}/{label}/meta/barcodes.tsv", sep="\t", header=False, index=False, encoding="utf-8", lineterminator="\n")
     # plot
-    sciv.pl.scatter_base(anno_info, 'clusters', size=1, is_text=True, text_fontsize=6, output=f"{base_path}/scatac_cluster.pdf", right=0.75)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+    sciv.pl.scatter(
+        anno_info,
+        x='UMAP1',
+        y='UMAP2',
+        hue='clusters',
+        is_text=True,
+        size=0.5,
+        title="Seed cells",
+        text_fontsize=3,
+        x_name="UMAP1",
+        y_name="UMAP2",
+        output=f"{base_path}/scatac_cluster.pdf"
+    )
+
     # cell type
     cluster_cell_type_map = {
         "Cluster1": "Naive CD4 T",
@@ -77,11 +91,16 @@ if __name__ == '__main__':
     sciv.fl.to_fragments(adata, fragments_file, is_sort=True)
 
     # Gene expression (shape: 30805, 43872) scATAC data: (30805, 1043189)
-    gene_file: str = os.path.join(output_path, label, f"{label}_gene_expression_data.h5ad")
     sc_atac_file: str = os.path.join(output_path, label, f"{label}_sc_atac_snapATAC2.h5ad")
-    gene_adata = sciv.pp.get_gene_expression(
+    sc_atac_adata = sciv.pp.get_sc_atac(
         fragment_file=f"{fragments_file}.gz",
         h5ad_file=sc_atac_file,
+        genome_anno=snap.genome.hg19
+    )
+
+    gene_file: str = os.path.join(output_path, label, f"{label}_gene_expression_data.h5ad")
+    gene_adata = sciv.pp.get_gene_expression(
+        adata=sc_atac_adata,
         genome_anno=snap.genome.hg19,
         gene_save_file=gene_file
     )
@@ -95,7 +114,7 @@ if __name__ == '__main__':
     diff_genes_file: str = os.path.join(output_path, label, f"{label}_difference_gene.h5ad")
     diff_genes_adata = sciv.pp.get_difference_genes(
         adata=gene_adata,
-        cluster="cell_type",
+        groupby="cell_type",
         cell_anno=anno_info,
         diff_genes_file=diff_genes_file
     )
@@ -120,10 +139,9 @@ if __name__ == '__main__':
     # TF activity
     tf_file: str = os.path.join(output_path, label, f"{label}_tf_activity_data.h5ad")
     sciv.pp.get_tf_data(
-        fragment_file=f"{fragments_file}.gz",
-        h5ad_file=sc_atac_file,
+        adata=sc_atac_adata,
         genome_anno=snap.genome.hg19,
-        cluster="cell_type",
+        groupby="cell_type",
         cell_anno=anno_info,
         tf_save_file=tf_file
     )
@@ -131,10 +149,9 @@ if __name__ == '__main__':
     # Difference peaks
     diff_peaks_file: str = os.path.join(output_path, label, f"{label}_difference_peak.h5ad")
     diff_peaks_data = sciv.pp.get_difference_peaks(
-        fragment_file=f"{fragments_file}.gz",
-        h5ad_file=sc_atac_file,
+        adata=sc_atac_adata,
         genome_anno=snap.genome.hg19,
-        cluster="cell_type",
+        groupby="cell_type",
         cell_anno=anno_info,
         diff_peaks_save_file=diff_peaks_file
     )

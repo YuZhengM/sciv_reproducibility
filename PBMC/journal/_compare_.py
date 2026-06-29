@@ -7,9 +7,11 @@ import sciv
 from matplotlib import pyplot as plt
 
 
-def plot(score_file: str, score_group_file: str, name: str, output: str, callback=None):
+def plot(score_file: str, name: str, output: str, callback=None):
     data = sciv.fl.read_h5ad(score_file)
-    data_group = sciv.fl.read_h5ad(score_group_file)
+    data = data[:, data.var[data.var["score_labels"].isin(["F1", "Accuracy"])].index]
+
+    data_group = sciv.pp.adata_group(data, groupby="sub_label", axis=0, method=("mean", "sum", "median", "max", "min"))
 
     if callback is not None:
         data = callback(data_group, data)
@@ -114,7 +116,6 @@ if __name__ == '__main__':
 
     plot(
         score_file=f"{data_path}/data/trs_method_score.h5ad",
-        score_group_file=f"{data_path}/data/trs_method_score_group.h5ad",
         name="score",
         output=f"{plot_path}/compare"
     )
@@ -128,7 +129,6 @@ if __name__ == '__main__':
 
             plot(
                 score_file=f"{data_path}/data/trs_method_score.h5ad",
-                score_group_file=f"{data_path}/data/trs_method_score_group.h5ad",
                 name=f"score_{_threshold_}_{_variant_size_}",
                 output=f"{plot_path}/compare",
                 callback=_filter_
@@ -139,7 +139,6 @@ if __name__ == '__main__':
 
     plot(
         score_file=f"{data_path}/data/trs_method_score.h5ad",
-        score_group_file=f"{data_path}/data/trs_method_score_group.h5ad",
         name="score_top",
         output=f"{plot_path}/compare",
         callback=_filter_top_
