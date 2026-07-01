@@ -9,7 +9,7 @@ from matplotlib import pyplot as plt
 
 def plot(score_file: str, name: str, output: str, callback=None):
     data = sciv.fl.read_h5ad(score_file)
-    data = data[:, data.var[data.var["score_labels"].isin(["F1", "Accuracy"])].index]
+    data = data[:, data.var[data.var["score_labels"].isin(["Accuracy", "F1", "auROC", "auPRC"])].index]
 
     data_group = sciv.pp.adata_group(data, groupby="sub_label", axis=0, method=("mean", "sum", "median", "max", "min"))
 
@@ -88,7 +88,7 @@ if __name__ == '__main__':
 
     trait_path: str = f"{base_path}/project_code/sciv_reproducibility/PBMC/journal/data"
     traits_info = pd.read_excel(os.path.join(trait_path, "traits.xlsx"), sheet_name="Loop4")
-    traits_info.index = traits_info["f_trait_abbr_old"] + ", " + traits_info["f_author"]
+    traits_info.index = traits_info["f_trait_abbr"] + ", " + traits_info["f_author"]
 
 
     def _loop_(data_group, data, threshold: float, variant_size: int = 0, is_self: bool = False):
@@ -121,7 +121,7 @@ if __name__ == '__main__':
     )
 
 
-    for _threshold_ in [0.4, 0.45, 0.5, 0.6, 0.7, 0.75]:
+    for _threshold_ in [0.4, 0.5, 0.6, 0.7, 0.8]:
         for _variant_size_ in [0, 50]:
 
             def _filter_(data_group, data):
@@ -135,7 +135,7 @@ if __name__ == '__main__':
             )
 
     def _filter_top_(data_group, data):
-        return _loop_(data_group, data, 0.45, 0, True)
+        return _loop_(data_group, data, 0.7, 50, True)
 
     plot(
         score_file=f"{data_path}/data/trs_method_score.h5ad",

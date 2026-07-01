@@ -2,6 +2,7 @@
 
 import os.path
 
+import numpy as np
 import pandas as pd
 from anndata import AnnData
 import sciv
@@ -28,10 +29,12 @@ def add_trs_anno(adata: AnnData) -> AnnData:
 base_path: str = "/work/home/ac1dyrvmyl/keti"
 
 file_path: str = f"{base_path}/project_code/sciv_reproducibility"
-trait_anno_file: str = f"{file_path}/PBMC/data/traits.xlsx"
+# trait_anno_file: str = f"{file_path}/PBMC/journal/data/traits_0.7_50_False.xlsx"
+# trait_info = pd.read_excel(trait_anno_file)
+trait_anno_file: str = f"{file_path}/PBMC/journal/data/traits.xlsx"
 trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop5")
 
-scavenge_poor_file: str = f"{file_path}/PBMC/data/traits_0.45_0_True_scavenge_poor.xlsx"
+scavenge_poor_file: str = f"{file_path}/PBMC/journal/data/traits_0.7_50_True_scavenge_poor.xlsx"
 scavenge_poor_info = pd.read_excel(scavenge_poor_file)
 scavenge_poor_info["id"] = scavenge_poor_info["f_trait_abbr"].astype(str) + ", " + scavenge_poor_info["f_author"].astype(str)
 
@@ -94,18 +97,22 @@ sciv.ml.association_score(trs, layer="trs_source", axis=0)
 trait_cluster_map: dict = dict(zip(trs.var.index, [t.split(",") if len(t.split(",")) > 1 else t for t in trait_info["f_cell_type_map"]]))
 
 cell_type_sort = ['01_HSC', '02_Early.Eryth', '03_Late.Eryth', '04_Early.Baso', '05_CMP.LMPP', '07_GMP',
-                  '08_GMP.Neut', '10_cDC', '11_CD14.Mono.1', '12_CD14.Mono.2', '14_Unk', '13_Unk', '06_CLP.1', '15_CLP.2', '09_pDC',
-                  '16_Pre.B', '17_B', '18_Plasma', '20_CD4.N1', '21_CD4.N2', '22_CD4.M', '19_CD8.N', '23_CD8.EM', '24_CD8.CM',
-                  '25_NK', '26_Unk']
+                  '08_GMP.Neut', '10_cDC', '11_CD14.Mono.1', '12_CD14.Mono.2', '14_Unk', '13_Unk', '06_CLP.1',
+                  '15_CLP.2', '09_pDC', '16_Pre.B', '17_B', '18_Plasma', '20_CD4.N1', '21_CD4.N2', '22_CD4.M',
+                  '19_CD8.N', '23_CD8.EM', '24_CD8.CM', '25_NK', '26_Unk']
 
-trait_label_sort = ['Red blood cell', 'Granulocyte', 'White blood cell', 'CD14+', 'Monocyte', 'B cell', 'CD4+', 'CD4+, CD8+', 'Lymphocyte', 'CD8+', 'Natural killer']
+trait_label_sort = ['Red blood cell', 'Granulocyte', 'White blood cell', 'CD14+', 'Monocyte',
+                    'Plasmacytoid Dendritic cell', 'B cell', 'CD4+', 'CD4+, CD8+', 'Lymphocyte', 'CD8+',
+                    'Natural killer']
 
 scavenge_data_path = f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369"
 scavenge_trs = sciv.fl.read_h5ad(os.path.join(scavenge_data_path, "GSE139369_trs.h5ad"))
 scavenge_trs = scavenge_trs[:, trait_info["f_trait_code"]]
 # scavenge_trs.obs.columns = ['sample_id', 'barcodes', 'cell_type', 'sample', 'umap_x', 'umap_y', 'tsse', 'index', 'cell_type_index']
 scavenge_trs.obs.rename_axis("index", inplace=True)
-scavenge_trs.obs = pd.merge(scavenge_trs.obs, trs.obs[['clusters', 'UMAP1', 'UMAP2', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2']], how="left", left_index=True, right_index=True)
+scavenge_trs.obs = pd.merge(scavenge_trs.obs, trs.obs[
+    ['clusters', 'UMAP1', 'UMAP2', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2']
+], how="left", left_index=True, right_index=True)
 scavenge_trs.obs["barcodes"] = scavenge_trs.obs["f_barcodes"].astype(str)
 scavenge_trs.obs["cell_type"] = scavenge_trs.obs["f_cell_type"].astype(str)
 scavenge_trs.obs.index = scavenge_trs.obs["barcodes"].astype(str)
@@ -124,27 +131,38 @@ scavenge_trs = scavenge_trs[:, trs_no_0_index]
 scavenge_poor_info = scavenge_poor_info[scavenge_poor_info["id"].isin(trs.var.index)]
 
 traits = scavenge_poor_info["id"].tolist()
-traits.extend(["CD4+_GD01774, Orrù V. et al", "CD8+_GD01822, Orrù V. et al", "NK_GD01469, Orrù V. et al"])
+
+score_group_file = f"{base_path}/topic/result/GSE139369/data/trs_method_score_group.h5ad"
+score_group_data = sciv.fl.read_h5ad(score_group_file)
+score_group_data = score_group_data[trs.var.index, ]
+score_group_data.obs = pd.merge(score_group_data.obs, trs.var, how="left", left_index=True, right_index=True)
+
+score_group_data_df = sciv.pp.adata_map_df(score_group_data[:, "sciv"], "value")
+
+for _tl_ in score_group_data_df['f_trait_label'].unique():
+    _tl_data_ = score_group_data_df[score_group_data_df['f_trait_label'] == _tl_]
+    traits.extend(_tl_data_['id_x'].iloc[np.argsort(_tl_data_["value"])[-3:]].tolist())
+    del _tl_data_, _tl_
 
 traits = list(set(traits))
-traits.sort()
 
 _output_: str = f"{plot_output}/cluster"
 file.makedirs(_output_)
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-sciv.pl.scatter(
+fig, ax = sciv.pl.scatter(
     df=trs.obs,
-    x="latent_umap1",
-    y="latent_umap2",
+    x=columns[0],
+    y=columns[1],
     hue=clusters,
     is_text=True,
     size=0.5,
-    start_color_index=0,
-    color_step_size=1,
-    x_name="UMAP1",
-    y_name="UMAP2",
-    output=f"{_output_}/atac_umap_text_{clusters}.pdf"
+    text_fontsize=2,
+    text_lw=0.3,
+    type_colors=type_colors,
+    close=False
 )
+plt.legend(title='cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), loc='upper left')
+sciv.ul.plot_end(fig, x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_{clusters}.pdf")
 
 layer = "trs"
 _output_: str = f"{plot_output}/heatmap/{layer}"
@@ -174,7 +192,7 @@ sciv.pl.heatmap_annotation(
     # col_cluster=True,
     # cmap="viridis",
     cmap="Oranges",
-    # x_label_rotation=0,
+    x_label_rotation=65,
     # y_label_rotation=0,
     # row_show_names=True,
     col_show_names=True,
@@ -209,6 +227,7 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
         row_split_gap=0.6,
         category_height=1.5,
         cmap="Oranges",
+        x_label_rotation=65,
         col_show_names=True,
         output=f"{_output_}/heatmap_{layer}_mean.pdf"
     )
@@ -249,9 +268,9 @@ layer = "trs"
 _output_: str = f"{plot_output}/heatmap_subset/{layer}"
 file.makedirs(_output_)
 _trs_cluster_ = sciv.pp.adata_group(trs, clusters, layer=layer, axis=1, method="mean")
-_trs_cluster_ = _trs_cluster_[:, _trs_cluster_.var["f_trait_label"].isin(["Natural killer", "CD4+", "CD4+, CD8+", "CD8+", "Lymphocyte"])].copy()
+_trs_cluster_ = _trs_cluster_[:, _trs_cluster_.var["f_trait_label"].isin(["CD4+", "CD4+, CD8+", "Lymphocyte", "CD8+", "Natural killer"])].copy()
 # _trs_cluster_ = _trs_cluster_[cell_type_sort, :][:, _subset_trait_list_].copy()
-_trs_cluster_ = _trs_cluster_[_subset_cell_type_list_, :][:, _subset_trait_list_].copy()
+_trs_cluster_ = _trs_cluster_[_subset_cell_type_list_, :].copy()
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(1.8, 2))
 sciv.pl.heatmap_annotation(
@@ -280,9 +299,9 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
     _output_: str = f"{plot_output}/heatmap_subset/{layer}"
     file.makedirs(_output_)
     _trs_cluster_ = sciv.pp.adata_group(scavenge_trs, clusters, layer=layer, axis=1, method="mean")
-    _trs_cluster_ = _trs_cluster_[:, _trs_cluster_.var["f_trait_label"].isin(["Natural killer", "CD4+", "CD4+, CD8+", "CD8+", "Lymphocyte"])].copy()
+    _trs_cluster_ = _trs_cluster_[:, _trs_cluster_.var["f_trait_label"].isin(["CD4+", "CD4+, CD8+", "Lymphocyte", "CD8+", "Natural killer"])].copy()
     # _trs_cluster_ = _trs_cluster_[cell_type_sort, :][:, _subset_trait_list_].copy()
-    _trs_cluster_ = _trs_cluster_[_subset_cell_type_list_, :][:, _subset_trait_list_].copy()
+    _trs_cluster_ = _trs_cluster_[_subset_cell_type_list_, :].copy()
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(1.4, 2))
     sciv.pl.heatmap_annotation(
         adata=_trs_cluster_.T,
@@ -322,6 +341,7 @@ for trait in traits:
         y="value",
         rotation=65,
         line_width=0.3,
+        order_names=cell_type_sort,
         whis=1000,
         is_sort=False,
         close=False
@@ -335,10 +355,11 @@ for trait in traits:
     ax.set_axisbelow(True)
     sciv.ul.plot_end(fig, x_name="Cell type", y_name="TRS", title=trait, output=f"{_output_}/{trait}_trs_box.pdf")
 
+    _adata_df_ = sciv.pp.adata_map_df(trs[:, trait], column="value", layer="tre")
     _adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_df_, value="value", extra_columns=['color'], groupby=clusters)
     _adata_df_complete_ = _adata_df_complete_[_adata_df_complete_["value"] == 1].copy()
     _adata_df_complete_ = _adata_df_complete_.sort_values(["value"], ascending=False)
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 4))
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 4), subplot_kw={'projection': 'polar'})
     sciv.pl.radar(
         ax_x=_adata_df_complete_[clusters].tolist(),
         ax_y=_adata_df_complete_["value"].tolist(),
@@ -361,6 +382,7 @@ for trait in traits:
             y="value",
             rotation=65,
             line_width=0.3,
+            order_names=cell_type_sort,
             whis=1000,
             is_sort=False,
             close=False
@@ -374,21 +396,21 @@ for trait in traits:
         ax.set_axisbelow(True)
         sciv.ul.plot_end(fig, x_name="Cell type", y_name="TRS", title=trait, output=f"{_output_}/{trait}_trs_box.pdf")
 
-        if _layer_ == "scavenge":
-            _adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_df_, value="value", extra_columns=['color'], groupby=clusters)
-            _adata_df_complete_ = _adata_df_complete_[_adata_df_complete_["value"] == 1].copy()
-            _adata_df_complete_ = _adata_df_complete_.sort_values(["value"], ascending=False)
-            sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 4))
-            sciv.pl.radar(
-                ax_x=_adata_df_complete_[clusters].tolist(),
-                ax_y=_adata_df_complete_["value"].tolist(),
-                title=f"Enrichment {trait}",
-                center_text=trait,
-                y_limit=(-1, 1),
-                rotation=0,
-                colors=_adata_df_complete_['color'],
-                output=f"{_output_}/{trait}_trs_radar_enrichment.pdf"
-            )
+    _adata_df_ = sciv.pp.adata_map_df(scavenge_trs[:, trait], column="value", layer="scavenge_enrichment")
+    _adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_df_, value="value", extra_columns=['color'], groupby=clusters)
+    _adata_df_complete_ = _adata_df_complete_[_adata_df_complete_["value"] == 1].copy()
+    _adata_df_complete_ = _adata_df_complete_.sort_values(["value"], ascending=False)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 4), subplot_kw={'projection': 'polar'})
+    sciv.pl.radar(
+        ax_x=_adata_df_complete_[clusters].tolist(),
+        ax_y=_adata_df_complete_["value"].tolist(),
+        title=f"Enrichment {trait}",
+        center_text=trait,
+        y_limit=(-1, 1),
+        rotation=0,
+        colors=_adata_df_complete_['color'],
+        output=f"{_output_}/{trait}_trs_radar_enrichment.pdf"
+    )
 
 for trait in traits:
     _layer_ = "trs"
@@ -426,7 +448,7 @@ for trait in traits:
         output=os.path.join(_output_, f"{trait}_score_rank.pdf")
     )
 
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 1.5))
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 3))
     sciv.pl.scatter_element(
         trs,
         element_name=trait,
@@ -455,8 +477,8 @@ for trait in traits:
             fontsize=15,
             colors=[
                 cell_type_color_map[
-                    trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][
-                        0]
+                    trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str)
+                    else trait_cluster_map[trait][0]
                 ],
                 "#DDDDDD"
             ],
@@ -471,17 +493,17 @@ for trait in traits:
             colors=[
                 "#DDDDDD",
                 cell_type_color_map[
-                    trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str) else trait_cluster_map[trait][
-                        0]
+                    trait_cluster_map[trait] if isinstance(trait_cluster_map[trait], str)
+                    else trait_cluster_map[trait][0]
                 ]
             ],
             title=trait,
             output=os.path.join(_output_, f"{trait}_score_rank.pdf")
         )
 
-        sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 1.5))
+        sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 3))
         sciv.pl.scatter_element(
-            trs,
+            scavenge_trs,
             element_name=trait,
             coordinates=columns,
             size=1,
@@ -498,7 +520,7 @@ for trait in traits:
 for _trait_, _color_ in {
     "CD4+_GD01774, Orrù V. et al": "#EB9C23",
     "CD8+_GD01822, Orrù V. et al": "#DF6047",
-    "NK_GD01469, Orrù V. et al": "#2FA2AF",
+    "NK_GD01469, Orrù V. et al": "#2FA2AF"
 }.items():
     _layer_ = "trs"
     _output_: str = f"{plot_output}/{_trait_}/sciv"
