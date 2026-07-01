@@ -147,6 +147,7 @@ for _tl_ in score_group_data_df['f_trait_label'].unique():
     del _tl_data_, _tl_
 
 traits = list(set(traits))
+traits.sort()
 
 _output_: str = f"{plot_output}/cluster"
 file.makedirs(_output_)
@@ -165,9 +166,6 @@ fig, ax = sciv.pl.scatter(
 )
 plt.legend(title='cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), loc='upper left')
 sciv.ul.plot_end(fig, x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_{clusters}.pdf")
-
-trs.obs["cell_type"] = trs.obs["cell_type"].str.split("_", expand=True)[1]
-scavenge_trs.obs["cell_type"] = scavenge_trs.obs["cell_type"].str.split("_", expand=True)[1]
 
 layer = "trs"
 _output_: str = f"{plot_output}/heatmap/{layer}"
@@ -337,7 +335,7 @@ for trait in traits:
         ax_y=_adata_df_complete_["rate"].tolist(),
         center_text=trait,
         y_limit=(-1, 1),
-        rotation=0,
+        rotation=30,
         colors=_adata_df_complete_['color'],
         output=f"{_output_}/{trait}_trs_radar_enrichment.pdf"
     )
@@ -377,7 +375,7 @@ for trait in traits:
         ax_y=_adata_df_complete_["rate"].tolist(),
         center_text=trait,
         y_limit=(-1, 1),
-        rotation=0,
+        rotation=30,
         colors=_adata_df_complete_['color'],
         output=f"{_output_}/{trait}_trs_radar_enrichment.pdf"
     )
@@ -437,7 +435,7 @@ for trait in traits:
     for _layer_ in ["gchromvar", "scavenge"]:
         _output_: str = f"{plot_output}/{trait}/{_layer_}"
         file.makedirs(_output_)
-        _adata_df_ = sciv.pp.adata_map_df(scavenge_trs, column="value", layer=_layer_)
+        _adata_df_ = sciv.pp.adata_map_df(scavenge_trs[:, trait], column="value", layer=_layer_)
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
         sciv.pl.pie_label(
             df=_adata_df_,
@@ -495,7 +493,7 @@ for _trait_, _color_ in {
     _layer_ = "trs"
     _output_: str = f"{plot_output}/{_trait_}/sciv"
     file.makedirs(_output_)
-    _adata_df_ = sciv.pp.adata_map_df(trs, column="value", layer=_layer_)
+    _adata_df_ = sciv.pp.adata_map_df(trs[:, _trait_], column="value", layer=_layer_)
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
     sciv.pl.pie_label(
         df=_adata_df_,
@@ -521,7 +519,7 @@ for _trait_, _color_ in {
     for _layer_ in ["gchromvar", "scavenge"]:
         _output_: str = f"{plot_output}/{_trait_}/{_layer_}"
         file.makedirs(_output_)
-        _adata_df_ = sciv.pp.adata_map_df(scavenge_trs, column="value", layer=_layer_)
+        _adata_df_ = sciv.pp.adata_map_df(scavenge_trs[:, _trait_], column="value", layer=_layer_)
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
         sciv.pl.pie_label(
             df=_adata_df_,
