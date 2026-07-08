@@ -24,9 +24,9 @@ def add_trs_anno(adata: AnnData) -> AnnData:
 
 
 # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
-# base_path: str = "/mnt/l/keti"
+base_path: str = "/mnt/h/keti"
 # base_path: str = "L:/keti"
-base_path: str = "/work/home/ac1dyrvmyl/keti"
+# base_path: str = "/work/home/ac1dyrvmyl/keti"
 
 file_path: str = f"{base_path}/project_code/sciv_reproducibility"
 # trait_anno_file: str = f"{file_path}/PBMC/journal/data/traits_0.7_50_False.xlsx"
@@ -132,8 +132,6 @@ df_trait_sort = df_trait
 scavenge_trs = scavenge_trs[:, trs_no_0_index]
 scavenge_poor_info = scavenge_poor_info[scavenge_poor_info.index.isin(trs.var.index)]
 
-traits = scavenge_poor_info.index.tolist()
-
 score_group_file = f"{base_path}/topic/result/GSE139369/data/trs_method_score_group.h5ad"
 score_group_data = sciv.fl.read_h5ad(score_group_file)
 score_group_data = score_group_data[trs.var.index, ]
@@ -141,11 +139,14 @@ score_group_data.obs = pd.merge(score_group_data.obs, trs.var, how="left", left_
 
 score_group_data_df = sciv.pp.adata_map_df(score_group_data[:, "sciv"], "value")
 
+traits: list = scavenge_poor_info.index.tolist()
+
 for _tl_ in score_group_data_df['f_trait_label'].unique():
     _tl_data_ = score_group_data_df[score_group_data_df['f_trait_label'] == _tl_]
     traits.extend(_tl_data_['id_x'].iloc[np.argsort(_tl_data_["value"])[-3:]].tolist())
     del _tl_data_, _tl_
 
+traits.extend(["CD4+_GD01774, Orrù V. et al", 'CD8+_GD01226, Orrù V. et al', 'CD14+_GD01934, Orrù V. et al'])
 traits = list(set(traits))
 traits.sort()
 
@@ -413,7 +414,7 @@ for trait in traits:
             ]
         ],
         title=trait,
-        output=os.path.join(_output_, f"{trait}_score_rank.pdf")
+        output=os.path.join(_output_, f"{trait}_score_rank.svg")
     )
 
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 3))
@@ -466,7 +467,7 @@ for trait in traits:
                 ]
             ],
             title=trait,
-            output=os.path.join(_output_, f"{trait}_score_rank.pdf")
+            output=os.path.join(_output_, f"{trait}_score_rank.svg")
         )
 
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 3))

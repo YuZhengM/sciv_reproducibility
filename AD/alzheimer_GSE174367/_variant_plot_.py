@@ -5,21 +5,20 @@ import math
 import numpy as np
 import pandas as pd
 import sciv
-from yzm_file import StaticMethod
+from matplotlib import pyplot as plt
 
-file = StaticMethod("GSE174367_alzheimer")
+file = sciv.ul.file_method("alzheimer_GSE174367")
 
-plot_output = "L:/keti/topic/plot/GSE174367_alzheimer/variant"
+# base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+base_path: str = "/mnt/h/keti"
+
+plot_output = f"{base_path}/topic/plot/GSE174367_alzheimer/variant"
 file.makedirs(plot_output)
 group_count = 100
 
-trait_info = pd.read_excel(r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\alzheimer_GSE174367\data\traits.xlsx", sheet_name="Loop3")
+file_path: str = f"{base_path}/project_code/sciv_reproducibility"
+trait_info = pd.read_excel(f"{file_path}/AD/alzheimer_GSE174367/data/traits.xlsx", sheet_name="Loop3")
 trait_info = trait_info[[str(trait_abbr).startswith("AD") for trait_abbr in trait_info["f_trait_abbr"]]]
-
-all_trait_info = pd.read_table(r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\variant\result\trait_info.txt")
-trait_info = trait_info.merge(all_trait_info[["f_trait_code"]], how="left", on="f_trait_code")
-
-trait_info = trait_info[trait_info["f_hg38_count"] > 50]
 
 gene_list = ["MS4A6A", "SLC24A4", "CEACAM1", "MS4A4A", "APOE", "ARID3A", "BCAM"]
 
@@ -38,13 +37,13 @@ for _trait_id_, _trait_code_ in zip(trait_info["f_trait_id"], trait_info["f_trai
     # List of specific mutations to label
     variant_labels = variant_info[variant_info["pp"] >= 0.5]["rsId"].tolist()
 
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(6, 2))
     sciv.pl.manhattan_causal_variant(
         df=variant_info,
         y="pp",
         chr_name="chr",
         label="rsId",
         labels=variant_labels,
-        width=6,
         y_limit=(0, 1.02),
         output=f"{plot_output}/manhattan_{_trait_code_}.pdf"
     )
