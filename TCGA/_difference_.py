@@ -2,6 +2,7 @@
 
 import pandas as pd
 import sciv
+from matplotlib import pyplot as plt
 
 file = sciv.ul.file_method("33184180_difference")
 
@@ -21,6 +22,7 @@ print(trs)
 trs_diff = sciv.pp.get_difference_genes(trs, "cancer_type")
 trs_diff.var.index.name = 'index'
 sciv.fl.save_h5ad(trs_diff, f"{file_output}/trs_diff_trait_group_cancer_type.h5ad")
+# trs_diff = sciv.fl.read_h5ad(f"{file_output}/trs_diff_trait_group_cancer_type.h5ad")
 
 trs_diff_df = sciv.pp.adata_map_df(trs_diff, "log2_fold_change", layer="log2_fold_change")
 trs_diff_df["p_value"] = sciv.pp.adata_map_df(trs_diff, "p_value", layer="p_value")["p_value"]
@@ -57,10 +59,9 @@ trs_diff_cell_type_adata.obs["cell_type"] = trs_diff_cell_type_adata.obs["cancer
 sciv.fl.save_h5ad(trs_diff_cell_type_adata, f"{file_output}/trs_diff_filter_trs_by_cancer_group_cell_type.h5ad")
 # trs_diff_cell_type_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trs_by_cancer_group_cell_type.h5ad")
 
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 7))
 sciv.pl.heatmap_annotation(
     adata=trs_diff_cancer_type_adata.T,
-    width=5,
-    height=7,
     title="TRS",
     label="Mean TRS",
     is_sort=False,
@@ -70,32 +71,21 @@ sciv.pl.heatmap_annotation(
     col_anno_label=True,
     x_name="Cancer type",
     y_name="Trait",
-    # row_name="f_cancer_type",
     col_name="cancer_type",
-    # category_height=1.5,
-    # row_split=3,
-    # row_split_gap=0.6,
     x_label_rotation=65,
     cluster_method="median",
     cluster_metric="euclidean",
-    # row_cluster=True,
-    # col_cluster=True,
     label_size=9,
     fontsize=9,
-    # cmap="viridis",
     cmap="Oranges",
-    # x_label_rotation=0,
-    # y_label_rotation=0,
     row_show_names=True,
     col_show_names=True,
-    output=f"{plot_output}/heatmap_trs_diff_mean.png"
+    output=f"{plot_output}/heatmap_trs_diff_mean.pdf"
 )
-del trs_diff_cancer_type_adata
 
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 7))
 sciv.pl.heatmap_annotation(
     adata=trs_diff_cell_type_adata.T,
-    width=5,
-    height=7,
     title="TRS",
     label="Mean TRS",
     is_sort=False,
@@ -105,27 +95,17 @@ sciv.pl.heatmap_annotation(
     col_anno_label=True,
     x_name="Cell type",
     y_name="Trait",
-    # row_name="f_cancer_type",
     col_name="cancer_type",
-    # category_height=1.5,
-    # row_split=3,
-    # row_split_gap=0.6,
     x_label_rotation=65,
     cluster_method="median",
     cluster_metric="euclidean",
-    # row_cluster=True,
-    # col_cluster=True,
     label_size=9,
     fontsize=9,
-    # cmap="viridis",
     cmap="Oranges",
-    # x_label_rotation=0,
-    # y_label_rotation=0,
     row_show_names=True,
     col_show_names=True,
-    output=f"{plot_output}/heatmap_trs_diff_cell_type_mean.png"
+    output=f"{plot_output}/heatmap_trs_diff_cell_type_mean.pdf"
 )
-del trs_diff_cell_type_adata
 
 
 trs.obs["cancer_type__cell_type"] = trs.obs["cancer_type"].astype(str) + "__" + trs.obs["cell_type"].astype(str)
