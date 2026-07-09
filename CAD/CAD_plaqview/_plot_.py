@@ -6,10 +6,9 @@ from typing import Union
 import numpy as np
 import pandas as pd
 from anndata import AnnData
-from yzm_file import StaticMethod
 import sciv
 
-file = StaticMethod("coronary_artery_disease_plot")
+file = sciv.ul.file_method("coronary_artery_disease_plot")
 
 
 # noinspection DuplicatedCode
@@ -37,10 +36,11 @@ def create_plot_path(name: str, _plot_output_: str, is_more: bool = True) -> str
     file.makedirs(f"{name_output}/barcode")
     return name_output
 
+base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
 
 # read trait information
-file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
-trait_anno_file: str = f"{file_path}/coronary_artery_disease/data/traits.xlsx"
+file_path: str = f"{base_path}/project_code/sciv_reproducibility"
+trait_anno_file: str = f"{file_path}/CAD/coronary_artery_disease/data/traits.xlsx"
 trait_info = pd.read_excel(trait_anno_file)
 
 clusters = "cell_type"
@@ -65,10 +65,10 @@ cell_types = ['Endothelial', 'Fibroblast', 'Macrophage', 'Mast', 'Pericyte', 'Pl
 
 cell_type_color_map: dict = dict(zip(cell_types, type_colors))
 
-base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/coronary_artery_disease/data"
-plot_output = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/coronary_artery_disease"
+data_path: str = f"{base_path}/topic/result/coronary_artery_disease/data"
+plot_output = f"{base_path}/topic/plot/coronary_artery_disease"
 
-trs = sciv.fl.read_h5ad(os.path.join(base_path, "trs.h5ad"))
+trs = sciv.fl.read_h5ad(os.path.join(data_path, "trs.h5ad"))
 need_columns = ['barcodes', 'cell_type', 'clusters', 'UMAP1', 'UMAP2', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2']
 trs = add_trs_anno(trs)
 trs.layers["trs"] = trs.X
@@ -268,8 +268,8 @@ draw_plot(adata=trs, _base_plot_path_=output)
 比较的方法
 """
 
-scavenge_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC/coronary_artery_disease"
-plot_output = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/coronary_artery_disease"
+scavenge_path: str = f"{base_path}/topic/comparison_result/sc_variant/scATAC/coronary_artery_disease"
+plot_output = f"{base_path}/topic/plot/coronary_artery_disease"
 
 output = create_plot_path("scavenge", plot_output, is_more=False)
 
@@ -278,7 +278,8 @@ scavenge_trs = sciv.fl.read_h5ad(os.path.join(scavenge_path, "GSE129785_TME_trs.
 scavenge_trs = scavenge_trs[:, trait_info["trait_code"]]
 scavenge_trs.obs.rename_axis("index", inplace=True)
 scavenge_trs.obs.index = scavenge_trs.obs["barcodes"].str.split("-", expand=True)[0].values
-scavenge_trs.obs = pd.merge(scavenge_trs.obs, trs.obs[['latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2']], how="left", left_index=True, right_index=True)
+scavenge_trs.obs = pd.merge(scavenge_trs.obs, trs.obs[['latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2']],
+                            how="left", left_index=True, right_index=True)
 scavenge_trs = add_trs_anno(scavenge_trs)
 
 scavenge_trs.layers["scavenge"] = scavenge_trs.X

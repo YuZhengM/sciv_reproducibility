@@ -5,10 +5,10 @@ import os.path
 import numpy as np
 import pandas as pd
 from anndata import AnnData
-from yzm_file import StaticMethod
 import sciv
+from matplotlib import pyplot as plt
 
-file = StaticMethod("TME")
+file = sciv.ul.file_method("TME")
 
 
 # noinspection DuplicatedCode
@@ -22,10 +22,11 @@ def add_trs_anno(adata: AnnData) -> AnnData:
     adata.var.index = adata.var["id"]
     return adata
 
+# base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+base_path: str = "/mnt/h/keti"
 
 # read trait information
-# file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
-file_path: str = "E:/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility"
+file_path: str = f"{base_path}/project_code/sciv_reproducibility"
 trait_anno_file: str = f"{file_path}/TME/data/traits.xlsx"
 trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop5")
 
@@ -42,12 +43,10 @@ cell_types = ['B', 'CD8 TEx', 'Effector CD8 T', 'Endothelial', 'Fibroblasts', 'M
 
 cell_type_color_map: dict = dict(zip(cell_types, type_colors))
 
-# base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE129785_TME/data"
-base_path: str = "L:/keti/topic/result/GSE129785_TME/data"
-# plot_output = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE129785_TME/feat"
-plot_output = "L:/keti/topic/plot/GSE129785_TME/feat"
+data_path: str = f"{base_path}/topic/result/GSE129785_TME/data"
+plot_output = f"{base_path}/topic/plot/GSE129785_TME/feat"
 
-trs = sciv.fl.read_h5ad(os.path.join(base_path, "trs.h5ad"))
+trs = sciv.fl.read_h5ad(os.path.join(data_path, "trs.h5ad"))
 need_columns = ['barcodes', 'cell_type', 'clusters', 'UMAP1', 'UMAP2', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2']
 trs = add_trs_anno(trs)
 trs.layers["trs"] = trs.X
@@ -85,8 +84,7 @@ cell_type_sort2 = [
     "Tumor 1", "Tumor 2", "Tumor 3", "Tumor 4"
 ]
 
-# scavenge_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC/GSE129785_TME"
-scavenge_path: str = "L:/keti/topic/comparison_result/sc_variant/scATAC/GSE129785_TME"
+scavenge_path: str = f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE129785_TME"
 scavenge_trs = sciv.fl.read_h5ad(os.path.join(scavenge_path, "GSE129785_TME_trs.h5ad"))
 # noinspection DuplicatedCode
 scavenge_trs = scavenge_trs[:, trait_info["f_trait_code"]]
@@ -101,10 +99,13 @@ scavenge_trs.layers["gchromvar_z_score"] = sciv.tl.z_score_normalize(scavenge_tr
 
 _output_: str = f"{plot_output}/cluster"
 file.makedirs(_output_)
-sciv.pl.scatter_atac(
-    trs,
-    clusters=clusters,
-    columns=columns,
+
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.scatter(
+    trs.obs,
+    x=columns[0],
+    y=columns[1],
+    hue=clusters,
     is_text=True,
     size=0.5,
     text_fontsize=3,

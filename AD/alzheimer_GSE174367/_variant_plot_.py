@@ -9,8 +9,7 @@ from matplotlib import pyplot as plt
 
 file = sciv.ul.file_method("alzheimer_GSE174367")
 
-# base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
-base_path: str = "/mnt/h/keti"
+base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
 
 plot_output = f"{base_path}/topic/plot/GSE174367_alzheimer/variant"
 file.makedirs(plot_output)
@@ -28,10 +27,9 @@ gene_list = ["MS4A6A", "SLC24A4", "CEACAM1", "MS4A4A", "APOE", "ARID3A", "BCAM"]
 # manhattan-label: pp 0.5
 # network-label: pp 0.1
 
-
 for _trait_id_, _trait_code_ in zip(trait_info["f_trait_id"], trait_info["f_trait_code"]):
 
-    variant_info = pd.read_table(rf"M:\keti\variant\finish\hg38\{_trait_code_}.bed", header=None)
+    variant_info = pd.read_table(f"{base_path}/variant/finish/hg38/{_trait_code_}.bed", header=None)
     variant_info.columns = ["chr", "bp", "bp_", "rsId", "pp", "trait", "index"]
 
     # List of specific mutations to label
@@ -44,19 +42,20 @@ for _trait_id_, _trait_code_ in zip(trait_info["f_trait_id"], trait_info["f_trai
         chr_name="chr",
         label="rsId",
         labels=variant_labels,
+        size=10,
         y_limit=(0, 1.02),
         output=f"{plot_output}/manhattan_{_trait_code_}.pdf"
     )
 
     _id_ = int(_trait_id_.split("_")[-1]) % group_count
 
-    magma_result = pd.read_table(rf"M:\keti\database\sc_variant\table\magma\hg38\t_magma_{_id_}.txt", header=None)
+    magma_result = pd.read_table(f"{base_path}/database/sc_variant/table/magma/hg38/t_magma_{_id_}.txt", header=None)
     magma_result.columns = ["trait_id", "gene_id", "gene_name", "chr", "start", "end", "n_snps", "z_value", "p_value"]
     # magma_result = magma_result[(magma_result["trait_id"] == _trait_id_) & (magma_result["gene_name"].isin(gene_list))]
     magma_result = magma_result[(magma_result["trait_id"] == _trait_id_)]
     magma_result["-log10(p_value)"] = -np.log10(magma_result["p_value"])
 
-    gene_variant_map = pd.read_table(rf"M:\keti\database\sc_variant\table\magma\hg38_anno\t_magma_{_id_}.txt", header=None)
+    gene_variant_map = pd.read_table(f"{base_path}/database/sc_variant/table/magma/hg38_anno/t_magma_{_id_}.txt", header=None)
     gene_variant_map.columns = ["trait_id", "gene_id", "gene_name", "rsId"]
     # gene_variant_map = gene_variant_map[(gene_variant_map["trait_id"] == _trait_id_) & (gene_variant_map["gene_name"].isin(gene_list))]
     gene_variant_map = gene_variant_map[(gene_variant_map["trait_id"] == _trait_id_) & (gene_variant_map["gene_name"].isin(magma_result["gene_name"]))]
