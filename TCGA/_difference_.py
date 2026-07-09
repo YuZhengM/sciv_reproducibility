@@ -128,9 +128,9 @@ sciv.fl.save_h5ad(trs_diff_cell_type, f"{file_output}/trs_diff_trait_by_cell_typ
 # trs_diff_cell_type = sciv.fl.read_h5ad(f"{file_output}/trs_diff_trait_by_cell_type.h5ad")
 
 mask = (
-    (trs_diff_cell_type.layers['log2_fold_change'] >= 2.0) &
+    (trs_diff_cell_type.layers['log2_fold_change'] >= 3.0) &
     (trs_diff_cell_type.layers['p_value'] <= 0.01) &
-    (trs_diff_cell_type.layers['rank_index'] < 200)
+    (trs_diff_cell_type.layers['rank_index'] < 100)
 )
 
 trait_indices, cell_type_indices = np.where(mask)
@@ -194,7 +194,7 @@ sciv.fl.save_h5ad(trs_diff_cell_by_cell_type_adata, f"{file_output}/trs_diff_fil
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 7))
 sciv.pl.heatmap_annotation(
-    adata=trs_diff_cell_type_adata.T,
+    adata=trs_diff_cell_by_cell_type_adata.T,
     title="TRS",
     label="Mean TRS",
     is_sort=False,
