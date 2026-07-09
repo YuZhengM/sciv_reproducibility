@@ -102,7 +102,7 @@ plt.legend(title='cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05
 sciv.ul.plot_end(fig, x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_{clusters}.pdf")
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-sciv.pl.scatter(
+fig, _ = sciv.pl.scatter(
     trs.obs,
     x=columns[0],
     y=columns[1],

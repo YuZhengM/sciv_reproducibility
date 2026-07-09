@@ -6,7 +6,7 @@ import sciv
 from matplotlib import pyplot as plt
 from pandas import DataFrame
 
-file = sciv.ul.file_method("33184180_difference")
+file = sciv.ul.file_method("TCGA_difference")
 
 base_path: str = "/work/home/ac1dyrvmyl/keti"
 
