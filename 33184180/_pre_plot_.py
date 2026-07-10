@@ -119,7 +119,6 @@ ax.set_ylim(y_min * 0.7, y_max * 0.9)
 ax.set_zlim(z_min * 0.9, z_max * 0.9)
 
 sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_type_umap.pdf", close=False)
-ax.get_legend().set_visible(False)
 sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_type_umap.png")
 
 tissue_categories = sorted(cell_anno["tissue"].unique())
@@ -150,7 +149,6 @@ ax.set_ylim(y_min * 0.7, y_max * 0.9)
 ax.set_zlim(z_min * 0.9, z_max * 0.9)
 
 sciv.ul.plot_end(output=f"{_output_}/sc_atac_tissue_type_umap.pdf", close=False)
-ax.get_legend().set_visible(False)
 sciv.ul.plot_end(output=f"{_output_}/sc_atac_tissue_type_umap.png")
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))

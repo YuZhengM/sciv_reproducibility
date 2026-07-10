@@ -128,13 +128,13 @@ sciv.pl.scatter(
     hue=clusters,
     is_text=True,
     size=0.5,
-    text_fontsize=2,
-    text_lw=0.3,
+    text_fontsize=5,
+    text_lw=0.8,
     start_color_index=0,
     color_step_size=1,
     close=False
 )
-plt.legend(title='cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+plt.legend(title='Cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=5)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_{clusters}.pdf")
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
@@ -145,13 +145,13 @@ sciv.pl.scatter(
     hue=clusters,
     is_text=True,
     size=0.5,
-    text_fontsize=2,
-    text_lw=0.3,
+    text_fontsize=5,
+    text_lw=0.8,
     start_color_index=0,
     color_step_size=1,
     close=False
 )
-plt.legend(title='cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+plt.legend(title='Cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=5)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_tsne_text_{clusters}.pdf")
 
 trait_label_sort = [
