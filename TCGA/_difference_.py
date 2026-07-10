@@ -49,17 +49,17 @@ sciv.fl.save_h5ad(trs_diff_cell_type, f"{file_output}/trs_diff_trait_by_cell_typ
 mask_cancer_type = (
     (trs_diff.layers['log2_fold_change'] >= 2.0) &
     (trs_diff.layers['p_value'] <= 0.01) &
-    (trs_diff.layers['rank_index'] < 2000)
+    (trs_diff.layers['rank_index'] < 1000)
 )
 
 mask_cell_type = (
     (trs_diff_cell_type.layers['log2_fold_change'] >= 2.0) &
     (trs_diff_cell_type.layers['p_value'] <= 0.01) &
-    (trs_diff_cell_type.layers['rank_index'] < 100)
+    (trs_diff_cell_type.layers['rank_index'] < 500)
 )
 
 # 1. 提取两个对象的 cancer_type
-cancer_types_diff = trs_diff.var['cancer_type'].values          # shape: (8,)
+cancer_types_diff = trs_diff.var['cancer_type'].values # shape: (8,)
 cancer_types_cell = trs_diff_cell_type.var['cancer_type'].values # shape: (59,)
 
 # 2. 建立映射：cancer_type -> 在 trs_diff 中的列索引
@@ -86,8 +86,8 @@ result_df = pd.DataFrame({
     'cell_type': trs_diff_cell_type.var['cell_type'].values[cell_type_indices]
 })
 
-# --- 7. 按 rank_index 升序排序，然后按性状去重，保留排名最高的 ---
-result_df = result_df.sort_values('rank_index', ascending=True)
+# --- 7. 按 cancer_type cell_type rank_index 升序排序，然后按性状去重，保留排名最高的 ---
+result_df = result_df.sort_values(['cancer_type', 'cell_type', 'rank_index'], ascending=True)
 result_unique = result_df.drop_duplicates(subset=['trait_index'], keep='first')
 
 # --- 8. 从 trait_info 中按 result_unique 的性状顺序提取信息 ---
@@ -103,8 +103,6 @@ trait_info_filtered.to_excel(f"{file_output}/trait_info_filtered.xlsx", index=Fa
 trs_diff_cancer_type_adata = sciv.pp.adata_group(trs[:, trait_codes], "cancer_type")
 sciv.fl.save_h5ad(trs_diff_cancer_type_adata, f"{file_output}/trs_diff_filter_trait_by_cancer_type.h5ad")
 # trs_diff_cancer_type_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_cancer_type.h5ad")
-
-trait_info_filter = trait_info.loc[trs_diff_cancer_type_adata.var.index]
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 7))
 sciv.pl.heatmap_annotation(
@@ -160,24 +158,29 @@ sciv.pl.heatmap_annotation(
     output=f"{plot_output}/heatmap_trs_diff_cell_type_mean.pdf"
 )
 
+trs_cell_trait = trs[trs.obs.sort_values(['cancer_type', 'cell_type'], ascending=True).index, trait_codes].copy()
+
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 7))
 sciv.pl.heatmap_annotation(
-    adata=trs[:, trait_indices].copy().T,
+    adata=trs_cell_trait.T,
     title="TRS",
     label="TRS",
     is_sort=False,
-    row_legend=True,
     col_legend=True,
-    row_anno_label=False,
     col_anno_label=True,
-    x_name="Cell type",
+    x_name="Cell",
     y_name="Trait",
     col_name="cancer_type",
     x_label_rotation=65,
     label_size=9,
     fontsize=9,
     cmap="Oranges",
-    row_show_names=True,
-    col_show_names=True,
     output=f"{plot_output}/heatmap_trs_diff_cell_mean.png"
 )
+
+
+
+
+
+
+
