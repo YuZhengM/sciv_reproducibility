@@ -141,7 +141,6 @@ ax.set_xlim(x_min * 0.9, x_max * 0.9)
 ax.set_ylim(y_min * 0.7, y_max * 0.9)
 ax.set_zlim(z_min * 0.9, z_max * 0.9)
 
-plt.legend(title='Cancer type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), loc='upper left')
 sciv.ul.plot_end(fig, output=f"{_output_}/sc_atac_cancer_type_umap.png", close=False)
 sciv.ul.plot_end(fig, output=f"{_output_}/sc_atac_cancer_type_umap.pdf")
 

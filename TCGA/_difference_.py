@@ -3,7 +3,9 @@
 import numpy as np
 import pandas as pd
 import sciv
+from PyComplexHeatmap import HeatmapAnnotation, anno_label, anno_simple, ClusterMapPlotter
 from matplotlib import pyplot as plt
+from matplotlib.colors import ListedColormap
 from pandas import DataFrame
 
 file = sciv.ul.file_method("TCGA_difference")
@@ -158,29 +160,67 @@ sciv.pl.heatmap_annotation(
     output=f"{plot_output}/heatmap_trs_diff_cell_type_mean.pdf"
 )
 
-trs_cell_trait = trs[trs.obs.sort_values(['cancer_type', 'cell_type'], ascending=True).index, trait_codes].copy()
+trs_cell_trait = trs[trs.obs.sort_values(['cancer_type', 'cell_type'], ascending=True).index, trait_codes].copy().T
+trs_cell_trait.layers = {}
+sciv.fl.save_h5ad(trs_cell_trait, f"{file_output}/trs_diff_filter_trait_by_cell.h5ad")
+# trs_cell_trait = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_cell.h5ad")
 
-sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 7))
-sciv.pl.heatmap_annotation(
-    adata=trs_cell_trait.T,
-    title="TRS",
-    label="TRS",
-    is_sort=False,
-    col_legend=True,
-    col_anno_label=True,
-    x_name="Cell",
-    y_name="Trait",
-    col_name="cancer_type",
-    x_label_rotation=65,
-    label_size=9,
-    fontsize=9,
-    cmap="Oranges",
-    output=f"{plot_output}/heatmap_trs_diff_cell_mean.png"
+fig, ax = plt.subplots(figsize=(5, 7))
+
+# DataFrame
+df: DataFrame = trs_cell_trait.to_df()
+col_anno: DataFrame = trs_cell_trait.var.copy()
+
+col_ha_args = {"rotation": 90}
+# noinspection PyTypeChecker
+col_ha = HeatmapAnnotation(
+    CancerTypeLabel=anno_label(
+        col_anno["cancer_type"], cmap=ListedColormap(sciv.ul.type_20_colors), merge=True, **col_ha_args
+    ),
+    CancerType=anno_simple(
+        col_anno["cancer_type"],
+        cmap=ListedColormap(sciv.ul.type_20_colors),
+        legend=True,
+        text_kws={'fontsize': 9}
+    ),
+    CellTypeLabel=anno_label(
+        col_anno["cancer_type__cell_type"], cmap=ListedColormap(sciv.ul.type_50_colors), merge=True, **col_ha_args
+    ),
+    CellType=anno_simple(
+        col_anno["cancer_type__cell_type"],
+        cmap=ListedColormap(sciv.ul.type_50_colors),
+        legend=False
+    ),
+    axis=1,
+    verbose=0,
+    legend_gap=5,
+    hgap=0.5,
+    label_side='left',
+    label_kws=dict(color="black", rotation=0, horizontalalignment="right")
 )
 
+ClusterMapPlotter(
+    data=df,
+    top_annotation=col_ha,
+    label="TRS",
+    xticklabels_kws=dict(labelrotation=65, labelcolor='black', labelsize=9),
+    yticklabels_kws=dict(labelrotation=245, labelcolor='black', labelsize=9),
+    cmap="Oranges",
+    tree_kws={'row_cmap': 'Dark2'},
+    xlabel="Cell",
+    ylabel="Trait",
+    xlabel_kws=dict(color='black', fontsize=9),
+    ylabel_kws=dict(color='black', fontsize=9),
+    col_cluster=False,
+    row_cluster=False,
+    col_dendrogram=False,
+    row_dendrogram=False
+)
 
-
-
+plt.title("TRS", fontsize=9)
+plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.png")
+plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.pdf", bbox_inches='tight', pad_inches=0.1)
+plt.close('all')
 
 
 
