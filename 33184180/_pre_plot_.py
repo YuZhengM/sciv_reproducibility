@@ -79,23 +79,23 @@ organ_base_colors = {
 
 # 生成颜色字典
 color_dict = {}
-for cancer in organ_base_colors:
-    base = organ_base_colors[cancer]
+for tissue in organ_base_colors:
+    base = organ_base_colors[tissue]
     # 关键修正：对细胞类型按名称排序，保证亮度渐变是连续的
-    cancer_cells = sorted(
-        [c for c in categories if c.startswith(cancer + '__')],
+    tissue_cells = sorted(
+        [c for c in categories if c.startswith(tissue + '__')],
         key=lambda x: x.split('__')[1]
     )
-    n = len(cancer_cells)
-    for i, cc in enumerate(cancer_cells):
+    n = len(tissue_cells)
+    for i, cc in enumerate(tissue_cells):
         color_dict[cc] = gradient_color(base, i, n)
 
 # 转换为 ListedColormap（按字母排序，与 matplotlib 内部分类编码一致）
 sorted_categories = sorted(categories)
 colors_list = [color_dict[cat] for cat in sorted_categories]
-cmap_obj = mcolors.ListedColormap(colors_list, name='cancer_cell_type_cmap')
+cmap_obj = mcolors.ListedColormap(colors_list, name='tissue_cell_type_cmap')
 
-fig, ax = sciv.pl.scatter_3d(
+ax = sciv.pl.scatter_3d(
     cell_anno,
     "umap3d_1",
     "umap3d_2",
@@ -118,51 +118,68 @@ ax.set_xlim(x_min * 0.9, x_max * 0.9)
 ax.set_ylim(y_min * 0.7, y_max * 0.9)
 ax.set_zlim(z_min * 0.9, z_max * 0.9)
 
-sciv.ul.plot_end(fig, output=f"{_output_}/sc_atac_cell_type_umap.pdf", close=False)
+sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_type_umap.pdf", close=False)
 ax.get_legend().set_visible(False)
-sciv.ul.plot_end(fig, output=f"{_output_}/sc_atac_cell_type_umap.png", close=False)
+sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_type_umap.png")
 
+tissue_categories = sorted(cell_anno["tissue"].unique())
+tissue_colors_list = [organ_base_colors[ct] for ct in tissue_categories]
+cmap_tissue_obj = mcolors.ListedColormap(tissue_colors_list, name='tissue_type_cmap')
 
 sciv.pl.scatter_3d(
     cell_anno,
     "umap3d_1",
     "umap3d_2",
     "umap3d_3",
-    "cancer_type",
+    "tissue",
     "UMAP1",
     "UMAP2",
     "UMAP3",
-    "scATAC-seq cancer type 3D",
+    "scATAC-seq tissue type 3D",
+    cmap=cmap_tissue_obj,
     size=0.001,
-    output=f"{_output_}/sc_atac_cancer_type_umap.png"
+    close=False
 )
 
+x_min, x_max = ax.get_xlim()
+y_min, y_max = ax.get_ylim()
+z_min, z_max = ax.get_zlim()
+
+ax.set_xlim(x_min * 0.9, x_max * 0.9)
+ax.set_ylim(y_min * 0.7, y_max * 0.9)
+ax.set_zlim(z_min * 0.9, z_max * 0.9)
+
+sciv.ul.plot_end(output=f"{_output_}/sc_atac_tissue_type_umap.pdf", close=False)
+ax.get_legend().set_visible(False)
+sciv.ul.plot_end(output=f"{_output_}/sc_atac_tissue_type_umap.png")
+
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-fig, _ = sciv.pl.scatter(
-    trs.obs,
+sciv.pl.scatter(
+    cell_anno,
     x="latent_umap1",
     y="latent_umap2",
-    hue="cell_type",
+    hue="tissue_cell_type",
+    size=0.1,
+    type_colors=colors_list,
+    close=False
+)
+plt.legend(title='Cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.png", close=False)
+sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.pdf")
+
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.scatter(
+    cell_anno,
+    x="latent_umap1",
+    y="latent_umap2",
+    hue="tissue",
     is_text=True,
-    size=0.5,
+    size=0.1,
     text_fontsize=3,
+    type_colors=tissue_colors_list,
     text_lw=0.3,
     close=False
 )
-plt.legend(title='cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), loc='upper left')
-sciv.ul.plot_end(fig, x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.pdf")
-
-sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-fig, _ = sciv.pl.scatter(
-    trs.obs,
-    x="latent_umap1",
-    y="latent_umap2",
-    hue="cancer_type",
-    is_text=True,
-    size=0.5,
-    text_fontsize=3,
-    text_lw=0.3,
-    close=False
-)
-plt.legend(title='cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), loc='upper left')
-sciv.ul.plot_end(fig, x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cancer_type.pdf")
+plt.legend(title='Tissue type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_tissue_type.png", close=False)
+sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_tissue_type.pdf")

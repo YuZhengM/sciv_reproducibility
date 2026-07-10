@@ -1139,14 +1139,14 @@ if __name__ == '__main__':
             "g-chromVAR": trs_scavenge_metrics.uns["score"]["gchromvar"][trait]
         }
 
-    fig, axes, _ = sciv.pl.roc_prc(score_data, alpha=0.5, line_width=0.5, marker_size=1.5, width=4.5, height=1.75, close=False)
+    axes, _ = sciv.pl.roc_prc(score_data, alpha=0.5, line_width=0.5, marker_size=1.5, width=4.5, height=1.75, close=False)
 
     for ax in axes:
         for spine in ax.spines.values():
             spine.set_color('#E0E0E0')
             spine.set_linewidth(0.5)
 
-    sciv.ul.plot_end(fig, output=f"{plot_path}/compare/score_loop5/traits_roc_prc.pdf")
+    sciv.ul.plot_end(output=f"{plot_path}/compare/score_loop5/traits_roc_prc.pdf")
 
     """
     >>> trs_method_score_group = sciv.fl.read_h5ad(f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad")

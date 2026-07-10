@@ -57,10 +57,12 @@ sciv.pl.scatter(
     hue=clusters,
     is_text=True,
     size=0.5,
-    title="Seed cells",
+    title="GSE139369_B cells",
     text_fontsize=3,
-    output=f"{_output_}/atac_umap_text_{clusters}.pdf"
+    close=False
 )
+plt.legend(title='Cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_{clusters}.pdf")
 
 cell_type_sort = ['HSC', 'LMPP', 'CLP', 'Pro-B', 'Pre-B', 'Naive B', 'Memory B', 'Plasma B']
 
@@ -125,7 +127,7 @@ palette = [
 
 _adata_df_ = sciv.pp.adata_map_df(trs[:, trait], column="value", layer=_layer_)
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(1.5, 2.5))
-fig, ax = sciv.pl.box(
+ax = sciv.pl.box(
     _adata_df_,
     x=clusters,
     y="value",
@@ -146,7 +148,7 @@ for spine in ax.spines.values():
 
 ax.yaxis.grid(True, linestyle='--', alpha=0.9)
 ax.set_axisbelow(True)
-sciv.ul.plot_end(fig, x_name="TRS", y_name="Cell type", title=trait, output=f"{_output_}/{trait}_trs_box.pdf")
+sciv.ul.plot_end(x_name="TRS", y_name="Cell type", title=trait, output=f"{_output_}/{trait}_trs_box.pdf")
 
 pseudo_time_file = f"{base_path}/topic/comparison_result/scATAC/GSE139369_B/ArchR/cell_anno_with_pseudo_time.txt"
 pseudo_time_data = pd.read_table(pseudo_time_file, sep="\t")
@@ -187,7 +189,7 @@ colors = ["#2b79ab", "#dbdbdb", "#e2a237"]
 cmap = LinearSegmentedColormap.from_list('orange_white_blue', colors, N=256)
 norm = Normalize(vmin=-1, vmax=1)
 color_values = cmap(norm(tf_info["trs_pearsonr"]))
-fig, ax = sciv.pl.bar(tf_info["name"], tf_info["trs_pearsonr"], color=color_values, close=False)
+ax = sciv.pl.bar(tf_info["name"], tf_info["trs_pearsonr"], color=color_values, close=False)
 
 ax.set_xticklabels(labels=[])
 ax.tick_params(axis='x', length=0)

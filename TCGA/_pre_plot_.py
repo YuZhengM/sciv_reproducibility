@@ -88,7 +88,7 @@ sorted_categories = sorted(categories)
 colors_list = [color_dict[cat] for cat in sorted_categories]
 cmap_obj = mcolors.ListedColormap(colors_list, name='cancer_cell_type_cmap')
 
-fig, ax = sciv.pl.scatter_3d(
+ax = sciv.pl.scatter_3d(
     cell_anno,
     "umap3d_1",
     "umap3d_2",
@@ -111,14 +111,14 @@ ax.set_xlim(x_min * 0.9, x_max * 0.9)
 ax.set_ylim(y_min * 0.7, y_max * 0.9)
 ax.set_zlim(z_min * 0.9, z_max * 0.9)
 
-sciv.ul.plot_end(fig, output=f"{_output_}/sc_atac_cell_type_umap.png", close=False)
-sciv.ul.plot_end(fig, output=f"{_output_}/sc_atac_cell_type_umap.pdf")
+sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_type_umap.pdf", close=False)
+sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_type_umap.png")
 
 cancer_categories = sorted(cell_anno["cancer_type"].unique())
 cancer_colors_list = [cancer_base_colors[ct] for ct in cancer_categories]
 cmap_cancer_obj = mcolors.ListedColormap(cancer_colors_list, name='cancer_type_cmap')
 
-fig, ax = sciv.pl.scatter_3d(
+ax = sciv.pl.scatter_3d(
     cell_anno,
     "umap3d_1",
     "umap3d_2",
@@ -141,28 +141,25 @@ ax.set_xlim(x_min * 0.9, x_max * 0.9)
 ax.set_ylim(y_min * 0.7, y_max * 0.9)
 ax.set_zlim(z_min * 0.9, z_max * 0.9)
 
-sciv.ul.plot_end(fig, output=f"{_output_}/sc_atac_cancer_type_umap.png", close=False)
-sciv.ul.plot_end(fig, output=f"{_output_}/sc_atac_cancer_type_umap.pdf")
+sciv.ul.plot_end(output=f"{_output_}/sc_atac_cancer_type_umap.pdf", close=False)
+sciv.ul.plot_end(output=f"{_output_}/sc_atac_cancer_type_umap.png")
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-fig, _ = sciv.pl.scatter(
+sciv.pl.scatter(
     cell_anno,
     x="latent_umap1",
     y="latent_umap2",
     hue="cancer_type__cell_type",
-    is_text=True,
     size=0.1,
-    text_fontsize=3,
     type_colors=colors_list,
-    text_lw=0.3,
     close=False
 )
-plt.legend(title='Cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), loc='upper left')
-sciv.ul.plot_end(fig, x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.png", close=False)
-sciv.ul.plot_end(fig, x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.pdf")
+plt.legend(title='Cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.png", close=False)
+sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.pdf")
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-fig, _ = sciv.pl.scatter(
+sciv.pl.scatter(
     cell_anno,
     x="latent_umap1",
     y="latent_umap2",
@@ -174,6 +171,6 @@ fig, _ = sciv.pl.scatter(
     text_lw=0.3,
     close=False
 )
-plt.legend(title='Cancer type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), loc='upper left')
-sciv.ul.plot_end(fig, x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cancer_type.png", close=False)
-sciv.ul.plot_end(fig, x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cancer_type.pdf")
+plt.legend(title='Cancer type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cancer_type.png", close=False)
+sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cancer_type.pdf")

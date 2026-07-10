@@ -153,7 +153,7 @@ traits.sort()
 _output_: str = f"{plot_output}/cluster"
 file.makedirs(_output_)
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-fig, ax = sciv.pl.scatter(
+sciv.pl.scatter(
     df=trs.obs,
     x=columns[0],
     y=columns[1],
@@ -165,8 +165,8 @@ fig, ax = sciv.pl.scatter(
     type_colors=type_colors,
     close=False
 )
-plt.legend(title='cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), loc='upper left')
-sciv.ul.plot_end(fig, x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_{clusters}.pdf")
+plt.legend(title='cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_{clusters}.pdf")
 
 layer = "trs"
 _output_: str = f"{plot_output}/heatmap/{layer}"
@@ -306,7 +306,7 @@ for trait in traits:
     file.makedirs(_output_)
     _adata_df_ = sciv.pp.adata_map_df(trs[:, trait], column="value", layer=_layer_)
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(8, 2.5))
-    fig, ax = sciv.pl.box(
+    ax = sciv.pl.box(
         _adata_df_,
         x=clusters,
         y="value",
@@ -324,7 +324,7 @@ for trait in traits:
 
     ax.yaxis.grid(True, linestyle='--', alpha=0.9)
     ax.set_axisbelow(True)
-    sciv.ul.plot_end(fig, x_name="Cell type", y_name="TRS", title=trait, output=f"{_output_}/{trait}_trs_box.pdf")
+    sciv.ul.plot_end(x_name="Cell type", y_name="TRS", title=trait, output=f"{_output_}/{trait}_trs_box.pdf")
 
     _adata_df_ = sciv.pp.adata_map_df(trs[:, trait], column="value", layer="tre")
     _adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_df_, value="value", extra_columns=['color'], groupby=clusters)
@@ -346,7 +346,7 @@ for trait in traits:
         file.makedirs(_output_)
         _adata_df_ = sciv.pp.adata_map_df(scavenge_trs[:, trait], column="value", layer=_layer_)
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(8, 2.5))
-        fig, ax = sciv.pl.box(
+        ax = sciv.pl.box(
             _adata_df_,
             x=clusters,
             y="value",
@@ -364,7 +364,7 @@ for trait in traits:
 
         ax.yaxis.grid(True, linestyle='--', alpha=0.9)
         ax.set_axisbelow(True)
-        sciv.ul.plot_end(fig, x_name="Cell type", y_name="TRS", title=trait, output=f"{_output_}/{trait}_trs_box.pdf")
+        sciv.ul.plot_end(x_name="Cell type", y_name="TRS", title=trait, output=f"{_output_}/{trait}_trs_box.pdf")
 
     _adata_df_ = sciv.pp.adata_map_df(scavenge_trs[:, trait], column="value", layer="scavenge_enrichment")
     _adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_df_, value="value", extra_columns=['color'], groupby=clusters)

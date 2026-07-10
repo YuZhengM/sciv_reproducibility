@@ -162,7 +162,9 @@ sciv.pl.heatmap_annotation(
     output=f"{plot_output}/heatmap_trs_diff_cell_type_mean.pdf"
 )
 
-trs_cell_trait = trs[trs.obs.sort_values(['cancer_type', 'cell_type'], ascending=True).index, trait_codes].copy().T
+trs_cell_trait = trs[
+    trs.obs.sort_values(['cancer_type', 'cell_type'], ascending=True).index, trs_diff_cancer_type_adata.var_names
+].copy().T
 
 fig, ax = plt.subplots(figsize=(5, 7))
 
@@ -219,17 +221,17 @@ col_ha_args = {"rotation": 90}
 # noinspection PyTypeChecker
 col_ha = HeatmapAnnotation(
     CancerTypeLabel=anno_label(
-        col_anno["cancer_type"], cmap=cmap_obj, merge=True, **col_ha_args
+        col_anno["cancer_type"], cmap=cmap_cancer_obj, merge=True, **col_ha_args
     ),
     CancerType=anno_simple(
         col_anno["cancer_type"],
-        cmap=cmap_obj,
+        cmap=cmap_cancer_obj,
         legend=True,
         text_kws={'fontsize': 9}
     ),
     CellType=anno_simple(
         col_anno["cancer_type__cell_type"],
-        cmap=cmap_cancer_obj,
+        cmap=cmap_obj,
         legend=False
     ),
     axis=1,
@@ -256,7 +258,7 @@ ClusterMapPlotter(
     row_dendrogram=False
 )
 
-plt.title("TRS", fontsize=9)
+plt.title("TRS", fontsize=10)
 plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.png", dpi=300, bbox_inches='tight', pad_inches=0.1)
 plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.pdf", bbox_inches='tight', pad_inches=0.1)
 plt.close('all')

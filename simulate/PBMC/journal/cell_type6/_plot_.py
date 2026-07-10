@@ -12,9 +12,9 @@ import sciv
 file = sciv.ul.file_method("simulate_cell_type6_plot")
 
 # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
-# base_path: str = "/mnt/l/keti"
+base_path: str = "/mnt/h/keti"
 # base_path: str = "L:/keti"
-base_path: str = "/work/home/ac1dyrvmyl/keti"
+# base_path: str = "/work/home/ac1dyrvmyl/keti"
 
 def add_trs_anno(adata: AnnData) -> AnnData:
     adata = adata[:, trait_info["f_trait_code"]]
@@ -128,12 +128,14 @@ sciv.pl.scatter(
     hue=clusters,
     is_text=True,
     size=0.5,
+    text_fontsize=2,
+    text_lw=0.3,
     start_color_index=0,
     color_step_size=1,
-    x_name="UMAP1",
-    y_name="UMAP2",
-    output=f"{_output_}/atac_umap_text_{clusters}.pdf"
+    close=False
 )
+plt.legend(title='cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_{clusters}.pdf")
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
 sciv.pl.scatter(
@@ -143,12 +145,14 @@ sciv.pl.scatter(
     hue=clusters,
     is_text=True,
     size=0.5,
+    text_fontsize=2,
+    text_lw=0.3,
     start_color_index=0,
     color_step_size=1,
-    x_name="t-SNE1",
-    y_name="t-SNE2",
-    output=f"{_output_}/atac_tsne_text_{clusters}.pdf"
+    close=False
 )
+plt.legend(title='cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_tsne_text_{clusters}.pdf")
 
 trait_label_sort = [
     "B cell",
@@ -258,23 +262,23 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
     )
     del layer, _output_, _trs_cluster_
 
-# _output_: str = f"{plot_output}/kde"
-# file.makedirs(_output_)
-# sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-# sciv.pl.kde(trs, layer="trs_source", axis=0, title="TRS (source)", is_legend=False, output=f"{_output_}/kde_trs_source.pdf")
-# sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-# sciv.pl.kde(trs, layer="trs", axis=0, title="TRS (scale)", is_legend=False, output=f"{_output_}/kde_trs.pdf")
-# sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-# sciv.pl.kde(trs, layer="trs_source", axis=0, title="TRS (source)", output=f"{_output_}/kde_trs_source_legend.pdf")
-# sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-# sciv.pl.kde(trs, layer="trs", axis=0, title="TRS (scale)", output=f"{_output_}/kde_trs_legend.pdf")
+_output_: str = f"{plot_output}/kde"
+file.makedirs(_output_)
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.kde(trs, layer="trs_source", axis=0, title="TRS (source)", is_legend=False, output=f"{_output_}/kde_trs_source.pdf")
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.kde(trs, layer="trs", axis=0, title="TRS (scale)", is_legend=False, output=f"{_output_}/kde_trs.pdf")
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.kde(trs, layer="trs_source", axis=0, title="TRS (source)", output=f"{_output_}/kde_trs_source_legend.pdf")
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.kde(trs, layer="trs", axis=0, title="TRS (scale)", output=f"{_output_}/kde_trs_legend.pdf")
 
 for trait in trait_list:
     _output_: str = f"{plot_output}/box/sciv"
     file.makedirs(_output_)
     _adata_df_ = sciv.pp.adata_map_df(trs[:, trait], column="value", layer="trs")
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2.5, 1.5))
-    fig, ax = sciv.pl.box(
+    ax = sciv.pl.box(
         _adata_df_,
         x=clusters,
         y="value",
@@ -291,12 +295,12 @@ for trait in trait_list:
 
     ax.yaxis.grid(True, linestyle='--', alpha=0.9)
     ax.set_axisbelow(True)
-    sciv.ul.plot_end(fig, x_name="Cell type", y_name="TRS", title=trait, output=f"{_output_}/{trait}_trs_box.pdf")
+    sciv.ul.plot_end(x_name="Cell type", y_name="TRS", title=trait, output=f"{_output_}/{trait}_trs_box.pdf")
 
     _output_: str = f"{plot_output}/pie/sciv"
     file.makedirs(_output_)
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-    fig, _ = sciv.pl.pie_label(
+    sciv.pl.pie_label(
         df=_adata_df_,
         map_groupby=trait_cluster_map[trait],
         value="value",
@@ -311,7 +315,7 @@ for trait in trait_list:
         close=False
     )
     plt.title(trait, fontsize=9)
-    sciv.ul.plot_end(fig, output=f"{_output_}/{trait}_trs_pie.pdf")
+    sciv.ul.plot_end(output=f"{_output_}/{trait}_trs_pie.pdf")
 
     _output_: str = f"{plot_output}/bar_class/sciv"
     file.makedirs(_output_)
@@ -355,7 +359,7 @@ for trait in trait_list:
         file.makedirs(_output_)
         _adata_df_ = sciv.pp.adata_map_df(scavenge_trs[:, trait], column="value", layer=_layer_)
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2.5, 1.5))
-        fig, ax = sciv.pl.box(
+        ax = sciv.pl.box(
             _adata_df_,
             x=clusters,
             y="value",
@@ -372,13 +376,13 @@ for trait in trait_list:
 
         ax.yaxis.grid(True, linestyle='--', alpha=0.9)
         ax.set_axisbelow(True)
-        sciv.ul.plot_end(fig, x_name="Cell type", y_name="Z-score" if _layer_ == "gchromvar" else "TRS",
+        sciv.ul.plot_end(x_name="Cell type", y_name="Z-score" if _layer_ == "gchromvar" else "TRS",
                          title=trait, output=f"{_output_}/{trait}_trs_box.pdf")
 
         _output_: str = f"{plot_output}/pie/{_layer_}"
         file.makedirs(_output_)
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-        fig, _ = sciv.pl.pie_label(
+        sciv.pl.pie_label(
             df=_adata_df_,
             map_groupby=trait_cluster_map[trait],
             value="value",
@@ -394,7 +398,7 @@ for trait in trait_list:
             close=False
         )
         plt.title(trait, fontsize=9)
-        sciv.ul.plot_end(fig, output=f"{_output_}/{trait}_trs_pie.pdf")
+        sciv.ul.plot_end(output=f"{_output_}/{trait}_trs_pie.pdf")
 
         if _layer_ == "scavenge":
             _output_: str = f"{plot_output}/bar_class/{_layer_}"
@@ -583,7 +587,7 @@ for layer in trs_layers:
         )
 
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-        fig, _ = sciv.pl.pie_label(
+        sciv.pl.pie_label(
             df=_adata_df_,
             map_groupby=trait_cluster_map[_trait_],
             value="value",
@@ -599,10 +603,10 @@ for layer in trs_layers:
             close=False
         )
         plt.title(_trait_, fontsize=9)
-        sciv.ul.plot_end(fig, output=f"{_output_}/{_trait_}_trs_pie.pdf")
+        sciv.ul.plot_end(output=f"{_output_}/{_trait_}_trs_pie.pdf")
 
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2.5, 1.5))
-    fig, ax = sciv.pl.box(
+    ax = sciv.pl.box(
         _adata_df_,
         x=clusters,
         y="value",
@@ -619,7 +623,7 @@ for layer in trs_layers:
 
     ax.yaxis.grid(True, linestyle='--', alpha=0.9)
     ax.set_axisbelow(True)
-    sciv.ul.plot_end(fig, x_name="Cell type", y_name="TRS", title=_trait_, output=f"{_output_}/{_trait_}_trs_box.pdf")
+    sciv.ul.plot_end(x_name="Cell type", y_name="TRS", title=_trait_, output=f"{_output_}/{_trait_}_trs_box.pdf")
 
 scavenge_trs_layers = [
     "gchromvar",
@@ -698,7 +702,7 @@ for layer in scavenge_trs_layers:
         )
 
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-        fig, _ = sciv.pl.pie_label(
+        sciv.pl.pie_label(
             df=_adata_df_,
             map_groupby=trait_cluster_map[_trait_],
             value="value",
@@ -714,10 +718,10 @@ for layer in scavenge_trs_layers:
             close=False
         )
         plt.title(_trait_, fontsize=9)
-        sciv.ul.plot_end(fig, output=f"{_output_}/{_trait_}_trs_pie.pdf")
+        sciv.ul.plot_end(output=f"{_output_}/{_trait_}_trs_pie.pdf")
 
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2.5, 1.5))
-    fig, ax = sciv.pl.box(
+    ax = sciv.pl.box(
         _adata_df_,
         x=clusters,
         y="value",
@@ -734,7 +738,7 @@ for layer in scavenge_trs_layers:
 
     ax.yaxis.grid(True, linestyle='--', alpha=0.9)
     ax.set_axisbelow(True)
-    sciv.ul.plot_end(fig, x_name="Cell type", y_name="TRS", title=_trait_, output=f"{_output_}/{_trait_}_trs_box.pdf")
+    sciv.ul.plot_end(x_name="Cell type", y_name="TRS", title=_trait_, output=f"{_output_}/{_trait_}_trs_box.pdf")
 
 del _trait_
 
