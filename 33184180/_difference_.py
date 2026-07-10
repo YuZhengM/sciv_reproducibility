@@ -20,7 +20,7 @@ trait_info.index = trait_info["f_trait_code"].astype(str)
 file.makedirs(file_output)
 file.makedirs(plot_output)
 
-trs = sciv.fl.read_h5ad(f"{data_path}/trs.h5ad")
+trs = sciv.fl.read_h5ad(f"{data_path}/trs_with_cell_type_3d.h5ad")
 
 print(trs)
 
@@ -49,13 +49,13 @@ sciv.fl.save_h5ad(trs_diff_cell_type, f"{file_output}/trs_diff_trait_by_cell_typ
 mask_tissue = (
     (trs_diff.layers['log2_fold_change'] >= 2.0) &
     (trs_diff.layers['p_value'] <= 0.01) &
-    (trs_diff.layers['rank_index'] < 1000)
+    (trs_diff.layers['rank_index'] < 20000)
 )
 
 mask_cell_type = (
     (trs_diff_cell_type.layers['log2_fold_change'] >= 2.0) &
     (trs_diff_cell_type.layers['p_value'] <= 0.01) &
-    (trs_diff_cell_type.layers['rank_index'] < 500)
+    (trs_diff_cell_type.layers['rank_index'] < 1000)
 )
 
 # 1. 提取两个对象的 tissue
