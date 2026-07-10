@@ -166,8 +166,6 @@ trs_cell_trait = trs[
     trs.obs.sort_values(['cancer_type', 'cell_type'], ascending=True).index, trs_diff_cancer_type_adata.var_names
 ].copy().T
 
-fig, ax = plt.subplots(figsize=(5, 7))
-
 # DataFrame
 df: DataFrame = trs_cell_trait.to_df()
 col_anno: DataFrame = trs_cell_trait.var.copy()
@@ -208,7 +206,21 @@ for cancer in cancer_base_colors:
     for i, cc in enumerate(cancer_cells):
         color_dict[cc] = gradient_color(base, i, n)
 
-# 转换为 ListedColormap（按字母排序，与 matplotlib 内部分类编码一致）
+sorted_cell_type_cats = sorted(col_anno["cancer_type__cell_type"].unique())
+col_anno["cancer_type__cell_type"] = pd.Categorical(
+    col_anno["cancer_type__cell_type"],
+    categories=sorted_cell_type_cats,
+    ordered=True
+)
+
+sorted_cancer_cats = sorted(col_anno["cancer_type"].unique())
+col_anno["cancer_type"] = pd.Categorical(
+    col_anno["cancer_type"],
+    categories=sorted_cancer_cats,
+    ordered=True
+)
+
+# ListedColormap 按相同 sorted 顺序构建
 sorted_categories = sorted(categories)
 colors_list = [color_dict[cat] for cat in sorted_categories]
 cmap_obj = mcolors.ListedColormap(colors_list, name='cancer_cell_type_cmap')
@@ -216,6 +228,8 @@ cmap_obj = mcolors.ListedColormap(colors_list, name='cancer_cell_type_cmap')
 cancer_categories = sorted(col_anno["cancer_type"].unique())
 cancer_colors_list = [cancer_base_colors[ct] for ct in cancer_categories]
 cmap_cancer_obj = mcolors.ListedColormap(cancer_colors_list, name='cancer_type_cmap')
+
+fig, ax = plt.subplots(figsize=(5, 7))
 
 col_ha_args = {"rotation": 90}
 # noinspection PyTypeChecker
@@ -244,21 +258,23 @@ ClusterMapPlotter(
     data=df,
     top_annotation=col_ha,
     label="TRS",
-    xticklabels_kws=dict(labelrotation=65, labelcolor='black', labelsize=9),
-    yticklabels_kws=dict(labelrotation=245, labelcolor='black', labelsize=9),
+    xticklabels=False,
+    yticklabels=False,
     cmap="Oranges",
-    tree_kws={'row_cmap': 'Dark2'},
     xlabel="Cell",
     ylabel="Trait",
-    xlabel_kws=dict(color='black', fontsize=9),
-    ylabel_kws=dict(color='black', fontsize=9),
+    xlabel_kws=dict(color='black', fontsize=10),
+    ylabel_kws=dict(color='black', fontsize=10),
     col_cluster=False,
     row_cluster=False,
     col_dendrogram=False,
     row_dendrogram=False
 )
 
+for ax in fig.axes:
+    ax.set_rasterized(True)
+
 plt.title("TRS", fontsize=10)
-plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.png", dpi=300, bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.png", dpi=100, bbox_inches='tight', pad_inches=0.1)
 plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.pdf", bbox_inches='tight', pad_inches=0.1)
 plt.close('all')
