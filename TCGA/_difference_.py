@@ -181,15 +181,14 @@ def gradient_color(base_hex, index, total):
     new_l = l_min + (index / max(total - 1, 1)) * (l_max - l_min)
     return colorsys.hls_to_rgb(h, new_l, s)
 
-# 柔和现代的8色配色
 cancer_base_colors = {
-    'BRCA': '#4393C3',  # 柔红
-    'SKCM': '#D6604D',  # 柔蓝
+    'BRCA': '#4393C3',  # 柔蓝
+    'SKCM': '#D6604D',  # 柔红
     'COAD': '#5AAE61',  # 柔绿
     'BLCA': '#9970AB',  # 柔紫
-    'GBMx': '#F4A582',  # 柔橙
-    'KIRC': '#8C6D5C',  # 柔棕
-    'LUAD': '#C994C7',  # 柔粉
+    'GBMx': '#cdcc8a',  # 柔褐
+    'LUAD': '#8C6D5C',  # 柔土棕
+    'KIRC': '#7e98e7',  # 柔亮蓝
     'KIRP': '#5C6770',  # 柔灰蓝
 }
 
@@ -206,46 +205,27 @@ for cancer in cancer_base_colors:
     for i, cc in enumerate(cancer_cells):
         color_dict[cc] = gradient_color(base, i, n)
 
-sorted_cell_type_cats = sorted(col_anno["cancer_type__cell_type"].unique())
-col_anno["cancer_type__cell_type"] = pd.Categorical(
-    col_anno["cancer_type__cell_type"],
-    categories=sorted_cell_type_cats,
-    ordered=True
-)
+def to_hex(rgb):
+    return '#{:02x}{:02x}{:02x}'.format(int(rgb[0]*255), int(rgb[1]*255), int(rgb[2]*255))
 
-sorted_cancer_cats = sorted(col_anno["cancer_type"].unique())
-col_anno["cancer_type"] = pd.Categorical(
-    col_anno["cancer_type"],
-    categories=sorted_cancer_cats,
-    ordered=True
-)
+color_dict_hex = {k: to_hex(v) for k, v in color_dict.items()}
 
-# ListedColormap 按相同 sorted 顺序构建
-sorted_categories = sorted(categories)
-colors_list = [color_dict[cat] for cat in sorted_categories]
-cmap_obj = mcolors.ListedColormap(colors_list, name='cancer_cell_type_cmap')
-
-cancer_categories = sorted(col_anno["cancer_type"].unique())
-cancer_colors_list = [cancer_base_colors[ct] for ct in cancer_categories]
-cmap_cancer_obj = mcolors.ListedColormap(cancer_colors_list, name='cancer_type_cmap')
+# 转换为 category 类型
+col_anno["cancer_type"] = col_anno["cancer_type"].astype("category")
+col_anno["cancer_type__cell_type"] = col_anno["cancer_type__cell_type"].astype("category")
 
 fig, ax = plt.subplots(figsize=(5, 7))
 
-col_ha_args = {"rotation": 90}
-# noinspection PyTypeChecker
 col_ha = HeatmapAnnotation(
-    CancerTypeLabel=anno_label(
-        col_anno["cancer_type"], cmap=cmap_cancer_obj, merge=True, **col_ha_args
-    ),
     CancerType=anno_simple(
         col_anno["cancer_type"],
-        cmap=cmap_cancer_obj,
+        colors=cancer_base_colors,
         legend=True,
         text_kws={'fontsize': 9}
     ),
     CellType=anno_simple(
         col_anno["cancer_type__cell_type"],
-        cmap=cmap_obj,
+        colors=color_dict,
         legend=False
     ),
     axis=1,
@@ -271,10 +251,7 @@ ClusterMapPlotter(
     row_dendrogram=False
 )
 
-for ax in fig.axes:
-    ax.set_rasterized(True)
-
 plt.title("TRS", fontsize=10)
-plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.png", dpi=100, bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.png", dpi=300, bbox_inches='tight', pad_inches=0.1)
 plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.pdf", bbox_inches='tight', pad_inches=0.1)
 plt.close('all')

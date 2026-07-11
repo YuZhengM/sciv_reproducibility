@@ -58,15 +58,14 @@ def gradient_color(base_hex, index, total):
     new_l = l_min + (index / max(total - 1, 1)) * (l_max - l_min)
     return colorsys.hls_to_rgb(h, new_l, s)
 
-# 柔和现代的8色配色
 cancer_base_colors = {
-    'BRCA': '#4393C3',  # 柔红
-    'SKCM': '#D6604D',  # 柔蓝
+    'BRCA': '#4393C3',  # 柔蓝
+    'SKCM': '#D6604D',  # 柔红
     'COAD': '#5AAE61',  # 柔绿
     'BLCA': '#9970AB',  # 柔紫
-    'GBMx': '#F4A582',  # 柔橙
-    'KIRC': '#8C6D5C',  # 柔棕
-    'LUAD': '#C994C7',  # 柔粉
+    'GBMx': '#cdcc8a',  # 柔褐
+    'LUAD': '#8C6D5C',  # 柔土棕
+    'KIRC': '#7e98e7',  # 柔亮蓝
     'KIRP': '#5C6770',  # 柔灰蓝
 }
 

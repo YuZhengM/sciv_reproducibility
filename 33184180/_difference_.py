@@ -1,9 +1,13 @@
 # -*- coding: UTF-8 -*-
 
+import colorsys
+
 import numpy as np
 import pandas as pd
 import sciv
+from PyComplexHeatmap import HeatmapAnnotation, anno_label, anno_simple, ClusterMapPlotter
 from matplotlib import pyplot as plt
+import matplotlib.colors as mcolors
 from pandas import DataFrame
 
 file = sciv.ul.file_method("33184180_difference")
@@ -104,8 +108,6 @@ trs_diff_tissue_adata = sciv.pp.adata_group(trs[:, trait_codes], "tissue")
 sciv.fl.save_h5ad(trs_diff_tissue_adata, f"{file_output}/trs_diff_filter_trait_by_tissue.h5ad")
 # trs_diff_tissue_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_tissue.h5ad")
 
-trait_info_filter = trait_info.loc[trs_diff_tissue_adata.var.index]
-
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 7))
 sciv.pl.heatmap_annotation(
     adata=trs_diff_tissue_adata.T,
@@ -160,24 +162,102 @@ sciv.pl.heatmap_annotation(
     output=f"{plot_output}/heatmap_trs_diff_cell_type_mean.pdf"
 )
 
-sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 7))
-sciv.pl.heatmap_annotation(
-    adata=trs[:, trait_indices].copy().T,
-    title="TRS",
-    label="TRS",
-    is_sort=False,
-    row_legend=True,
-    col_legend=True,
-    row_anno_label=False,
-    col_anno_label=True,
-    x_name="Cell type",
-    y_name="Trait",
-    col_name="tissue",
-    x_label_rotation=65,
-    label_size=9,
-    fontsize=9,
-    cmap="Oranges",
-    row_show_names=True,
-    col_show_names=True,
-    output=f"{plot_output}/heatmap_trs_diff_cell_mean.png"
+
+trs_cell_trait = trs[
+    trs.obs.sort_values(['tissue', 'cell_type'], ascending=True).index, trs_diff_tissue_adata.var_names
+].copy().T
+
+# DataFrame
+df: DataFrame = trs_cell_trait.to_df()
+col_anno: DataFrame = trs_cell_trait.var.copy()
+
+categories = col_anno["tissue__cell_type"].unique()
+
+def gradient_color(base_hex, index, total):
+    """在 HLS 空间做平滑亮度渐变，保持色相和饱和度不变"""
+    rgb = mcolors.to_rgb(base_hex)
+    h, l, s = colorsys.rgb_to_hls(*rgb)
+    # 亮度范围：0.30(较暗) → 0.78(较亮)，避免过暗或过白
+    l_min, l_max = 0.30, 0.78
+    new_l = l_min + (index / max(total - 1, 1)) * (l_max - l_min)
+    return colorsys.hls_to_rgb(h, new_l, s)
+
+# 柔和现代的15色基础配色 (对应15个器官)
+organ_base_colors = {
+    'adrenal':   '#4C72B0',  # 柔蓝
+    'cerebellum':'#DD8452',  # 柔橙
+    'cerebrum':  '#55A868',  # 柔绿
+    'eye':       '#C44E52',  # 柔红
+    'heart':     '#8172B3',  # 柔紫
+    'intestine': '#937860',  # 柔棕
+    'kidney':    '#DA8BC3',  # 柔粉
+    'liver':     '#8CD17D',  # 柔浅绿
+    'lung':      '#64B5CD',  # 柔青
+    'muscle':    '#E5AE38',  # 柔黄
+    'pancreas':  '#9D7BC4',  # 柔淡紫
+    'placenta':  '#E07B39',  # 柔深橙
+    'spleen':    '#5E6770',  # 柔灰蓝
+    'stomach':   '#B07C84',  # 柔旧红
+    'thymus':    '#79A4C7',  # 柔浅蓝
+}
+
+# 生成颜色字典
+color_dict = {}
+for cancer in organ_base_colors:
+    base = organ_base_colors[cancer]
+    # 关键修正：对细胞类型按名称排序，保证亮度渐变是连续的
+    cancer_cells = sorted(
+        [c for c in categories if c.startswith(cancer + '__')],
+        key=lambda x: x.split('__')[1]
+    )
+    n = len(cancer_cells)
+    for i, cc in enumerate(cancer_cells):
+        color_dict[cc] = gradient_color(base, i, n)
+
+fig, ax = plt.subplots(figsize=(5, 7))
+
+col_ha_args = {"rotation": 90}
+# noinspection PyTypeChecker
+col_ha = HeatmapAnnotation(
+    CancerTypeLabel=anno_label(
+        col_anno["tissue"], colors=organ_base_colors, merge=True, **col_ha_args
+    ),
+    CancerType=anno_simple(
+        col_anno["tissue"],
+        colors=organ_base_colors,
+        legend=True,
+        text_kws={'fontsize': 9}
+    ),
+    CellType=anno_simple(
+        col_anno["tissue__cell_type"],
+        colors=color_dict,
+        legend=False
+    ),
+    axis=1,
+    verbose=0,
+    label_side='left',
+    label_kws=dict(color="black", rotation=0, horizontalalignment="right")
 )
+
+ClusterMapPlotter(
+    data=df,
+    top_annotation=col_ha,
+    label="TRS",
+    xticklabels=False,
+    yticklabels=False,
+    cmap="Oranges",
+    xlabel="Cell",
+    ylabel="Trait",
+    xlabel_kws=dict(color='black', fontsize=10),
+    ylabel_kws=dict(color='black', fontsize=10),
+    col_cluster=False,
+    row_cluster=False,
+    col_dendrogram=False,
+    row_dendrogram=False
+)
+
+plt.title("TRS", fontsize=10)
+# plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.png", dpi=300, bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.png", dpi=100, format='png', bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.pdf", bbox_inches='tight', pad_inches=0.1)
+plt.close('all')
