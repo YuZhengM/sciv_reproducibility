@@ -217,11 +217,7 @@ for cancer in organ_base_colors:
 fig, ax = plt.subplots(figsize=(5, 7))
 
 col_ha_args = {"rotation": 90}
-# noinspection PyTypeChecker
 col_ha = HeatmapAnnotation(
-    CancerTypeLabel=anno_label(
-        col_anno["tissue"], colors=organ_base_colors, merge=True, **col_ha_args
-    ),
     CancerType=anno_simple(
         col_anno["tissue"],
         colors=organ_base_colors,
@@ -257,7 +253,6 @@ ClusterMapPlotter(
 )
 
 plt.title("TRS", fontsize=10)
-# plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.png", dpi=300, bbox_inches='tight', pad_inches=0.1)
-plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.png", dpi=100, format='png', bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.png", dpi=300, bbox_inches='tight', pad_inches=0.1)
 plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.pdf", bbox_inches='tight', pad_inches=0.1)
 plt.close('all')

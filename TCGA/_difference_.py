@@ -5,7 +5,7 @@ import colorsys
 import numpy as np
 import pandas as pd
 import sciv
-from PyComplexHeatmap import HeatmapAnnotation, anno_label, anno_simple, ClusterMapPlotter
+from PyComplexHeatmap import HeatmapAnnotation, anno_simple, ClusterMapPlotter
 from matplotlib import pyplot as plt
 import matplotlib.colors as mcolors
 from pandas import DataFrame
@@ -204,15 +204,6 @@ for cancer in cancer_base_colors:
     n = len(cancer_cells)
     for i, cc in enumerate(cancer_cells):
         color_dict[cc] = gradient_color(base, i, n)
-
-def to_hex(rgb):
-    return '#{:02x}{:02x}{:02x}'.format(int(rgb[0]*255), int(rgb[1]*255), int(rgb[2]*255))
-
-color_dict_hex = {k: to_hex(v) for k, v in color_dict.items()}
-
-# 转换为 category 类型
-col_anno["cancer_type"] = col_anno["cancer_type"].astype("category")
-col_anno["cancer_type__cell_type"] = col_anno["cancer_type__cell_type"].astype("category")
 
 fig, ax = plt.subplots(figsize=(5, 7))
 
