@@ -98,7 +98,7 @@ sciv.pl.scatter(
     type_colors=type_colors,
     close=False
 )
-plt.legend(title='cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+plt.legend(title='cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=4)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_{clusters}.pdf")
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
@@ -113,7 +113,7 @@ sciv.pl.scatter(
     text_lw=0.3,
     close=False
 )
-plt.legend(title='cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+plt.legend(title='cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=4)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_{sub_clusters}.pdf")
 
 traits = trs.var_names.tolist()

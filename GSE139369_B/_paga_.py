@@ -1,14 +1,14 @@
 # -*- coding: UTF-8 -*-
 
+# 用 ArchR 轨迹分析，不用 PAGA
+
 import sciv
 from matplotlib import pyplot as plt
 
-base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+# base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+base_path = "/mnt/h/keti"
 
 adata = sciv.fl.read_h5ad(f"{base_path}/topic/result/GSE139369_B/data/sc_atac.h5ad")
-
-annotation_file: str = f"{base_path}/scATAC/GSE139369/data/GSE139369_B/annotation.txt"
-adata.obs = sciv.fl.barcodes_add_anno(annotation_file, adata.obs, "cell_type")
 
 sciv.pp.paga_trajectory(
     adata,
@@ -17,7 +17,8 @@ sciv.pp.paga_trajectory(
     root_cluster="HSC"
 )
 
-plot_path: str = f"{base_path}/topic/plot/GSE139369_B/"
+plot_path: str = f"{base_path}/topic/plot/GSE139369_B/feat/paga"
+sciv.ul.file_method().makedirs(plot_path)
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 1.5))
 sciv.pl.scatter(

@@ -11,8 +11,8 @@ from matplotlib.colors import LinearSegmentedColormap, Normalize
 file = sciv.ul.file_method("GSE139369_B")
 
 # base_path = "/public/home/lcq/rgzn/yuzhengmin/keti"
-# base_path = "/mnt/h/keti"
-base_path = "/work/home/ac1dyrvmyl/keti"
+base_path = "/mnt/h/keti"
+# base_path = "/work/home/ac1dyrvmyl/keti"
 
 
 # noinspection DuplicatedCode
@@ -58,10 +58,11 @@ sciv.pl.scatter(
     is_text=True,
     size=0.5,
     title="GSE139369_B cells",
+    text_lw=0.3,
     text_fontsize=3,
     close=False
 )
-plt.legend(title='Cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+plt.legend(title='Cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=4)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_{clusters}.pdf")
 
 cell_type_sort = ['HSC', 'LMPP', 'CLP', 'Pro-B', 'Pre-B', 'Naive B', 'Memory B', 'Plasma B']
@@ -161,6 +162,7 @@ sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 2))
 sciv.pl.pseudo_time_score(_adata_df_pseudo_time_, "B", "value", output=f"{_output_}/{trait}_pseudo_time_score.pdf")
 
 # TF
+# tf_activity = sciv.fl.read_h5ad(f"{base_path}/scATAC/GSE139369/data/GSE139369_B/GSE139369_B_chromVAR_tf_activity.h5ad")
 tf_activity = sciv.fl.read_h5ad("/mnt/m/keti/scATAC/GSE139369/data/GSE139369_B/GSE139369_B_chromVAR_tf_activity.h5ad")
 tf_cell_anno = tf_activity.obs
 tf_cell_anno.index = "GSE139369_B#" + tf_cell_anno["barcodes"].astype(str)
@@ -237,7 +239,6 @@ ax.yaxis.grid(True, linestyle='--', alpha=0.9)
 ax.set_axisbelow(True)
 
 sciv.ul.plot_end(
-    fig,
     title="Correlation between TF motif activities and ALL–TRS across cells in the trajectory",
     x_name="TF",
     y_name="Pearson correlation",
