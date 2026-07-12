@@ -63,3 +63,6 @@ if __name__ == '__main__':
     )
 
     sciv.fl.save_h5ad(vrs, f"{save_path}/vrs_{trait_code}.h5ad")
+    # vrs = sciv.fl.read_h5ad(f"{save_path}/vrs_{trait_code}.h5ad")
+
+    sciv.pp.get_difference_genes(vrs, "cell_type")

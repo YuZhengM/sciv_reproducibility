@@ -3,14 +3,17 @@
 import os.path
 
 import pandas as pd
+from matplotlib import pyplot as plt
 from yzm_file import StaticMethod
 import sciv
 
 file = StaticMethod("TME")
 
+# base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+base_path: str = "/mnt/h/keti"
+
 # read trait information
-# file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
-file_path: str = "E:/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility"
+file_path: str = f"{base_path}/project_code/sciv_reproducibility"
 trait_anno_file: str = f"{file_path}/TME/data/traits.xlsx"
 trait_info = pd.read_excel(trait_anno_file)
 
@@ -27,12 +30,10 @@ cell_types = ['B', 'CD8 TEx', 'Effector CD8 T', 'Endothelial', 'Fibroblasts', 'M
 
 cell_type_color_map: dict = dict(zip(cell_types, type_colors))
 
-# base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE129785_TME/data"
-base_path: str = "L:/keti/topic/result/GSE129785_TME/data"
-# plot_output = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE129785_TME/feat_knock"
-plot_output = "L:/keti/topic/plot/GSE129785_TME/feat_knock"
+data_path: str = f"{base_path}/topic/result/GSE129785_TME/data"
+plot_output = f"{base_path}/topic/plot/GSE129785_TME/feat/knock"
 
-trs_knock = sciv.fl.read_h5ad(os.path.join(base_path, "knock_trs_CAUSALdb_CCSRBCC_PE00176_12236.h5ad"))
+trs_knock = sciv.fl.read_h5ad(os.path.join(data_path, "vrs_CAUSALdb_CCSRBCC_PE00176_12236.h5ad"))
 need_columns = ['barcodes', 'cell_type', 'clusters', 'UMAP1', 'UMAP2', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2']
 trs_knock.obs = trs_knock.obs[need_columns]
 trs_knock.obs['color'] = trs_knock.obs[clusters].map(cell_type_color_map)
@@ -53,54 +54,30 @@ cell_type_sort2 = [
     "Tumor 1", "Tumor 2", "Tumor 3", "Tumor 4"
 ]
 
-for layer in ["knock_effect", "knock_effect_control"]:
-
-    _output_: str = f"{plot_output}/heatmap/{layer}"
-    file.makedirs(_output_)
-    _trs_cluster_ = sciv.pp.adata_group(trs_knock, clusters, layer=layer, axis=1, method="mean")
-    _trs_cluster_ = _trs_cluster_[cell_type_sort, :].copy()
-    sciv.pl.heatmap_annotation(
-        adata=_trs_cluster_.T,
-        width=4,
-        height=3,
-        title="TRS",
-        label="Mean TRS",
-        is_sort=False,
-        row_legend=True,
-        col_legend=True,
-        x_name="Cell type",
-        y_name="Trait",
-        # row_names="names",
-        cluster_method="median",
-        cluster_metric="euclidean",
-        row_cluster=True,
-        # col_cluster=True,
-        cmap="viridis",
-        # cmap="Oranges",
-        # x_label_rotation=0,
-        # y_label_rotation=0,
-        row_show_names=True,
-        col_show_names=True,
-        output=f"{_output_}/heatmap_{layer}_mean.pdf"
-    )
-
-    _output_: str = f"{plot_output}/box/{layer}"
-    file.makedirs(_output_)
-    _adata_df_ = sciv.pp.adata_map_df(trs_knock, column="value", layer=layer)
-    sciv.pl.box_trait(
-        _adata_df_,
-        x_name="Cell type",
-        y_name="TRS",
-        value="value",
-        title="TRS",
-        clusters=clusters,
-        rotation=65,
-        width=5,
-        height=1.5,
-        bottom=0,
-        line_width=0.3,
-        whis=10000,
-        order_names=cell_type_sort,
-        is_sort=False,
-        output=_output_
-    )
+_output_: str = f"{plot_output}/heatmap"
+file.makedirs(_output_)
+_trs_cluster_ = sciv.pp.adata_group(trs_knock, clusters, axis=1, method="mean")
+_trs_cluster_ = _trs_cluster_[cell_type_sort, :].copy()
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 3))
+sciv.pl.heatmap_annotation(
+    adata=_trs_cluster_.T,
+    title="TRS",
+    label="Mean TRS",
+    is_sort=False,
+    row_legend=True,
+    col_legend=True,
+    x_name="Cell type",
+    y_name="Trait",
+    # row_names="names",
+    cluster_method="median",
+    cluster_metric="euclidean",
+    row_cluster=True,
+    # col_cluster=True,
+    cmap="viridis",
+    # cmap="Oranges",
+    # x_label_rotation=0,
+    # y_label_rotation=0,
+    row_show_names=True,
+    col_show_names=True,
+    output=f"{_output_}/heatmap_vrs_mean.pdf"
+)
