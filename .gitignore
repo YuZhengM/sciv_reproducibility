@@ -159,3 +159,5 @@ test
 !**/sciv/**/log/**.log
 
 *.txt.bak
+
+**/~*
