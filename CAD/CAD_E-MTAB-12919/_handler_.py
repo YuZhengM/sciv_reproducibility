@@ -27,6 +27,6 @@ if __name__ == '__main__':
     for trait_filename in trait_info["f_trait_code"]:
 
         file.copy_file(
-            f"{base_path}/database/sc_variant/variant/hg19/{trait_filename}.bed",
+            f"{base_path}/database/sc_variant/variant/hg38/{trait_filename}.bed",
             f"{trait_output_path}/{trait_filename}.bed"
         )

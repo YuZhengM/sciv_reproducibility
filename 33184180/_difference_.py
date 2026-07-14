@@ -5,7 +5,7 @@ import colorsys
 import numpy as np
 import pandas as pd
 import sciv
-from PyComplexHeatmap import HeatmapAnnotation, anno_label, anno_simple, ClusterMapPlotter
+from PyComplexHeatmap import HeatmapAnnotation, anno_simple, ClusterMapPlotter
 from matplotlib import pyplot as plt
 import matplotlib.colors as mcolors
 from pandas import DataFrame
@@ -50,16 +50,18 @@ trs_diff_cell_type.var["cell_type"] = cell_type_split[1]
 sciv.fl.save_h5ad(trs_diff_cell_type, f"{file_output}/trs_diff_trait_by_cell_type.h5ad")
 # trs_diff_cell_type = sciv.fl.read_h5ad(f"{file_output}/trs_diff_trait_by_cell_type.h5ad")
 
+tissue_rank_index = trs.shape[1] / (trs.shape[0] / ((trs_diff.var['size'].min() + trs_diff.var['size'].max()) / 2))
 mask_tissue = (
-    (trs_diff.layers['log2_fold_change'] >= 2.0) &
+    (trs_diff.layers['log2_fold_change'] >= 1.5) &
     (trs_diff.layers['p_value'] <= 0.01) &
-    (trs_diff.layers['rank_index'] < 20000)
+    (trs_diff.layers['rank_index'] < tissue_rank_index)
 )
 
+cell_type_rank_index = trs.shape[1] / (trs.shape[0] / ((trs_diff_cell_type.var['size'].min() + trs_diff_cell_type.var['size'].max()) / 2))
 mask_cell_type = (
-    (trs_diff_cell_type.layers['log2_fold_change'] >= 2.0) &
+    (trs_diff_cell_type.layers['log2_fold_change'] >= 1.5) &
     (trs_diff_cell_type.layers['p_value'] <= 0.01) &
-    (trs_diff_cell_type.layers['rank_index'] < 1000)
+    (trs_diff_cell_type.layers['rank_index'] < cell_type_rank_index)
 )
 
 # 1. 提取两个对象的 tissue
@@ -161,6 +163,57 @@ sciv.pl.heatmap_annotation(
     col_show_names=True,
     output=f"{plot_output}/heatmap_trs_diff_cell_type_mean.pdf"
 )
+
+trait_info_filtered = pd.read_excel(f"{file_output}/trait_info_filtered.xlsx")
+trait_label = pd.read_excel(f"{base_path}/project_code/sciv_reproducibility/33184180/data/trait_TCGA_organ_with_label.xlsx")
+columns = ["ORGAN1", "ORGAN2", "ORGAN3", "ORGAN4", "ORGAN5", "ORGAN6", "ORGAN7", "ORGAN8"]
+
+trait_label_related = trait_label[
+    trait_label["ORGAN1"].isin(trs_diff_tissue_adata.obs_names) |
+    trait_label["ORGAN2"].isin(trs_diff_tissue_adata.obs_names) |
+    trait_label["ORGAN3"].isin(trs_diff_tissue_adata.obs_names) |
+    trait_label["ORGAN4"].isin(trs_diff_tissue_adata.obs_names) |
+    trait_label["ORGAN5"].isin(trs_diff_tissue_adata.obs_names) |
+    trait_label["ORGAN6"].isin(trs_diff_tissue_adata.obs_names) |
+    trait_label["ORGAN7"].isin(trs_diff_tissue_adata.obs_names) |
+    trait_label["ORGAN8"].isin(trs_diff_tissue_adata.obs_names)
+]
+
+trait_code_list = []
+
+for _trait_id_, _trait_code_, _tissue_ in zip(trait_info_filtered["f_trait_id"],
+                                              trait_info_filtered["f_trait_code"],
+                                              trait_info_filtered["tissue"]):
+    _trait_label_ = trait_label_related[
+        (trait_label_related["f_trait_id"] == _trait_id_) &
+        (
+            (trait_label_related["ORGAN1"] == _tissue_) |
+            (trait_label_related["ORGAN2"] == _tissue_) |
+            (trait_label_related["ORGAN3"] == _tissue_) |
+            (trait_label_related["ORGAN4"] == _tissue_) |
+            (trait_label_related["ORGAN5"] == _tissue_) |
+            (trait_label_related["ORGAN6"] == _tissue_) |
+            (trait_label_related["ORGAN7"] == _tissue_) |
+            (trait_label_related["ORGAN8"] == _tissue_)
+        )
+    ]
+    if _trait_label_.shape[0] == 0:
+        continue
+    if trs_diff_tissue_adata[_tissue_, _trait_code_].X.data[0] != trs_diff_tissue_adata[:, _trait_code_].X.data.max():
+        continue
+    trait_code_list.append(_trait_code_)
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 trs_cell_trait = trs[
