@@ -82,28 +82,31 @@ mask_cancer_type_broadcasted = mask_cancer_type[:, col_mapping]  # shape: (15805
 # 5. 取得交集和索引
 mask = mask_cell_type & mask_cancer_type_broadcasted
 trait_indices, cell_type_indices = np.where(mask)
+log2_fc_vals = trs_diff_cell_type.layers['log2_fold_change'][trait_indices, cell_type_indices]
 rank_vals = trs_diff_cell_type.layers['rank_index'][trait_indices, cell_type_indices]
 
-# --- 6. 组装 DataFrame ---
+# 6. 组装 DataFrame
 result_df = pd.DataFrame({
     'trait_index': trait_indices,
     'rank_index': rank_vals,
+    'log2_fc_vals': log2_fc_vals,
     'cancer_type': trs_diff_cell_type.var['cancer_type'].values[cell_type_indices],
     'cell_type': trs_diff_cell_type.var['cell_type'].values[cell_type_indices]
 })
 
-# --- 7. 按 cancer_type cell_type rank_index 升序排序，然后按性状去重，保留排名最高的 ---
+# 7. 先去重取 log2(Fold change) 最高的，再按 cancer_type cell_type rank_index 升序排序
+result_df = result_df.sort_values('log2_fc_vals', ascending=False)
+result_df = result_df.drop_duplicates(subset=['trait_index'], keep='first')
 result_df = result_df.sort_values(['cancer_type', 'cell_type', 'rank_index'], ascending=True)
-result_unique = result_df.drop_duplicates(subset=['trait_index'], keep='first')
 
-# --- 8. 从 trait_info 中按 result_unique 的性状顺序提取信息 ---
-trait_codes = trs_diff_cell_type.obs.index[result_unique['trait_index'].values]
+# 8. 从 trait_info 中按 result_df 的性状顺序提取信息
+trait_codes = trs_diff_cell_type.obs.index[result_df['trait_index'].values]
 trait_info_filtered: DataFrame = trait_info.loc[trait_codes].copy()
 
-# --- 9. 添加一列 cancer_type ---
-trait_info_filtered['cancer_type'] = result_unique['cancer_type'].values
-trait_info_filtered['rank_index'] = result_unique['rank_index'].values
-trait_info_filtered['cell_type'] = result_unique['cell_type'].values
+# 9. 添加一列 cancer_type
+trait_info_filtered['cancer_type'] = result_df['cancer_type'].values
+trait_info_filtered['rank_index'] = result_df['rank_index'].values
+trait_info_filtered['cell_type'] = result_df['cell_type'].values
 trait_info_filtered.to_excel(f"{file_output}/trait_info_filtered.xlsx", index=False)
 
 trs_diff_cancer_type_adata = sciv.pp.adata_group(trs[:, trait_codes], "cancer_type")
@@ -164,55 +167,29 @@ sciv.pl.heatmap_annotation(
     output=f"{plot_output}/heatmap_trs_diff_cell_type_mean.pdf"
 )
 
-trait_info_filtered = pd.read_excel(f"{file_output}/trait_info_filtered.xlsx")
-trait_label = pd.read_excel(f"{base_path}/project_code/sciv_reproducibility/TCGA/data/trait_TCGA_organ_with_label.xlsx")
-columns = ["CANCER1", "CANCER2", "CANCER3"]
-
-trait_label_related = trait_label[
-    trait_label["CANCER1"].isin(trs_diff_cancer_type_adata.obs_names) |
-    trait_label["CANCER2"].isin(trs_diff_cancer_type_adata.obs_names) |
-    trait_label["CANCER3"].isin(trs_diff_cancer_type_adata.obs_names)
-]
+# trait_info_filtered = pd.read_excel(f"{file_output}/trait_info_filtered.xlsx")
+trait_label = pd.read_excel(f"{base_path}/project_code/sciv_reproducibility/33184180/data/trait_TCGA_organ_with_label.xlsx", index_col=0)
+trait_label = trait_label[trs_diff_cancer_type_adata.obs_names]
 
 trait_code_list = []
 
-for _trait_id_, _trait_code_, _cancer_type_ in zip(trait_info_filtered["f_trait_id"],
-                                                   trait_info_filtered["f_trait_code"],
-                                                   trait_info_filtered["cancer_type"]):
-    _trait_label_ = trait_label_related[
-        (trait_label_related["f_trait_id"] == _trait_id_) &
-        (
-            (trait_label_related["CANCER1"] == _cancer_type_) |
-            (trait_label_related["CANCER2"] == _cancer_type_) |
-            (trait_label_related["CANCER3"] == _cancer_type_)
-        )
-    ]
-    if _trait_label_.shape[0] == 0:
-        continue
-    if trs_diff_cancer_type_adata[_cancer_type_, _trait_code_].X.data[0] != trs_diff_cancer_type_adata[:, _trait_code_].X.data.max():
-        continue
-    trait_code_list.append(_trait_code_)
+for _trait_code_, _cancer_type_ in zip(trait_info_filtered["f_trait_code"], trait_info_filtered["cancer_type"]):
+    _trait_label_ = trait_label.loc[_trait_code_, _cancer_type_]
+    if _trait_label_ == 1:
+        trait_code_list.append(_trait_code_)
+
+print("Trait count:", len(trait_code_list))
 
 trs_cell_trait = trs[
     trs.obs.sort_values(['cancer_type', 'cell_type'], ascending=True).index, trait_code_list
 ].copy().T
 sciv.fl.save_h5ad(trs_cell_trait, f"{file_output}/trs_diff_filter_trait.h5ad")
 # trs_cell_trait = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait.h5ad")
+trait_info_filtered.loc[trait_code_list].to_excel(f"{file_output}/trait_info_filtered_calibration.xlsx", index=False)
 
 # DataFrame
 df: DataFrame = trs_cell_trait.to_df()
 col_anno: DataFrame = trs_cell_trait.var.copy()
-
-categories = col_anno["cancer_type__cell_type"].unique()
-
-def gradient_color(base_hex, index, total):
-    """在 HLS 空间做平滑亮度渐变，保持色相和饱和度不变"""
-    rgb = mcolors.to_rgb(base_hex)
-    h, l, s = colorsys.rgb_to_hls(*rgb)
-    # 亮度范围：0.30 (较暗) → 0.78 (较亮)，避免过暗或过白
-    l_min, l_max = 0.30, 0.78
-    new_l = l_min + (index / max(total - 1, 1)) * (l_max - l_min)
-    return colorsys.hls_to_rgb(h, new_l, s)
 
 cancer_base_colors = {
     'BRCA': '#4393C3',  # 柔蓝
@@ -225,20 +202,7 @@ cancer_base_colors = {
     'KIRP': '#5C6770',  # 柔灰蓝
 }
 
-# 生成颜色字典
-color_dict = {}
-for cancer in cancer_base_colors:
-    base = cancer_base_colors[cancer]
-    # 关键修正：对细胞类型按名称排序，保证亮度渐变是连续的
-    cancer_cells = sorted(
-        [c for c in categories if c.startswith(cancer + '__')],
-        key=lambda x: x.split('__')[1]
-    )
-    n = len(cancer_cells)
-    for i, cc in enumerate(cancer_cells):
-        color_dict[cc] = gradient_color(base, i, n)
-
-fig, ax = plt.subplots(figsize=(5, 7))
+fig, ax = plt.subplots(figsize=(4, 6))
 
 col_ha = HeatmapAnnotation(
     label=anno_label(
@@ -249,11 +213,6 @@ col_ha = HeatmapAnnotation(
         colors=cancer_base_colors,
         legend=True,
         text_kws=dict(fontsize=9)
-    ),
-    CellType=anno_simple(
-        col_anno["cancer_type__cell_type"],
-        colors=color_dict,
-        legend=False
     ),
     axis=1,
     verbose=0,

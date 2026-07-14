@@ -5,7 +5,7 @@ import colorsys
 import numpy as np
 import pandas as pd
 import sciv
-from PyComplexHeatmap import HeatmapAnnotation, anno_simple, ClusterMapPlotter
+from PyComplexHeatmap import HeatmapAnnotation, anno_simple, ClusterMapPlotter, anno_label
 from matplotlib import pyplot as plt
 import matplotlib.colors as mcolors
 from pandas import DataFrame
@@ -82,28 +82,31 @@ mask_tissue_broadcasted = mask_tissue[:, col_mapping]
 # 5. 取得交集和索引
 mask = mask_cell_type & mask_tissue_broadcasted
 trait_indices, cell_type_indices = np.where(mask)
+log2_fc_vals = trs_diff_cell_type.layers['log2_fold_change'][trait_indices, cell_type_indices]
 rank_vals = trs_diff_cell_type.layers['rank_index'][trait_indices, cell_type_indices]
 
-# --- 6. 组装 DataFrame ---
+# 6. 组装 DataFrame
 result_df = pd.DataFrame({
     'trait_index': trait_indices,
     'rank_index': rank_vals,
+    'log2_fc_vals': log2_fc_vals,
     'tissue': trs_diff_cell_type.var['tissue'].values[cell_type_indices],
     'cell_type': trs_diff_cell_type.var['cell_type'].values[cell_type_indices]
 })
 
-# --- 7. 按 tissue cell_type rank_index 升序排序，然后按性状去重，保留排名最高的 ---
+# 7. 按 cancer_type cell_type rank_index 升序排序，然后按性状去重，保留排名最高的
+result_df = result_df.sort_values('log2_fc_vals', ascending=False)
+result_df = result_df.drop_duplicates(subset=['trait_index'], keep='first')
 result_df = result_df.sort_values(['tissue', 'cell_type', 'rank_index'], ascending=True)
-result_unique = result_df.drop_duplicates(subset=['trait_index'], keep='first')
 
-# --- 8. 从 trait_info 中按 result_unique 的性状顺序提取信息 ---
-trait_codes = trs_diff_cell_type.obs.index[result_unique['trait_index'].values]
+# 8. 从 trait_info 中按 result_unique 的性状顺序提取信息
+trait_codes = trs_diff_cell_type.obs.index[result_df['trait_index'].values]
 trait_info_filtered: DataFrame = trait_info.loc[trait_codes].copy()
 
-# --- 9. 添加一列 tissue ---
-trait_info_filtered['tissue'] = result_unique['tissue'].values
-trait_info_filtered['rank_index'] = result_unique['rank_index'].values
-trait_info_filtered['cell_type'] = result_unique['cell_type'].values
+# 9. 添加一列 tissue
+trait_info_filtered['tissue'] = result_df['tissue'].values
+trait_info_filtered['rank_index'] = result_df['rank_index'].values
+trait_info_filtered['cell_type'] = result_df['cell_type'].values
 trait_info_filtered.to_excel(f"{file_output}/trait_info_filtered.xlsx", index=False)
 
 trs_diff_tissue_adata = sciv.pp.adata_group(trs[:, trait_codes], "tissue")
@@ -164,76 +167,27 @@ sciv.pl.heatmap_annotation(
     output=f"{plot_output}/heatmap_trs_diff_cell_type_mean.pdf"
 )
 
-trait_info_filtered = pd.read_excel(f"{file_output}/trait_info_filtered.xlsx")
-trait_label = pd.read_excel(f"{base_path}/project_code/sciv_reproducibility/33184180/data/trait_TCGA_organ_with_label.xlsx")
-columns = ["ORGAN1", "ORGAN2", "ORGAN3", "ORGAN4", "ORGAN5", "ORGAN6", "ORGAN7", "ORGAN8"]
-
-trait_label_related = trait_label[
-    trait_label["ORGAN1"].isin(trs_diff_tissue_adata.obs_names) |
-    trait_label["ORGAN2"].isin(trs_diff_tissue_adata.obs_names) |
-    trait_label["ORGAN3"].isin(trs_diff_tissue_adata.obs_names) |
-    trait_label["ORGAN4"].isin(trs_diff_tissue_adata.obs_names) |
-    trait_label["ORGAN5"].isin(trs_diff_tissue_adata.obs_names) |
-    trait_label["ORGAN6"].isin(trs_diff_tissue_adata.obs_names) |
-    trait_label["ORGAN7"].isin(trs_diff_tissue_adata.obs_names) |
-    trait_label["ORGAN8"].isin(trs_diff_tissue_adata.obs_names)
-]
+# trait_info_filtered = pd.read_excel(f"{file_output}/trait_info_filtered.xlsx")
+trait_label = pd.read_excel(f"{base_path}/project_code/sciv_reproducibility/33184180/data/trait_TCGA_organ_with_label.xlsx", index_col=0)
+trait_label = trait_label[trs_diff_tissue_adata.obs_names]
 
 trait_code_list = []
 
-for _trait_id_, _trait_code_, _tissue_ in zip(trait_info_filtered["f_trait_id"],
-                                              trait_info_filtered["f_trait_code"],
-                                              trait_info_filtered["tissue"]):
-    _trait_label_ = trait_label_related[
-        (trait_label_related["f_trait_id"] == _trait_id_) &
-        (
-            (trait_label_related["ORGAN1"] == _tissue_) |
-            (trait_label_related["ORGAN2"] == _tissue_) |
-            (trait_label_related["ORGAN3"] == _tissue_) |
-            (trait_label_related["ORGAN4"] == _tissue_) |
-            (trait_label_related["ORGAN5"] == _tissue_) |
-            (trait_label_related["ORGAN6"] == _tissue_) |
-            (trait_label_related["ORGAN7"] == _tissue_) |
-            (trait_label_related["ORGAN8"] == _tissue_)
-        )
-    ]
-    if _trait_label_.shape[0] == 0:
-        continue
-    if trs_diff_tissue_adata[_tissue_, _trait_code_].X.data[0] != trs_diff_tissue_adata[:, _trait_code_].X.data.max():
-        continue
-    trait_code_list.append(_trait_code_)
+for _trait_code_, _tissue_ in zip(trait_info_filtered["f_trait_code"], trait_info_filtered["tissue"]):
+    _trait_label_ = trait_label.loc[_trait_code_, _tissue_]
+    if _trait_label_ == 1:
+        trait_code_list.append(_trait_code_)
 
+print("Trait count:", len(trait_code_list))
 
-
-
-
-
-
-
-
-
-
-
-
-
-trs_cell_trait = trs[
-    trs.obs.sort_values(['tissue', 'cell_type'], ascending=True).index, trs_diff_tissue_adata.var_names
-].copy().T
+trs_cell_trait = trs[trs.obs.sort_values(['tissue', 'cell_type'], ascending=True).index, trait_code_list].copy().T
+sciv.fl.save_h5ad(trs_cell_trait, f"{file_output}/trs_diff_filter_trait.h5ad")
+# trs_cell_trait = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait.h5ad")
+trait_info_filtered.loc[trait_code_list].to_excel(f"{file_output}/trait_info_filtered_calibration.xlsx", index=False)
 
 # DataFrame
 df: DataFrame = trs_cell_trait.to_df()
 col_anno: DataFrame = trs_cell_trait.var.copy()
-
-categories = col_anno["tissue__cell_type"].unique()
-
-def gradient_color(base_hex, index, total):
-    """在 HLS 空间做平滑亮度渐变，保持色相和饱和度不变"""
-    rgb = mcolors.to_rgb(base_hex)
-    h, l, s = colorsys.rgb_to_hls(*rgb)
-    # 亮度范围：0.30(较暗) → 0.78(较亮)，避免过暗或过白
-    l_min, l_max = 0.30, 0.78
-    new_l = l_min + (index / max(total - 1, 1)) * (l_max - l_min)
-    return colorsys.hls_to_rgb(h, new_l, s)
 
 # 柔和现代的15色基础配色 (对应15个器官)
 organ_base_colors = {
@@ -254,33 +208,18 @@ organ_base_colors = {
     'thymus':    '#79A4C7',  # 柔浅蓝
 }
 
-# 生成颜色字典
-color_dict = {}
-for cancer in organ_base_colors:
-    base = organ_base_colors[cancer]
-    # 关键修正：对细胞类型按名称排序，保证亮度渐变是连续的
-    cancer_cells = sorted(
-        [c for c in categories if c.startswith(cancer + '__')],
-        key=lambda x: x.split('__')[1]
-    )
-    n = len(cancer_cells)
-    for i, cc in enumerate(cancer_cells):
-        color_dict[cc] = gradient_color(base, i, n)
-
-fig, ax = plt.subplots(figsize=(5, 7))
+fig, ax = plt.subplots(figsize=(4, 6))
 
 col_ha_args = {"rotation": 90}
 col_ha = HeatmapAnnotation(
+    label=anno_label(
+        col_anno["tissue"], colors=organ_base_colors, merge=True
+    ),
     CancerType=anno_simple(
         col_anno["tissue"],
         colors=organ_base_colors,
         legend=True,
         text_kws={'fontsize': 9}
-    ),
-    CellType=anno_simple(
-        col_anno["tissue__cell_type"],
-        colors=color_dict,
-        legend=False
     ),
     axis=1,
     verbose=0,
