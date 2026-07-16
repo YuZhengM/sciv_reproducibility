@@ -1,13 +1,10 @@
 # -*- coding: UTF-8 -*-
 
-import colorsys
-
 import numpy as np
 import pandas as pd
 import sciv
 from PyComplexHeatmap import HeatmapAnnotation, anno_simple, ClusterMapPlotter, anno_label
 from matplotlib import pyplot as plt
-import matplotlib.colors as mcolors
 from pandas import DataFrame
 
 file = sciv.ul.file_method("TCGA_difference")
@@ -168,6 +165,7 @@ sciv.pl.heatmap_annotation(
 )
 
 # trait_info_filtered = pd.read_excel(f"{file_output}/trait_info_filtered.xlsx")
+# trait_info_filtered.index = trait_info_filtered["f_trait_code"].astype(str)
 trait_label = pd.read_excel(f"{base_path}/project_code/sciv_reproducibility/33184180/data/trait_TCGA_organ_with_label.xlsx", index_col=0)
 trait_label = trait_label[trs_diff_cancer_type_adata.obs_names]
 
@@ -185,7 +183,17 @@ trs_cell_trait = trs[
 ].copy().T
 sciv.fl.save_h5ad(trs_cell_trait, f"{file_output}/trs_diff_filter_trait.h5ad")
 # trs_cell_trait = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait.h5ad")
-trait_info_filtered.loc[trait_code_list].to_excel(f"{file_output}/trait_info_filtered_calibration.xlsx", index=False)
+trait_info_calibration = trait_info_filtered.loc[trait_code_list]
+trait_info_calibration.to_excel(f"{file_output}/trait_info_filtered_calibration.xlsx", index=False)
+
+trait_top = (
+    trait_info_calibration
+    .sort_values('rank_index')
+    .groupby('cancer_type', group_keys=False)
+    .head(5)
+)[["f_trait", "cancer_type", "cell_type"]]
+
+trait_names = trait_top.index.values
 
 # DataFrame
 df: DataFrame = trs_cell_trait.to_df()
@@ -202,7 +210,7 @@ cancer_base_colors = {
     'KIRP': '#5C6770',  # 柔灰蓝
 }
 
-fig, ax = plt.subplots(figsize=(4, 6))
+fig, ax = plt.subplots(figsize=(3, 4))
 
 col_ha = HeatmapAnnotation(
     label=anno_label(
@@ -220,13 +228,29 @@ col_ha = HeatmapAnnotation(
     label_kws=dict(color="black", rotation=0, horizontalalignment="right")
 )
 
+df_rows = df.apply(lambda x: x.name if x.name in trait_names else None, axis=1)
+df_rows.name = "Selected"
+
+row_ha_right = HeatmapAnnotation(
+    selected=anno_label(df_rows, relpos=(0, 1), frac=0.2, height=2.5, **dict(fontsize=9)),
+    axis=0,
+    verbose=0,
+    legend_gap=5,
+    hgap=0.5,
+    label_kws=dict(color="black", rotation=90, horizontalalignment="left")
+)
+
 ClusterMapPlotter(
     data=df,
     top_annotation=col_ha,
+    right_annotation=row_ha_right,
     label="TRS",
     xticklabels=False,
     yticklabels=False,
     cmap="Oranges",
+    col_split=col_anno["cancer_type"],
+    col_split_order=col_anno["cancer_type"].unique().tolist(),
+    col_split_gap=0.6,
     xlabel="Cell",
     ylabel="Trait",
     xlabel_kws=dict(color='black', fontsize=10),

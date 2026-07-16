@@ -1,3 +1,5 @@
+# -*- coding: UTF-8 -*-
+
 import os.path
 
 import pandas as pd
@@ -71,71 +73,55 @@ trs.obs["cell_type2"] = trs.obs["cell_type"].map(dict(zip(cell_type_sort, cell_t
 
 trs_df = sciv.pp.adata_map_df(trs, column="value")
 
-trs_cell_type2_diff = sciv.pp.get_difference_genes(trs, "cell_type2")
-
-
 traits = [
     'BCC_GD09640, Adolphe C. et al',
-    'BCC_F900139, Kurki MI. et al',
-    'BCC, Kurki, M.I. et al',
-    'BCC_GCST90137411, Seviiri M. et al',
-    'BCC_F900140, Kurki MI. et al',
-    'BCC_FG03834, Longda Jiang. et al',
     'BCC_PE00176, Pan-UKB team',
-    'BCC_GA475, CTGLAB. et al',
+    'BCC_F900140, Kurki MI. et al'
 ]
 
-sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 2))
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
 _output_: str = f"{plot_output}/diff"
 file.makedirs(_output_)
-sciv.pl.violin_significance(
+ax = sciv.pl.violin_significance(
     df=trs_df[trs_df["id"].isin(traits)],
     value="value",
     groupby="id",
     hue="cell_type2",
-    legend=False,
     palette="Set2",
     marker_size=0.3,
     line_width=0.1,
-    strip_alpha=0.4,
-    strip_line_width=0.01,
+    strip_alpha=0.1,
+    strip_line_width=0,
     text_font_size=5,
+    top_offset=2,
     inner_kws={
-        'box_width': 1.2,
-        'color': '#111111',
-        'linewidth': 0.1
+        'box_width': 7,
+        'color': '#000000',
+        'linewidth': 0.1,
+        'alpha': 0.35
     },
     close=False
 )
-plt.legend(title='Cell state', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), framealpha=0.9, markerscale=10)
-sciv.ul.plot_end(title="Tumor vs other", output=f"{_output_}/trs_diff_violin.png")
 
+# 设置 x 轴标签
+labels = [item.get_text().split(',')[0] for item in ax.get_xticklabels()]
+ax.set_xticklabels(labels)
 
+# 绘制图例
+handles, labels = ax.get_legend_handles_labels()
+ax.legend(
+    handles[:2],
+    # labels[:2],
+    ['Other', 'Tumor'],
+    title="Diagnosis",
+    fontsize=4,
+    title_fontsize=5,
+    bbox_to_anchor=(1.05, 1),
+    loc='best'
+)
 
-traits = [
-    'B_GD01260, Orrù V. et al',
-    'B_GD01696, Orrù V. et al',
-    'B_GD01584, Orrù V. et al',
-    'B_GD01588, Orrù V. et al',
-    'B_GD01702, Orrù V. et al',
-    'BCC_GD09640, Adolphe C. et al',
-    'BCC_F900139, Kurki MI. et al',
-    'BCC, Kurki, M.I. et al',
-    'BCC_GCST90137411, Seviiri M. et al',
-    'BCC_F900140, Kurki MI. et al',
-    'BCC_FG03834, Longda Jiang. et al',
-    'BCC_PE00176, Pan-UKB team',
-    'BCC_GA475, CTGLAB. et al',
-    'FD_FIBROBLASTIC, Kurki, M.I. et al',
-    'FD_PE05028, Pan-UKB team',
-    'Lym, Kanai, M. et al.',
-    'LC_GD01045, Chen MH. et al',
-    'NK_GD01469, Orrù V. et al',
-    'NK_GD01644, Orrù V. et al',
-    'NK_GD01343, Orrù V. et al',
-    'CD4+_GD01476, Orrù V. et al',
-    'CD8+_GD01339, Orrù V. et al',
-    'NT_SIC_F900211, Kurki MI. et al',
-    'NT_SIC, Kurki, M.I. et al',
-    'NT_SC_F900215, Kurki MI. et al'
-]
+y_min, y_max = ax.get_ylim()
+ax.spines['left'].set_bounds(y_min, y_max + 0.015)
+ax.spines['right'].set_bounds(y_min, y_max + 0.015)
+
+sciv.ul.plot_end(title="AD vs control", x_name="Trait", y_name="TRS", output=f"{_output_}/trs_diff_violin.pdf")
