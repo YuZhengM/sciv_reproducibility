@@ -6,7 +6,8 @@ import sciv
 
 if __name__ == '__main__':
     # base path
-    base_path: str = "/work/home/ac1dyrvmyl/keti"
+    base_path: str = "/public/home/ac1dyrvmyl/keti"
+    # base_path: str = "/work/home/ac1dyrvmyl/keti"
 
     # path
     scatac_path: str = f"{base_path}/scATAC"
@@ -14,24 +15,13 @@ if __name__ == '__main__':
 
     # path
     save_path = f"{topic_path}/result/33184180/data"
-    cache_path = f"{topic_path}/result/33184180/cache_data"
-    log_path = f"{topic_path}/result/33184180/log"
-
-    # scATAC-seq data
-    sc_atac_file = f"{scatac_path}/33184180/data/33184180/33184180_sc_atac_finish.h5ad"
-
-    # set cache data path
-    sciv.ul.project_cache_path = cache_path
-
-    # set log information
-    sciv.ul.is_form_log_file = True
-    sciv.ul.log_file_path = log_path
 
     # fine-mapping result data
     variant_pkl_file = os.path.join(f"{base_path}/database/sc_variant/variant/fine_mapping_result_hg19.pkl")
     variants, trait_info = sciv.fl.read_pkl(variant_pkl_file)
 
-    # scATAC
+    # scATAC-seq data
+    sc_atac_file = f"{scatac_path}/33184180/data/33184180/33184180_sc_atac_finish.h5ad"
     sc_atac = sciv.fl.read_h5ad(file=sc_atac_file)
 
     # run
@@ -41,9 +31,6 @@ if __name__ == '__main__':
         trait_info=trait_info,
         model_dir=os.path.join(save_path, "poisson_vi"),
         save_path=save_path,
-        max_epochs=100,
-        early_stopping=True,
-        early_stopping_patience=2,
         is_file_exist_loading=True
     )
 

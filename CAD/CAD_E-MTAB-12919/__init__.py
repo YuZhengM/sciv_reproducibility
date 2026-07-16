@@ -18,10 +18,9 @@ if __name__ == '__main__':
     # path
     save_path = f"{topic_path}/result/E-MTAB-12919/data"
 
-    # read variant information
-    variant_base_path: str = f"{topic_path}/comparison_result/sc_variant/variant/E-MTAB-12919/hg38"
-    variant_column_map: dict = {0: "chr", 1: "position", 3: "rsId", 4: "pp"}
-    variants, trait_info = sciv.fl.read_variants(variant_base_path, column_map=variant_column_map)
+    # fine-mapping result data
+    variant_pkl_file = os.path.join(f"{base_path}/database/sc_variant/variant/fine_mapping_result_hg38.pkl")
+    variants, trait_info = sciv.fl.read_pkl(variant_pkl_file)
 
     # scATAC-seq data
     sc_atac_path = f"{scatac_path}/E-MTAB-12919/data/E-MTAB-12919/E-MTAB-12919_sc_atac.h5ad"

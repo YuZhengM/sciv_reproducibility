@@ -5,6 +5,7 @@ import os.path
 import pandas as pd
 import sciv
 import snapatac2 as snap
+from matplotlib import pyplot as plt
 from yzm_file import StaticMethod
 
 if __name__ == '__main__':
@@ -94,28 +95,27 @@ if __name__ == '__main__':
     # new_cell_anno = new_adata.obs
 
     # Generate UMAP scatter plot colored by cell type
-    sciv.pl.scatter_atac(
-        new_adata,
-        clusters="cell_type",
-        columns=("UMAP1", "UMAP2"),
-        legend_fontsize=5,
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+    sciv.pl.scatter(
+        new_adata.obs,
+        x="UMAP1",
+        y="UMAP2",
+        hue="cell_type",
         size=0.01,
-        output=os.path.join(base_path, "TCGA_sc_atac_cell_type_umap.pdf")
+        close=False
     )
+    plt.legend(title='Cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=4)
+    sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=os.path.join(base_path, "TCGA_sc_atac_cell_type_umap.pdf"))
 
     # Generate t-SNE scatter plot colored by cell type
-    sciv.pl.scatter_atac(
-        new_adata,
-        clusters="cell_type",
-        columns=("TSNE1", "TSNE2"),
-        legend_fontsize=5,
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+    sciv.pl.scatter(
+        new_adata.obs,
+        x="TSNE1",
+        y="TSNE2",
+        hue="cell_type",
         size=0.01,
-        output=os.path.join(base_path, "TCGA_sc_atac_cell_type_tsne.pdf")
+        close=False
     )
-
-    cancer_type_list: list = new_cell_anno["cancer_type"].unique().tolist()
-
-    for cancer_type in cancer_type_list:
-        cancer_type_adata = new_adata[new_cell_anno["cancer_type"] == cancer_type, :]
-        sciv.pp.filter_data(cancer_type_adata)
-        sciv.fl.save_h5ad(cancer_type_adata, os.path.join(result_path, f"{label}_{cancer_type}_sc_atac_finish.h5ad"))
+    plt.legend(title='Cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=4)
+    sciv.ul.plot_end(x_name="TSNE1", y_name="TSNE2", output=os.path.join(base_path, "TCGA_sc_atac_cell_type_tsne.pdf"))

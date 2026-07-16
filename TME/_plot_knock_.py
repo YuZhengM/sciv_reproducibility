@@ -33,12 +33,12 @@ cell_type_color_map: dict = dict(zip(cell_types, type_colors))
 data_path: str = f"{base_path}/topic/result/GSE129785_TME/data"
 plot_output = f"{base_path}/topic/plot/GSE129785_TME/feat/knock"
 
-trs_knock = sciv.fl.read_h5ad(os.path.join(data_path, "vrs_CAUSALdb_CCSRBCC_PE00176_12236.h5ad"))
+vrs = sciv.fl.read_h5ad(os.path.join(data_path, "vrs_CAUSALdb_CCSRBCC_PE00176_12236.h5ad"))
 need_columns = ['barcodes', 'cell_type', 'clusters', 'UMAP1', 'UMAP2', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2']
-trs_knock.obs = trs_knock.obs[need_columns]
-trs_knock.obs['color'] = trs_knock.obs[clusters].map(cell_type_color_map)
+vrs.obs = vrs.obs[need_columns]
+vrs.obs['color'] = vrs.obs[clusters].map(cell_type_color_map)
 
-trait_cluster_map: dict = {trait: ['Tumor 1', 'Tumor 2', 'Tumor 3', 'Tumor 4'] for trait in trs_knock.var.index}
+trait_cluster_map: dict = {trait: ['Tumor 1', 'Tumor 2', 'Tumor 3', 'Tumor 4'] for trait in vrs.var.index}
 
 cell_type_sort = [
     "Tumor 1", "Tumor 2", "Tumor 3", "Tumor 4", "Fibroblasts",
@@ -56,7 +56,7 @@ cell_type_sort2 = [
 
 _output_: str = f"{plot_output}/heatmap"
 file.makedirs(_output_)
-_trs_cluster_ = sciv.pp.adata_group(trs_knock, clusters, axis=1, method="mean")
+_trs_cluster_ = sciv.pp.adata_group(vrs, clusters, axis=1, method="mean")
 _trs_cluster_ = _trs_cluster_[cell_type_sort, :].copy()
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 3))
 sciv.pl.heatmap_annotation(
@@ -81,3 +81,18 @@ sciv.pl.heatmap_annotation(
     col_show_names=True,
     output=f"{_output_}/heatmap_vrs_mean.pdf"
 )
+
+cell_type_map_group = [
+    "Tumor", "Tumor", "Tumor", "Tumor", "other",
+    "other", "other", "other", "other", "other", "other", "other", "other",
+    "other", "other", "other", "other", "other",
+    "other", "other"
+]
+
+vrs.obs["cell_type2"] = vrs.obs["cell_type"].map(dict(zip(cell_type_sort, cell_type_map_group)))
+
+# variant difference
+vrs_diff = sciv.pp.get_difference_genes(vrs, "cell_type2")
+rank_index = vrs_diff[:, "Tumor"].layers["rank_index"].astype(int).ravel()
+# rank
+rank_variants = vrs_diff.obs["id"].iloc[rank_index].values

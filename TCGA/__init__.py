@@ -7,7 +7,8 @@ import sciv
 if __name__ == '__main__':
     # base path
     # noinspection DuplicatedCode
-    base_path: str = "/work/home/ac1dyrvmyl/keti"
+    base_path: str = "/public/home/ac1dyrvmyl/keti"
+    # base_path: str = "/work/home/ac1dyrvmyl/keti"
 
     # path
     scatac_path: str = f"{base_path}/scATAC"
@@ -24,6 +25,8 @@ if __name__ == '__main__':
     sc_atac_file = f"{scatac_path}/TCGA/data/TCGA/TCGA_sc_atac_finish.h5ad"
     sc_atac = sciv.fl.read_h5ad(file=sc_atac_file)
 
+    sciv.pp.filter_data(sc_atac, cell_rate=0.01)
+
     # run
     trs = sciv.ml.trs(
         adata=sc_atac,
@@ -31,10 +34,6 @@ if __name__ == '__main__':
         trait_info=trait_info,
         model_dir=os.path.join(save_path, "poisson_vi"),
         save_path=save_path,
-        cell_rate=0.01,
-        max_epochs=100,
-        early_stopping=True,
-        early_stopping_patience=2,
         is_file_exist_loading=True
     )
 
