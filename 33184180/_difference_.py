@@ -223,11 +223,8 @@ col_ha = HeatmapAnnotation(
         col_anno["tissue"],
         merge=True,
         extend=True,
-        adjust_color=True,
-        luminance=0.75,
-        frac=0.5,
+        frac=0.2,
         relpos=(0.5, 0),
-        height=2.5,
         colors=organ_base_colors
     ),
     CancerType=anno_simple(
@@ -252,17 +249,13 @@ row_ha_right = HeatmapAnnotation(
         df_rows,
         merge=True,
         extend=True,
-        adjust_color=True,
-        luminance=0.75,
-        frac=0.5,
+        frac=0.2,
         relpos=(0, 0.5),
         height=2.5,
-        **dict(fontsize=7)
+        **dict(fontsize=6)
     ),
     axis=0,
-    verbose=0,
-    legend_gap=3,
-    hgap=0.3
+    verbose=0
 )
 
 ClusterMapPlotter(
@@ -273,9 +266,6 @@ ClusterMapPlotter(
     xticklabels=False,
     yticklabels=False,
     cmap="Oranges",
-    col_split=col_anno["tissue"],
-    col_split_order=col_anno["tissue"].unique().tolist(),
-    col_split_gap=0.15,
     xlabel="Cell",
     ylabel="Trait",
     xlabel_kws=dict(color='black', fontsize=9),
@@ -287,6 +277,5 @@ ClusterMapPlotter(
 )
 
 plt.title("TRS", fontsize=10)
-plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.png", dpi=300, bbox_inches='tight', pad_inches=0.1)
 plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.pdf", bbox_inches='tight', pad_inches=0.1)
 plt.close('all')
