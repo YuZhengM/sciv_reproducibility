@@ -214,30 +214,49 @@ fig, ax = plt.subplots(figsize=(3, 4))
 
 col_ha = HeatmapAnnotation(
     label=anno_label(
-        col_anno["cancer_type"], colors=cancer_base_colors, merge=True
+        col_anno["cancer_type"],
+        merge=True,
+        extend=True,
+        adjust_color=True,
+        luminance=0.75,
+        frac=0.5,
+        relpos=(0.5, 0),
+        height=2.5,
+        colors=cancer_base_colors
     ),
     CancerType=anno_simple(
         col_anno["cancer_type"],
         colors=cancer_base_colors,
         legend=True,
-        text_kws=dict(fontsize=9)
+        text_kws={'fontsize': 8},
+        height=1
     ),
     axis=1,
     verbose=0,
     label_side='left',
-    label_kws=dict(color="black", rotation=0, horizontalalignment="right")
+    label_kws=dict(color="black", rotation=0, horizontalalignment="right", fontsize=8)
 )
 
 df_rows = df.apply(lambda x: x.name if x.name in trait_names else None, axis=1)
 df_rows.name = "Selected"
 
 row_ha_right = HeatmapAnnotation(
-    selected=anno_label(df_rows, relpos=(0, 1), frac=0.2, height=2.5, **dict(fontsize=9)),
+    score=None,
+    selected=anno_label(
+        df_rows,
+        merge=True,
+        extend=True,
+        adjust_color=True,
+        luminance=0.75,
+        frac=0.5,
+        relpos=(0, 0.5),
+        height=2.5,
+        **dict(fontsize=7)
+    ),
     axis=0,
     verbose=0,
     legend_gap=5,
-    hgap=0.5,
-    label_kws=dict(color="black", rotation=90, horizontalalignment="left")
+    hgap=0.5
 )
 
 ClusterMapPlotter(
@@ -250,11 +269,11 @@ ClusterMapPlotter(
     cmap="Oranges",
     col_split=col_anno["cancer_type"],
     col_split_order=col_anno["cancer_type"].unique().tolist(),
-    col_split_gap=0.6,
+    col_split_gap=0.15,
     xlabel="Cell",
     ylabel="Trait",
-    xlabel_kws=dict(color='black', fontsize=10),
-    ylabel_kws=dict(color='black', fontsize=10),
+    xlabel_kws=dict(color='black', fontsize=9),
+    ylabel_kws=dict(color='black', fontsize=9),
     col_cluster=False,
     row_cluster=False,
     col_dendrogram=False,
