@@ -189,7 +189,7 @@ trait_info_calibration.to_excel(f"{file_output}/trait_info_filtered_calibration.
 # trait_info_calibration.index = trait_info_calibration["f_trait_code"]
 
 trait_top = (
-    trait_info_calibration
+    trait_info_calibration[trait_info_calibration['f_type'] == 'disease']
     .sort_values('rank_index')
     .groupby('tissue', group_keys=False)
     .head(3)
@@ -383,3 +383,10 @@ for _trait_code_ in trait_names:
         y_name="TRS",
         output=f"{_output_}/trs_tissue_cell_type_violin_{_trait_code_}.pdf"
     )
+
+"""
+CAUSALdb_CP_FG02678_2173    慢性胰腺炎   胰腺  腺泡细胞
+FinnGen_E4_LACTONAS_292 乳糖不耐受   肠道  肠上皮细胞
+FinnGen_E4_LACTONAS_292 乳糖不耐受   肠道  肠上皮细胞
+CAUSALdb_lisinopril_PE07052_8668 xxx
+"""

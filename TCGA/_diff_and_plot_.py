@@ -191,7 +191,7 @@ trait_info_calibration.to_excel(f"{file_output}/trait_info_filtered_calibration.
 # trait_info_calibration.index = trait_info_calibration["f_trait_code"]
 
 trait_top = (
-    trait_info_calibration
+    trait_info_calibration[trait_info_calibration['f_type'] == 'disease']
     .sort_values('rank_index')
     .groupby('cancer_type', group_keys=False)
     .head(5)
@@ -281,51 +281,6 @@ plt.close('all')
 along_output: str = f"{plot_output}/along"
 
 for _trait_code_ in trait_names:
-    df = sciv.pp.adata_map_df(trs_diff_cell_type_adata[:, _trait_code_], "value", layer="median")
-    _output_ = f"{along_output}/violin_cell_type"
-    file.makedirs(_output_)
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 1.5))
-    sciv.pl.violin_significance(
-        df=df,
-        value="value",
-        groupby="cancer_type",
-        palette=cancer_base_colors,
-        order_names=list(cancer_base_colors.keys()),
-        legend=False,
-        line_width=0.2,
-        marker_size=1.5,
-        strip_alpha=0.6,
-        strip_line_width=0.2,
-        inner_kws={
-            'box_width': 7,
-            'color': '#000000',
-            'linewidth': 0.1,
-            'alpha': 0.35
-        },
-        title=_trait_code_,
-        x_name="cancer_type",
-        y_name="TRS",
-        output=f"{_output_}/trs_cancer_type_violin_{_trait_code_}.pdf"
-    )
-    _output_ = f"{along_output}/manhattan_cell_type"
-    file.makedirs(_output_)
-    labels = df[df["value"] > 0.4]["cancer_type__cell_type"].values.tolist()
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 1.5))
-    ax = sciv.pl.manhattan(
-        df=df,
-        y="value",
-        groupby="cancer_type",
-        label="cancer_type__cell_type",
-        labels=labels,
-        colors=list(cancer_base_colors.values()),
-        y_limit=(0, df["value"].values.max() + 0.1),
-        size=5,
-        close=False
-    )
-    ax.set_xticklabels(ax.get_xticklabels(), rotation=65, ha='right')
-    sciv.ul.plot_end(title=_trait_code_, x_name="Cell type", y_name="Mean TRS", output=f"{_output_}/trs_cancer_type_manhattan_{_trait_code_}.pdf")
-
-for _trait_code_ in trait_names:
     df = sciv.pp.adata_map_df(trs_cell_trait[_trait_code_], "value")
     _output_ = f"{along_output}/violin_cell"
     file.makedirs(_output_)
@@ -352,28 +307,7 @@ for _trait_code_ in trait_names:
         y_name="TRS",
         output=f"{_output_}/trs_cancer_type_violin_{_trait_code_}.pdf"
     )
-    _trait_cancer_type_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["cancer_type"].values[0]
-    df_cancer_type = df[df["cancer_type"] == _trait_cancer_type_]
-    df_cancer_type["cell_type"] = df_cancer_type["cell_type"].astype(str)
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
-    ax = sciv.pl.violin_significance(
-        df=df_cancer_type,
-        value="value",
-        groupby="cell_type",
-        legend=False,
-        palette="Set2",
-        line_width=0.1,
-        marker_size=0.3,
-        strip_alpha=0.2,
-        strip_line_width=0,
-        inner_kws={
-            'box_width': 7,
-            'color': '#000000',
-            'linewidth': 0.1,
-            'alpha': 0.35
-        },
-        title=_trait_code_ + " " + _trait_cancer_type_,
-        x_name="Cell type",
-        y_name="TRS",
-        output=f"{_output_}/trs_cancer_type_cell_type_violin_{_trait_code_}.pdf"
-    )
+
+"""
+
+"""
