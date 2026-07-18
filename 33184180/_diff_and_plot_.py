@@ -13,13 +13,12 @@ base_path: str = "/work/home/ac1dyrvmyl/keti"
 
 data_path: str = f"{base_path}/topic/result/33184180/data"
 file_output: str = f"{base_path}/topic/result/33184180/data/difference"
-plot_output: str = f"{base_path}/topic/plot/33184180/feat/difference"
+plot_output: str = f"{base_path}/topic/plot/33184180/feat"
 
 trait_info = pd.read_excel(f"{base_path}/project_code/sciv_reproducibility/33184180/data/traits.xlsx", sheet_name="All")
 trait_info.index = trait_info["f_trait_code"].astype(str)
 
 file.makedirs(file_output)
-file.makedirs(plot_output)
 
 trs = sciv.fl.read_h5ad(f"{data_path}/trs_with_cell_type_3d.h5ad")
 
@@ -110,6 +109,9 @@ trs_diff_tissue_adata = sciv.pp.adata_group(trs[:, trait_codes], "tissue")
 sciv.fl.save_h5ad(trs_diff_tissue_adata, f"{file_output}/trs_diff_filter_trait_by_tissue.h5ad")
 # trs_diff_tissue_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_tissue.h5ad")
 
+diff_output: str = f"{plot_output}/difference"
+file.makedirs(diff_output)
+
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 7))
 sciv.pl.heatmap_annotation(
     adata=trs_diff_tissue_adata.T,
@@ -129,7 +131,7 @@ sciv.pl.heatmap_annotation(
     cmap="Oranges",
     row_show_names=True,
     col_show_names=True,
-    output=f"{plot_output}/heatmap_trs_diff_tissue_mean.pdf"
+    output=f"{diff_output}/heatmap_trs_diff_tissue_mean.pdf"
 )
 
 trs_diff_cell_type_adata = sciv.pp.adata_group(
@@ -161,7 +163,7 @@ sciv.pl.heatmap_annotation(
     cmap="Oranges",
     row_show_names=True,
     col_show_names=True,
-    output=f"{plot_output}/heatmap_trs_diff_cell_type_mean.pdf"
+    output=f"{diff_output}/heatmap_trs_diff_cell_type_mean.pdf"
 )
 
 # trait_info_filtered = pd.read_excel(f"{file_output}/trait_info_filtered.xlsx")
@@ -183,6 +185,8 @@ sciv.fl.save_h5ad(trs_cell_trait, f"{file_output}/trs_diff_filter_trait.h5ad")
 # trs_cell_trait = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait.h5ad")
 trait_info_calibration = trait_info_filtered.loc[trait_code_list]
 trait_info_calibration.to_excel(f"{file_output}/trait_info_filtered_calibration.xlsx", index=False)
+# trait_info_calibration = pd.read_excel(f"{file_output}/trait_info_filtered_calibration.xlsx")
+# trait_info_calibration.index = trait_info_calibration["f_trait_code"]
 
 trait_top = (
     trait_info_calibration
@@ -199,21 +203,21 @@ col_anno: DataFrame = trs_cell_trait.var.copy()
 
 # 柔和现代的15色基础配色 (对应15个器官)
 organ_base_colors = {
-    'adrenal':   '#4C72B0',  # 柔蓝
-    'cerebellum':'#DD8452',  # 柔橙
-    'cerebrum':  '#55A868',  # 柔绿
-    'eye':       '#C44E52',  # 柔红
-    'heart':     '#8172B3',  # 柔紫
-    'intestine': '#937860',  # 柔棕
-    'kidney':    '#DA8BC3',  # 柔粉
-    'liver':     '#8CD17D',  # 柔浅绿
-    'lung':      '#64B5CD',  # 柔青
-    'muscle':    '#E5AE38',  # 柔黄
-    'pancreas':  '#9D7BC4',  # 柔淡紫
-    'placenta':  '#E07B39',  # 柔深橙
-    'spleen':    '#5E6770',  # 柔灰蓝
-    'stomach':   '#B07C84',  # 柔旧红
-    'thymus':    '#79A4C7',  # 柔浅蓝
+    'adrenal':    '#4C72B0',  # 柔蓝
+    'cerebellum': '#DD8452',  # 柔橙
+    'cerebrum':   '#55A868',  # 柔绿
+    'eye':        '#C44E52',  # 柔红
+    'heart':      '#8172B3',  # 柔紫
+    'intestine':  '#937860',  # 柔棕
+    'kidney':     '#DA8BC3',  # 柔粉
+    'liver':      '#8CD17D',  # 柔浅绿
+    'lung':       '#64B5CD',  # 柔青
+    'muscle':     '#E5AE38',  # 柔黄
+    'pancreas':   '#9D7BC4',  # 柔淡紫
+    'placenta':   '#E07B39',  # 柔深橙
+    'spleen':     '#5E6770',  # 柔灰蓝
+    'stomach':    '#B07C84',  # 柔旧红
+    'thymus':     '#79A4C7',  # 柔浅蓝
 }
 
 fig, ax = plt.subplots(figsize=(3, 4))
@@ -277,5 +281,105 @@ ClusterMapPlotter(
 )
 
 plt.title("TRS", fontsize=10)
-plt.savefig(f"{plot_output}/heatmap_trs_diff_cell_mean.pdf", bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{diff_output}/heatmap_trs_diff_cell_mean.pdf", bbox_inches='tight', pad_inches=0.1)
 plt.close('all')
+
+along_output: str = f"{plot_output}/along"
+
+for _trait_code_ in trait_names:
+    df = sciv.pp.adata_map_df(trs_diff_cell_type_adata[:, _trait_code_], "value", layer="median")
+    _output_ = f"{along_output}/violin_cell_type"
+    file.makedirs(_output_)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
+    sciv.pl.violin_significance(
+        df=df,
+        value="value",
+        groupby="tissue",
+        palette=organ_base_colors,
+        order_names=list(organ_base_colors.keys()),
+        legend=False,
+        line_width=0.2,
+        marker_size=1.5,
+        strip_alpha=0.6,
+        strip_line_width=0.2,
+        inner_kws={
+            'box_width': 7,
+            'color': '#000000',
+            'linewidth': 0.1,
+            'alpha': 0.35
+        },
+        title=_trait_code_,
+        x_name="Tissue",
+        y_name="TRS",
+        output=f"{_output_}/trs_tissue_violin_{_trait_code_}.pdf"
+    )
+    _output_ = f"{along_output}/manhattan_cell_type"
+    file.makedirs(_output_)
+    labels = df[df["value"] > 0.4]["tissue__cell_type"].values.tolist()
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
+    ax = sciv.pl.manhattan(
+        df=df,
+        y="value",
+        groupby="tissue",
+        label="tissue__cell_type",
+        labels=labels,
+        colors=list(organ_base_colors.values()),
+        y_limit=(0, df["value"].values.max() + 0.1),
+        size=5,
+        close=False
+    )
+    ax.set_xticklabels(ax.get_xticklabels(), rotation=65, ha='right')
+    sciv.ul.plot_end(title=_trait_code_, x_name="Cell type", y_name="Mean TRS", output=f"{_output_}/trs_tissue_manhattan_{_trait_code_}.pdf")
+
+for _trait_code_ in trait_names:
+    df = sciv.pp.adata_map_df(trs_cell_trait[_trait_code_], "value")
+    _output_ = f"{along_output}/violin_cell"
+    file.makedirs(_output_)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
+    sciv.pl.violin_significance(
+        df=df,
+        value="value",
+        groupby="tissue",
+        palette=organ_base_colors,
+        order_names=list(organ_base_colors.keys()),
+        legend=False,
+        line_width=0.1,
+        marker_size=0.3,
+        strip_alpha=0.2,
+        strip_line_width=0,
+        inner_kws={
+            'box_width': 7,
+            'color': '#000000',
+            'linewidth': 0.1,
+            'alpha': 0.35
+        },
+        title=_trait_code_,
+        x_name="Tissue",
+        y_name="TRS",
+        output=f"{_output_}/trs_tissue_violin_{_trait_code_}.pdf"
+    )
+    _trait_tissue_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["tissue"].values[0]
+    df_tissue = df[df["tissue"] == _trait_tissue_]
+    df_tissue["cell_type"] = df_tissue["cell_type"].astype(str)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
+    ax = sciv.pl.violin_significance(
+        df=df_tissue,
+        value="value",
+        groupby="cell_type",
+        legend=False,
+        palette="Set2",
+        line_width=0.1,
+        marker_size=0.3,
+        strip_alpha=0.2,
+        strip_line_width=0,
+        inner_kws={
+            'box_width': 7,
+            'color': '#000000',
+            'linewidth': 0.1,
+            'alpha': 0.35
+        },
+        title=_trait_code_ + " " + _trait_tissue_,
+        x_name="Cell type",
+        y_name="TRS",
+        output=f"{_output_}/trs_tissue_cell_type_violin_{_trait_code_}.pdf"
+    )

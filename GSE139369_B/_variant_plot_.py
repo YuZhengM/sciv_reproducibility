@@ -25,10 +25,10 @@ for _trait_id_, _trait_code_ in zip(trait_info["f_trait_id"], trait_info["f_trai
     # List of specific mutations to label
     variant_labels = variant_info[variant_info["pp"] >= 0.5]["rsId"].tolist()
 
-    sciv.pl.manhattan_causal_variant(
+    sciv.pl.manhattan(
         df=variant_info,
         y="pp",
-        chr_name="chr",
+        groupby="chr",
         label="rsId",
         labels=variant_labels,
         width=6,

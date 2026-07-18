@@ -66,23 +66,23 @@ def generate_distinct_colors(base_colors, categories_):
             h, _, s = colorsys.rgb_to_hls(*rgb)
             h_shift = (i / max(n, 1)) * 0.1
             new_h = (h + h_shift) % 1.0
-            new_s = s * (0.9 + 0.2 * (i / max(n, 1)))
+            new_s = s * (0.5 + 0.1 * (i / max(n, 1)))
             color_dict_[cc] = colorsys.hls_to_rgb(new_h, new_l, new_s)
     return color_dict_
 
 cell_type_base_colors = {
-    'Ventricular Cardiomyocyte': '#92C5DE',  # 柔淡蓝 (心室肌)
-    'Atrial Cardiomyocyte': '#F28E2B',       # 柔橙红 (心房肌)
-    'Fibroblast': '#cdcc8a',                 # 柔褐 (成纤维细胞)
-    'Adipocyte': '#F4D0A0',                  # 柔杏色 (脂肪)
-    'Myeloid': '#66C2A5',                    # 柔青 (髓系)
-    'Endothelial cell': '#5C89CC',           # 柔蓝 (内皮)
-    'Neural cell': '#B59FD9',                # 柔紫 (神经)
-    'Lymphatic Endothelial cell': '#D6616B', # 柔红 (淋巴内皮)
-    'Mural cell': '#8491B4',                 # 柔灰蓝 (壁细胞)
-    'Lymphoid': '#CC79A7',                   # 柔粉紫 (淋巴)
-    'Mast cell': '#D99E5B',                  # 柔金黄 (肥大细胞)
-    'Mesothelial cell': '#7E8173',           # 柔灰绿 (间皮)
+    'Ventricular Cardiomyocyte':  '#e31919', # (心室肌)
+    'Atrial Cardiomyocyte':       '#e319d5', # (心房肌)
+    'Fibroblast':                 '#3419e3', # (成纤维细胞)
+    'Adipocyte':                  '#19c1e3', # (脂肪)
+    'Myeloid':                    '#19e348', # (髓系)
+    'Endothelial cell':           '#a3e319', # (内皮)
+    'Neural cell':                '#e36a19', # (神经)
+    'Lymphatic Endothelial cell': '#e3c519', # (淋巴内皮)
+    'Mural cell':                 '#9219e3', # (壁细胞)
+    'Lymphoid':                   '#1966e3', # (淋巴)
+    'Mast cell':                  '#820e54', # (肥大细胞)
+    'Mesothelial cell':           '#0e824a', # (间皮)
 }
 
 color_dict = generate_distinct_colors(cell_type_base_colors, categories)
@@ -118,8 +118,24 @@ ax.set_zlim(z_min * 0.9, z_max * 0.9)
 sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_state_umap.pdf", close=False)
 sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_state_umap.png")
 
+# 颜色对应且柔和
+cell_type_soft_colors = {
+    'Ventricular Cardiomyocyte': '#bf6161',
+    'Atrial Cardiomyocyte': '#bf61b8',
+    'Fibroblast': '#6e61bf',
+    'Adipocyte': '#61afbf',
+    'Myeloid': '#61bf77',
+    'Endothelial cell': '#a1bf61',
+    'Neural cell': '#bf8761',
+    'Lymphatic Endothelial cell': '#bfb161',
+    'Mural cell': '#9961bf',
+    'Lymphoid': '#6185bf',
+    'Mast cell': '#bf89a9',
+    'Mesothelial cell': '#89bfa5',
+}
+
 cell_type_categories = sorted(cell_anno["cell_type"].unique())
-cell_type_colors_list = [cell_type_base_colors[ct] for ct in cell_type_categories]
+cell_type_colors_list = [cell_type_soft_colors[ct] for ct in cell_type_categories]
 cmap_cell_type_obj = mcolors.ListedColormap(cell_type_colors_list, name='cell_type_cmap')
 
 ax = sciv.pl.scatter_3d(
@@ -154,7 +170,7 @@ sciv.pl.scatter(
     x="latent_umap1",
     y="latent_umap2",
     hue="cell_type__cell_state",
-    size=0.1,
+    size=0.01,
     text_fontsize=3,
     type_colors=colors_list,
     text_lw=0.3,
@@ -170,7 +186,7 @@ sciv.pl.scatter(
     x="latent_umap1",
     y="latent_umap2",
     hue="cell_type",
-    size=0.1,
+    size=0.01,
     type_colors=cell_type_colors_list,
     close=False
 )
