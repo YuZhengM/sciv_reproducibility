@@ -190,6 +190,8 @@ trait_info_calibration.to_excel(f"{file_output}/trait_info_filtered_calibration.
 # trait_info_calibration = pd.read_excel(f"{file_output}/trait_info_filtered_calibration.xlsx")
 # trait_info_calibration.index = trait_info_calibration["f_trait_code"]
 
+trait_info_calibration.loc[trait_info_calibration["f_type"].index.str.contains('TOCIPR'), "f_type"] = "other"
+
 trait_top = (
     trait_info_calibration[trait_info_calibration['f_type'] == 'disease']
     .sort_values('rank_index')
@@ -309,5 +311,26 @@ for _trait_code_ in trait_names:
     )
 
 """
+CAUSALdb_CCSRSC_PE00154_12715    皮肤癌症  SKCM
+CAUSALdb_DCISOS_AT219_2051    皮肤原位癌  SKCM
+CAUSALdb_COB_FG02586_3229    脑瘤  GBMx
+CAUSALdb_CC_GCST012876_12171    脑瘤  GBMx
+
+CAUSALdb_AAOKAU_PE06327_7065    肾脏和输尿管解剖异常  KIRC
+CAUSALdb_NNS_PE05045_6200    肾病综合征  KIRC
+CAUSALdb_NPG_PE06315_8813    非增殖性肾小球肾炎  KIRC
+CAUSALdb_CSSNS_GD00218_3016    儿童类固醇敏感性肾病综合征  KIRP
+FinnGen_N14_RENFAIL_1058    肾功能衰竭  KIRP
+CAUSALdb_BNOC_FG02176_4850    结肠良性肿瘤  COAD
+CAUSALdb_CC_GCST012876_12171    结直肠癌  COAD
+FinnGen_C3_COLON_ADENO_EXALLC_75    结肠腺癌  COAD  1
+FinnGen_C3_COLON_EXALLC_76    结肠恶性肿瘤  COAD
+
+CAUSALdb_LA_GCST004744_11179    肺腺癌  LUAD   -
+CAUSALdb_BC_AT546_7929    乳腺囊肿  BRCA
+CAUSALdb_BC_AT546_7929    乳腺囊肿  BRCA
+CAUSALdb_BC_AT546_7929    乳腺囊肿  BRCA
+CAUSALdb_BC_AT546_7929    乳腺囊肿  BRCA
+CAUSALdb_BC_AT546_7929    乳腺囊肿  BRCA
 
 """

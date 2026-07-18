@@ -188,6 +188,8 @@ trait_info_calibration.to_excel(f"{file_output}/trait_info_filtered_calibration.
 # trait_info_calibration = pd.read_excel(f"{file_output}/trait_info_filtered_calibration.xlsx")
 # trait_info_calibration.index = trait_info_calibration["f_trait_code"]
 
+trait_info_calibration.loc[trait_info_calibration["f_type"].index.str.contains('TOCIPR'), "f_type"] = "other"
+
 trait_top = (
     trait_info_calibration[trait_info_calibration['f_type'] == 'disease']
     .sort_values('rank_index')
