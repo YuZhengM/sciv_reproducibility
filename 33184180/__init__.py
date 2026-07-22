@@ -6,8 +6,8 @@ import sciv
 
 if __name__ == '__main__':
     # base path
-    base_path: str = "/public/home/ac1dyrvmyl/keti"
-    # base_path: str = "/work/home/ac1dyrvmyl/keti"
+    # base_path: str = "/public/home/ac1dyrvmyl/keti"
+    base_path: str = "/work/home/ac1dyrvmyl/keti"
 
     # path
     scatac_path: str = f"{base_path}/scATAC"
@@ -35,16 +35,3 @@ if __name__ == '__main__':
     )
 
     print(trs)
-
-    tissue_type_trs = sciv.pp.adata_group(trs, "tissue")
-    sciv.fl.save_h5ad(tissue_type_trs, f"{save_path}/tissue_type_trs.h5ad")
-
-    trs.obs["tissue_cell_type"] = trs.obs["tissue"].astype(str) + "__" + trs.obs["cell_type"].astype(str)
-    cell_type_trs = sciv.pp.adata_group(trs, "tissue_cell_type")
-    sciv.fl.save_h5ad(cell_type_trs, f"{save_path}/cell_type_trs.h5ad")
-
-    tissue_type_trs_source = sciv.pp.adata_group(trs, "tissue", layer="trs_source")
-    sciv.fl.save_h5ad(tissue_type_trs_source, f"{save_path}/tissue_type_trs_source.h5ad")
-
-    cell_type_trs_source = sciv.pp.adata_group(trs, "tissue_cell_type", layer="trs_source")
-    sciv.fl.save_h5ad(cell_type_trs_source, f"{save_path}/cell_type_trs_source.h5ad")

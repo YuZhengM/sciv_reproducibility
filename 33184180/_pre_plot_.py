@@ -23,23 +23,20 @@ sc_atac.obs['umap3d_3'] = sc_atac_umap[:, 2]
 sciv.fl.save_h5ad(sc_atac, f"{data_path}/sc_atac_with_cell_type_3d.h5ad")
 
 trs = sciv.fl.read_h5ad(os.path.join(data_path, "trs.h5ad"))
-
 trs_finish = AnnData(trs.X, obs=trs.obs, var=trs.var)
 trs_finish.obs['umap3d_1'] = sc_atac_umap[:, 0]
 trs_finish.obs['umap3d_2'] = sc_atac_umap[:, 1]
 trs_finish.obs['umap3d_3'] = sc_atac_umap[:, 2]
+cell_anno = trs_finish.obs.copy()
+cell_anno["cell_type"] = cell_anno["cell_type"].str.replace(r'\?$', '', regex=True).astype('category')
+cell_anno["cell_type"] = cell_anno["cell_type"].replace(
+    "Syncytiotrophoblasts and villous cytotrophoblasts",
+    "Syncytiotrophoblast and villous cytotrophoblasts"
+)
+cell_anno["cell_type"] = cell_anno["cell_type"].astype('category')
+trs_finish.obs = cell_anno
 sciv.fl.save_h5ad(trs_finish, f"{data_path}/trs_with_cell_type_3d.h5ad")
-
-tissue_type_trs = sciv.pp.adata_group(trs_finish, "tissue")
-sciv.fl.save_h5ad(tissue_type_trs, f"{data_path}/tissue_type_trs_finish.h5ad")
-
-trs_finish.obs["tissue_cell_type"] = trs_finish.obs["tissue"].astype(str) + "__" + trs_finish.obs["cell_type"].astype(str)
-cell_type_trs = sciv.pp.adata_group(trs_finish, "tissue_cell_type")
-sciv.fl.save_h5ad(cell_type_trs, f"{data_path}/cell_type_trs_finish.h5ad")
-
 # trs_finish = sciv.fl.read_h5ad(f"{data_path}/trs_with_cell_type_3d.h5ad")
-# tissue_type_trs = sciv.fl.read_h5ad(f"{data_path}/tissue_type_trs_finish.h5ad")
-# cell_type_trs = sciv.fl.read_h5ad(f"{data_path}/cell_type_trs_finish.h5ad")
 
 _output_: str = f"{plot_output}/cluster"
 file.makedirs(_output_)
@@ -104,7 +101,6 @@ ax = sciv.pl.scatter_3d(
     "UMAP1",
     "UMAP2",
     "UMAP3",
-    "scATAC-seq cell type 3D",
     cmap=cmap_obj,
     size=0.001,
     close=False
@@ -134,7 +130,6 @@ sciv.pl.scatter_3d(
     "UMAP1",
     "UMAP2",
     "UMAP3",
-    "scATAC-seq tissue type 3D",
     cmap=cmap_tissue_obj,
     size=0.001,
     close=False
@@ -161,7 +156,7 @@ sciv.pl.scatter(
     type_colors=colors_list,
     close=False
 )
-plt.legend(title='Cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.png", close=False)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.pdf")
 
@@ -178,6 +173,6 @@ sciv.pl.scatter(
     text_lw=0.3,
     close=False
 )
-plt.legend(title='Tissue type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_tissue_type.png", close=False)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_tissue_type.pdf")

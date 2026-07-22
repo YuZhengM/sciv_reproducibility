@@ -327,7 +327,7 @@ for trait in df_trait_sort.index:
         size=1,
         layers=[_layer_],
         title="TRS",
-        bar_title="TRS" if _layer_ == "scavenge" else "Z score",
+        bar_title="TRS" if _layer_ != "gchromvar" else "Z score",
         x_name="UMAP1",
         y_name="UMAP2",
         output=_output_
@@ -380,7 +380,7 @@ for trait in df_trait_sort.index:
             size=1,
             layers=[_layer_],
             title="TRS",
-            bar_title="TRS" if _layer_ == "scavenge" else "Z score",
+            bar_title="TRS" if _layer_ != "gchromvar" else "Z score",
             x_name="UMAP1",
             y_name="UMAP2",
             output=_output_
