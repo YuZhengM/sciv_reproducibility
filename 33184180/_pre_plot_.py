@@ -7,6 +7,7 @@ from matplotlib import pyplot as plt
 import matplotlib.colors as mcolors
 from anndata import AnnData
 import sciv
+from matplotlib.backends.backend_pdf import PdfPages
 
 file = sciv.ul.file_method("33184180")
 
@@ -115,7 +116,22 @@ ax.set_ylim(y_min * 0.7, y_max * 0.9)
 ax.set_zlim(z_min * 0.9, z_max * 0.9)
 
 sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_type_umap.pdf", close=False)
-sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_type_umap.png")
+sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_type_umap.png", close=False)
+
+# 获取当前图例
+legend = ax.get_legend()
+handles = legend.legend_handles
+labels = [text.get_text() for text in legend.get_texts()]
+
+fig_legend = plt.figure(figsize=(8, 6))
+ax_legend = fig_legend.add_subplot(111)
+ax_legend.legend(handles, labels, title=legend.get_title().get_text())
+ax_legend.axis('off')
+
+with PdfPages(f"{_output_}/sc_atac_cell_type_legend.pdf") as pdf:
+    pdf.savefig(fig_legend, bbox_inches='tight')
+
+plt.close()
 
 tissue_categories = sorted(cell_anno["tissue"].unique())
 tissue_colors_list = [organ_base_colors[ct] for ct in tissue_categories]

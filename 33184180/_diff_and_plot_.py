@@ -11,8 +11,8 @@ file = sciv.ul.file_method("33184180_difference")
 
 base_path: str = "/work/home/ac1dyrvmyl/keti"
 
-data_path: str = f"{base_path}/topic/result/33184180/data"
-file_output: str = f"{base_path}/topic/result/33184180/data/difference"
+data_path: str = f"{base_path}/topic/result/33184180/data_use"
+file_output: str = f"{base_path}/topic/result/33184180/data_use/difference"
 plot_output: str = f"{base_path}/topic/plot/33184180/feat"
 
 trait_info = pd.read_excel(f"{base_path}/project_code/sciv_reproducibility/33184180/data/traits.xlsx", sheet_name="All")

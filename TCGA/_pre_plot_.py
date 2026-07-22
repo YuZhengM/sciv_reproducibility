@@ -13,7 +13,7 @@ file = sciv.ul.file_method("TCGA")
 
 base_path: str = "/work/home/ac1dyrvmyl/keti"
 
-data_path: str = f"{base_path}/topic/result/TCGA/data"
+data_path: str = f"{base_path}/topic/result/TCGA/data_use"
 plot_output = f"{base_path}/topic/plot/TCGA/feat"
 
 sc_atac = sciv.fl.read_h5ad(os.path.join(data_path, "sc_atac.h5ad"))
@@ -87,7 +87,6 @@ ax = sciv.pl.scatter_3d(
     "UMAP1",
     "UMAP2",
     "UMAP3",
-    "scATAC-seq cell type 3D",
     cmap=cmap_obj,
     size=0.001,
     close=False
@@ -132,7 +131,6 @@ ax = sciv.pl.scatter_3d(
     "UMAP1",
     "UMAP2",
     "UMAP3",
-    "scATAC-seq cancer type 3D",
     cmap=cmap_cancer_obj,
     size=0.001,
     close=False
@@ -159,7 +157,7 @@ sciv.pl.scatter(
     type_colors=colors_list,
     close=False
 )
-plt.legend(title='Cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.png", close=False)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.pdf")
 
@@ -176,6 +174,6 @@ sciv.pl.scatter(
     text_lw=0.3,
     close=False
 )
-plt.legend(title='Cancer type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cancer_type.png", close=False)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cancer_type.pdf")

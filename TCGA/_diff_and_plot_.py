@@ -11,8 +11,8 @@ file = sciv.ul.file_method("TCGA_difference")
 
 base_path: str = "/work/home/ac1dyrvmyl/keti"
 
-data_path: str = f"{base_path}/topic/result/TCGA/data"
-file_output: str = f"{base_path}/topic/result/TCGA/data/difference"
+data_path: str = f"{base_path}/topic/result/TCGA/data_use"
+file_output: str = f"{base_path}/topic/result/TCGA/data_use/difference"
 plot_output: str = f"{base_path}/topic/plot/TCGA/feat"
 
 trait_info = pd.read_excel(f"{base_path}/project_code/sciv_reproducibility/TCGA/data/traits.xlsx", sheet_name="All")

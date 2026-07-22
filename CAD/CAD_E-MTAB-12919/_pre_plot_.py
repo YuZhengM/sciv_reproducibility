@@ -7,6 +7,7 @@ from matplotlib import pyplot as plt
 import matplotlib.colors as mcolors
 from anndata import AnnData
 import sciv
+from matplotlib.backends.backend_pdf import PdfPages
 
 file = sciv.ul.file_method("CAD_E-MTAB-12919")
 
@@ -30,7 +31,6 @@ trs_finish.obs['umap3d_1'] = sc_atac_umap[:, 0]
 trs_finish.obs['umap3d_2'] = sc_atac_umap[:, 1]
 trs_finish.obs['umap3d_3'] = sc_atac_umap[:, 2]
 sciv.fl.save_h5ad(trs_finish, f"{data_path}/trs_with_cell_type_3d.h5ad")
-
 # trs_finish = sciv.fl.read_h5ad(f"{data_path}/trs_with_cell_type_3d.h5ad")
 
 _output_: str = f"{plot_output}/cluster"
@@ -101,7 +101,6 @@ ax = sciv.pl.scatter_3d(
     "UMAP1",
     "UMAP2",
     "UMAP3",
-    "scATAC-seq cell state 3D",
     cmap=cmap_obj,
     size=0.001,
     close=False
@@ -116,7 +115,22 @@ ax.set_ylim(y_min * 0.7, y_max * 0.9)
 ax.set_zlim(z_min * 0.9, z_max * 0.9)
 
 sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_state_umap.pdf", close=False)
-sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_state_umap.png")
+sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_state_umap.png", close=False)
+
+# 获取当前图例
+legend = ax.get_legend()
+handles = legend.legend_handles
+labels = [text.get_text() for text in legend.get_texts()]
+
+fig_legend = plt.figure(figsize=(8, 6))
+ax_legend = fig_legend.add_subplot(111)
+ax_legend.legend(handles, labels, title=legend.get_title().get_text())
+ax_legend.axis('off')
+
+with PdfPages(f"{_output_}/sc_atac_cell_state_legend.pdf") as pdf:
+    pdf.savefig(fig_legend, bbox_inches='tight')
+
+plt.close()
 
 # 颜色对应且柔和
 cell_type_soft_colors = {
@@ -147,7 +161,6 @@ ax = sciv.pl.scatter_3d(
     "UMAP1",
     "UMAP2",
     "UMAP3",
-    "scATAC-seq cell type 3D",
     cmap=cmap_cell_type_obj,
     size=0.001,
     close=False
@@ -176,7 +189,7 @@ sciv.pl.scatter(
     text_lw=0.3,
     close=False
 )
-plt.legend(title='Cancer type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_state.png", close=False)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_state.pdf")
 
@@ -190,6 +203,6 @@ sciv.pl.scatter(
     type_colors=cell_type_colors_list,
     close=False
 )
-plt.legend(title='Cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.png", close=False)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.pdf")
