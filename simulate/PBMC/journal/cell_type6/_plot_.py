@@ -433,7 +433,7 @@ for trait in trait_list:
             size=1.0,
             layers=[_layer_],
             title="TRS",
-            bar_title="TRS" if _layer_ == "scavenge" else "Z score",
+            bar_title="TRS" if _layer_ != "gchromvar" else "Z score",
             x_name="UMAP1",
             y_name="UMAP2",
             start_color_index=0,
@@ -633,7 +633,7 @@ scavenge_trs_layers = [
 ]
 
 for layer in scavenge_trs_layers:
-    _adata_df_ = sciv.pp.adata_map_df(scavenge_trs, column="value", layer=layer)
+    _adata_df_ = sciv.pp.adata_map_df(scavenge_trs[:, _trait_], column="value", layer=layer)
     _output_: str = f"{plot_output}/{_trait_}/scavenge/{layer}"
     file.makedirs(_output_)
 
@@ -696,8 +696,6 @@ for layer in scavenge_trs_layers:
             y_name="UMAP2",
             bar_title="TRS" if layer != "gchromvar" else "Z score",
             title="TRS" if layer != "gchromvar" else "Z score",
-            start_color_index=0,
-            color_step_size=0,
             output=_output_
         )
 

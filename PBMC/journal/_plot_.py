@@ -267,7 +267,10 @@ sciv.pl.heatmap_annotation(
 
 del layer, _output_, _trs_cluster_
 
-for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
+for layer, label in zip(
+    ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"],
+    ["Standardized mean Z-score", "Standardized mean TRS", "Mean Z-score", "Mean TRS"]
+):
     _output_: str = f"{plot_output}/heatmap_subset/{layer}"
     file.makedirs(_output_)
     _trs_cluster_ = sciv.pp.adata_group(scavenge_trs, clusters, layer=layer, axis=1, method="mean")
@@ -277,7 +280,7 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
     sciv.pl.heatmap_annotation(
         adata=_trs_cluster_.T,
         title=layer,
-        label=f"Standardized mean {'TRS' if layer.startswith('scavenge') else 'Z-score'}",
+        label=label,
         is_sort=False,
         row_legend=True,
         col_legend=True,
@@ -294,7 +297,7 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
         col_show_names=True,
         output=f"{_output_}/heatmap_{layer}_mean.pdf"
     )
-    del layer, _output_, _trs_cluster_
+    del layer, label, _output_, _trs_cluster_
 
 """
 
@@ -353,7 +356,7 @@ for trait in traits:
             rotation=65,
             line_width=0.3,
             order_names=cell_type_sort,
-            whis=1000,
+            whis=1000000,
             is_sort=False,
             close=False
         )
@@ -425,7 +428,7 @@ for trait in traits:
         size=1,
         layers=[_layer_],
         title="TRS",
-        bar_title="TRS" if _layer_ == "scavenge" else "Z score",
+        bar_title="TRS" if _layer_ != "gchromvar" else "Z score",
         x_name="UMAP1",
         y_name="UMAP2",
         output=_output_
@@ -478,7 +481,7 @@ for trait in traits:
             size=1,
             layers=[_layer_],
             title="TRS",
-            bar_title="TRS" if _layer_ == "scavenge" else "Z score",
+            bar_title="TRS" if _layer_ != "gchromvar" else "Z score",
             x_name="UMAP1",
             y_name="UMAP2",
             output=_output_
