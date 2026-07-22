@@ -116,7 +116,6 @@ ax.set_ylim(y_min * 0.7, y_max * 0.9)
 ax.set_zlim(z_min * 0.9, z_max * 0.9)
 
 sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_type_umap.pdf", close=False)
-sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_type_umap.png", close=False)
 
 # 获取当前图例
 legend = ax.get_legend()
@@ -131,7 +130,10 @@ ax_legend.axis('off')
 with PdfPages(f"{_output_}/sc_atac_cell_type_legend.pdf") as pdf:
     pdf.savefig(fig_legend, bbox_inches='tight')
 
-plt.close()
+plt.close(fig_legend)
+
+ax.get_legend().remove()
+sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_type_umap.png")
 
 tissue_categories = sorted(cell_anno["tissue"].unique())
 tissue_colors_list = [organ_base_colors[ct] for ct in tissue_categories]

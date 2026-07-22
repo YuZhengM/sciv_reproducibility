@@ -1,0 +1,394 @@
+# -*- coding: UTF-8 -*-
+
+import numpy as np
+import pandas as pd
+import sciv
+from PyComplexHeatmap import HeatmapAnnotation, anno_simple, ClusterMapPlotter, anno_label
+from matplotlib import pyplot as plt
+from pandas import DataFrame
+
+file = sciv.ul.file_method("CAD_E-MTAB-12919")
+
+base_path: str = "/work/home/ac1dyrvmyl/keti"
+
+data_path: str = f"{base_path}/topic/result/E-MTAB-12919/data"
+file_output: str = f"{base_path}/topic/result/E-MTAB-12919/data/difference"
+plot_output: str = f"{base_path}/topic/plot/E-MTAB-12919/feat"
+
+trait_info = pd.read_excel(f"{base_path}/project_code/sciv_reproducibility/CAD/CAD_E-MTAB-12919/data/traits.xlsx")
+trait_info.index = trait_info["f_trait_code"].astype(str)
+
+file.makedirs(file_output)
+
+trs = sciv.fl.read_h5ad(f"{data_path}/trs_with_cell_type_3d.h5ad")
+
+print(trs)
+
+trs_diff = sciv.pp.get_difference_genes(trs, "cell_state")
+trs_diff.var.index.name = 'index'
+sciv.fl.save_h5ad(trs_diff, f"{file_output}/trs_diff_trait_by_cell_state.h5ad")
+# trs_diff = sciv.fl.read_h5ad(f"{file_output}/trs_diff_trait_by_cell_state.h5ad")
+
+trs.obs["tissue__cell_type"] = trs.obs["tissue"].astype(str) + "__" + trs.obs["cell_type"].astype(str)
+
+group_counts = trs.obs["tissue__cell_type"].value_counts()
+valid_groups = group_counts[group_counts >= 2].index.tolist()
+del group_counts
+trs_cell_type = trs[trs.obs["tissue__cell_type"].isin(valid_groups), :]
+del valid_groups
+
+# Differences in cell types
+trs_diff_cell_type = sciv.pp.get_difference_genes(trs_cell_type, "tissue__cell_type")
+trs_diff_cell_type.var.index.name = 'index'
+cell_type_split = trs_diff_cell_type.var["tissue__cell_type"].str.split("__", expand=True)
+trs_diff_cell_type.var["tissue"] = cell_type_split[0]
+trs_diff_cell_type.var["cell_type"] = cell_type_split[1]
+sciv.fl.save_h5ad(trs_diff_cell_type, f"{file_output}/trs_diff_trait_by_cell_type.h5ad")
+# trs_diff_cell_type = sciv.fl.read_h5ad(f"{file_output}/trs_diff_trait_by_cell_type.h5ad")
+
+tissue_rank_index = trs.shape[1] / (trs.shape[0] / ((trs_diff.var['size'].min() + trs_diff.var['size'].max()) / 2))
+mask_tissue = (
+    (trs_diff.layers['log2_fold_change'] >= 1.5) &
+    (trs_diff.layers['p_value'] <= 0.01) &
+    (trs_diff.layers['rank_index'] < tissue_rank_index)
+)
+
+cell_type_rank_index = trs.shape[1] / (trs.shape[0] / ((trs_diff_cell_type.var['size'].min() + trs_diff_cell_type.var['size'].max()) / 2))
+mask_cell_type = (
+    (trs_diff_cell_type.layers['log2_fold_change'] >= 1.5) &
+    (trs_diff_cell_type.layers['p_value'] <= 0.01) &
+    (trs_diff_cell_type.layers['rank_index'] < cell_type_rank_index)
+)
+
+# 1. 提取两个对象的 tissue
+tissues_diff = trs_diff.var['tissue'].values
+tissues_cell = trs_diff_cell_type.var['tissue'].values
+
+# 2. 建立映射：tissue -> 在 trs_diff 中的列索引
+#    {tissue: index_in_trs_diff}
+tissue_to_idx = {ct: i for i, ct in enumerate(tissues_diff)}
+
+# 3. 构建广播索引：trs_diff_cell_type 每一列对应的 trs_diff 列索引
+#    col_mapping[j] = trs_diff_cell_type 第 j 列的 tissue 在 trs_diff 中的列号
+col_mapping = np.array([tissue_to_idx[ct] for ct in tissues_cell])
+
+# 4. 广播
+mask_tissue_broadcasted = mask_tissue[:, col_mapping]
+
+# 5. 取得交集和索引
+mask = mask_cell_type & mask_tissue_broadcasted
+trait_indices, cell_type_indices = np.where(mask)
+log2_fc_vals = trs_diff_cell_type.layers['log2_fold_change'][trait_indices, cell_type_indices]
+rank_vals = trs_diff_cell_type.layers['rank_index'][trait_indices, cell_type_indices]
+
+# 6. 组装 DataFrame
+result_df = pd.DataFrame({
+    'trait_index': trait_indices,
+    'rank_index': rank_vals,
+    'log2_fc_vals': log2_fc_vals,
+    'tissue': trs_diff_cell_type.var['tissue'].values[cell_type_indices],
+    'cell_type': trs_diff_cell_type.var['cell_type'].values[cell_type_indices]
+})
+
+# 7. 按 cancer_type cell_type rank_index 升序排序，然后按性状去重，保留排名最高的
+result_df = result_df.sort_values('log2_fc_vals', ascending=False)
+result_df = result_df.drop_duplicates(subset=['trait_index'], keep='first')
+result_df = result_df.sort_values(['tissue', 'cell_type', 'rank_index'], ascending=True)
+
+# 8. 从 trait_info 中按 result_unique 的性状顺序提取信息
+trait_codes = trs_diff_cell_type.obs.index[result_df['trait_index'].values]
+trait_info_filtered: DataFrame = trait_info.loc[trait_codes].copy()
+
+# 9. 添加一列 tissue
+trait_info_filtered['tissue'] = result_df['tissue'].values
+trait_info_filtered['rank_index'] = result_df['rank_index'].values
+trait_info_filtered['cell_type'] = result_df['cell_type'].values
+trait_info_filtered.to_excel(f"{file_output}/trait_info_filtered.xlsx", index=False)
+
+trs_diff_tissue_adata = sciv.pp.adata_group(trs[:, trait_codes], "tissue")
+sciv.fl.save_h5ad(trs_diff_tissue_adata, f"{file_output}/trs_diff_filter_trait_by_tissue.h5ad")
+# trs_diff_tissue_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_tissue.h5ad")
+
+diff_output: str = f"{plot_output}/difference"
+file.makedirs(diff_output)
+
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 7))
+sciv.pl.heatmap_annotation(
+    adata=trs_diff_tissue_adata.T,
+    title="TRS",
+    label="Mean TRS",
+    is_sort=False,
+    row_legend=True,
+    col_legend=True,
+    row_anno_label=False,
+    col_anno_label=True,
+    x_name="Tissue type",
+    y_name="Trait",
+    col_name="tissue",
+    x_label_rotation=65,
+    label_size=9,
+    fontsize=9,
+    cmap="Oranges",
+    row_show_names=True,
+    col_show_names=True,
+    output=f"{diff_output}/heatmap_trs_diff_tissue_mean.pdf"
+)
+
+trs_diff_cell_type_adata = sciv.pp.adata_group(
+    adata=trs[:, trs_diff_tissue_adata.var_names], groupby="tissue__cell_type"
+)
+
+cell_type_split = trs_diff_cell_type_adata.obs["tissue__cell_type"].str.split("__", expand=True)
+trs_diff_cell_type_adata.obs["tissue"] = cell_type_split[0]
+trs_diff_cell_type_adata.obs["cell_type"] = cell_type_split[1]
+sciv.fl.save_h5ad(trs_diff_cell_type_adata, f"{file_output}/trs_diff_filter_trait_by_cell_type.h5ad")
+# trs_diff_cell_type_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_cell_type.h5ad")
+
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 7))
+sciv.pl.heatmap_annotation(
+    adata=trs_diff_cell_type_adata.T,
+    title="TRS",
+    label="Mean TRS",
+    is_sort=False,
+    row_legend=True,
+    col_legend=True,
+    row_anno_label=False,
+    col_anno_label=True,
+    x_name="Cell type",
+    y_name="Trait",
+    col_name="tissue",
+    x_label_rotation=65,
+    label_size=9,
+    fontsize=9,
+    cmap="Oranges",
+    row_show_names=True,
+    col_show_names=True,
+    output=f"{diff_output}/heatmap_trs_diff_cell_type_mean.pdf"
+)
+
+# trait_info_filtered = pd.read_excel(f"{file_output}/trait_info_filtered.xlsx")
+# trait_info_filtered.index = trait_info_filtered["f_trait_code"].astype(str)
+trait_label = pd.read_excel(f"{base_path}/project_code/sciv_reproducibility/33184180/data/trait_TCGA_organ_with_label.xlsx", index_col=0)
+trait_label = trait_label[trs_diff_tissue_adata.obs_names]
+
+trait_code_list = []
+
+for _trait_code_, _tissue_ in zip(trait_info_filtered["f_trait_code"], trait_info_filtered["tissue"]):
+    _trait_label_ = trait_label.loc[_trait_code_, _tissue_]
+    if _trait_label_ == 1:
+        trait_code_list.append(_trait_code_)
+
+print("Trait count:", len(trait_code_list))
+
+trs_cell_trait = trs[trs.obs.sort_values(['tissue', 'cell_type'], ascending=True).index, trait_code_list].copy().T
+sciv.fl.save_h5ad(trs_cell_trait, f"{file_output}/trs_diff_filter_trait.h5ad")
+# trs_cell_trait = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait.h5ad")
+trait_info_calibration = trait_info_filtered.loc[trait_code_list]
+trait_info_calibration.to_excel(f"{file_output}/trait_info_filtered_calibration.xlsx", index=False)
+# trait_info_calibration = pd.read_excel(f"{file_output}/trait_info_filtered_calibration.xlsx")
+# trait_info_calibration.index = trait_info_calibration["f_trait_code"]
+
+trait_info_calibration.loc[trait_info_calibration["f_type"].index.str.contains('TOCIPR'), "f_type"] = "other"
+
+trait_top = (
+    trait_info_calibration[trait_info_calibration['f_type'] == 'disease']
+    .sort_values('rank_index')
+    .groupby('tissue', group_keys=False)
+    .head(3)
+)[["f_trait", "tissue", "cell_type"]]
+
+trait_names = trait_top.index.values
+
+# DataFrame
+df: DataFrame = trs_cell_trait.to_df()
+col_anno: DataFrame = trs_cell_trait.var.copy()
+
+# 柔和现代的15色基础配色 (对应15个器官)
+organ_base_colors = {
+    'adrenal':    '#4C72B0',  # 柔蓝
+    'cerebellum': '#DD8452',  # 柔橙
+    'cerebrum':   '#55A868',  # 柔绿
+    'eye':        '#C44E52',  # 柔红
+    'heart':      '#8172B3',  # 柔紫
+    'intestine':  '#937860',  # 柔棕
+    'kidney':     '#DA8BC3',  # 柔粉
+    'liver':      '#8CD17D',  # 柔浅绿
+    'lung':       '#64B5CD',  # 柔青
+    'muscle':     '#E5AE38',  # 柔黄
+    'pancreas':   '#9D7BC4',  # 柔淡紫
+    'placenta':   '#E07B39',  # 柔深橙
+    'spleen':     '#5E6770',  # 柔灰蓝
+    'stomach':    '#B07C84',  # 柔旧红
+    'thymus':     '#79A4C7',  # 柔浅蓝
+}
+
+fig, ax = plt.subplots(figsize=(3, 4))
+
+col_ha = HeatmapAnnotation(
+    label=anno_label(
+        col_anno["tissue"],
+        merge=True,
+        extend=True,
+        frac=0.2,
+        relpos=(0.5, 0),
+        colors=organ_base_colors
+    ),
+    CancerType=anno_simple(
+        col_anno["tissue"],
+        colors=organ_base_colors,
+        legend=True,
+        text_kws={'fontsize': 8},
+        height=1
+    ),
+    axis=1,
+    verbose=0,
+    label_side='left',
+    label_kws=dict(color="black", rotation=0, horizontalalignment="right", fontsize=8)
+)
+
+df_rows = df.apply(lambda x: x.name if x.name in trait_names else None, axis=1)
+df_rows.name = "Selected"
+
+row_ha_right = HeatmapAnnotation(
+    Score=None,
+    selected=anno_label(
+        df_rows,
+        merge=True,
+        extend=True,
+        frac=0.2,
+        relpos=(0, 0.5),
+        height=2.5,
+        **dict(fontsize=6)
+    ),
+    axis=0,
+    verbose=0
+)
+
+ClusterMapPlotter(
+    data=df,
+    top_annotation=col_ha,
+    right_annotation=row_ha_right,
+    label="TRS",
+    xticklabels=False,
+    yticklabels=False,
+    cmap="Oranges",
+    xlabel="Cell",
+    ylabel="Trait",
+    xlabel_kws=dict(color='black', fontsize=9),
+    ylabel_kws=dict(color='black', fontsize=9),
+    col_cluster=False,
+    row_cluster=False,
+    col_dendrogram=False,
+    row_dendrogram=False
+)
+
+plt.title("TRS", fontsize=10)
+plt.savefig(f"{diff_output}/heatmap_trs_diff_cell_mean.pdf", bbox_inches='tight', pad_inches=0.1)
+plt.close('all')
+
+along_output: str = f"{plot_output}/along"
+
+for _trait_code_ in trait_names:
+    df = sciv.pp.adata_map_df(trs_diff_cell_type_adata[:, _trait_code_], "value", layer="median")
+    _output_ = f"{along_output}/violin_cell_type"
+    file.makedirs(_output_)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
+    sciv.pl.violin_significance(
+        df=df,
+        value="value",
+        groupby="tissue",
+        palette=organ_base_colors,
+        order_names=list(organ_base_colors.keys()),
+        legend=False,
+        line_width=0.2,
+        marker_size=1.5,
+        strip_alpha=0.6,
+        strip_line_width=0.2,
+        inner_kws={
+            'box_width': 7,
+            'color': '#000000',
+            'linewidth': 0.1,
+            'alpha': 0.35
+        },
+        title=_trait_code_,
+        x_name="Tissue",
+        y_name="TRS",
+        output=f"{_output_}/trs_tissue_violin_{_trait_code_}.pdf"
+    )
+    _output_ = f"{along_output}/manhattan_cell_type"
+    file.makedirs(_output_)
+    labels = df[df["value"] > 0.4]["tissue__cell_type"].values.tolist()
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
+    ax = sciv.pl.manhattan(
+        df=df,
+        y="value",
+        groupby="tissue",
+        label="tissue__cell_type",
+        labels=labels,
+        colors=list(organ_base_colors.values()),
+        y_limit=(0, df["value"].values.max() + 0.1),
+        size=5,
+        close=False
+    )
+    ax.set_xticklabels(ax.get_xticklabels(), rotation=65, ha='right')
+    sciv.ul.plot_end(title=_trait_code_, x_name="Cell type", y_name="Mean TRS", output=f"{_output_}/trs_tissue_manhattan_{_trait_code_}.pdf")
+
+for _trait_code_ in trait_names:
+    df = sciv.pp.adata_map_df(trs_cell_trait[_trait_code_], "value")
+    _output_ = f"{along_output}/violin_cell"
+    file.makedirs(_output_)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
+    sciv.pl.violin_significance(
+        df=df,
+        value="value",
+        groupby="tissue",
+        palette=organ_base_colors,
+        order_names=list(organ_base_colors.keys()),
+        legend=False,
+        line_width=0.1,
+        marker_size=0.3,
+        strip_alpha=0.2,
+        strip_line_width=0,
+        inner_kws={
+            'box_width': 7,
+            'color': '#000000',
+            'linewidth': 0.1,
+            'alpha': 0.35
+        },
+        title=_trait_code_,
+        x_name="Tissue",
+        y_name="TRS",
+        output=f"{_output_}/trs_tissue_violin_{_trait_code_}.pdf"
+    )
+    _trait_tissue_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["tissue"].values[0]
+    df_tissue = df[df["tissue"] == _trait_tissue_]
+    df_tissue["cell_type"] = df_tissue["cell_type"].astype(str)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
+    ax = sciv.pl.violin_significance(
+        df=df_tissue,
+        value="value",
+        groupby="cell_type",
+        legend=False,
+        palette="Set2",
+        line_width=0.1,
+        marker_size=0.3,
+        strip_alpha=0.2,
+        strip_line_width=0,
+        inner_kws={
+            'box_width': 7,
+            'color': '#000000',
+            'linewidth': 0.1,
+            'alpha': 0.35
+        },
+        title=_trait_code_ + " " + _trait_tissue_,
+        x_name="Cell type",
+        y_name="TRS",
+        output=f"{_output_}/trs_tissue_cell_type_violin_{_trait_code_}.pdf"
+    )
+
+"""
+CAUSALdb_CP_FG02678_2173    慢性胰腺炎   胰腺  腺泡细胞
+FinnGen_E4_LACTONAS_292 乳糖不耐受   肠道  肠上皮细胞
+FinnGen_E4_LACTONAS_292 乳糖不耐受   肠道  肠上皮细胞
+CAUSALdb_lisinopril_PE07052_8668 xxx
+"""
