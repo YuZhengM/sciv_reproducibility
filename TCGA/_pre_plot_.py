@@ -7,6 +7,7 @@ from matplotlib import pyplot as plt
 import matplotlib.colors as mcolors
 from anndata import AnnData
 import sciv
+from matplotlib.backends.backend_pdf import PdfPages
 
 file = sciv.ul.file_method("TCGA")
 
@@ -29,17 +30,7 @@ trs_finish.obs['umap3d_1'] = sc_atac_umap[:, 0]
 trs_finish.obs['umap3d_2'] = sc_atac_umap[:, 1]
 trs_finish.obs['umap3d_3'] = sc_atac_umap[:, 2]
 sciv.fl.save_h5ad(trs_finish, f"{data_path}/trs_with_cell_type_3d.h5ad")
-
-cancer_type_trs = sciv.pp.adata_group(trs_finish, "cancer_type")
-sciv.fl.save_h5ad(cancer_type_trs, f"{data_path}/cancer_type_trs_finish.h5ad")
-
-trs_finish.obs["cancer_cell_type"] = trs_finish.obs["cancer_type"].astype(str) + "__" + trs_finish.obs["cell_type"].astype(str)
-cell_type_trs = sciv.pp.adata_group(trs_finish, "cancer_cell_type")
-sciv.fl.save_h5ad(cell_type_trs, f"{data_path}/cell_type_trs_finish.h5ad")
-
 # trs_finish = sciv.fl.read_h5ad(f"{data_path}/trs_with_cell_type_3d.h5ad")
-# tissue_type_trs = sciv.fl.read_h5ad(f"{data_path}/cancer_type_trs_finish.h5ad")
-# cell_type_trs = sciv.fl.read_h5ad(f"{data_path}/cell_type_trs_finish.h5ad")
 
 _output_: str = f"{plot_output}/cluster"
 file.makedirs(_output_)
@@ -111,7 +102,22 @@ ax.set_ylim(y_min * 0.7, y_max * 0.9)
 ax.set_zlim(z_min * 0.9, z_max * 0.9)
 
 sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_type_umap.pdf", close=False)
-sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_type_umap.png")
+sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_type_umap.png", close=False)
+
+# 获取当前图例
+legend = ax.get_legend()
+handles = legend.legend_handles
+labels = [text.get_text() for text in legend.get_texts()]
+
+fig_legend = plt.figure(figsize=(8, 6))
+ax_legend = fig_legend.add_subplot(111)
+ax_legend.legend(handles, labels, title=legend.get_title().get_text())
+ax_legend.axis('off')
+
+with PdfPages(f"{_output_}/sc_atac_cell_type_legend.pdf") as pdf:
+    pdf.savefig(fig_legend, bbox_inches='tight')
+
+plt.close()
 
 cancer_categories = sorted(cell_anno["cancer_type"].unique())
 cancer_colors_list = [cancer_base_colors[ct] for ct in cancer_categories]
