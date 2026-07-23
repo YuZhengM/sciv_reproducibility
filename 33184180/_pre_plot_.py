@@ -133,7 +133,8 @@ with PdfPages(f"{_output_}/sc_atac_cell_type_legend.pdf") as pdf:
 plt.close(fig_legend)
 
 ax.get_legend().remove()
-sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_type_umap.png")
+plt.savefig(f"{_output_}/sc_atac_cell_type_umap.png", dpi=300)
+plt.close()
 
 tissue_categories = sorted(cell_anno["tissue"].unique())
 tissue_colors_list = [organ_base_colors[ct] for ct in tissue_categories]

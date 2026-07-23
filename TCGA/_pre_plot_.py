@@ -118,7 +118,8 @@ with PdfPages(f"{_output_}/sc_atac_cell_type_legend.pdf") as pdf:
 plt.close(fig_legend)
 
 ax.get_legend().remove()
-sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_type_umap.png")
+plt.savefig(f"{_output_}/sc_atac_cell_type_umap.png", dpi=300)
+plt.close()
 
 cancer_categories = sorted(cell_anno["cancer_type"].unique())
 cancer_colors_list = [cancer_base_colors[ct] for ct in cancer_categories]
