@@ -21,9 +21,9 @@ trait_info = trait_info[[str(trait_abbr).startswith("AD") for trait_abbr in trai
 
 gene_list = ["MS4A6A", "SLC24A4", "CEACAM1", "MS4A4A", "APOE", "ARID3A", "BCAM"]
 
-# trait_id_277, CAUSALdb_ADLOMCE_F900095_12971
-# _trait_id_ = "trait_id_277"
-# _trait_code_ = "CAUSALdb_ADLOMCE_F900095_12971"
+# trait_id_14529, FinnGen_AD_LO_EXMORE_33
+# _trait_id_ = "trait_id_14529"
+# _trait_code_ = "FinnGen_AD_LO_EXMORE_33"
 # manhattan-label: pp 0.5
 # network-label: pp 0.1
 

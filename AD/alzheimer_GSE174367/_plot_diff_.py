@@ -2,7 +2,6 @@
 
 import os.path
 
-import numpy as np
 import pandas as pd
 from anndata import AnnData
 import sciv
@@ -49,17 +48,14 @@ trs.layers["trs"] = trs.X
 
 trs_df = sciv.pp.adata_map_df(trs, column="value")
 
-trs_diagnosis_diff = sciv.pp.get_difference_genes(trs, "diagnosis")
-rank_index = np.argsort(trs_diagnosis_diff[:, "AD"].layers["log2_fold_change"].ravel())[::-1]
-rank_ad = trs_diagnosis_diff.obs["id"].iloc[rank_index].values
-
 traits = [
+    'AD_GD00610, Moreno-Grau S. et al',
+    'AD_late, Kurki, M.I. et al',
     'AD_FinnGen, Kurki, M.I. et al',
-    'AD_F900653, Kurki MI. et al',
-    'AD_GD00610, Moreno-Grau S. et al'
+    'AD_F900653, Kurki MI. et al'
 ]
 
-sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
 _output_: str = f"{plot_output}/diff"
 file.makedirs(_output_)
 ax = sciv.pl.violin_significance(
@@ -68,6 +64,7 @@ ax = sciv.pl.violin_significance(
     groupby="id",
     hue="diagnosis",
     palette=["#e99575", "#71b6a1"],
+    order_names=traits,
     marker_size=0.4,
     line_width=0.1,
     strip_alpha=0.2,
