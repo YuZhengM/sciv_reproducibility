@@ -54,34 +54,6 @@ cell_type_sort2 = [
     "Tumor 1", "Tumor 2", "Tumor 3", "Tumor 4"
 ]
 
-_output_: str = f"{plot_output}/heatmap"
-file.makedirs(_output_)
-_trs_cluster_ = sciv.pp.adata_group(vrs, clusters, axis=1, method="mean")
-_trs_cluster_ = _trs_cluster_[cell_type_sort, :].copy()
-sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 3))
-sciv.pl.heatmap_annotation(
-    adata=_trs_cluster_.T,
-    title="TRS",
-    label="Mean TRS",
-    is_sort=False,
-    row_legend=True,
-    col_legend=True,
-    x_name="Cell type",
-    y_name="Trait",
-    # row_names="names",
-    cluster_method="median",
-    cluster_metric="euclidean",
-    row_cluster=True,
-    # col_cluster=True,
-    cmap="viridis",
-    # cmap="Oranges",
-    # x_label_rotation=0,
-    # y_label_rotation=0,
-    row_show_names=True,
-    col_show_names=True,
-    output=f"{_output_}/heatmap_vrs_mean.pdf"
-)
-
 cell_type_map_group = [
     "Tumor", "Tumor", "Tumor", "Tumor", "other",
     "other", "other", "other", "other", "other", "other", "other", "other",
@@ -93,6 +65,33 @@ vrs.obs["cell_type2"] = vrs.obs["cell_type"].map(dict(zip(cell_type_sort, cell_t
 
 # variant difference
 vrs_diff = sciv.pp.get_difference_genes(vrs, "cell_type2")
-rank_index = vrs_diff[:, "Tumor"].layers["rank_index"].astype(int).ravel()
-# rank
-rank_variants = vrs_diff.obs["id"].iloc[rank_index].values
+name = "rank_index"
+rank_index = vrs_diff[:, "Tumor"].layers[name].astype(int).ravel().tolist()
+vrs_diff.obs[name] = rank_index
+variants_anno = vrs_diff.obs.sort_values(name)
+id_to_rank = dict(zip(variants_anno["id"], vrs_diff.shape[0] - variants_anno[name]))
+vrs.var["top_score"] = vrs.var.index.map(id_to_rank)
+
+_output_: str = f"{plot_output}/heatmap"
+file.makedirs(_output_)
+_trs_cluster_ = sciv.pp.adata_group(vrs, clusters, axis=1, method="mean")
+_trs_cluster_ = _trs_cluster_[cell_type_sort, variants_anno["id"]].copy()
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 3))
+sciv.pl.heatmap_annotation(
+    adata=_trs_cluster_.T,
+    title="VRS",
+    label="Mean VRS",
+    is_sort=False,
+    row_legend=True,
+    col_legend=True,
+    x_name="Cell type",
+    y_name="Trait",
+    cluster_method="median",
+    cluster_metric="euclidean",
+    row_score_name="top_score",
+    anno_specific_labels=variants_anno["id"][0:20],
+    row_cluster=True,
+    cmap="viridis",
+    col_show_names=True,
+    output=f"{_output_}/heatmap_vrs_mean.pdf"
+)

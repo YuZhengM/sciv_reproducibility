@@ -112,6 +112,7 @@ traits = [
 layer = "trs"
 _output_: str = f"{plot_output}/heatmap/{layer}"
 file.makedirs(_output_)
+
 _trs_cluster_ = sciv.pp.adata_group(trs, clusters, layer=layer, axis=1, method="mean")
 _trs_cluster_ = _trs_cluster_[cell_type_sort, :].copy()
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2.5, 3))
@@ -139,7 +140,8 @@ cell_anno_sorted = cell_anno.iloc[
     ).argsort()
 ]
 
-sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2.5, 3))
+# sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 3))
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(10, 3))
 sciv.pl.heatmap_annotation(
     adata=trs[cell_anno_sorted.index].copy().T,
     title="TRS",
@@ -151,6 +153,7 @@ sciv.pl.heatmap_annotation(
     y_name="Trait",
     col_anno_label=True,
     col_name=clusters,
+    col_colors=cell_type_color_map,
     row_name="f_trait_label",
     anno_specific_labels=traits,
     category_height=1.5,
