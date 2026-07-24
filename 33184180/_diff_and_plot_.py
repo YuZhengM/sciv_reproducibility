@@ -178,6 +178,7 @@ for _trait_code_, _tissue_ in zip(trait_info_filtered["f_trait_code"], trait_inf
     if _trait_label_ == 1:
         trait_code_list.append(_trait_code_)
 
+# 699
 print("Trait count:", len(trait_code_list))
 
 trs_cell_trait = trs[trs.obs.sort_values(['tissue', 'cell_type'], ascending=True).index, trait_code_list].copy().T
@@ -193,8 +194,8 @@ trait_info_calibration.loc[trait_info_calibration["f_type"].index.str.contains('
 trait_top = (
     trait_info_calibration[trait_info_calibration['f_type'] == 'disease']
     .sort_values('rank_index')
-    .groupby('tissue', group_keys=False)
-    .head(3)
+    .groupby('cell_type', group_keys=False)
+    .head(2)
 )[["f_trait", "tissue", "cell_type"]]
 
 trait_names = trait_top.index.values
@@ -387,8 +388,7 @@ for _trait_code_ in trait_names:
     )
 
 """
+CAUSALdb_BNAG_F900227_6106    良性肿瘤：肾上腺   肾上腺  肾上腺皮质细胞
 CAUSALdb_CP_FG02678_2173    慢性胰腺炎   胰腺  腺泡细胞
 FinnGen_E4_LACTONAS_292 乳糖不耐受   肠道  肠上皮细胞
-FinnGen_E4_LACTONAS_292 乳糖不耐受   肠道  肠上皮细胞
-CAUSALdb_lisinopril_PE07052_8668 xxx
 """
