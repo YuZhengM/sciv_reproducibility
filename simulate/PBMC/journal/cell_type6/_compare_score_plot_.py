@@ -816,21 +816,21 @@ def score_trait_count(score_group_file: str, output: str, threshold: float = 0, 
     if gchromvar_value_max >= threshold:
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
         sciv.pl.venn_three(
-            self_data,
-            scavenge_data,
-            gchromvar_data,
-            method_name.upper(),
-            "SCAVENGE",
-            "g-chromVAR",
+            set1=self_data,
+            set2=scavenge_data,
+            set3=gchromvar_data,
+            name1=method_name.upper(),
+            name2="SCAVENGE",
+            name3="g-chromVAR",
             output=os.path.join(new_output, f"score_trait_count_{method_name}_{threshold}_{variant_size}.pdf")
         )
     else:
         sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
         sciv.pl.venn_two(
-            self_data,
-            scavenge_data,
-            method_name.upper(),
-            "SCAVENGE",
+            set1=self_data,
+            set2=scavenge_data,
+            name1=method_name.upper(),
+            name2="SCAVENGE",
             output=os.path.join(new_output, f"score_trait_count_{method_name}_{threshold}_{variant_size}.pdf")
         )
 
@@ -878,8 +878,8 @@ if __name__ == '__main__':
     method_name: str = "sciv"
 
     # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
-    base_path: str = "/work/home/ac1dyrvmyl/keti"
-    # base_path: str = "/mnt/h/keti"
+    # base_path: str = "/work/home/ac1dyrvmyl/keti"
+    base_path: str = "/mnt/h/keti"
 
     sciv_path: str = f"{base_path}/topic/result/GSE139369_ELM_sim_6"
     plot_path: str = f"{base_path}/topic/plot/GSE139369_ELM_sim_6"
@@ -1006,7 +1006,7 @@ if __name__ == '__main__':
         return data_loop
 
 
-    threshold_value: float = 0.6
+    threshold_value: float = 0.5
     variant_size_value: int = 50
 
     variant_size_list: list = list(range(0, 51, 10))

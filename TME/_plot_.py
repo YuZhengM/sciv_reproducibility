@@ -128,8 +128,7 @@ cell_anno_sorted = cell_anno.iloc[
     ).argsort()
 ]
 
-# sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 3))
-sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(10, 3))
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 3))
 sciv.pl.heatmap_annotation(
     adata=trs[cell_anno_sorted.index][:, df_trait_sort.index].copy().T,
     title="TRS",

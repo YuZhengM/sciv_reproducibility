@@ -85,7 +85,7 @@ sciv.pl.heatmap_annotation(
     row_legend=True,
     col_legend=True,
     x_name="Cell type",
-    y_name="Trait",
+    y_name="Variant",
     cluster_method="median",
     cluster_metric="euclidean",
     row_score_name="top_score",

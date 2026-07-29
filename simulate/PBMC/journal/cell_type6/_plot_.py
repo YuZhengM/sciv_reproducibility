@@ -12,9 +12,8 @@ import sciv
 file = sciv.ul.file_method("simulate_cell_type6_plot")
 
 # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
-base_path: str = "/mnt/h/keti"
-# base_path: str = "L:/keti"
 # base_path: str = "/work/home/ac1dyrvmyl/keti"
+base_path: str = "/mnt/h/keti"
 
 def add_trs_anno(adata: AnnData) -> AnnData:
     adata = adata[:, trait_info["f_trait_code"]]
@@ -196,23 +195,10 @@ sciv.pl.heatmap_annotation(
     category_height=1.5,
     anno_specific_labels=traits,
     row_score_name="association_score",
-    # row_split=_trs_cluster_.var["f_trait_label"].unique().size,
-    # row_split=_trs_cluster_.var["f_trait_label"],
-    row_split_gap=0.6,
     x_label_rotation=65,
-    # cluster_method="median",
-    # cluster_method="ward",
-    # cluster_metric="euclidean",
-    # cluster_metric="cityblock",
-    # cluster_metric="jaccard",
-    # row_cluster=True,
-    # col_cluster=True,
     label_size=9,
     fontsize=9,
-    # cmap="viridis",
     cmap="Oranges",
-    # x_label_rotation=0,
-    # y_label_rotation=0,
     row_show_names=True,
     col_show_names=True,
     output=f"{_output_}/heatmap_{layer}_mean.pdf"
@@ -239,24 +225,10 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
         col_name="cell_type2",
         category_height=1.5,
         anno_specific_labels=traits,
-        # row_split=3,
-        # row_split=_trs_cluster_.var["f_trait_label2"],
-        row_split_gap=0.6,
         x_label_rotation=65,
-        # cluster_method="median",
-        # cluster_method="ward",
-        # cluster_metric="euclidean",
-        # cluster_metric="cityblock",
-        # cluster_metric="jaccard",
-        # row_cluster=True,
-        # col_cluster=True,
         label_size=9,
         fontsize=9,
-        # cmap="viridis",
         cmap="Oranges",
-        # x_label_rotation=0,
-        # y_label_rotation=0,
-        # row_show_names=True,
         col_show_names=True,
         output=f"{_output_}/heatmap_{layer}_mean.pdf"
     )

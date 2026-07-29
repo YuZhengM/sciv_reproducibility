@@ -196,10 +196,13 @@ trait_top = (
     trait_info_calibration[trait_info_calibration['f_type'] == 'disease']
     .sort_values('rank_index')
     .groupby('cancer_type', group_keys=False)
-    .head(5)
+    .head(3)
 )[["f_trait", "cancer_type", "cell_type"]]
 
-trait_names = trait_top.index.values
+trait_names: list = trait_top.index.values.tolist()
+trait_names.extend(['CAUSALdb_LA_GCST004744_11179', 'CAUSALdb_LSCDTCETNR_AT278_3943',
+                    'CAUSALdb_NPG_PE06315_8813', 'FinnGen_C3_COLON_ADENO_EXALLC_75'])
+trait_names = list(set(trait_names))
 
 # DataFrame
 df: DataFrame = trs_cell_trait.to_df()
@@ -276,7 +279,6 @@ ClusterMapPlotter(
     row_dendrogram=False
 )
 
-plt.title("TRS", fontsize=10)
 plt.savefig(f"{diff_output}/heatmap_trs_diff_cell_mean.pdf", bbox_inches='tight', pad_inches=0.1)
 plt.close('all')
 

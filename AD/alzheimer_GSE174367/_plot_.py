@@ -71,40 +71,31 @@ sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_t
 
 traits = [
     "AD_F900750, Kurki MI. et al",
-    "AD_early, Kurki, M.I. et al",
     "AD_F900095, Kurki MI. et al",
     "AD_CA231, Marioni RE. et al",
     "AD_CA184, IGAP. et al",
-    "AD_CA183, IGAP. et al",
     "AD_OT344, Jansen IE. et al",
-    "AD_dementia, Kurki, M.I. et al",
     "AD_CA230, Marioni RE. et al",
     "AD_GD00445, Kunkle BW. et al",
     "AD_PE01453, Pan-UKB team",
     "AD_F900094, Kurki MI. et al",
     "AD_late, Kurki, M.I. et al",
-    "AD_wide, Kurki, M.I. et al",
     "AD_FinnGen, Kurki, M.I. et al",
-    "AD_F900653, Kurki MI. et al",
+    'AD_GD00610, Moreno-Grau S. et al',
     "MS_F900819, Kurki MI. et al",
     "MS, Kurki, M.I. et al",
     "MS_CA318, Sawcer S. et al",
     "MS_FG02484, Longda Jiang. et al",
-    "MS_GCST003566, Andlauer TF. et al",
     "MS_MR11759, Ben Elsworth. et al",
     "MS_PE00263, Pan-UKB team",
     "MS_MR10952, Patsopoulos NA. et al",
     "MS_PE05836, Pan-UKB team",
     "Depression_CA425, Wray NR. et al",
-    "Depression_GA468, CTGLAB. et al",
-    "Depression_GA585, CTGLAB. et al",
     "Depression_PE01646, Pan-UKB team",
     "Depression_GA596, CTGLAB. et al",
     "Depression_PA00645, Pan-UKB team",
     "DM, Kurki, M.I. et al",
     "DM_F900108, Kurki MI. et al",
-    "Depression_CA143, Howard DM. et al",
-    "Depression, Kurki, M.I. et al",
     "Epilepsy, Kurki, M.I. et al",
     "Schizophrenia_OT310, PGC. et al"
 ]
@@ -140,8 +131,7 @@ cell_anno_sorted = cell_anno.iloc[
     ).argsort()
 ]
 
-# sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 3))
-sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(10, 3))
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 3))
 sciv.pl.heatmap_annotation(
     adata=trs[cell_anno_sorted.index].copy().T,
     title="TRS",

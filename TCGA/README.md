@@ -2,7 +2,8 @@
 
 > Download website: https://gdc.cancer.gov/about-data/publications/TCGA-ATAC-Seq-2024
 
-> Annotation file: https://www.science.org/doi/suppl/10.1126/science.adk9217/suppl_file/science.adk9217_tables_s1_to_s24.zip
+> Annotation
+> file: https://www.science.org/doi/suppl/10.1126/science.adk9217/suppl_file/science.adk9217_tables_s1_to_s24.zip
 
 | 缩写   | 英文全称                                  | 中文全称    |
 |------|---------------------------------------|---------|
@@ -14,4 +15,3 @@
 | KIRC | Kidney renal clear cell carcinoma     | 肾透明细胞癌  |
 | LUAD | Lung adenocarcinoma                   | 肺腺癌     |
 | KIRP | Kidney renal papillary cell carcinoma | 肾乳头状细胞癌 |
-

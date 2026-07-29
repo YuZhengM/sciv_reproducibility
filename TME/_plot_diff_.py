@@ -124,4 +124,4 @@ y_min, y_max = ax.get_ylim()
 ax.spines['left'].set_bounds(y_min, y_max + 0.015)
 ax.spines['right'].set_bounds(y_min, y_max + 0.015)
 
-sciv.ul.plot_end(title="AD vs control", x_name="Trait", y_name="TRS", output=f"{_output_}/trs_diff_violin.pdf")
+sciv.ul.plot_end(title="Tumor vs other", x_name="Trait", y_name="TRS", output=f"{_output_}/trs_diff_violin.pdf")
