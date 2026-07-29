@@ -115,7 +115,25 @@ ax.set_ylim(y_min * 0.7, y_max * 0.9)
 ax.set_zlim(z_min * 0.9, z_max * 0.9)
 
 sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_state_umap.pdf", close=False)
-sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_state_umap.png", close=False)
+
+# 获取当前图例
+legend = ax.get_legend()
+handles = legend.legend_handles
+labels = [text.get_text() for text in legend.get_texts()]
+
+fig_legend = plt.figure(figsize=(8, 6))
+ax_legend = fig_legend.add_subplot(111)
+ax_legend.legend(handles, labels, title=legend.get_title().get_text())
+ax_legend.axis('off')
+
+with PdfPages(f"{_output_}/sc_atac_cell_state_legend.pdf") as pdf:
+    pdf.savefig(fig_legend, bbox_inches='tight')
+
+plt.close(fig_legend)
+
+ax.get_legend().remove()
+plt.savefig(f"{_output_}/sc_atac_cell_state_umap.png", dpi=300)
+plt.close()
 
 # 获取当前图例
 legend = ax.get_legend()

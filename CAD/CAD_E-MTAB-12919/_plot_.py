@@ -1,11 +1,10 @@
+# -*- coding: UTF-8 -*-
 
 import os.path
 
-import numpy as np
 import pandas as pd
 from anndata import AnnData
 import sciv
-from matplotlib import pyplot as plt
 
 file = sciv.ul.file_method("PBMC")
 
