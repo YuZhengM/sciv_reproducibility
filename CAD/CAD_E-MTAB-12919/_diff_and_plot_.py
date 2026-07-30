@@ -1,10 +1,13 @@
 # -*- coding: UTF-8 -*-
 
+import colorsys
+
 import numpy as np
 import pandas as pd
 import sciv
 from PyComplexHeatmap import HeatmapAnnotation, anno_simple, ClusterMapPlotter, anno_label
 from matplotlib import pyplot as plt
+import matplotlib.colors as mcolors
 from pandas import DataFrame
 
 file = sciv.ul.file_method("CAD_E-MTAB-12919")
@@ -15,7 +18,8 @@ data_path: str = f"{base_path}/topic/result/E-MTAB-12919/data"
 file_output: str = f"{base_path}/topic/result/E-MTAB-12919/data/difference"
 plot_output: str = f"{base_path}/topic/plot/E-MTAB-12919/feat"
 
-trait_info = pd.read_excel(f"{base_path}/project_code/sciv_reproducibility/CAD/CAD_E-MTAB-12919/data/traits.xlsx", sheet_name="All")
+trait_info = pd.read_excel(f"{base_path}/project_code/sciv_reproducibility/CAD/CAD_E-MTAB-12919/data/traits.xlsx",
+                           sheet_name="All")
 trait_info.index = trait_info["f_trait_code"].astype(str)
 
 file.makedirs(file_output)
@@ -76,6 +80,26 @@ trs_diff_cell_type_adata = sciv.pp.adata_group(trs[:, trait_codes], "cell_type")
 sciv.fl.save_h5ad(trs_diff_cell_type_adata, f"{file_output}/trs_diff_filter_trait_by_cell_type.h5ad")
 # trs_diff_cell_type_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_cell_type.h5ad")
 
+# 颜色对应且柔和
+cell_type_soft_colors = {
+    'Ventricular Cardiomyocyte': '#bf6161',
+    'Atrial Cardiomyocyte': '#bf61b8',
+    'Fibroblast': '#6e61bf',
+    'Adipocyte': '#61afbf',
+    'Myeloid': '#61bf77',
+    'Endothelial cell': '#a1bf61',
+    'Neural cell': '#bf8761',
+    'Lymphatic Endothelial cell': '#bfb161',
+    'Mural cell': '#9961bf',
+    'Lymphoid': '#6185bf',
+    'Mast cell': '#bf89a9',
+    'Mesothelial cell': '#89bfa5',
+}
+
+cell_type_sort = ['Adipocyte', 'Atrial Cardiomyocyte', 'Fibroblast', 'Endothelial cell',
+                  'Lymphatic Endothelial cell', 'Lymphoid', 'Mast cell',
+                  'Mesothelial cell', 'Mural cell', 'Myeloid', 'Neural cell', 'Ventricular Cardiomyocyte']
+
 diff_output: str = f"{plot_output}/difference"
 file.makedirs(diff_output)
 
@@ -92,6 +116,7 @@ sciv.pl.heatmap_annotation(
     x_name="Cell type",
     y_name="Trait",
     col_name="cell_type",
+    col_colors=cell_type_soft_colors,
     x_label_rotation=65,
     label_size=9,
     fontsize=9,
@@ -107,6 +132,57 @@ trs_diff_cell_state_adata = sciv.pp.adata_group(
 sciv.fl.save_h5ad(trs_diff_cell_state_adata, f"{file_output}/trs_diff_filter_trait_by_cell_state.h5ad")
 # trs_diff_cell_state_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_cell_state.h5ad")
 
+cell_anno = trs_diff_cell_state_adata.obs
+cell_anno["cell_type__cell_state"] = cell_anno["cell_type"].astype(str) + "__" + cell_anno["cell_state"].astype(str)
+cell_anno.sort_values("cell_type__cell_state", inplace=True)
+
+categories = cell_anno["cell_type__cell_state"].unique()
+
+def generate_distinct_colors(base_colors, categories_):
+    color_dict_ = {}
+    l_min, l_max = 0.25, 0.85
+    for cell_type, base_hex in base_colors.items():
+        cell_type_cells = sorted(
+            [c for c in categories_ if c.startswith(cell_type + '__')],
+            key=lambda x: x.split('__')[1]
+        )
+        n = len(cell_type_cells)
+        if n == 0:
+            continue
+        rgb = mcolors.to_rgb(base_hex)
+        _, l_base, _ = colorsys.rgb_to_hls(*rgb)
+        l_base = max(l_min, min(l_max, l_base))
+        l_first = min(l_max, l_base + 0.05)
+        for i, cc in enumerate(cell_type_cells):
+            if n == 1:
+                new_l = l_first
+            else:
+                new_l = l_first + (i / (n - 1)) * (l_max - l_first)
+            rgb = mcolors.to_rgb(base_hex)
+            h, _, s = colorsys.rgb_to_hls(*rgb)
+            h_shift = (i / max(n, 1)) * 0.1
+            new_h = (h + h_shift) % 1.0
+            new_s = s * (0.5 + 0.1 * (i / max(n, 1)))
+            color_dict_[cc.split('__')[1]] = colorsys.hls_to_rgb(new_h, new_l, new_s)
+    return color_dict_
+
+cell_type_base_colors = {
+    'Ventricular Cardiomyocyte':  '#e31919', # (心室肌)
+    'Atrial Cardiomyocyte':       '#e319d5', # (心房肌)
+    'Fibroblast':                 '#3419e3', # (成纤维细胞)
+    'Adipocyte':                  '#19c1e3', # (脂肪)
+    'Myeloid':                    '#19e348', # (髓系)
+    'Endothelial cell':           '#a3e319', # (内皮)
+    'Neural cell':                '#e36a19', # (神经)
+    'Lymphatic Endothelial cell': '#e3c519', # (淋巴内皮)
+    'Mural cell':                 '#9219e3', # (壁细胞)
+    'Lymphoid':                   '#1966e3', # (淋巴)
+    'Mast cell':                  '#820e54', # (肥大细胞)
+    'Mesothelial cell':           '#0e824a', # (间皮)
+}
+
+color_dict = generate_distinct_colors(cell_type_base_colors, categories)
+
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 7))
 sciv.pl.heatmap_annotation(
     adata=trs_diff_cell_state_adata.T,
@@ -119,7 +195,8 @@ sciv.pl.heatmap_annotation(
     col_anno_label=True,
     x_name="Cell state",
     y_name="Trait",
-    col_name="cell_type",
+    col_name="cell_state",
+    col_colors=color_dict,
     x_label_rotation=65,
     label_size=9,
     fontsize=9,
@@ -132,7 +209,9 @@ sciv.pl.heatmap_annotation(
 # trait_info_filtered = pd.read_excel(f"{file_output}/trait_info_filtered.xlsx")
 # trait_info_filtered.index = trait_info_filtered["f_trait_code"].astype(str)
 
-trs_cell_trait = trs[trs.obs.sort_values(['cell_type', 'cell_state'], ascending=True).index, trait_codes].copy().T
+trs_cell_trait = trs[trs.obs.sort_values(
+    ['cell_type', 'cell_state'], ascending=True).index, trs_diff_cell_type_adata.var_names
+].copy().T
 sciv.fl.save_h5ad(trs_cell_trait, f"{file_output}/trs_diff_filter_trait.h5ad")
 # trs_cell_trait = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait.h5ad")
 
@@ -149,38 +228,21 @@ trait_names = trait_top.index.values
 df: DataFrame = trs_cell_trait.to_df()
 col_anno: DataFrame = trs_cell_trait.var.copy()
 
-cell_type_soft_colors = {
-    'Ventricular Cardiomyocyte': '#bf6161',
-    'Atrial Cardiomyocyte': '#bf61b8',
-    'Fibroblast': '#6e61bf',
-    'Adipocyte': '#61afbf',
-    'Myeloid': '#61bf77',
-    'Endothelial cell': '#a1bf61',
-    'Neural cell': '#bf8761',
-    'Lymphatic Endothelial cell': '#bfb161',
-    'Mural cell': '#9961bf',
-    'Lymphoid': '#6185bf',
-    'Mast cell': '#bf89a9',
-    'Mesothelial cell': '#89bfa5',
-}
-
 fig, ax = plt.subplots(figsize=(3, 4))
 
 col_ha = HeatmapAnnotation(
-    label=anno_label(
-        col_anno["tissue"],
-        merge=True,
-        extend=True,
-        frac=0.2,
-        relpos=(0.5, 0),
-        colors=cell_type_soft_colors
-    ),
-    CancerType=anno_simple(
-        col_anno["tissue"],
+    CellType=anno_simple(
+        col_anno["cell_type"],
         colors=cell_type_soft_colors,
         legend=True,
         text_kws={'fontsize': 8},
-        height=1
+        height=1.5
+    ),
+    CellState=anno_simple(
+        col_anno["cell_state"],
+        colors=color_dict,
+        legend=False,
+        height=1.5
     ),
     axis=1,
     verbose=0,
@@ -224,23 +286,23 @@ ClusterMapPlotter(
     row_dendrogram=False
 )
 
-plt.title("TRS", fontsize=10)
 plt.savefig(f"{diff_output}/heatmap_trs_diff_cell_mean.pdf", bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{diff_output}/heatmap_trs_diff_cell_mean.png", bbox_inches='tight', pad_inches=0.1)
 plt.close('all')
 
 along_output: str = f"{plot_output}/along"
 
+# for _trait_code_ in trait_info_filtered.index:
 for _trait_code_ in trait_names:
-    df = sciv.pp.adata_map_df(trs_diff_cell_type_adata[:, _trait_code_], "value", layer="median")
+    df = sciv.pp.adata_map_df(trs_diff_cell_state_adata[:, _trait_code_], "value")
     _output_ = f"{along_output}/violin_cell_type"
     file.makedirs(_output_)
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
     sciv.pl.violin_significance(
         df=df,
         value="value",
-        groupby="tissue",
-        palette=organ_base_colors,
-        order_names=list(organ_base_colors.keys()),
+        groupby="cell_type",
+        palette=cell_type_base_colors,
         legend=False,
         line_width=0.2,
         marker_size=1.5,
@@ -253,27 +315,32 @@ for _trait_code_ in trait_names:
             'alpha': 0.35
         },
         title=_trait_code_,
-        x_name="Tissue",
+        x_name="Cell type",
         y_name="TRS",
-        output=f"{_output_}/trs_tissue_violin_{_trait_code_}.pdf"
+        output=f"{_output_}/trs_cell_type_violin_{_trait_code_}.pdf"
     )
-    _output_ = f"{along_output}/manhattan_cell_type"
+    _output_ = f"{along_output}/manhattan_cell_state"
     file.makedirs(_output_)
-    labels = df[df["value"] > 0.4]["tissue__cell_type"].values.tolist()
+    labels = df[df["value"] > 0.4]["cell_state"].values.tolist()
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
     ax = sciv.pl.manhattan(
         df=df,
         y="value",
-        groupby="tissue",
-        label="tissue__cell_type",
+        groupby="cell_type",
+        label="cell_state",
         labels=labels,
-        colors=list(organ_base_colors.values()),
+        colors=list(cell_type_base_colors.values()),
         y_limit=(0, df["value"].values.max() + 0.1),
         size=5,
         close=False
     )
     ax.set_xticklabels(ax.get_xticklabels(), rotation=65, ha='right')
-    sciv.ul.plot_end(title=_trait_code_, x_name="Cell type", y_name="Mean TRS", output=f"{_output_}/trs_tissue_manhattan_{_trait_code_}.pdf")
+    sciv.ul.plot_end(
+        title=_trait_code_,
+        x_name="Cell state",
+        y_name="Mean TRS",
+        output=f"{_output_}/trs_cell_type_manhattan_{_trait_code_}.pdf"
+    )
 
 for _trait_code_ in trait_names:
     df = sciv.pp.adata_map_df(trs_cell_trait[_trait_code_], "value")
@@ -283,9 +350,9 @@ for _trait_code_ in trait_names:
     sciv.pl.violin_significance(
         df=df,
         value="value",
-        groupby="tissue",
-        palette=organ_base_colors,
-        order_names=list(organ_base_colors.keys()),
+        groupby="cell_type",
+        palette=cell_type_base_colors,
+        order_names=list(cell_type_base_colors.keys()),
         legend=False,
         line_width=0.1,
         marker_size=0.3,
@@ -298,18 +365,18 @@ for _trait_code_ in trait_names:
             'alpha': 0.35
         },
         title=_trait_code_,
-        x_name="Tissue",
+        x_name="Cell type",
         y_name="TRS",
-        output=f"{_output_}/trs_tissue_violin_{_trait_code_}.pdf"
+        output=f"{_output_}/trs_cell_type_violin_{_trait_code_}.pdf"
     )
-    _trait_tissue_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["tissue"].values[0]
-    df_tissue = df[df["tissue"] == _trait_tissue_]
-    df_tissue["cell_type"] = df_tissue["cell_type"].astype(str)
+    _trait_cell_type_ = trait_info_filtered[trait_info_filtered["f_trait_code"] == _trait_code_]["cell_type"].values[0]
+    df_cell_type = df[df["cell_type"] == _trait_cell_type_]
+    df_cell_type["cell_state"] = df_cell_type["cell_state"].astype(str)
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
     ax = sciv.pl.violin_significance(
-        df=df_tissue,
+        df=df_cell_type,
         value="value",
-        groupby="cell_type",
+        groupby="cell_state",
         legend=False,
         palette="Set2",
         line_width=0.1,
@@ -322,15 +389,8 @@ for _trait_code_ in trait_names:
             'linewidth': 0.1,
             'alpha': 0.35
         },
-        title=_trait_code_ + " " + _trait_tissue_,
-        x_name="Cell type",
+        title=_trait_code_ + " " + _trait_cell_type_,
+        x_name="Cell state",
         y_name="TRS",
-        output=f"{_output_}/trs_tissue_cell_type_violin_{_trait_code_}.pdf"
+        output=f"{_output_}/trs_cell_type_cell_state_violin_{_trait_code_}.pdf"
     )
-
-"""
-CAUSALdb_CP_FG02678_2173    慢性胰腺炎   胰腺  腺泡细胞
-FinnGen_E4_LACTONAS_292 乳糖不耐受   肠道  肠上皮细胞
-FinnGen_E4_LACTONAS_292 乳糖不耐受   肠道  肠上皮细胞
-CAUSALdb_lisinopril_PE07052_8668 xxx
-"""

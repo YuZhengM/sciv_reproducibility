@@ -291,7 +291,7 @@ plt.close('all')
 along_output: str = f"{plot_output}/along"
 
 for _trait_code_ in trait_names:
-    df = sciv.pp.adata_map_df(trs_diff_cell_type_adata[:, _trait_code_], "value", layer="median")
+    df = sciv.pp.adata_map_df(trs_diff_cell_type_adata[:, _trait_code_], "value")
     _output_ = f"{along_output}/violin_cell_type"
     file.makedirs(_output_)
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))

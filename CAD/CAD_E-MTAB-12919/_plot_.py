@@ -6,7 +6,7 @@ import pandas as pd
 from anndata import AnnData
 import sciv
 
-file = sciv.ul.file_method("PBMC")
+file = sciv.ul.file_method("CAD_E-MTAB-12919")
 
 
 # noinspection DuplicatedCode
@@ -27,9 +27,9 @@ base_path: str = "/mnt/h/keti"
 # base_path: str = "/work/home/ac1dyrvmyl/keti"
 
 file_path: str = f"{base_path}/project_code/sciv_reproducibility"
-# trait_anno_file: str = f"{file_path}/PBMC/journal/data/traits_0.7_50_False.xlsx"
+# trait_anno_file: str = f"{file_path}/CAD/CAD_E-MTAB-12919/data/traits_0.7_50_False.xlsx"
 # trait_info = pd.read_excel(trait_anno_file)
-trait_anno_file: str = f"{file_path}/PBMC/journal/data/traits.xlsx"
+trait_anno_file: str = f"{file_path}/CAD/CAD_E-MTAB-12919/data/traits.xlsx"
 trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop5")
 trait_info.index = trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str)
 
@@ -50,6 +50,7 @@ cell_type_color_map = {
     'Mast cell': '#bf89a9',
     'Mesothelial cell': '#89bfa5',
 }
+
 
 data_path: str = f"{base_path}/topic/result/GSE139369/data"
 plot_output = f"{base_path}/topic/plot/GSE139369/feat"
