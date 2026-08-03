@@ -92,152 +92,119 @@ saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 
 # Add cell type annotation
 cellNames <- data.frame(names=proj_info$cellNames)
-samplesBarcodes <- separate(data = cellNames, col = names, into = c("sample", "barcode"), sep = "#", remove = F)
+samplesBarcodes <- separate(data = cellNames, col = names, into = c("sample", "barcodes"), sep = "#", remove = F)
 head(samplesBarcodes)
 
 barcodesFile <- read.table(paste0(path, "/annotation_stdn.txt"), sep="\t", quote="\"", header = TRUE, comment.char = "")
 head(barcodesFile)
 
-barcodesInfo <- plyr::join(x = samplesBarcodes, y = barcodesFile, by = "barcode", type = "left", match = "first")
+barcodesInfo <- plyr::join(x = samplesBarcodes, y = barcodesFile, by = "barcodes", type = "left", match = "first")
 barcodesInfo <- barcodesInfo[!is.na(barcodesInfo$cell_type),]
-colNames = c("barcode", "names", "sample", "n_fragment", "frac_dup", "frac_mito", "tsse", "doublet_probability", "doublet_score", "barcodes", "batch_id", "batch", "age", "sex", "pmi", "tangle_stage", "plaque_stage", "diagnosis", "rin", "cluster", "cell_type", "n_genes", "n_counts", "X_scvi_batch", "X_scvi_labels", "clusters", "latent_umap1", "latent_umap2", "latent_tsne1", "latent_tsne2")
-barcodesInfo <- barcodesInfo[, colNames]
 head(barcodesInfo)
 nrow(barcodesInfo)
 
-# 22478
-idxCellNames <- BiocGenerics::which(proj_info$cellNames %in% barcodesInfo$names)
+proj_info$cell_type <- barcodesInfo$cell_type
+proj_info$cell_state <- barcodesInfo$cell_state
+proj_info$region <- barcodesInfo$region
+proj_info$UMAP1 <- barcodesInfo$latent_umap1
+proj_info$UMAP2 <- barcodesInfo$latent_umap2
+proj_info$color <- barcodesInfo$color
 
-archr_exec <- function(projSubset, groupBy = "cell_type") {
+proj_info <- addGroupCoverages(ArchRProj = proj_info, groupBy = "cell_state")
 
-  savePath <- paste0("ArchRSubset_", groupBy)
+saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
+# proj_info <- loadArchRProject(label)
 
-  projSubset <- addGroupCoverages(ArchRProj = projSubset, groupBy = groupBy)
+# Add gene score weights MAGIC weights
+proj_info <- addImputeWeights(proj_info)
 
-  saveArchRProject(ArchRProj = projSubset, outputDirectory = savePath, load = FALSE)
-  # projSubset <- loadArchRProject(savePath)
+# MACS2 software for Peak calling
+pathToMacs2 <- findMacs2()
 
-  # 添加基因得分权重 MAGIC
-  projSubset <- addImputeWeights(projSubset)
+# MACS2
+proj_info <- addReproduciblePeakSet(
+  ArchRProj = proj_info,
+  groupBy = "cell_type",
+  pathToMacs2 = pathToMacs2
+)
 
-  # MACS2 软件进行 Peak calling
-  pathToMacs2 <- findMacs2()
+proj_info <- addPeakMatrix(proj_info)
 
-  # MACS2
-  projSubset <- addReproduciblePeakSet(
-    ArchRProj = projSubset,
-    groupBy = groupBy,
-    pathToMacs2 = pathToMacs2
-  )
+saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
+# proj_info <- loadArchRProject(label)
 
-  projSubset <- addPeakMatrix(projSubset)
+# Gene score calculation
+markersGS <- getMarkerFeatures(
+  ArchRProj = proj_info,
+  useMatrix = "GeneScoreMatrix",
+  groupBy = "cell_type",
+  bias = c("TSSEnrichment", "log10(nFrags)"),
+  testMethod = "wilcoxon"
+)
 
-  saveArchRProject(ArchRProj = projSubset, outputDirectory = savePath, load = FALSE)
-  # projSubset <- loadArchRProject(savePath)
+getAvailableMatrices(proj_info)
 
-  getAvailableMatrices(projSubset)
+markerList <- getMarkers(markersGS, cutOff = "FDR <= 0.01 & Log2FC >= 1.25")
 
-  # 基因得分计算
-  markersGS <- getMarkerFeatures(
-    ArchRProj = projSubset,
-    useMatrix = "GeneScoreMatrix",
-    groupBy = groupBy,
-    bias = c("TSSEnrichment", "log10(nFrags)"),
-    testMethod = "wilcoxon"
-  )
+# save
+save(markersGS, markerList, file=paste0(path, "/", label, "_gene_data.rda"))
 
-  markerList <- getMarkers(markersGS, cutOff = "FDR <= 0.01 & Log2FC >= 1.25")
+# Marker Peaks/Different Peaks
+markerPeaks <- getMarkerFeatures(
+  ArchRProj = proj_info,
+  useMatrix = "PeakMatrix",
+  groupBy = "cell_type",
+  bias = c("TSSEnrichment", "log10(nFrags)"),
+  testMethod = "wilcoxon"
+)
 
-  # save
-  save(markersGS, markerList, file=paste0(path, "/", label, "_gene_data_", groupBy, ".rda"))
+markerListPeaks <- getMarkers(markerPeaks, cutOff = "FDR <= 0.01 & Log2FC >= 1")
 
-  # Marker Peaks/Different Peaks
-  markerPeaks <- getMarkerFeatures(
-    ArchRProj = projSubset,
-    useMatrix = "PeakMatrix",
-    groupBy = groupBy,
-    bias = c("TSSEnrichment", "log10(nFrags)"),
-    testMethod = "wilcoxon"
-  )
+saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
+# proj_info <- loadArchRProject(label)
 
-  markerListPeaks <- getMarkers(markerPeaks, cutOff = "FDR <= 0.01 & Log2FC >= 1")
+save(markerPeaks, markerListPeaks, file=paste0(path, "/", label, "_peak_data.rda"))
 
-  saveArchRProject(ArchRProj = projSubset, outputDirectory = savePath, load = FALSE)
-  # projSubset <- loadArchRProject(savePath)
 
-  save(markerPeaks, markerListPeaks, file=paste0(path, "/", label, "_peak_data_", groupBy, ".rda"))
 
-  # 添加 Motif 富集 Motif Enrichment in Differential Peaks
-  if("Motif" %ni% names(projSubset@peakAnnotation)){
-    projSubset <- addMotifAnnotations(ArchRProj = projSubset, motifSet = "cisbp", name = "Motif")
-  }
-
-  # chromVAR::getBackgroundPeaks()
-  projSubset <- addBgdPeaks(projSubset, force = TRUE)
-
-  # ChromVAR
-  projSubset <- addDeviationsMatrix(
-    ArchRProj = projSubset,
-    peakAnnotation = "Motif",
-    force = TRUE
-  )
-
-  saveArchRProject(ArchRProj = projSubset, outputDirectory = savePath, load = FALSE)
-  # projSubset <- loadArchRProject(savePath)
-
-  # Motif Footprinting
-  ######################
-
-  # Co-accessibility
-  projSubset <- addCoAccessibility(
-    ArchRProj = projSubset,
-    reducedDims = "IterativeLSI"
-  )
-
-  saveArchRProject(ArchRProj = projSubset, outputDirectory = savePath, load = FALSE)
-  # projSubset <- loadArchRProject(savePath)
-
+# Add Motif Enrichment Motif Enrichment in Differential Peaks
+if("Motif" %ni% names(proj_info@peakAnnotation)){
+    proj_info <- addMotifAnnotations(ArchRProj = proj_info, motifSet = "cisbp", name = "Motif")
 }
 
-############################################# cell_type #######################################################
+# chromVAR::getBackgroundPeaks()
+proj_info <- addBgdPeaks(proj_info, force = TRUE)
 
-projSubsetCellType <- subsetArchRProject(
+# ChromVAR
+proj_info <- addDeviationsMatrix(
   ArchRProj = proj_info,
-  cells = proj_info$cellNames[idxCellNames],
-  outputDirectory = "ArchRSubset_cell_type",
-  dropCells = TRUE,
+  peakAnnotation = "Motif",
   force = TRUE
 )
 
-projSubsetCellType$sub_cell_type <- barcodesInfo$cluster
-projSubsetCellType$cell_type <- barcodesInfo$cell_type
-projSubsetCellType$UMAP1 <- barcodesInfo$latent_umap1
-projSubsetCellType$UMAP2 <- barcodesInfo$latent_umap2
+saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
+# proj_info <- loadArchRProject(label)
 
-saveArchRProject(ArchRProj = projSubsetCellType, outputDirectory = "ArchRSubset_cell_type", load = FALSE)
-# projSubsetCellType <- loadArchRProject("ArchRSubset_cell_type")
 
-archr_exec(projSubsetCellType, "cell_type")
+# Motif Footprinting
+######################
 
-############################################# sub_cell_type #######################################################
-
-barcodesInfoSub <- barcodesInfo %>% group_by(!!as.symbol("cluster")) %>% filter(n() > 1)
-idxCellNamesSub <- BiocGenerics::which(proj_info$cellNames %in% barcodesInfoSub$names)
-
-projSubsetSubCellType <- subsetArchRProject(
-  ArchRProj = proj_info,
-  cells = proj_info$cellNames[idxCellNamesSub],
-  outputDirectory = "ArchRSubset_sub_cell_type",
-  dropCells = TRUE,
-  force = TRUE
+# Co-accessibility
+proj_info <- addCoAccessibility(
+    ArchRProj = proj_info,
+    reducedDims = "IterativeLSI"
 )
 
-projSubsetSubCellType$sub_cell_type <- barcodesInfoSub$cluster
-projSubsetSubCellType$cell_type <- barcodesInfoSub$cell_type
-projSubsetSubCellType$UMAP1 <- barcodesInfoSub$latent_umap1
-projSubsetSubCellType$UMAP2 <- barcodesInfoSub$latent_umap2
+cA <- getCoAccessibility(
+    ArchRProj = proj_info,
+    corCutOff = 0.5,
+    resolution = 1,
+    returnLoops = TRUE
+)
 
-saveArchRProject(ArchRProj = projSubsetSubCellType, outputDirectory = "ArchRSubset_sub_cell_type", load = FALSE)
-# projSubset <- loadArchRProject("ArchRSubset_sub_cell_type")
+seGroupMotif <- getGroupSE(ArchRProj = proj_info, useMatrix = "MotifMatrix", groupBy = "cell_type")
 
-archr_exec(projSubsetSubCellType, "sub_cell_type")
+saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
+# proj_info <- loadArchRProject(label)
+
+

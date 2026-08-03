@@ -22,15 +22,13 @@ def add_trs_anno(adata: AnnData) -> AnnData:
 
 
 # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
-base_path: str = "/mnt/h/keti"
+# base_path: str = "/mnt/h/keti"
 # base_path: str = "L:/keti"
-# base_path: str = "/work/home/ac1dyrvmyl/keti"
+base_path: str = "/work/home/ac1dyrvmyl/keti"
 
 file_path: str = f"{base_path}/project_code/sciv_reproducibility"
-# trait_anno_file: str = f"{file_path}/CAD/CAD_E-MTAB-12919/data/traits_0.7_50_False.xlsx"
-# trait_info = pd.read_excel(trait_anno_file)
 trait_anno_file: str = f"{file_path}/CAD/CAD_E-MTAB-12919/data/traits.xlsx"
-trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop5")
+trait_info = pd.read_excel(trait_anno_file, sheet_name="result")
 trait_info.index = trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str)
 
 clusters = "cell_type"
@@ -51,12 +49,14 @@ cell_type_color_map = {
     'Mesothelial cell': '#89bfa5',
 }
 
+data_path: str = f"{base_path}/topic/result/E-MTAB-12919/data"
+plot_output = f"{base_path}/topic/plot/E-MTAB-12919/feat"
 
-data_path: str = f"{base_path}/topic/result/GSE139369/data"
-plot_output = f"{base_path}/topic/plot/GSE139369/feat"
-
-trs = sciv.fl.read_h5ad(os.path.join(data_path, "trs.h5ad"))
-need_columns = ['barcodes', 'cell_type', 'clusters', 'UMAP1', 'UMAP2', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2']
+trs = sciv.fl.read_h5ad(os.path.join(data_path, "trs_with_cell_type_3d.h5ad"))
+need_columns = ["barcodes", "region", "age", "gender", "cell_type", "cell_state", "clusters", "latent_umap1", "latent_umap2"]
 trs = add_trs_anno(trs)
 trs.layers["trs"] = trs.X
-sciv.ml.association_score(trs, layer="trs_source", axis=0)
+
+
+
+
