@@ -8,6 +8,21 @@
 > Genome: hg38
 
 
+| Cell type                  | Chinese |
+|:---------------------------|:--------|
+| Ventricular Cardiomyocyte  | 心室肌细胞   |
+| Atrial Cardiomyocyte       | 心房肌细胞   |
+| Fibroblast                 | 成纤维细胞   |
+| Adipocyte                  | 脂肪细胞    |
+| Myeloid                    | 髓系细胞    |
+| Endothelial cell           | 内皮细胞    |
+| Neural cell                | 神经细胞    |
+| Lymphatic Endothelial cell | 淋巴内皮细胞  |
+| Mural cell                 | 壁细胞     |
+| Lymphoid                   | 淋巴系细胞   |
+| Mast cell                  | 肥大细胞    |
+| Mesothelial cell           | 间皮细胞    |
+
 | name                                                        | abbr           | chinese         |
 |:------------------------------------------------------------|:---------------|:----------------|
 | G-protein-coupled receptor                                  | GPCR           | G蛋白偶联受体         |
@@ -63,6 +78,9 @@ antidiabetic medication liraglutide (a GLP-1 analogue)
 
 anti-epileptic medication perampanel (an AMPA receptor inhibitor)
 抗癫痫药物培拉帕奈（一种 AMPA 受体抑制剂）
+
+
+
 
 
 

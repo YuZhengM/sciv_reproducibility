@@ -96,9 +96,20 @@ cell_type_soft_colors = {
     'Mesothelial cell': '#89bfa5',
 }
 
-cell_type_sort = ['Adipocyte', 'Atrial Cardiomyocyte', 'Fibroblast', 'Endothelial cell',
-                  'Lymphatic Endothelial cell', 'Lymphoid', 'Mast cell',
-                  'Mesothelial cell', 'Mural cell', 'Myeloid', 'Neural cell', 'Ventricular Cardiomyocyte']
+cell_type_sort = [
+    "Ventricular Cardiomyocyte",
+    "Atrial Cardiomyocyte",
+    "Endothelial cell",
+    "Mural cell",
+    "Lymphatic Endothelial cell",
+    "Fibroblast",
+    "Adipocyte",
+    "Mesothelial cell",
+    "Neural cell",
+    "Myeloid",
+    "Lymphoid",
+    "Mast cell"
+]
 
 diff_output: str = f"{plot_output}/difference"
 file.makedirs(diff_output)
@@ -292,9 +303,10 @@ plt.close('all')
 
 along_output: str = f"{plot_output}/along"
 
-# for _trait_code_ in trait_info_filtered.index:
-for _trait_code_ in trait_names:
+for _trait_code_ in trait_info_filtered.index:
     df = sciv.pp.adata_map_df(trs_diff_cell_state_adata[:, _trait_code_], "value")
+    df['cell_type'] = pd.Categorical(df['cell_type'], categories=cell_type_sort, ordered=True)
+    df = df.sort_values('cell_type')
     _output_ = f"{along_output}/violin_cell_type"
     file.makedirs(_output_)
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
@@ -342,7 +354,7 @@ for _trait_code_ in trait_names:
         output=f"{_output_}/trs_cell_type_manhattan_{_trait_code_}.pdf"
     )
 
-for _trait_code_ in trait_names:
+for _trait_code_ in trait_info_filtered.index:
     df = sciv.pp.adata_map_df(trs_cell_trait[_trait_code_], "value")
     _output_ = f"{along_output}/violin_cell"
     file.makedirs(_output_)
@@ -352,7 +364,7 @@ for _trait_code_ in trait_names:
         value="value",
         groupby="cell_type",
         palette=cell_type_base_colors,
-        order_names=list(cell_type_base_colors.keys()),
+        order_names=cell_type_sort,
         legend=False,
         line_width=0.1,
         marker_size=0.3,
