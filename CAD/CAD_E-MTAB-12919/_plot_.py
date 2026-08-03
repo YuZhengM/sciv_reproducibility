@@ -132,8 +132,9 @@ trait_names = [
 ]
 
 cell_anno = trs.obs.copy()
+cell_anno["cell_type"] = pd.Categorical(cell_anno["cell_type"], categories=cell_type_sort, ordered=True)
+cell_anno.sort_values(['cell_type', 'cell_state'], inplace=True)
 cell_anno["cell_type__cell_state"] = cell_anno["cell_type"].astype(str) + "__" + cell_anno["cell_state"].astype(str)
-cell_anno.sort_values("cell_type__cell_state", inplace=True)
 
 categories = cell_anno["cell_type__cell_state"].unique()
 
@@ -216,20 +217,20 @@ col_ha = HeatmapAnnotation(
     ),
     axis=1,
     verbose=0,
-    label_side='left',
-    label_kws=dict(color="black", rotation=0, horizontalalignment="right", fontsize=8)
+    label_side='right',
+    label_kws=dict(color="black", rotation=0, horizontalalignment="left", fontsize=8)
 )
 
 df_rows = df.apply(lambda x: x.name if x.name in trait_names else None, axis=1)
 df_rows.name = "Selected"
 
 row_ha_left = HeatmapAnnotation(
-    TraitLabel=anno_simple(
-        trs.var["f_trait_label"],
-        height=1.5
-    ),
     TraitType=anno_simple(
         trs.var["f_trait_type"],
+        height=1.5
+    ),
+    TraitLabel=anno_simple(
+        trs.var["f_trait_label"],
         height=1.5
     ),
     axis=0,
@@ -273,3 +274,9 @@ ClusterMapPlotter(
 plt.savefig(f"{_output_}/heatmap_trs_cell_mean.png", bbox_inches='tight', pad_inches=0.1)
 plt.savefig(f"{_output_}/heatmap_trs_cell_mean.pdf", bbox_inches='tight', pad_inches=0.1)
 plt.close('all')
+
+
+
+
+
+
