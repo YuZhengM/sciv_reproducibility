@@ -124,7 +124,7 @@ pathToMacs2 <- findMacs2()
 # MACS2
 proj_info <- addReproduciblePeakSet(
   ArchRProj = proj_info,
-  groupBy = "cell_type",
+  groupBy = "cell_state",
   pathToMacs2 = pathToMacs2
 )
 
@@ -137,7 +137,7 @@ saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 markersGS <- getMarkerFeatures(
   ArchRProj = proj_info,
   useMatrix = "GeneScoreMatrix",
-  groupBy = "cell_type",
+  groupBy = "cell_state",
   bias = c("TSSEnrichment", "log10(nFrags)"),
   testMethod = "wilcoxon"
 )
@@ -153,7 +153,7 @@ save(markersGS, markerList, file=paste0(path, "/", label, "_gene_data.rda"))
 markerPeaks <- getMarkerFeatures(
   ArchRProj = proj_info,
   useMatrix = "PeakMatrix",
-  groupBy = "cell_type",
+  groupBy = "cell_state",
   bias = c("TSSEnrichment", "log10(nFrags)"),
   testMethod = "wilcoxon"
 )
@@ -202,7 +202,7 @@ cA <- getCoAccessibility(
     returnLoops = TRUE
 )
 
-seGroupMotif <- getGroupSE(ArchRProj = proj_info, useMatrix = "MotifMatrix", groupBy = "cell_type")
+seGroupMotif <- getGroupSE(ArchRProj = proj_info, useMatrix = "MotifMatrix", groupBy = "cell_state")
 
 saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 # proj_info <- loadArchRProject(label)

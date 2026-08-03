@@ -1,10 +1,15 @@
 # -*- coding: UTF-8 -*-
 
+import colorsys
 import os.path
 
 import pandas as pd
+from PyComplexHeatmap import HeatmapAnnotation, anno_simple, anno_label, ClusterMapPlotter
 from anndata import AnnData
 import sciv
+from matplotlib import pyplot as plt
+import matplotlib.colors as mcolors
+from pandas import DataFrame
 
 file = sciv.ul.file_method("CAD_E-MTAB-12919")
 
@@ -49,6 +54,21 @@ cell_type_color_map = {
     'Mesothelial cell': '#89bfa5',
 }
 
+cell_type_sort = [
+    "Ventricular Cardiomyocyte",
+    "Atrial Cardiomyocyte",
+    "Endothelial cell",
+    "Mural cell",
+    "Lymphatic Endothelial cell",
+    "Fibroblast",
+    "Adipocyte",
+    "Mesothelial cell",
+    "Neural cell",
+    "Myeloid",
+    "Lymphoid",
+    "Mast cell"
+]
+
 data_path: str = f"{base_path}/topic/result/E-MTAB-12919/data"
 plot_output = f"{base_path}/topic/plot/E-MTAB-12919/feat"
 
@@ -57,6 +77,199 @@ need_columns = ["barcodes", "region", "age", "gender", "cell_type", "cell_state"
 trs = add_trs_anno(trs)
 trs.layers["trs"] = trs.X
 
+trait_names = [
+    'Ramipril_FG00241, Longda Jiang. et al',
+    'Amlodipine_FG00257, Longda Jiang. et al',
+    'Aspirin_FG02045, Longda Jiang. et al',
+    'Aspirin_PE00589, Pan-UKB team',
+    'Thiazide, Pan-UKB team',
+    'Bendroflumethiazide_FG00277, Longda Jiang. et al',
+    'Bendroflumethiazide_PA01103, Pan-UKB team',
+    'Flecainide_FG04449, Longda Jiang. et al',
+    'Sotalol_FG04458, Longda Jiang. et al',
+    'Fludrocortisone_PE00756, Pan-UKB team',
+    'Palmitoleic acid, Wu JH. et al',
+    'TG_VLDL, Davyson E. et al',
+    'DBP_PE04474, Pan-UKB team',
+    'Resistin, Folkersen L. et al',
+    'Pulse rate, Ben Elsworth. et al',
+    'P duration, Pan-UKB team',
+    'Cardioversion, Pan-UKB team',
+    'Ablation, Pan-UKB team',
+    'Artery_Biopsy, Pan-UKB team',
+    'HBP_PA00681, Pan-UKB team',
+    'HBP_MR33330, Ben Elsworth. et al',
+    'Essential HBP, Ben Elsworth. et al',
+    'HTN_RD, Kurki, M.I. et al',
+    'Angina_PA01050, Pan-UKB team',
+    'IHD_AT623, Roslin Institute. et al',
+    'Chronic IHD_PA01004, Pan-UKB team',
+    'MI_PA01049, Pan-UKB team',
+    'MI_GD03524, Hartiala JA. et al',
+    'CAD_PH369, Nelson CP . et al',
+    'AVD, Roslin Institute. et al',
+    'HVD, Pan-UKB team',
+    'PAD_F900742, Kurki MI. et al',
+    'VTE, Roslin Institute. et al',
+    'DVT, Roslin Institute. et al',
+    'HV replaced, Pan-UKB team',
+    'SLE_842, Kurki, M.I. et al',
+    'Other RA, Pan-UKB team',
+    'EGPA_GD00718, Lyons PA. et al',
+    'Vasculitis_PE05009, Pan-UKB team',
+    'GCA, Pan-UKB team',
+    'SSc_F902222, Kurki MI. et al',
+    'AID_58, Kurki, M.I. et al',
+    'CCA_PE06634, Pan-UKB team',
+    'Valve_CM_1155, Kurki, M.I. et al',
+    'CP, Pan-UKB team',
+    'Allergy, Pan-UKB team',
+    'Cardiomyopathy, Kurki, M.I. et al',
+    'Brugada syndrome, Barc J. et al',
+    'HF & HCM, Kurki, M.I. et al',
+    'CES, Mishra A. et al',
+    'CVD, Kurki MI. et al'
+]
 
+cell_anno = trs.obs.copy()
+cell_anno["cell_type__cell_state"] = cell_anno["cell_type"].astype(str) + "__" + cell_anno["cell_state"].astype(str)
+cell_anno.sort_values("cell_type__cell_state", inplace=True)
 
+categories = cell_anno["cell_type__cell_state"].unique()
 
+def generate_distinct_colors(base_colors, categories_):
+    color_dict_ = {}
+    l_min, l_max = 0.25, 0.85
+    for cell_type, base_hex in base_colors.items():
+        cell_type_cells = sorted(
+            [c for c in categories_ if c.startswith(cell_type + '__')],
+            key=lambda x: x.split('__')[1]
+        )
+        n = len(cell_type_cells)
+        if n == 0:
+            continue
+        rgb = mcolors.to_rgb(base_hex)
+        _, l_base, _ = colorsys.rgb_to_hls(*rgb)
+        l_base = max(l_min, min(l_max, l_base))
+        l_first = min(l_max, l_base + 0.05)
+        for i, cc in enumerate(cell_type_cells):
+            if n == 1:
+                new_l = l_first
+            else:
+                new_l = l_first + (i / (n - 1)) * (l_max - l_first)
+            rgb = mcolors.to_rgb(base_hex)
+            h, _, s = colorsys.rgb_to_hls(*rgb)
+            h_shift = (i / max(n, 1)) * 0.1
+            new_h = (h + h_shift) % 1.0
+            new_s = s * (0.5 + 0.1 * (i / max(n, 1)))
+            color_dict_[cc.split('__')[1]] = colorsys.hls_to_rgb(new_h, new_l, new_s)
+    return color_dict_
+
+cell_type_base_colors = {
+    'Ventricular Cardiomyocyte':  '#e31919', # (心室肌)
+    'Atrial Cardiomyocyte':       '#e319d5', # (心房肌)
+    'Fibroblast':                 '#3419e3', # (成纤维细胞)
+    'Adipocyte':                  '#19c1e3', # (脂肪)
+    'Myeloid':                    '#19e348', # (髓系)
+    'Endothelial cell':           '#a3e319', # (内皮)
+    'Neural cell':                '#e36a19', # (神经)
+    'Lymphatic Endothelial cell': '#e3c519', # (淋巴内皮)
+    'Mural cell':                 '#9219e3', # (壁细胞)
+    'Lymphoid':                   '#1966e3', # (淋巴)
+    'Mast cell':                  '#820e54', # (肥大细胞)
+    'Mesothelial cell':           '#0e824a', # (间皮)
+}
+
+color_dict = generate_distinct_colors(cell_type_base_colors, categories)
+
+layer = "trs"
+_output_: str = f"{plot_output}/heatmap/{layer}"
+file.makedirs(_output_)
+
+# DataFrame
+df: DataFrame = trs[cell_anno.index].copy().T.to_df()
+col_anno: DataFrame = trs.obs.copy()
+
+fig, ax = plt.subplots(figsize=(3, 4))
+
+col_ha = HeatmapAnnotation(
+    label=anno_label(
+        col_anno["cell_type"],
+        merge=True,
+        extend=True,
+        frac=0.2,
+        relpos=(0.5, 0),
+        colors=cell_type_color_map
+    ),
+    CellType=anno_simple(
+        col_anno["cell_type"],
+        colors=cell_type_color_map,
+        legend=False,
+        text_kws={'fontsize': 8},
+        height=1.5
+    ),
+    CellState=anno_simple(
+        col_anno["cell_state"],
+        colors=color_dict,
+        legend=True,
+        height=1.5
+    ),
+    axis=1,
+    verbose=0,
+    label_side='left',
+    label_kws=dict(color="black", rotation=0, horizontalalignment="right", fontsize=8)
+)
+
+df_rows = df.apply(lambda x: x.name if x.name in trait_names else None, axis=1)
+df_rows.name = "Selected"
+
+row_ha_left = HeatmapAnnotation(
+    TraitLabel=anno_simple(
+        trs.var["f_trait_label"],
+        height=1.5
+    ),
+    TraitType=anno_simple(
+        trs.var["f_trait_type"],
+        height=1.5
+    ),
+    axis=0,
+    verbose=0
+)
+
+row_ha_right = HeatmapAnnotation(
+    Score=None,
+    selected=anno_label(
+        df_rows,
+        merge=True,
+        extend=True,
+        frac=0.2,
+        relpos=(0, 0.5),
+        height=2.5,
+        **dict(fontsize=6)
+    ),
+    axis=0,
+    verbose=0
+)
+
+ClusterMapPlotter(
+    data=df,
+    top_annotation=col_ha,
+    right_annotation=row_ha_right,
+    left_annotation=row_ha_left,
+    label="TRS",
+    xticklabels=False,
+    yticklabels=False,
+    cmap="Oranges",
+    xlabel="Cell",
+    ylabel="Trait",
+    xlabel_kws=dict(color='black', fontsize=9),
+    ylabel_kws=dict(color='black', fontsize=9),
+    col_cluster=False,
+    row_cluster=False,
+    col_dendrogram=False,
+    row_dendrogram=False
+)
+
+plt.savefig(f"{_output_}/heatmap_trs_cell_mean.png", bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{_output_}/heatmap_trs_cell_mean.pdf", bbox_inches='tight', pad_inches=0.1)
+plt.close('all')
