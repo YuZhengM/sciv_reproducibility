@@ -143,6 +143,7 @@ trait_names = [
 
 cell_anno = trs_filter.obs.copy()
 cell_anno["cell_type"] = pd.Categorical(cell_anno["cell_type"], categories=cell_type_sort, ordered=True)
+cell_anno["cell_state"] = cell_anno["cell_state"].astype(str)
 cell_anno.sort_values(['cell_type', 'cell_state'], inplace=True)
 cell_anno["cell_type__cell_state"] = cell_anno["cell_type"].astype(str) + "__" + cell_anno["cell_state"].astype(str)
 
@@ -289,14 +290,6 @@ plt.savefig(f"{_output_}/heatmap_trs_cell_mean.pdf", bbox_inches='tight', pad_in
 plt.close('all')
 
 trait_list: list = [
-    "ACE inhibitor, Pan-UKB team",
-    "ARB, Pan-UKB team",
-    "Ramipril_FG00241, Longda Jiang. et al",
-    "Ramipril_FG03491, Longda Jiang. et al",
-    "Ramipril_MR19121, Ben Elsworth. et al",
-    "Ramipril_PE00484, Pan-UKB team",
-    "Ramipril_PE07149, Pan-UKB team",
-    'LVED volume, Schmidt AF. et al',
     'LV mass, Aung N. et al',
     'LVED mass, Schmidt AF. et al',
     'LVSF measurement, Aung N. et al',
@@ -305,20 +298,30 @@ trait_list: list = [
     'HBP_FG02030, Longda Jiang. et al',
     'HBP_FG03158, Longda Jiang. et al',
     'HBP_GA366, CTGLAB. et al',
-    'HBP_MR41561, Ben Elsworth. et al'
+    'HBP_MR41561, Ben Elsworth. et al',
+    "ACE inhibitor, Pan-UKB team",
+    "ARB, Pan-UKB team",
+    "Ramipril_FG00241, Longda Jiang. et al",
+    "Ramipril_FG03491, Longda Jiang. et al",
+    "Ramipril_MR19121, Ben Elsworth. et al",
+    "Ramipril_PE00484, Pan-UKB team",
+    "Ramipril_PE07149, Pan-UKB team"
 ]
 
-trs_use = trs_filter[:, trait_list].copy()
+trs_use = trs_filter[cell_anno.index, trait_list].copy()
 
 trs_cell_type_use = trs_use[trs_use.obs[
     trs_use.obs["cell_type"].isin(["Ventricular Cardiomyocyte", "Atrial Cardiomyocyte", "Endothelial cell"])
-].index]
+].index].copy()
+
+# 将 "Other heart disease" 替换为 "HF & HCM"
+trs_cell_type_use.var["f_trait_label"] = trs_cell_type_use.var["f_trait_label"].replace("Other heart disease", "HF & HCM")
 
 # DataFrame
-df: DataFrame = trs_use.T.to_df()
-col_anno: DataFrame = trs_use.obs.copy()
+df: DataFrame = trs_cell_type_use.T.to_df()
+col_anno: DataFrame = trs_cell_type_use.obs.copy()
 
-plt.subplots(figsize=(3, 4))
+plt.subplots(figsize=(3, 3))
 
 col_ha = HeatmapAnnotation(
     label=anno_label(
@@ -348,9 +351,45 @@ col_ha = HeatmapAnnotation(
     label_kws=dict(color="black", rotation=0, horizontalalignment="left", fontsize=8)
 )
 
+df_rows = df.apply(lambda x: x.name if x.name in trait_list else None, axis=1)
+df_rows.name = "Selected"
+
+trs_cell_type_use.var["f_trait_type"] = trs_cell_type_use.var["f_trait_type"].astype(str)
+trs_cell_type_use.var["f_trait_label"] = trs_cell_type_use.var["f_trait_label"].astype(str)
+
+row_ha_left = HeatmapAnnotation(
+    TraitType=anno_simple(
+        trs_cell_type_use.var["f_trait_type"],
+        height=1.5
+    ),
+    TraitLabel=anno_simple(
+        trs_cell_type_use.var["f_trait_label"],
+        height=1.5
+    ),
+    axis=0,
+    verbose=0
+)
+
+row_ha_right = HeatmapAnnotation(
+    Score=None,
+    selected=anno_label(
+        df_rows,
+        merge=True,
+        extend=True,
+        frac=0.2,
+        relpos=(0, 0.5),
+        height=2.5,
+        **dict(fontsize=6)
+    ),
+    axis=0,
+    verbose=0
+)
+
 ClusterMapPlotter(
     data=df,
     top_annotation=col_ha,
+    right_annotation=row_ha_right,
+    left_annotation=row_ha_left,
     label="TRS",
     xticklabels=False,
     yticklabels=False,
