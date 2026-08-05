@@ -201,7 +201,7 @@ file.makedirs(_output_)
 df: DataFrame = trs_filter[cell_anno.index].copy().T.to_df()
 col_anno: DataFrame = trs_filter.obs.copy()
 
-fig, ax = plt.subplots(figsize=(3, 4))
+plt.subplots(figsize=(3, 4))
 
 col_ha = HeatmapAnnotation(
     label=anno_label(
@@ -310,40 +310,15 @@ trait_list: list = [
 
 trs_use = trs_filter[:, trait_list].copy()
 
-
-
-
-trait_code_list: list = [
-    "CAUSALdb_LVEDM_GCST90268123_14161",
-    "CAUSALdb_LVEDVAWBAS_GCST90268133_14472",
-    "CAUSALdb_LVEFM_GD00648_5331",
-    "CAUSALdb_LVM_GD00646_5145",
-    "CAUSALdb_LVSFM_GD00647_1851",
-    "FinnGen_I9_HEARTFAIL_AND_HYPERTCARDIOM_605",
-    "CAUSALdb_VHPDBDHBP_FG02030_13226",
-    "CAUSALdb_VHPDBDHBP_FG03158_13811",
-    "CAUSALdb_VHPDBDHBP_GA366_13021",
-    "CAUSALdb_VHPDBDHBP_MR41561_11742"
-]
-
-trs_filter.var[trs_filter.var["f_trait_code"].isin(trait_code_list)]
-
-
-
-trs_see = trs[:, trait_code_list]
-
-
-
-
-
-
-
+trs_cell_type_use = trs_use[trs_use.obs[
+    trs_use.obs["cell_type"].isin(["Ventricular Cardiomyocyte", "Atrial Cardiomyocyte", "Endothelial cell"])
+].index]
 
 # DataFrame
-df: DataFrame = trs_see[cell_anno.index].copy().T.to_df()
-col_anno: DataFrame = trs_see.obs.copy()
+df: DataFrame = trs_use.T.to_df()
+col_anno: DataFrame = trs_use.obs.copy()
 
-fig, ax = plt.subplots(figsize=(3, 10))
+plt.subplots(figsize=(3, 4))
 
 col_ha = HeatmapAnnotation(
     label=anno_label(
@@ -387,12 +362,11 @@ ClusterMapPlotter(
     col_cluster=False,
     row_cluster=False,
     col_dendrogram=False,
-    row_dendrogram=False,
-    show_rownames=True
+    row_dendrogram=False
 )
 
-plt.savefig(f"{_output_}/heatmap_trs_cell_mean_see.png", bbox_inches='tight', pad_inches=0.1)
-plt.savefig(f"{_output_}/heatmap_trs_cell_mean_see.pdf", bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{_output_}/heatmap_trs_cell_mean_use.png", bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{_output_}/heatmap_trs_cell_mean_use.pdf", bbox_inches='tight', pad_inches=0.1)
 plt.close('all')
 
 
