@@ -241,6 +241,7 @@ trs_filter.var["f_trait_label"] = trs_filter.var["f_trait_label"].astype(str)
 row_ha_left = HeatmapAnnotation(
     TraitType=anno_simple(
         trs_filter.var["f_trait_type"],
+        cmap="Set2",
         height=1.5
     ),
     TraitLabel=anno_simple(
@@ -311,7 +312,7 @@ trait_list: list = [
 trs_use = trs_filter[cell_anno.index, trait_list].copy()
 
 trs_cell_type_use = trs_use[trs_use.obs[
-    trs_use.obs["cell_type"].isin(["Ventricular Cardiomyocyte", "Atrial Cardiomyocyte", "Endothelial cell"])
+    trs_use.obs["cell_type"].isin(["Ventricular Cardiomyocyte", "Atrial Cardiomyocyte", "Endothelial cell", "Lymphatic Endothelial cell"])
 ].index].copy()
 
 # 将 "Other heart disease" 替换为 "HF & HCM"

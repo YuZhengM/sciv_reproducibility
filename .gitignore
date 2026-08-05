@@ -144,19 +144,7 @@ t_variant_info.txt
 *.log.?
 *.log.??
 
-**/result/*
-**/RResult/*
-**/hg19/*
-**/hg38/*
-**/output/*
-**/trait/*
-**/finish/*
-**/source/*
 test
-!variant/result/*
-!scATAC/R/result/*
-!scATAC/R/RResult/__init__.py
-!**/sciv/**/log/**.log
 
 *.txt.bak
 

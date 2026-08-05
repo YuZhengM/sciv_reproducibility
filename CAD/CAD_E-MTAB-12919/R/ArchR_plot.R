@@ -17,95 +17,62 @@ proj_info@embeddings$UMAP$df[["IterativeLSI#UMAP_Dimension_1"]] = proj_info@cell
 proj_info@embeddings$UMAP$df[["IterativeLSI#UMAP_Dimension_2"]] = proj_info@cellColData$UMAP2@values
 
 magmaGenes <- c(
-  'GRM5',
-  'ENSG00000285708',
-  'FOXP1',
-  'PIGU',
-  'DAB1',
-  'TYR',
-  'HLA-DRB1',
-  'CASP8',
-  'FLACC1',
-  'CASC15',
-  'ENSG00000286803',
-  'NCOA6',
-  'CLPTM1L',
-  'MTCO3P1',
-  'HLA-DQA1',
-  'AFG3L1P',
-  'ITCH',
-  'ENSG00000289720',
-  'HLA-DQB1',
-  'ENSG00000286022',
-  'ENSG00000257500',
-  'TGM3',
-  'PADI6',
-  'DEF8',
-  'MYH7B',
-  'SLC45A2',
-  'SPIRE2',
-  'VPS9D1',
-  'VPS9D1-AS1',
-  'TRPC4AP',
-  'RCC2',
-  'LINC02676',
-  'TCF25',
-  'NOX4',
-  'ENSG00000198211',
-  'MC1R',
-  'CHMP1A',
-  'ENSG00000267048',
-  'ASIP',
-  'SPATA33',
-  'TUBB3',
-  'ENSG00000250917',
-  'KRT5',
-  'RALY',
-  'IRF4'
+  'PPP2R3A',
+  'MSL2',
+  'PCCB',
+  'STAG1',
+  'NOS3',
+  'ABCA1',
+  'SH2B3',
+  'ATXN2',
+  'FURIN',
+  'FES',
+  'PLCB1'
 )
 
 markerGenes <- c()
 
-for (cellType in c("Tumor 1", "Tumor 2", "Tumor 3", "Tumor 4")) {
+for (cellType in c(
+    "vCM4",
+    "vCM1",
+    "vCM2",
+    "vCM3_stressed",
+    "Purkinje_cell",
+    "aCM2",
+    "aCM1",
+    "aCM3",
+    "aCM4",
+    "AVN_bundle_cell",
+    "AVN_P_cell",
+    "SAN_P_cell",
+    "EC7_endocardial",
+    "EC4_immune",
+    "EC1_cap",
+    "EC2_cap",
+    "EC6_ven",
+    "EC5_art",
+    "EC3_cap",
+    "EC10_CMC-like",
+    "EC8_ln"
+)) {
     tmpMarkerGenes <- markerList[[cellType]][markerList[[cellType]]$name %in% magmaGenes, ]
     markerGenes <- c(markerGenes, tmpMarkerGenes$name)
 }
 
 markerGenes <- unique(markerGenes)
-# [1] "KRT5"       "CASC15"     "TGM3"       "ASIP"       "PADI6"
-# [6] "NOX4"       "GRM5"       "TUBB3"      "VPS9D1-AS1" "TYR"
-
-markerGenes2 <- c()
-
-for (cellType in c("Endothelial", "Fibroblasts")) {
-    tmpMarkerGenes <- markerList[[cellType]][markerList[[cellType]]$name %in% magmaGenes, ]
-    markerGenes2 <- c(markerGenes2, tmpMarkerGenes$name)
-}
-
-markerGenes2 <- unique(markerGenes2)
-# [1] "CASC15"  "NOX4"    "TGM3"    "TUBB3"   "ASIP"    "GRM5"    "KRT5"
-# [8] "SLC45A2"
-
-markerGenesTop2 <- c()
-
-for (cellType in names(markerList)) {
-    tmpMarkerGenes <- markerList[[cellType]][order(markerList[[cellType]]$MeanDiff, decreasing = TRUE), ]
-    markerGenesTop2 <- c(markerGenesTop2, tmpMarkerGenes$name[1])
-}
-
-markerGenes <- unique(c(markerGenesTop2, markerGenes, markerGenes2))
+# [1] "NOS3"  "FURIN"
 
 # 热图
 heatmapGS <- plotMarkerHeatmap(
   seMarker = markersGS,
   cutOff = "FDR <= 0.01 & Log2FC >= 1.25",
-  labelMarkers = markerGenes,
+#   labelMarkers = markerGenes,
   transpose = TRUE
 )
 
 heatmapGS@row_order <- c(12, 1, 7, 15, 8, 16, 13, 2, 9, 14, 6, 3, 11, 10, 19, 18, 17, 20, 5, 4)
 
-plotPDF(heatmapGS, name = "GeneScores-Marker-Heatmap", width = 10, height = 5, ArchRProj = proj_info, addDOC = FALSE)
+plotPDF(heatmapGS, name = "GeneScores-Marker-Heatmap", width = 10, height = 10, ArchRProj = proj_info, addDOC = FALSE)
 
 
 proj_info <- addImputeWeights(proj_info)
