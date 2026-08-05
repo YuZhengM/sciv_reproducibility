@@ -75,6 +75,15 @@ plot_output = f"{base_path}/topic/plot/E-MTAB-12919/feat"
 trs = sciv.fl.read_h5ad(os.path.join(data_path, "trs_with_cell_type_3d.h5ad"))
 need_columns = ["barcodes", "region", "age", "gender", "cell_type", "cell_state", "clusters", "latent_umap1", "latent_umap2"]
 trs = add_trs_anno(trs)
+trs.var = trs.var[
+    ['id', 'pp_sum', 'pp_mean', 'count', 'filename', 'labels', 'seed_cell_count', 'seed_cell_threshold', 'f_trait_id',
+     'f_trait_index', 'f_trait_code', 'f_trait_abbr', 'f_trait_label', 'f_trait_name', 'f_trait',
+     'f_trait_type', 'f_type', 'f_icd10', 'f_category', 'f_sub_category', 'f_three_category', 'f_source_id',
+     'f_source_name', 'f_source_genome', 'f_variant_count', 'f_variant_pp_sum', 'f_hg38_count', 'f_hg38_pp_sum',
+     'f_cohort', 'f_author', 'f_popu', 'f_sample_size', 'cell_type', 'rank_index', 'cell_state']
+]
+sciv.fl.save_h5ad(trs, os.path.join(data_path, "trs_use_result.h5ad"))
+# trs = sciv.fl.read_h5ad(os.path.join(data_path, "trs_use_result.h5ad"))
 trs.layers["trs"] = trs.X
 
 trait_names = [
@@ -99,7 +108,7 @@ trait_names = [
     'Artery_Biopsy, Pan-UKB team',
     'HBP_PA00681, Pan-UKB team',
     'HBP_MR33330, Ben Elsworth. et al',
-    'Essential HBP, Ben Elsworth. et al',
+    'HBP_MR34051, Ben Elsworth. et al',
     'HTN_RD, Kurki, M.I. et al',
     'Angina_PA01050, Pan-UKB team',
     'IHD_AT623, Roslin Institute. et al',
@@ -224,6 +233,9 @@ col_ha = HeatmapAnnotation(
 df_rows = df.apply(lambda x: x.name if x.name in trait_names else None, axis=1)
 df_rows.name = "Selected"
 
+trs.var["f_trait_type"] = trs.var["f_trait_type"].astype(str)
+trs.var["f_trait_label"] = trs.var["f_trait_label"].astype(str)
+
 row_ha_left = HeatmapAnnotation(
     TraitType=anno_simple(
         trs.var["f_trait_type"],
@@ -274,6 +286,23 @@ ClusterMapPlotter(
 plt.savefig(f"{_output_}/heatmap_trs_cell_mean.png", bbox_inches='tight', pad_inches=0.1)
 plt.savefig(f"{_output_}/heatmap_trs_cell_mean.pdf", bbox_inches='tight', pad_inches=0.1)
 plt.close('all')
+
+trait_list: list = [
+    "ACE inhibitor, Pan-UKB team",
+    "ARB, Pan-UKB team",
+    "Ramipril_FG00241, Longda Jiang. et al",
+    "Ramipril_FG03491, Longda Jiang. et al",
+    "Ramipril_MR19121, Ben Elsworth. et al",
+    "Ramipril_PE00484, Pan-UKB team",
+    "Ramipril_PE07149, Pan-UKB team",
+    "LVEDV_GCST90268133, Schmidt AF. et al",
+    "LVM, Aung N. et al",
+    "HTN_RD, Kurki, M.I. et al",
+    'HBP_MR34051, Ben Elsworth. et al',
+    "HF & HCM, Kurki, M.I. et al"
+]
+
+trs_use = trs[:, trait_list].copy()
 
 
 

@@ -1,9 +1,9 @@
 library(ArchR)
 
-label <- "GSE129785_TME"
+label <- "E-MTAB-12919"
 
-# path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE129785/ArchR"
-path <- "/mnt/h/keti/topic/comparison_result/scATAC/GSE129785/ArchR"
+# path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/E-MTAB-12919/ArchR"
+path <- "/mnt/h/keti/topic/comparison_result/scATAC/E-MTAB-12919/ArchR"
 setwd(path)
 
 # project
