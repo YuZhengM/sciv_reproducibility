@@ -321,7 +321,7 @@ trs_cell_type_use.var["f_trait_label"] = trs_cell_type_use.var["f_trait_label"].
 df: DataFrame = trs_cell_type_use.T.to_df()
 col_anno: DataFrame = trs_cell_type_use.obs.copy()
 
-plt.subplots(figsize=(3, 3))
+plt.subplots(figsize=(2.5, 2.5))
 
 col_ha = HeatmapAnnotation(
     label=anno_label(
@@ -360,10 +360,12 @@ trs_cell_type_use.var["f_trait_label"] = trs_cell_type_use.var["f_trait_label"].
 row_ha_left = HeatmapAnnotation(
     TraitType=anno_simple(
         trs_cell_type_use.var["f_trait_type"],
+        cmap="Set2",
         height=1.5
     ),
     TraitLabel=anno_simple(
         trs_cell_type_use.var["f_trait_label"],
+        cmap="tab10",
         height=1.5
     ),
     axis=0,
