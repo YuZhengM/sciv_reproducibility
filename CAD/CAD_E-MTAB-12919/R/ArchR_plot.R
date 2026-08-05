@@ -16,7 +16,7 @@ load(paste0(path, "/", label, "_gene_data.rda"))
 proj_info@embeddings$UMAP$df[["IterativeLSI#UMAP_Dimension_1"]] = proj_info@cellColData$UMAP1@values
 proj_info@embeddings$UMAP$df[["IterativeLSI#UMAP_Dimension_2"]] = proj_info@cellColData$UMAP2@values
 
-magmaGenes <- c(
+genes <- c(
   'PPP2R3A',
   'MSL2',
   'PCCB',
@@ -30,43 +30,39 @@ magmaGenes <- c(
   'PLCB1'
 )
 
+cellStates <- c(
+  "vCM4",
+  "vCM1",
+  "vCM2",
+  "vCM3_stressed",
+  "Purkinje_cell",
+  "aCM2",
+  "aCM1",
+  "aCM3",
+  "aCM4",
+  "AVN_bundle_cell",
+  "AVN_P_cell",
+  "SAN_P_cell",
+  "EC7_endocardial",
+  "EC4_immune",
+  "EC1_cap",
+  "EC2_cap",
+  "EC6_ven",
+  "EC5_art",
+  "EC3_cap",
+  "EC10_CMC-like",
+  "EC8_ln"
+)
+
 markerGenes <- c()
 
-for (cellType in c(
-    "vCM4",
-    "vCM1",
-    "vCM2",
-    "vCM3_stressed",
-    "Purkinje_cell",
-    "aCM2",
-    "aCM1",
-    "aCM3",
-    "aCM4",
-    "AVN_bundle_cell",
-    "AVN_P_cell",
-    "SAN_P_cell",
-    "EC7_endocardial",
-    "EC4_immune",
-    "EC1_cap",
-    "EC2_cap",
-    "EC6_ven",
-    "EC5_art",
-    "EC3_cap",
-    "EC10_CMC-like",
-    "EC8_ln"
-)) {
-    tmpMarkerGenes <- markerList[[cellType]][markerList[[cellType]]$name %in% magmaGenes, ]
-    markerGenes <- c(markerGenes, tmpMarkerGenes$name)
-}
-
-markerGenes <- unique(markerGenes)
 # [1] "NOS3"  "FURIN"
 
 # 热图
 heatmapGS <- plotMarkerHeatmap(
   seMarker = markersGS,
   cutOff = "FDR <= 0.01 & Log2FC >= 1.25",
-#   labelMarkers = markerGenes,
+  labelMarkers = markerGenes,
   transpose = TRUE
 )
 
