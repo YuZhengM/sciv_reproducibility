@@ -74,17 +74,17 @@ plot_output = f"{base_path}/topic/plot/E-MTAB-12919/feat"
 
 trs = sciv.fl.read_h5ad(os.path.join(data_path, "trs_with_cell_type_3d.h5ad"))
 need_columns = ["barcodes", "region", "age", "gender", "cell_type", "cell_state", "clusters", "latent_umap1", "latent_umap2"]
-trs = add_trs_anno(trs)
-trs.var = trs.var[
+trs_filter = add_trs_anno(trs)
+trs_filter.var = trs_filter.var[
     ['id', 'pp_sum', 'pp_mean', 'count', 'filename', 'labels', 'seed_cell_count', 'seed_cell_threshold', 'f_trait_id',
      'f_trait_index', 'f_trait_code', 'f_trait_abbr', 'f_trait_label', 'f_trait_name', 'f_trait',
      'f_trait_type', 'f_type', 'f_icd10', 'f_category', 'f_sub_category', 'f_three_category', 'f_source_id',
      'f_source_name', 'f_source_genome', 'f_variant_count', 'f_variant_pp_sum', 'f_hg38_count', 'f_hg38_pp_sum',
      'f_cohort', 'f_author', 'f_popu', 'f_sample_size', 'cell_type', 'rank_index', 'cell_state']
 ]
-sciv.fl.save_h5ad(trs, os.path.join(data_path, "trs_use_result.h5ad"))
-# trs = sciv.fl.read_h5ad(os.path.join(data_path, "trs_use_result.h5ad"))
-trs.layers["trs"] = trs.X
+sciv.fl.save_h5ad(trs_filter, os.path.join(data_path, "trs_use_result.h5ad"))
+# trs_filter = sciv.fl.read_h5ad(os.path.join(data_path, "trs_use_result.h5ad"))
+trs_filter.layers["trs"] = trs_filter.X
 
 trait_names = [
     'Ramipril_FG00241, Longda Jiang. et al',
@@ -106,9 +106,10 @@ trait_names = [
     'Cardioversion, Pan-UKB team',
     'Ablation, Pan-UKB team',
     'Artery_Biopsy, Pan-UKB team',
-    'HBP_PA00681, Pan-UKB team',
-    'HBP_MR33330, Ben Elsworth. et al',
-    'HBP_MR34051, Ben Elsworth. et al',
+    "HBP_FG02030, Longda Jiang. et al",
+    "HBP_FG03158, Longda Jiang. et al",
+    "HBP_GA366, CTGLAB. et al",
+    "HBP_MR41561, Ben Elsworth. et al",
     'HTN_RD, Kurki, M.I. et al',
     'Angina_PA01050, Pan-UKB team',
     'IHD_AT623, Roslin Institute. et al',
@@ -140,7 +141,7 @@ trait_names = [
     'CVD, Kurki MI. et al'
 ]
 
-cell_anno = trs.obs.copy()
+cell_anno = trs_filter.obs.copy()
 cell_anno["cell_type"] = pd.Categorical(cell_anno["cell_type"], categories=cell_type_sort, ordered=True)
 cell_anno.sort_values(['cell_type', 'cell_state'], inplace=True)
 cell_anno["cell_type__cell_state"] = cell_anno["cell_type"].astype(str) + "__" + cell_anno["cell_state"].astype(str)
@@ -197,8 +198,8 @@ _output_: str = f"{plot_output}/heatmap/{layer}"
 file.makedirs(_output_)
 
 # DataFrame
-df: DataFrame = trs[cell_anno.index].copy().T.to_df()
-col_anno: DataFrame = trs.obs.copy()
+df: DataFrame = trs_filter[cell_anno.index].copy().T.to_df()
+col_anno: DataFrame = trs_filter.obs.copy()
 
 fig, ax = plt.subplots(figsize=(3, 4))
 
@@ -233,16 +234,16 @@ col_ha = HeatmapAnnotation(
 df_rows = df.apply(lambda x: x.name if x.name in trait_names else None, axis=1)
 df_rows.name = "Selected"
 
-trs.var["f_trait_type"] = trs.var["f_trait_type"].astype(str)
-trs.var["f_trait_label"] = trs.var["f_trait_label"].astype(str)
+trs_filter.var["f_trait_type"] = trs_filter.var["f_trait_type"].astype(str)
+trs_filter.var["f_trait_label"] = trs_filter.var["f_trait_label"].astype(str)
 
 row_ha_left = HeatmapAnnotation(
     TraitType=anno_simple(
-        trs.var["f_trait_type"],
+        trs_filter.var["f_trait_type"],
         height=1.5
     ),
     TraitLabel=anno_simple(
-        trs.var["f_trait_label"],
+        trs_filter.var["f_trait_label"],
         height=1.5
     ),
     axis=0,
@@ -295,14 +296,122 @@ trait_list: list = [
     "Ramipril_MR19121, Ben Elsworth. et al",
     "Ramipril_PE00484, Pan-UKB team",
     "Ramipril_PE07149, Pan-UKB team",
-    "LVEDV_GCST90268133, Schmidt AF. et al",
-    "LVM, Aung N. et al",
-    "HTN_RD, Kurki, M.I. et al",
-    'HBP_MR34051, Ben Elsworth. et al',
-    "HF & HCM, Kurki, M.I. et al"
+    'LVED volume, Schmidt AF. et al',
+    'LV mass, Aung N. et al',
+    'LVED mass, Schmidt AF. et al',
+    'LVSF measurement, Aung N. et al',
+    'LVEF measurement, Aung N. et al',
+    'HF & HCM, Kurki, M.I. et al',
+    'HBP_FG02030, Longda Jiang. et al',
+    'HBP_FG03158, Longda Jiang. et al',
+    'HBP_GA366, CTGLAB. et al',
+    'HBP_MR41561, Ben Elsworth. et al'
 ]
 
-trs_use = trs[:, trait_list].copy()
+trs_use = trs_filter[:, trait_list].copy()
+
+
+
+
+trait_code_list: list = [
+    "CAUSALdb_LVEDM_GCST90268123_14161",
+    "CAUSALdb_LVEDVAWBAS_GCST90268133_14472",
+    "CAUSALdb_LVEFM_GD00648_5331",
+    "CAUSALdb_LVM_GD00646_5145",
+    "CAUSALdb_LVSFM_GD00647_1851",
+    "FinnGen_I9_HEARTFAIL_AND_HYPERTCARDIOM_605",
+    "CAUSALdb_VHPDBDHBP_FG02030_13226",
+    "CAUSALdb_VHPDBDHBP_FG03158_13811",
+    "CAUSALdb_VHPDBDHBP_GA366_13021",
+    "CAUSALdb_VHPDBDHBP_MR41561_11742"
+]
+
+trs_filter.var[trs_filter.var["f_trait_code"].isin(trait_code_list)]
+
+
+
+trs_see = trs[:, trait_code_list]
+
+
+
+
+
+
+
+
+# DataFrame
+df: DataFrame = trs_see[cell_anno.index].copy().T.to_df()
+col_anno: DataFrame = trs_see.obs.copy()
+
+fig, ax = plt.subplots(figsize=(3, 10))
+
+col_ha = HeatmapAnnotation(
+    label=anno_label(
+        col_anno["cell_type"],
+        merge=True,
+        extend=True,
+        frac=0.2,
+        relpos=(0.5, 0),
+        colors=cell_type_color_map
+    ),
+    CellType=anno_simple(
+        col_anno["cell_type"],
+        colors=cell_type_color_map,
+        legend=False,
+        text_kws={'fontsize': 8},
+        height=1.5
+    ),
+    CellState=anno_simple(
+        col_anno["cell_state"],
+        colors=color_dict,
+        legend=True,
+        height=1.5
+    ),
+    axis=1,
+    verbose=0,
+    label_side='right',
+    label_kws=dict(color="black", rotation=0, horizontalalignment="left", fontsize=8)
+)
+
+ClusterMapPlotter(
+    data=df,
+    top_annotation=col_ha,
+    label="TRS",
+    xticklabels=False,
+    yticklabels=False,
+    cmap="Oranges",
+    xlabel="Cell",
+    ylabel="Trait",
+    xlabel_kws=dict(color='black', fontsize=9),
+    ylabel_kws=dict(color='black', fontsize=9),
+    col_cluster=False,
+    row_cluster=False,
+    col_dendrogram=False,
+    row_dendrogram=False,
+    show_rownames=True
+)
+
+plt.savefig(f"{_output_}/heatmap_trs_cell_mean_see.png", bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{_output_}/heatmap_trs_cell_mean_see.pdf", bbox_inches='tight', pad_inches=0.1)
+plt.close('all')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
