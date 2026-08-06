@@ -3,7 +3,8 @@ library(ArchR)
 label <- "E-MTAB-12919"
 
 # path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/E-MTAB-12919/ArchR"
-path <- "/mnt/h/keti/topic/comparison_result/scATAC/E-MTAB-12919/ArchR"
+# path <- "/mnt/h/keti/topic/comparison_result/scATAC/E-MTAB-12919/ArchR"
+path <- "/work/home/ac1dyrvmyl/keti/topic/comparison_result/scATAC/E-MTAB-12919/ArchR"
 setwd(path)
 
 # project
@@ -54,9 +55,16 @@ cellStates <- c(
   "EC8_ln"
 )
 
-markerGenes <- c()
-
-# [1] "NOS3"  "FURIN"
+markerGenes <- c(
+  "MYH6", "ACTN2", "OBSCN", "LDB3", "FABP3", "ATP1A4", "KCNJ3", "KCNJ10",
+  "KCNMA1", "HCN4", "CACNA2D2", "SCN2B", "SLC26A9", "NEXN-AS1", "MYOM3",
+  "VIM", "TMEM233", "ALPL", "TACSTD2", "ITGA10", "RAC2", "VAV1", "TNFRSF13C",
+  "TNFRSF4", "TNFRSF18", "TNFRSF25", "IL24", "PLCG2", "PRDM1", "FCGR2B",
+  "GDF2", "COL9A2", "KIF1BP", "COLCA1", "COL9A2", "MIR200B", "MIR200A",
+  "MIR4753", "MIR3158-1", "MIR5189", "MIR6068", "MIR6820", "MIR4534",
+  "MIR3122", "MIR8087", "MIR6077", "MIR6746", "MIR556", "MIR3659",
+  'PPP2R3A', 'MSL2', 'PCCB', 'STAG1', 'NOS3', 'ABCA1', 'SH2B3', 'ATXN2', 'FURIN', 'FES', 'PLCB1'
+)
 
 # 热图
 heatmapGS <- plotMarkerHeatmap(
@@ -66,10 +74,34 @@ heatmapGS <- plotMarkerHeatmap(
   transpose = TRUE
 )
 
-heatmapGS@row_order <- c(12, 1, 7, 15, 8, 16, 13, 2, 9, 14, 6, 3, 11, 10, 19, 18, 17, 20, 5, 4)
+heatmapGS@row_order <- c(
+    # 成纤维细胞 (Fibroblast)
+    30, 31, 32, 33, 34, 35,
+    # 脂肪细胞 (Adipocyte)
+    5, 6, 7,
+    # 神经细胞 (Neural cell)
+    44, 45,
+    # 心室心肌细胞 (Ventricular Cardiomyocyte)
+    52, 57, 58, 59, 60,
+    # 心房心肌细胞 (Atrial Cardiomyocyte)
+    1, 2, 3, 4, 8, 9, 53,
+    # 内皮细胞 (Endothelial cell)
+    21, 22, 23, 24, 25, 26, 27, 29,
+    # 淋巴内皮细胞 (Lymphatic Endothelial cell)
+    28,
+    # 壁细胞 (Mural cell)
+    48, 49, 50, 51, 54, 55,
+    # 淋巴系细胞 (Lymphoid)
+    10, 11, 12, 13, 14, 15, 16, 17, 36, 40, 46, 47, 56,
+    # 肥大细胞 (Mast cell)
+    41,
+    # 间皮细胞 (Mesothelial cell)
+    42,
+    # 髓系细胞 (Myeloid)
+    18, 19, 20, 37, 38, 39, 43
+)
 
 plotPDF(heatmapGS, name = "GeneScores-Marker-Heatmap", width = 10, height = 10, ArchRProj = proj_info, addDOC = FALSE)
-
 
 proj_info <- addImputeWeights(proj_info)
 
@@ -77,7 +109,7 @@ proj_info <- addImputeWeights(proj_info)
 p <- plotEmbedding(
     ArchRProj = proj_info,
     colorBy = "GeneScoreMatrix",
-    name = markerGenes,
+    name = c('PPP2R3A', 'MSL2', 'PCCB', 'STAG1', 'NOS3', 'ABCA1', 'SH2B3', 'ATXN2', 'FURIN', 'FES', 'PLCB1'),
     embedding = "UMAP",
     quantCut = c(0.01, 0.95),
     imputeWeights = getImputeWeights(proj_info)
@@ -257,18 +289,98 @@ p <- plotBrowserTrack(
 
 plotPDF(plotList = p, name = "Plot-Tracks-Marker-Genes-with-CoAccessibility.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 5, height = 5)
 
+# 定义细胞类型颜色映射
+cell_type_base_colors <- c(
+   "Ventricular Cardiomyocyte" = "#bf6161",  # 心室肌
+   "Atrial Cardiomyocyte" = "#bf61b8",       # 心房肌
+   "Fibroblast" = "#6e61bf",               # 成纤维细胞
+   "Adipocyte" = "#61afbf",                # 脂肪
+   "Myeloid" = "#61bf77",                  # 髓系
+   "Endothelial cell" = "#a1bf61",          # 内皮
+   "Neural cell" = "#bf8761",              # 神经
+   "Lymphatic Endothelial cell" = "#bfb161", # 淋巴内皮
+   "Mural cell" = "#9961bf",               # 壁细胞
+   "Lymphoid" = "#6185bf",                 # 淋巴
+   "Mast cell" = "#bf89a9",                # 肥大细胞
+   "Mesothelial cell" = "#89bfa5"           # 间皮
+)
 
-# Trajectory
-type_colors <- c("#1f77b4", "#aec7e8", "#ff7f0e", "#ffbb78", "#2ca02c", "#98df8a", "#d62728", "#ff9896",
-                 "#9467bd", "#c5b0d5", "#8c564b", "#c49c94", "#e377c1", "#f7b6d2", "#7f7f7f", "#c7c7c7",
-                 "#bcbd22", "#dbdb8d", "#17becf", "#9edae5")
-cell_types <- c('B', 'CD8 TEx', 'Effector CD8 T', 'Endothelial', 'Fibroblasts', 'Memory CD8 T', 'Myeloid',
-                'NK1', 'NK2', 'Naive CD4 T', 'Naive CD8 T', 'Plasma B', 'Tfh', 'Th1', 'Th17',
-                'Treg', 'Tumor 1', 'Tumor 2', 'Tumor 3', 'Tumor 4')
-disc_pal <- setNames(type_colors, cell_types)
+# 创建离散调色板
+disc_pal <- setNames(cell_type_base_colors, names(cell_type_base_colors))
 
 p <- plotEmbedding(ArchRProj = proj_info, colorBy = "cellColData", pal = disc_pal, name = "cell_type", embedding = "UMAP")
 plotPDF(p, name = "Plot-UMAP.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 5, height = 5)
+
+# 定义细胞类型颜色映射
+cell_type_base_colors <- c(
+  "Purkinje_cell" = "#e31919",           # (0.7268323996265172, 0.3614028944911297, 0.3614028944911297)
+  "vCM1" = "#c4a0a0",                    # (0.7787366946778711, 0.500395406162465, 0.4624397759103642)
+  "vCM2" = "#d1b8b8",                    # (0.828189075630252, 0.6288710924369748, 0.5659285714285714)
+  "vCM3_stressed" = "#e0d0d0",           # (0.87518954248366, 0.7450645751633986, 0.6718692810457516)
+  "vCM4" = "#e9e0e0",                    # (0.9197380952380954, 0.8472104761904762, 0.7802619047619046)
+  "AVN_P_cell" = "#b873b8",              # (0.7268323996265172, 0.3614028944911297, 0.7015056022408961)
+  "AVN_bundle_cell" = "#c287c2",         # (0.762016806722689, 0.42817927170868353, 0.7102649059623848)
+  "SAN_P_cell" = "#cc9bcc",              # (0.7960336356764928, 0.4961232270686051, 0.7238345528687664)
+  "aCM1" = "#d2a9d2",                   # (0.8288828864879284, 0.5652347605708951, 0.7428150117189734)
+  "aCM2" = "#d9b9d9",                   # (0.8605645591569961, 0.6355138722155529, 0.7678067512719371)
+  "aCM3" = "#e0c9e0",                   # (0.8910786536836957, 0.706960562002579, 0.7994102402865908)
+  "aCM4" = "#e7d9e7",                   # (0.9204251700680273, 0.7795748299319727, 0.8382259475218659)
+  "FB1" = "#6a5b9a",                    # (0.4102474323062558, 0.3614028944911297, 0.7268323996265172)
+  "FB2" = "#7a6eaa",                    # (0.5182186585745407, 0.44182531901649535, 0.7687629162776222)
+  "FB3" = "#8a81bb",                    # (0.6190352941176469, 0.5238823529411765, 0.8090588235294118)
+  "FB4_activated" = "#9a94cc",          # (0.711716573295985, 0.6075739962651726, 0.847720121381886)
+  "FB5" = "#aaa7dd",                    # (0.7952817304699658, 0.6929002489884842, 0.8847468098350452)
+  "FB6" = "#babadd",                    # (0.8687499999999999, 0.7798611111111111, 0.9201388888888888)
+  "Adip1" = "#5b9aa5",                  # (0.3614028944911297, 0.6653244631185805, 0.7268323996265172)
+  "Adip2" = "#7ab3c1",                  # (0.5675474634298164, 0.7311677559912853, 0.826570183629007)
+  "Adip3" = "#9acdde",                  # (0.7818650793650794, 0.8406904761904761, 0.9181349206349205)
+  "CD14+Mo" = "#5b9a6c",                # (0.3614028944911297, 0.7268323996265172, 0.4464285714285714)
+  "CD16+Mo" = "#6ba784",                # (0.42817927170868353, 0.762016806722689, 0.534468987595038)
+  "DC" = "#7cb39c",                    # (0.4961232270686051, 0.7960336356764928, 0.6173175746489071)
+  "LYVE1+IGF1+MP" = "#8ccdb4",          # (0.5652347605708951, 0.8288828864879284, 0.6943738638312468)
+  "LYVE1+MP_cycling" = "#9ce0cc",       # (0.6355138722155529, 0.8605645591569961, 0.7650373863831247)
+  "LYVE1+TIMD4+MP" = "#ace4e4",         # (0.706960562002579, 0.8910786536836957, 0.8287076735456087)
+  "MoMP" = "#c0e8ec",                  # (0.7795748299319727, 0.9204251700680273, 0.8847842565597668)
+  "EC10_CMC-like" = "#7aa95b",          # (0.6110527544351073, 0.7268323996265172, 0.3614028944911297)
+  "EC1_cap" = "#7fb27f",               # (0.6244476478091237, 0.7571462334933973, 0.4184840186074429)
+  "EC2_cap" = "#84b995",               # (0.6417995448179272, 0.7865843837535014, 0.4764408263305322)
+  "EC3_cap" = "#89c0ab",               # (0.6635025030845672, 0.8151468504068293, 0.5352733176603974)
+  "EC4_immune" = "#8ec7c1",            # (0.6899505802320928, 0.8428336334533815, 0.5949814925970387)
+  "EC5_art" = "#93cec7",               # (0.7215378338835533, 0.8696447328931574, 0.655565351140456)
+  "EC6_ven" = "#98d5cd",               # (0.7586583216619982, 0.8955801487261571, 0.7170248932906497)
+  "EC7_endocardial" = "#9dd4d3",        # (0.8017061011904761, 0.920639880952381, 0.7793601190476189)
+  "NC1_glial" = "#9a7a5b",             # (0.7268323996265172, 0.5079365079365079, 0.3614028944911297)
+  "NC2_glial_NGF+" = "#e0c9c9",         # (0.9161309523809524, 0.8765833333333334, 0.7838690476190475)
+  "EC8_ln" = "#9a8a5b",                # (0.7268323996265172, 0.6725606909430439, 0.3614028944911297)
+  "PC1_vent" = "#8a5b9a",              # (0.5802987861811391, 0.3614028944911297, 0.7268323996265172)
+  "PC2_atria" = "#9a6eaa",             # (0.6703579365079364, 0.44182531901649535, 0.7687629162776222)
+  "PC3_str" = "#aa81bb",               # (0.7517411764705881, 0.5238823529411765, 0.8090588235294118)
+  "PC4_CMC-like" = "#b494cc",          # (0.8234677404295052, 0.6075739962651726, 0.847720121381886)
+  "SMC1_basic" = "#aa94dd",            # (0.884556862745098, 0.6929002489884842, 0.8847468098350452)
+  "SMC2_art" = "#babadd",              # (0.9201388888888888, 0.7798611111111111, 0.9062499999999999)
+  "B" = "#5b7a9a",                    # (0.3614028944911297, 0.5007002801120446, 0.7268323996265172)
+  "B_plasma" = "#617baa",              # (0.3944555771026359, 0.5118196012132662, 0.7447601091718739)
+  "CD4+T_act" = "#677baa",             # (0.4278226076755489, 0.5244678036895228, 0.7623734707558236)
+  "CD4+T_naive" = "#6e7cbb",           # (0.46150398620986854, 0.5387319377455122, 0.7796724843783668)
+  "CD8+T_cytox" = "#757dbb",           # (0.4954997127055949, 0.5546990535859311, 0.796657150039503)
+  "CD8+T_em" = "#7c7ecb",              # (0.5298097871627281, 0.5724562014154772, 0.8133274677392326)
+  "CD8+T_te" = "#837fcb",              # (0.5644342095812684, 0.5920904314388477, 0.829683437477555)
+  "CD8+T_trans" = "#8a80cb",           # (0.5993729799612152, 0.6136887938607394, 0.8457250592544711)
+  "ILC" = "#9181cb",                  # (0.6346260983025689, 0.6373383388858501, 0.8614523330699801)
+  "MAIT-like" = "#9882cb",             # (0.6772610124917817, 0.6701935646053292, 0.8768652589240824)
+  "NK_CD16hi" = "#9f83cb",             # (0.7210115801744763, 0.7060753788694967, 0.8919638368167779)
+  "NK_CD56hi" = "#a684cb",             # (0.7630785105626734, 0.7422715410950704, 0.9067480667480667)
+  "T/NK_cycling" = "#ad85cb",          # (0.8033747534516765, 0.7787820512820514, 0.9212179487179486)
+  "Mast" = "#775b5b",                  # (0.46621732026143786, 0.19848856209150328, 0.3600490196078431)
+  "Meso" = "#5b5b7a"                   # (0.19848856209150328, 0.46621732026143786, 0.33696895424836604)
+)
+
+# 创建离散调色板
+disc_pal <- setNames(cell_type_base_colors, names(cell_type_base_colors))
+
+p <- plotEmbedding(ArchRProj = proj_info, colorBy = "cellColData", pal = disc_pal, name = "cell_state", embedding = "UMAP")
+plotPDF(p, name = "Plot-UMAP-cell-state.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 5, height = 5)
+
 
 trajectory <- c("Endothelial", "Fibroblasts", "Tumor 1", "Tumor 2", "Tumor 3", "Tumor 4")
 
