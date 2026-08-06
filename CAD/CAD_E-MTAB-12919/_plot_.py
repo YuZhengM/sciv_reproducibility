@@ -411,10 +411,107 @@ plt.savefig(f"{_output_}/heatmap_trs_cell_mean_use.png", bbox_inches='tight', pa
 plt.savefig(f"{_output_}/heatmap_trs_cell_mean_use.pdf", bbox_inches='tight', pad_inches=0.1)
 plt.close('all')
 
+trait_anno = trs_filter.var.copy()
+trs_filter.var = trs_filter.var[["id", "f_trait_id", "f_trait_code"]]
 
+trait_output: str = f"{plot_output}/trait"
 
+trs_diff_cell_state_adata = sciv.pp.adata_group(trs_filter, "cell_state", "cell_type", axis=1, method="mean")
 
+for _trait_id_ in trait_list:
+    df = sciv.pp.adata_map_df(trs_diff_cell_state_adata[:, _trait_id_], "value")
+    _output_ = f"{trait_output}/violin_cell_type"
+    file.makedirs(_output_)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
+    sciv.pl.violin_significance(
+        df=df,
+        value="value",
+        groupby="cell_type",
+        palette=cell_type_color_map,
+        legend=False,
+        line_width=0.2,
+        marker_size=1.5,
+        strip_alpha=0.6,
+        strip_line_width=0.2,
+        inner_kws={
+            'box_width': 7,
+            'color': '#000000',
+            'linewidth': 0.1,
+            'alpha': 0.35
+        },
+        title=_trait_id_,
+        x_name="Cell type",
+        y_name="TRS",
+        output=f"{_output_}/trs_cell_type_violin_{_trait_id_}.pdf"
+    )
+    _output_ = f"{trait_output}/manhattan_cell_state"
+    file.makedirs(_output_)
+    df["cell_type"] = pd.Categorical(df["cell_type"], categories=cell_type_color_map.keys(), ordered=True)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
+    ax = sciv.pl.manhattan(
+        df=df,
+        y="value",
+        groupby="cell_type",
+        label="cell_state",
+        colors=list(cell_type_color_map.values()),
+        y_limit=(0, df["value"].values.max() + 0.1),
+        size=5,
+        close=False
+    )
+    ax.set_xticklabels(ax.get_xticklabels(), rotation=65, ha='right')
+    sciv.ul.plot_end(title=_trait_id_, x_name="Cell state", y_name="Mean TRS", output=f"{_output_}/trs_cell_type_manhattan_{_trait_id_}.pdf")
 
+for _trait_id_ in trait_list:
+    df = sciv.pp.adata_map_df(trs_filter[:, _trait_id_], "value")
+    _output_ = f"{trait_output}/violin_cell"
+    file.makedirs(_output_)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
+    sciv.pl.violin_significance(
+        df=df,
+        value="value",
+        groupby="cell_type",
+        palette=cell_type_color_map,
+        legend=False,
+        line_width=0.1,
+        marker_size=0.3,
+        strip_alpha=0.2,
+        strip_line_width=0,
+        inner_kws={
+            'box_width': 7,
+            'color': '#000000',
+            'linewidth': 0.1,
+            'alpha': 0.35
+        },
+        title=_trait_id_,
+        x_name="Cell type",
+        y_name="TRS",
+        output=f"{_output_}/trs_cell_type_violin_{_trait_id_}.pdf"
+    )
+    _trait_cell_type_ = trait_anno[trait_anno.index == _trait_id_]["cell_type"].values[0]
+    df_cell_type = df[df["cell_type"] == _trait_cell_type_]
+    df_cell_type["cell_state"] = df_cell_type["cell_state"].astype(str)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5 if _trait_cell_type_ == "Endothelial cell" else 2, 1.5))
+    ax = sciv.pl.violin_significance(
+        df=df_cell_type,
+        value="value",
+        groupby="cell_state",
+        legend=False,
+        palette="Set2",
+        line_width=0.1,
+        marker_size=0.3,
+        strip_alpha=0.2,
+        strip_line_width=0,
+        inner_kws={
+            'box_width': 7,
+            'color': '#000000',
+            'linewidth': 0.1,
+            'alpha': 0.35
+        },
+        title=_trait_id_ + " " + _trait_cell_type_,
+        x_name="Cell state",
+        y_name="TRS",
+        output=f"{_output_}/trs_cell_type_state_violin_{_trait_id_}.pdf"
+    )
 
 
 

@@ -84,6 +84,8 @@ HFHCMMagmaGenes <- c(
   "UNC93B1"
 )
 
+magmaGenes <- c(ramiprilMagmaGenes, HFHCMMagmaGenes)
+
 cellStates <- c(
   "vCM4",
   "vCM1",
@@ -128,7 +130,7 @@ for (cellType in cellStates) {
 HFHCMMarkerGenes <- unique(HFHCMMarkerGenes)
 # [1] "SMTNL1"  "SLC15A3"
 
-magmaGenes <- c(ramiprilMagmaGenes, HFHCMMagmaGenes)
+magmaMarkerGenes <- c(ramiprilMarkerGenes, HFHCMMarkerGenes)
 
 markerGenes <- c(
   "MYH6", "ACTN2", "OBSCN", "LDB3", "FABP3", "ATP1A4", "KCNJ3", "KCNJ10",
@@ -138,53 +140,64 @@ markerGenes <- c(
   "GDF2", "COL9A2", "KIF1BP", "COLCA1", "COL9A2", "MIR200B", "MIR200A",
   "MIR4753", "MIR3158-1", "MIR5189", "MIR6068", "MIR6820", "MIR4534",
   "MIR3122", "MIR8087", "MIR6077", "MIR6746", "MIR556", "MIR3659",
-  c(ramiprilMarkerGenes), c(HFHCMMarkerGenes)
+  c(magmaMarkerGenes)
 )
 
 # 热图
 heatmapGS <- plotMarkerHeatmap(
   seMarker = markersGS,
-  cutOff = "FDR <= 0.01 & Log2FC >= 1.25",
+  cutOff = "FDR <= 0.01 & Log2FC >= 1",
   labelMarkers = markerGenes,
   transpose = TRUE
 )
 
 heatmapGS@row_order <- c(
-    # 成纤维细胞 (Fibroblast)
-    30, 31, 32, 33, 34, 35,
-    # 脂肪细胞 (Adipocyte)
-    5, 6, 7,
-    # 神经细胞 (Neural cell)
-    44, 45,
     # 心室心肌细胞 (Ventricular Cardiomyocyte)
     52, 57, 58, 59, 60,
     # 心房心肌细胞 (Atrial Cardiomyocyte)
     1, 2, 3, 4, 8, 9, 53,
+    # 脂肪细胞 (Adipocyte)
+    5, 6, 7,
+    # 成纤维细胞 (Fibroblast)
+    30, 31, 32, 33, 34, 35,
+    # 壁细胞 (Mural cell)
+    48, 49, 50, 51, 54, 55,
+    # 神经细胞 (Neural cell)
+    44, 45,
     # 内皮细胞 (Endothelial cell)
     21, 22, 23, 24, 25, 26, 27, 29,
     # 淋巴内皮细胞 (Lymphatic Endothelial cell)
     28,
-    # 壁细胞 (Mural cell)
-    48, 49, 50, 51, 54, 55,
+    # 髓系细胞 (Myeloid)
+    18, 19, 20, 37, 38, 39, 43,
     # 淋巴系细胞 (Lymphoid)
     10, 11, 12, 13, 14, 15, 16, 17, 36, 40, 46, 47, 56,
     # 肥大细胞 (Mast cell)
     41,
     # 间皮细胞 (Mesothelial cell)
-    42,
-    # 髓系细胞 (Myeloid)
-    18, 19, 20, 37, 38, 39, 43
+    42
 )
 
 plotPDF(heatmapGS, name = "GeneScores-Marker-Heatmap", width = 10, height = 10, ArchRProj = proj_info, addDOC = FALSE)
-
-proj_info <- addImputeWeights(proj_info)
 
 # 散点图
 p <- plotEmbedding(
     ArchRProj = proj_info,
     colorBy = "GeneScoreMatrix",
-    name = magmaGenes,
+    name = magmaMarkerGenes,
+    embedding = "UMAP",
+    quantCut = c(0.01, 0.95)
+)
+
+plotPDF(plotList = p, name = "Plot-UMAP-Marker-Genes.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 5, height = 5)
+
+# proj_info <- addImputeWeights(proj_info)
+
+# 散点图
+p <- plotEmbedding(
+    ArchRProj = proj_info,
+    colorBy = "GeneScoreMatrix",
+    name = magmaMarkerGenes,
     embedding = "UMAP",
     quantCut = c(0.01, 0.95),
     imputeWeights = getImputeWeights(proj_info)
@@ -200,57 +213,21 @@ for (cellState in cellStates) {
     p <- plotBrowserTrack(
         ArchRProj = proj_info,
         groupBy = "cell_state",
-        geneSymbol = magmaGenes,
-        features =  getMarkers(markerPeaks, cutOff = "FDR <= 0.01 & Log2FC >= 1", returnGR = TRUE)[cellState],
-        upstream = 50000,
-        downstream = 50000
+        geneSymbol = magmaMarkerGenes,
+        upstream = 20000,
+        downstream = 20000
     )
 
-    plotPDF(p, name = paste0("Plot-Tracks-With-Features-", cellState), width = 5, height = 10, ArchRProj = proj_info, addDOC = FALSE)
+    plotPDF(p, name = paste0("Plot-Tracks-With-Features-", cellState), width = 6, height = 9, ArchRProj = proj_info, addDOC = FALSE)
 }
 
-ArchRBrowser(proj_info)
-
-
-############# Additional Params: Group Metadata ###############################
-#cell_type	true	Myeloid	#d62728	559	4.824	4367
-#cell_type	true	B	#1f77b4	374	5.543	4055.5
-#cell_type	true	Plasma B	#c49c94	305	5.5	7101
-#cell_type	true	Tfh	#e377c1	4157	5.438	7834
-#cell_type	true	Th1	#f7b6d2	312	5.439	5892
-#cell_type	true	Th17	#7f7f7f	1804	5.7825	6287
-#cell_type	true	Treg	#c7c7c7	4038	6.0135	6279
-#cell_type	true	Naive CD4 T	#c5b0d5	3973	5.547	6234
-#cell_type	true	Naive CD8 T	#8c564b	2783	5.396	6466
-#cell_type	true	CD8 TEx	#aec7e8	4000	5.3385	7486.5
-#cell_type	true	Effector CD8 T	#ff7f0e	1162	5.71	6915.5
-#cell_type	true	Memory CD8 T	#98df8a	4999	5.618	5931
-#cell_type	true	NK1	#ff9896	349	5.897	4448
-#cell_type	true	NK2	#9467bd	1181	5.693	4537
-#cell_type	true	Endothelial	#ffbb78	512	5.5075	6722
-#cell_type	true	Fibroblasts	#2ca02c	1100	4.9645	9976.5
-#cell_type	true	Tumor 1	#bcbd22	399	4.445	8076
-#cell_type	true	Tumor 2	#dbdb8d	466	4.701	8058.5
-#cell_type	true	Tumor 3	#17becf	473	4.39	8763
-#cell_type	true	Tumor 4	#9edae5	759	4.651	15678
-##############################################################################
-
-
-# KRT5
-# Distance From Center (kb): -150, 20
-# chr12:52839242-52934243
-
-# KRT5
-# Distance From Center (kb): -9, 5
-# chr12:52905242−52919243
-
-# CASC15
-# Distance From Center (kb): -20, 550
-# chr6:21645002-22215003
+# ArchRBrowser(proj_info)
 
 # plot Motif
 plotVarDev <- getVarDeviations(proj_info, name = "MotifMatrix", plot = TRUE)
 plotPDF(plotVarDev, name = "Variable-Motif-Deviation-Scores", width = 5, height = 5, ArchRProj = proj_info, addDOC = FALSE)
+
+motifs <- c("JUNB", "JUN", "FOSL1", "FOSL2", "FOS", "SMARCC1")
 
 # Motif Footprinting
 motifPositions <- getPositions(proj_info)
@@ -265,7 +242,8 @@ markerMotifsInfo <- getFeatures(proj_info, select = paste(markerMotifs, collapse
 markerMotifsInfo <- grep("z:", markerMotifsInfo, value = TRUE)
 markerMotifsInfo
 
-p <- plotGroups(ArchRProj = proj_info,
+p <- plotGroups(
+  ArchRProj = proj_info,
   groupBy = "cell_type",
   colorBy = "MotifMatrix",
   name = markerMotifsInfo,
@@ -296,15 +274,10 @@ do.call(cowplot::plot_grid, c(list(nrow = 1, rel_widths = c(2, rep(1, length(p2)
 
 plotPDF(p, name = "Plot-Groups-Deviations-w-Imputation", width = 5, height = 5, ArchRProj = proj_info, addDOC = FALSE)
 
-
-if(is.null(proj_info@projectMetadata$GroupCoverages$cell_type)){
-  proj_info <- addGroupCoverages(ArchRProj = proj_info, groupBy = "cell_type")
-}
-
 seFoot <- getFootprints(
   ArchRProj = proj_info,
   positions = motifPositions[markerMotifs],
-  groupBy = "cell_type"
+  groupBy = "cell_state"
 )
 
 
