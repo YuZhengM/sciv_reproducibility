@@ -111,14 +111,24 @@ cellStates <- c(
 ramiprilMarkerGenes <- c()
 
 for (cellType in cellStates) {
-    tmpMarkerGenes <- markerList[[cellType]][markerList[[cellType]]$name %in% magmaGenes, ]
-    markerGenes <- c(markerGenes, tmpMarkerGenes$name)
+    tmpMarkerGenes <- markerList[[cellType]][markerList[[cellType]]$name %in% ramiprilMagmaGenes, ]
+    ramiprilMarkerGenes <- c(ramiprilMarkerGenes, tmpMarkerGenes$name)
 }
 
 ramiprilMarkerGenes <- unique(ramiprilMarkerGenes)
+# [1] "CEP70"  "MRAS"   "KCNK3"  "NOS3"   "CYP1A2" "FURIN"  "FES"
+
+HFHCMMarkerGenes <- c()
+
+for (cellType in cellStates) {
+    tmpMarkerGenes <- markerList[[cellType]][markerList[[cellType]]$name %in% HFHCMMagmaGenes, ]
+    HFHCMMarkerGenes <- c(HFHCMMarkerGenes, tmpMarkerGenes$name)
+}
+
+HFHCMMarkerGenes <- unique(HFHCMMarkerGenes)
+# [1] "SMTNL1"  "SLC15A3"
 
 magmaGenes <- c(ramiprilMagmaGenes, HFHCMMagmaGenes)
-
 
 markerGenes <- c(
   "MYH6", "ACTN2", "OBSCN", "LDB3", "FABP3", "ATP1A4", "KCNJ3", "KCNJ10",
@@ -128,7 +138,7 @@ markerGenes <- c(
   "GDF2", "COL9A2", "KIF1BP", "COLCA1", "COL9A2", "MIR200B", "MIR200A",
   "MIR4753", "MIR3158-1", "MIR5189", "MIR6068", "MIR6820", "MIR4534",
   "MIR3122", "MIR8087", "MIR6077", "MIR6746", "MIR556", "MIR3659",
-  'PPP2R3A', 'MSL2', 'PCCB', 'STAG1', 'NOS3', 'ABCA1', 'SH2B3', 'ATXN2', 'FURIN', 'FES', 'PLCB1'
+  c(ramiprilMarkerGenes), c(HFHCMMarkerGenes)
 )
 
 # 热图

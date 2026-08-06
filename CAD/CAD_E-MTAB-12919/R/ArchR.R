@@ -144,7 +144,7 @@ markersGS <- getMarkerFeatures(
 
 getAvailableMatrices(proj_info)
 
-markerList <- getMarkers(markersGS, cutOff = "FDR <= 0.01 & Log2FC >= 1.25")
+markerList <- getMarkers(markersGS, cutOff = "FDR <= 0.01 & Log2FC >= 1")
 
 # save
 save(markersGS, markerList, file=paste0(path, "/", label, "_gene_data.rda"))
@@ -158,14 +158,12 @@ markerPeaks <- getMarkerFeatures(
   testMethod = "wilcoxon"
 )
 
-markerListPeaks <- getMarkers(markerPeaks, cutOff = "FDR <= 0.01 & Log2FC >= 1")
+markerListPeaks <- getMarkers(markerPeaks, cutOff = "FDR <= 0.05 & Log2FC >= 1")
 
 saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 # proj_info <- loadArchRProject(label)
 
 save(markerPeaks, markerListPeaks, file=paste0(path, "/", label, "_peak_data.rda"))
-
-
 
 # Add Motif Enrichment Motif Enrichment in Differential Peaks
 if("Motif" %ni% names(proj_info@peakAnnotation)){
@@ -191,15 +189,15 @@ saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 
 # Co-accessibility
 proj_info <- addCoAccessibility(
-    ArchRProj = proj_info,
-    reducedDims = "IterativeLSI"
+  ArchRProj = proj_info,
+  reducedDims = "IterativeLSI"
 )
 
 cA <- getCoAccessibility(
-    ArchRProj = proj_info,
-    corCutOff = 0.5,
-    resolution = 1,
-    returnLoops = TRUE
+  ArchRProj = proj_info,
+  corCutOff = 0.5,
+  resolution = 1,
+  returnLoops = TRUE
 )
 
 seGroupMotif <- getGroupSE(ArchRProj = proj_info, useMatrix = "MotifMatrix", groupBy = "cell_state")
@@ -207,4 +205,61 @@ seGroupMotif <- getGroupSE(ArchRProj = proj_info, useMatrix = "MotifMatrix", gro
 saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 # proj_info <- loadArchRProject(label)
 
+#########################################################################################################
+## Cell type
+#########################################################################################################
 
+proj_info <- addGroupCoverages(ArchRProj = proj_info, groupBy = "cell_type")
+
+saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
+# proj_info <- loadArchRProject(label)
+
+# Add gene score weights MAGIC weights
+proj_info <- addImputeWeights(proj_info)
+
+# MACS2 software for Peak calling
+pathToMacs2 <- findMacs2()
+
+# MACS2
+proj_info <- addReproduciblePeakSet(
+  ArchRProj = proj_info,
+  groupBy = "cell_type",
+  pathToMacs2 = pathToMacs2
+)
+
+proj_info <- addPeakMatrix(proj_info)
+
+saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
+# proj_info <- loadArchRProject(label)
+
+# Gene score calculation
+markersGSCellType <- getMarkerFeatures(
+  ArchRProj = proj_info,
+  useMatrix = "GeneScoreMatrix",
+  groupBy = "cell_type",
+  bias = c("TSSEnrichment", "log10(nFrags)"),
+  testMethod = "wilcoxon"
+)
+
+getAvailableMatrices(proj_info)
+
+markerListCellType <- getMarkers(markersGSCellType, cutOff = "FDR <= 0.01 & Log2FC >= 1.25")
+
+# save
+save(markersGSCellType, markerListCellType, file=paste0(path, "/", label, "_gene_cell_type_data.rda"))
+
+# Marker Peaks/Different Peaks
+markerPeaksCellType <- getMarkerFeatures(
+  ArchRProj = proj_info,
+  useMatrix = "PeakMatrix",
+  groupBy = "cell_type",
+  bias = c("TSSEnrichment", "log10(nFrags)"),
+  testMethod = "wilcoxon"
+)
+
+markerListPeaksCellType <- getMarkers(markerPeaksCellType, cutOff = "FDR <= 0.01 & Log2FC >= 1")
+
+saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
+# proj_info <- loadArchRProject(label)
+
+save(markerPeaksCellType, markerListPeaksCellType, file=paste0(path, "/", label, "_peak_cell_type_data.rda"))
