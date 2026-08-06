@@ -1,4 +1,5 @@
 library(ArchR)
+library(anndata)
 library(tidyverse)
 library(BSgenome.Hsapiens.UCSC.hg19)
 library(BSgenome.Hsapiens.UCSC.hg38)
@@ -165,6 +166,22 @@ saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 
 save(markerPeaks, markerListPeaks, file=paste0(path, "/", label, "_peak_data.rda"))
 
+# save gene activity
+gene_score_matrix <- getMatrixFromProject(
+    ArchRProj = proj_info,
+    useMatrix = "GeneScoreMatrix"
+)
+gene_matrix <- as.matrix(assays(gene_score_matrix)[[1]])
+cell_meta <- getCellColData(proj_info)
+rownames(cell_meta) <- separate(data = data.frame(names=rownames(cell_meta)), col = names, into = c("sample", "barcodes"), sep = "#", remove = F)$barcodes
+adata <- AnnData(
+    X = t(gene_matrix),
+    obs = as.data.frame(cell_meta),
+    var = as.data.frame(rowData(gene_score_matrix)),
+    dtype = "float32"
+)
+adata$write_h5ad("E-MTAB-12919_gene_activity_matrix_archr.h5ad")
+
 # Add Motif Enrichment Motif Enrichment in Differential Peaks
 if("Motif" %ni% names(proj_info@peakAnnotation)){
     proj_info <- addMotifAnnotations(ArchRProj = proj_info, motifSet = "cisbp", name = "Motif")
@@ -183,6 +200,18 @@ proj_info <- addDeviationsMatrix(
 saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 # proj_info <- loadArchRProject(label)
 
+tf_matrix <- getMatrixFromProject(
+    ArchRProj = proj_info,
+    useMatrix = "MotifMatrix"
+)
+tf_mat <- as.matrix(assay(tf_matrix, "z"))
+adata <- AnnData(
+    X = t(tf_mat),
+    obs = cell_meta,
+    var = rowData(tf_matrix),
+    dtype = "float32"
+)
+adata$write_h5ad("E-MTAB-12919_tf_activity_matrix_archr.h5ad")
 
 # Motif Footprinting
 ######################

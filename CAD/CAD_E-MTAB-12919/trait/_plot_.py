@@ -1,3 +1,5 @@
+# -*- coding: UTF-8 -*-
+
 import os
 
 import numpy as np
@@ -60,28 +62,25 @@ def plot_bar(trait_info: DataFrame, trait_name: str, _output_: str):
 if __name__ == '__main__':
     print("run...")
 
-file = sciv.ul.file_method("CAD_E-MTAB-12919")
+    file = sciv.ul.file_method("CAD_E-MTAB-12919")
 
-# base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
-# base_path: str = "/mnt/h/keti"
-base_path: str = "H:/keti"
-# base_path: str = "/work/home/ac1dyrvmyl/keti"
+    # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+    # base_path: str = "/mnt/h/keti"
+    base_path: str = "H:/keti"
+    # base_path: str = "/work/home/ac1dyrvmyl/keti"
 
-plot_output = f"{base_path}/topic/plot/E-MTAB-12919/feat/trait"
-gene_sets = ['GO_Biological_Process_2023', 'GO_Cellular_Component_2023', 'GO_Molecular_Function_2023', 'GWAS_Catalog_2023', 'KEGG_2016']
+    plot_output = f"{base_path}/topic/plot/E-MTAB-12919/feat/trait"
+    gene_sets = ['GO_Biological_Process_2023', 'GO_Cellular_Component_2023', 'GO_Molecular_Function_2023', 'GWAS_Catalog_2023', 'KEGG_2016']
 
-_output_ = os.path.join(plot_output, f"gene_enrichment")
-file.makedirs(_output_)
+    _output_ = os.path.join(plot_output, f"gene_enrichment")
+    file.makedirs(_output_)
 
-# ramipril_info = pd.read_table("../data/CAUSALdb_ramipril_PE07149_4039_gene_enrichment_trait_data.txt")
-ramipril_info = pd.read_table(r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\CAD\CAD_E-MTAB-12919\data\CAUSALdb_ramipril_PE07149_4039_gene_enrichment_trait_data.txt")
-ramipril_info["-log(P-value)"] = -np.log(ramipril_info["P-value"])
-plot_bar(ramipril_info, "ramipril", _output_)
+    # ramipril_info = pd.read_table("../data/CAUSALdb_TMCR_FG03491_1228_gene_enrichment_trait_data.txt")
+    ramipril_info = pd.read_table(r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\CAD\CAD_E-MTAB-12919\data\CAUSALdb_TMCR_FG03491_1228_gene_enrichment_trait_data.txt")
+    ramipril_info["-log(P-value)"] = -np.log(ramipril_info["P-value"])
+    plot_bar(ramipril_info, "ramipril", _output_)
 
-# hf_hcm_info = pd.read_table("../data/FinnGen_I9_HEARTFAIL_AND_HYPERTCARDIOM_605_gene_enrichment_trait_data.txt")
-hf_hcm_info = pd.read_table(r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\CAD\CAD_E-MTAB-12919\data\FinnGen_I9_HEARTFAIL_AND_HYPERTCARDIOM_605_gene_enrichment_trait_data.txt")
-hf_hcm_info["-log(P-value)"] = -np.log(ramipril_info["P-value"])
-plot_bar(hf_hcm_info, "hf_hcm", _output_)
-
-
-
+    # hf_hcm_info = pd.read_table("../data/FinnGen_I9_HEARTFAIL_AND_HYPERTCARDIOM_605_gene_enrichment_trait_data.txt")
+    hf_hcm_info = pd.read_table(r"E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\CAD\CAD_E-MTAB-12919\data\FinnGen_I9_HEARTFAIL_AND_HYPERTCARDIOM_605_gene_enrichment_trait_data.txt")
+    hf_hcm_info["-log(P-value)"] = -np.log(ramipril_info["P-value"])
+    plot_bar(hf_hcm_info, "hf_hcm", _output_)
