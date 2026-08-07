@@ -527,6 +527,7 @@ tf_activity.var["tf_name"] = tf_activity.var["name"].str.split("_", expand=True)
 tf_activity.var.index = tf_activity.var["tf_name"].astype(str)
 tf_activity.var.rename_axis("index", inplace=True)
 gene_activity.var["gene_name"] = gene_activity.var["name"].astype(str)
+gene_activity.var.index = gene_activity.var["name"].astype(str)
 
 _output_ = f"{plot_output}/element"
 file.makedirs(_output_)
@@ -565,6 +566,7 @@ def _plot_corr_(activity: AnnData, name: str, trait: str, correlation: str = "pe
         x_name="Cell",
         y_name=name,
         col_name="cell_type",
+        col_colors=cell_type_color_map,
         anno_specific_labels=selected_data[f"{name.lower()}_name"],
         row_split=selected_data[f"{name.lower()}_name"],
         row_split_gap=1.5,
