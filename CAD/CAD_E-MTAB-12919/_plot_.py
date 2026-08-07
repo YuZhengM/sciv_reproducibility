@@ -514,16 +514,74 @@ for _trait_id_ in trait_list:
     )
 
 
+example_trait_list: list = [
+    'HF & HCM, Kurki, M.I. et al',
+    "Ramipril_FG03491, Longda Jiang. et al"
+]
+
+archr_path: str = f"{base_path}/topic/comparison_result/scATAC/E-MTAB-12919/ArchR"
+tf_activity = sciv.fl.read_h5ad(f"{archr_path}/E-MTAB-12919_tf_activity_matrix_archr.h5ad")
+gene_activity = sciv.fl.read_h5ad(f"{archr_path}/E-MTAB-12919_gene_activity_matrix_archr.h5ad")
+
+tf_activity.var["tf_name"] = tf_activity.var["name"].str.split("_", expand=True)[0].astype(str)
+tf_activity.var.index = tf_activity.var["tf_name"].astype(str)
+tf_activity.var.rename_axis("index", inplace=True)
+gene_activity.var["gene_name"] = gene_activity.var["name"].astype(str)
+
+_output_ = f"{plot_output}/element"
+file.makedirs(_output_)
+
+def _plot_corr_(activity: AnnData, name: str, trait: str, correlation: str = "pearson"):
+    trait_trs = trs_filter[activity.obs.index, trait]
+    trait_trs_value = sciv.ul.to_dense(trait_trs.X, is_array=True).ravel()
+    sciv.ul.log().info(f"Start {trait}; {name}; {correlation}...")
+    corrs = sciv.tl.pearsonr(trait_trs_value, activity.X, axis=0) if correlation == "pearson"\
+        else sciv.tl.spearmanr(trait_trs_value, activity.X, axis=0)
+    anno = activity.var.copy()
+    anno["corrs"] = corrs
+    sciv.pl.bar_correlation(
+        anno,
+        f"{name.lower()}_name",
+        "corrs",
+        label=f"{correlation.capitalize()} correlation",
+        title=f"Correlation between {name} motif activities and {trait} across cells",
+        x_name=name,
+        y_name=f"{correlation.capitalize()} correlation",
+        output=f"{_output_}/{trait}_{name.lower()}_trs_{correlation}_correlation.pdf"
+    )
+    selected_data = pd.concat([anno[[f"{name.lower()}_name", "corrs"]].head(5), anno[[f"{name.lower()}_name", "corrs"]].tail(5)])
+    _cell_anno_ = trait_trs.obs.copy()
+    _cell_anno_["value"] = trait_trs_value
+    _cell_anno_.sort_values("value", ascending=False, inplace=True)
+    cell_activity_adata = activity[_cell_anno_.index, selected_data[f"{name.lower()}_name"].index].copy()
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 2.5))
+    sciv.pl.heatmap_annotation(
+        adata=cell_activity_adata.T,
+        title=f"{name} activities",
+        label=f"{name} activities",
+        is_sort=False,
+        row_legend=True,
+        col_legend=True,
+        x_name="Cell",
+        y_name=name,
+        col_name="cell_type",
+        anno_specific_labels=selected_data[f"{name.lower()}_name"],
+        row_split=selected_data[f"{name.lower()}_name"],
+        row_split_gap=1.5,
+        cluster_method="median",
+        cluster_metric="euclidean",
+        label_size=9,
+        fontsize=9,
+        cmap="Oranges",
+        output=f"{_output_}/{trait}_cell_{name.lower()}_activity_{correlation}_heatmap.pdf"
+    )
 
 
-
-
-
-
-
-
-
-
+for _trait_ in example_trait_list:
+    _plot_corr_(tf_activity, "TF", _trait_, correlation="pearson")
+    _plot_corr_(gene_activity, "Gene", _trait_, correlation="pearson")
+    _plot_corr_(tf_activity, "TF", _trait_, correlation="spearman")
+    _plot_corr_(gene_activity, "Gene", _trait_, correlation="spearman")
 
 
 

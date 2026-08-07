@@ -174,6 +174,7 @@ gene_score_matrix <- getMatrixFromProject(
 gene_matrix <- as.matrix(assays(gene_score_matrix)[[1]])
 cell_meta <- getCellColData(proj_info)
 rownames(cell_meta) <- separate(data = data.frame(names=rownames(cell_meta)), col = names, into = c("sample", "barcodes"), sep = "#", remove = F)$barcodes
+reticulate::use_condaenv("sciv_py312", required = TRUE)
 adata <- AnnData(
     X = t(gene_matrix),
     obs = as.data.frame(cell_meta),
@@ -207,8 +208,8 @@ tf_matrix <- getMatrixFromProject(
 tf_mat <- as.matrix(assay(tf_matrix, "z"))
 adata <- AnnData(
     X = t(tf_mat),
-    obs = cell_meta,
-    var = rowData(tf_matrix),
+    obs = as.data.frame(cell_meta),
+    var = as.data.frame(rowData(tf_matrix)),
     dtype = "float32"
 )
 adata$write_h5ad("E-MTAB-12919_tf_activity_matrix_archr.h5ad")

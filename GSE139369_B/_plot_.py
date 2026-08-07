@@ -176,82 +176,26 @@ tf_pseudo_time_coors = sciv.tl.pearsonr(_tf_cell_anno_pseudo_time_["B"].values, 
 
 tf_info = tf_activity_need.var.copy()
 tf_info["trs_pearsonr"] = tf_pseudo_time_coors
-tf_info.sort_values(by="trs_pearsonr", ascending=False, inplace=True)
 
-top_5 = tf_info[["name", "trs_pearsonr"]].head(5)
-bottom_5 = tf_info[["name", "trs_pearsonr"]].tail(5)
-selected_data = pd.concat([top_5, bottom_5])
-
-size = tf_info["name"].size
-
-sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 2))
-
-# 创建自定义颜色映射：橙色 -> 灰色 -> 蓝色
-colors = ["#2b79ab", "#dbdbdb", "#e2a237"]
-cmap = LinearSegmentedColormap.from_list('orange_white_blue', colors, N=256)
-norm = Normalize(vmin=-1, vmax=1)
-color_values = cmap(norm(tf_info["trs_pearsonr"]))
-ax = sciv.pl.bar(tf_info["name"], tf_info["trs_pearsonr"], color=color_values, close=False)
-
-ax.set_xticklabels(labels=[])
-ax.tick_params(axis='x', length=0)
-
-ax.spines['top'].set_visible(False)
-ax.spines['right'].set_visible(False)
-ax.spines['bottom'].set_visible(False)
-
-ax.spines['left'].set_position(('data', -14))
-ax.spines['left'].set_color('#333333')
-ax.spines['left'].set_linewidth(0.5)
-ax.tick_params(axis='y', colors='#333333', labelcolor='black')
-
-ax.set_ylim((-1, 1))
-
-# 添加颜色条，调整高度和标题位置（改为水平方向）
-sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
-sm.set_array([])
-cbar = plt.colorbar(sm, ax=ax, orientation='horizontal', pad=0.05, aspect=10)  # 改为水平方向
-cbar.ax.set_position([0.7, 0.75, 0.15, 0.05]) # left, bottom, width, height
-cbar.ax.tick_params(length=2, width=0.5, colors='#333333', labelcolor='black')
-cbar.outline.set_linewidth(0.5)
-cbar.set_label('Pearson correlation', rotation=0, labelpad=-20, ha='center', va='bottom', fontsize=6)  # 水平方向调整标签
-
-# 遍历 DataFrame 的行
-for i, (index, row) in enumerate(selected_data.iterrows()):
-    tf = row['name']
-    corr = row['trs_pearsonr']
-    # 根据相关性值确定位置（正相关在左边，负相关在右边）
-    if corr > 0:
-        x_start = ax.get_xticklabels()[i].get_position()[0]
-        x_pos = x_start + i * 50
-        y_pos = corr - (corr / 5.1) * (i - 1)
-    else:
-        x_start = ax.get_xticklabels()[size - (10 - i)].get_position()[0]
-        x_pos = x_start - (10 - i) * 50
-        y_pos = corr - (corr / 5.1) * (9 - i)
-    # 绘制连接线
-    ax.plot([x_start, x_pos], [corr, y_pos], 'k-', linewidth=0.5)
-    # 添加文本框
-    ax.text(x_pos, y_pos, tf, fontsize=7, ha='center', va='center',
-            bbox=dict(boxstyle='round,pad=0.2', facecolor='white', edgecolor='black', alpha=0.8))
-
-ax.yaxis.grid(True, linestyle='--', alpha=0.9)
-ax.set_axisbelow(True)
-
-sciv.ul.plot_end(
-    title="Correlation between TF motif activities and ALL–TRS across cells in the trajectory",
+sciv.pl.bar_correlation(
+    tf_info,
+    "name",
+    "trs_pearsonr",
+    label="Pearson correlation",
+    title=f"Correlation between TF motif activities and ALL–TRS across cells in the trajectory",
     x_name="TF",
     y_name="Pearson correlation",
     output=f"{_output_}/{trait}_tf_trs_pearson_correlation.pdf"
 )
 
+selected_data = pd.concat([tf_info[["name", "trs_pearsonr"]].head(5), tf_info[["name", "trs_pearsonr"]].tail(5)])
 cell_tf_activity_adata = tf_activity_need[_tf_cell_anno_pseudo_time_.sort_values(by="B").index, selected_data['name'].index].copy()
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 2.5))
 sciv.pl.heatmap_annotation(
     adata=cell_tf_activity_adata.T,
     title="TF activities",
-    label="Mean TF activities",
+    label="TF activities",
     is_sort=False,
     row_legend=True,
     col_legend=True,
