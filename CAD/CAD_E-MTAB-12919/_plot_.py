@@ -3,6 +3,7 @@
 import colorsys
 import os.path
 
+import numpy as np
 import pandas as pd
 from PyComplexHeatmap import HeatmapAnnotation, anno_simple, anno_label, ClusterMapPlotter
 from anndata import AnnData
@@ -537,33 +538,47 @@ gene_activity.X = sciv.tl.scale_normalize(gene_activity.X, axis=0)
 _output_ = f"{plot_output}/element"
 file.makedirs(_output_)
 
-_trait_ = "HF & HCM, Kurki, M.I. et al"
+_trait_ = "Ramipril_FG03491, Longda Jiang. et al"
 trait_trs = trs_filter[tf_activity.obs.index, _trait_]
 trait_trs_value = sciv.ul.to_dense(trait_trs.X, is_array=True).ravel()
+trait_trs.obs["value"] = trait_trs_value
+trait_trs = trait_trs[trait_trs.obs.sort_values("value", ascending=False).index]
+trait_trs.obs["box_group"] = (np.arange(trait_trs.shape[0]) // 100).astype(str)
+trait_trs_group = sciv.pp.adata_group(trait_trs, groupby="box_group", extra_column="cell_type", axis=1)
 
-sciv.ul.log().info(f"Start {_trait_}; TF...")
+sciv.ul.log().info(f"Start {_trait_}, TF...")
 tf_corr = sciv.tl.pearsonr(trait_trs_value, tf_activity.X, axis=0)
 tf_anno = tf_activity.var.copy()
 tf_anno["tf_corr"] = tf_corr
 tf_anno.sort_values("tf_corr", ascending=False, inplace=True)
-tf_selected_data = tf_anno[tf_anno["tf_corr"] > 0.5]
+tf_selected_data = tf_anno[tf_anno["tf_corr"] > 0.3]
 
 """
 >>> tf_selected_data["tf_name"].values
-array(['MYOD1', 'ID3', 'ID4', 'SNAI1', 'NEUROD1', 'TCF4', 'ESRRG',
-       'MESP1', 'MESP2', 'LMO2', 'ZEB1', 'ESRRA', 'MEF2A', 'NR5A1',
-       'NR4A1', 'TWIST1', 'AC0021266', 'MEF2B', 'PKNOX2', 'ATOH1',
-       'MEF2D', 'NR2F2', 'ESRRB', 'PKNOX1', 'HIC2', 'SMAD1', 'ATOH8',
-       'NR4A3', 'TGIF2', 'TGIF2LY', 'TGIF2LX', 'SNAI2', 'ESR2', 'TCF3',
-       'MEF2C', 'NR5A2', 'TBX5', 'TBX4', 'FIGLA', 'MEIS3', 'MYF5',
-       'TCF12', 'MITF', 'MEIS1', 'TP73', 'TGIF1', 'NFIC', 'MYOG'],
-      dtype=object)
+array(['SOX13', 'SOX9', 'ELF2', 'SOX12', 'SOX11', 'SOX30', 'ETV2',
+       'STAT6', 'SOX4', 'SRY'], dtype=object)
 >>> tf_selected_data.size
-192
+40
 >>> 
 """
 
-request_homer_data = sciv.tl.request_get_data("https://bio.liclab.net/scvmap_service/detail/homer_tf/trait_id_12398/hg38")
+request_ramipril_homer_data = sciv.tl.request_get_data("detail/homer_tf/trait_id_12398/hg38")
+ramipril_homer_data = pd.DataFrame(request_ramipril_homer_data)
+"""
+>>> ramipril_homer_data["tf"].values
+array(['ABR1', 'ARE-FOX', 'AT1G49560', 'AT4G16750', 'BATF3-IRF8', 'BIM3',
+       'BRN1', 'CRF4', 'DEL1', 'ERF10', 'ERF9', 'GATA1', 'GATA12',
+       'GATA15', 'GATA4', 'HDG7', 'HOXD12', 'IRF3', 'IRF8', 'LBD13',
+       'LIN39', 'MEF2D', 'MYB13', 'MYB92', 'MYB94', 'MYRF', 'NFE2',
+       'OCT4', 'OCT4-SOX2', 'PAX5', 'PBX3', 'PU1-IRF', 'PU1-IRF8', 'RAV1',
+       'RUNX1M', 'SOX1', 'SOX4', 'UNKPRM2', 'UNKPRM4', 'WRKY7', 'ZNF675',
+       'ZNF768', 'ZNF91', 'ZSCAN4C'], dtype=object)
+>>> ramipril_homer_data["tf"].values.size
+44
+>>> 
+"""
+
+ramipril_inter_tf = set(tf_selected_data["tf_name"].values).intersection(ramipril_homer_data["tf"].values)
 
 sciv.pl.bar_correlation(
     tf_anno,
@@ -603,6 +618,55 @@ sciv.pl.heatmap_annotation(
     cmap="Oranges",
     output=f"{_output_}/{_trait_}_cell_tf_activity_pearson_heatmap.pdf"
 )
+
+
+
+
+
+
+
+_trait_ = "HF & HCM, Kurki, M.I. et al"
+trait_trs = trs_filter[tf_activity.obs.index, _trait_]
+trait_trs_value = sciv.ul.to_dense(trait_trs.X, is_array=True).ravel()
+
+sciv.ul.log().info(f"Start {_trait_}; TF...")
+tf_corr = sciv.tl.pearsonr(trait_trs_value, tf_activity.X, axis=0)
+tf_anno = tf_activity.var.copy()
+tf_anno["tf_corr"] = tf_corr
+tf_anno.sort_values("tf_corr", ascending=False, inplace=True)
+tf_selected_data = tf_anno[tf_anno["tf_corr"] > 0.5]
+
+"""
+>>> tf_selected_data["tf_name"].values
+array(['MYOD1', 'ID3', 'ID4', 'SNAI1', 'NEUROD1', 'TCF4', 'ESRRG',
+       'MESP1', 'MESP2', 'LMO2', 'ZEB1', 'ESRRA', 'MEF2A', 'NR5A1',
+       'NR4A1', 'TWIST1', 'AC0021266', 'MEF2B', 'PKNOX2', 'ATOH1',
+       'MEF2D', 'NR2F2', 'ESRRB', 'PKNOX1', 'HIC2', 'SMAD1', 'ATOH8',
+       'NR4A3', 'TGIF2', 'TGIF2LY', 'TGIF2LX', 'SNAI2', 'ESR2', 'TCF3',
+       'MEF2C', 'NR5A2', 'TBX5', 'TBX4', 'FIGLA', 'MEIS3', 'MYF5',
+       'TCF12', 'MITF', 'MEIS1', 'TP73', 'TGIF1', 'NFIC', 'MYOG'],
+      dtype=object)
+>>> tf_selected_data.size
+48
+>>> 
+"""
+
+request_ramipril_homer_data = sciv.tl.request_get_data("detail/homer_tf/trait_id_12398/hg38")
+ramipril_homer_data = pd.DataFrame(request_ramipril_homer_data)
+"""
+>>> ramipril_homer_data["tf"].values.tolist()
+['ABR1', 'ARE-FOX', 'AT1G49560', 'AT4G16750', 'BATF3-IRF8', 'BIM3', 'BRN1', 'CRF4', 'DEL1', 'ERF10', 'ERF9', 'GATA1', 'GATA12', 'GATA15', 'GATA4', 'HDG7', 'HOXD12', 'IRF3', 'IRF8', 'LBD13', 'LIN39', 'MEF2D', 'MYB13', 'MYB92', 'MYB94', 'MYRF', 'NFE2', 'OCT4', 'OCT4-SOX2', 'PAX5', 'PBX3', 'PU1-IRF', 'PU1-IRF8', 'RAV1', 'RUNX1M', 'SOX1', 'SOX4', 'UNKPRM2', 'UNKPRM4', 'WRKY7', 'ZNF675', 'ZNF768', 'ZNF91', 'ZSCAN4C']
+>>> 
+>>> ramipril_homer_data["tf"].values.size
+44
+>>> 
+"""
+
+
+
+
+
+
 
 
 

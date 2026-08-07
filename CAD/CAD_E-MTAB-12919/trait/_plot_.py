@@ -123,7 +123,7 @@ if __name__ == '__main__':
         "/detail/trait_info/trait_id_15088/hg38/finemap",
         {
             "page": 1,
-            "size": 10,
+            "size": 1,
             "order": 0
         }
     )["total"]
@@ -155,7 +155,7 @@ if __name__ == '__main__':
         "/detail/trait_info/trait_id_12398/hg38/finemap",
         {
             "page": 1,
-            "size": 10,
+            "size": 1,
             "order": 0
         }
     )["total"]
