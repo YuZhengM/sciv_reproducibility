@@ -526,8 +526,13 @@ gene_activity = sciv.fl.read_h5ad(f"{archr_path}/E-MTAB-12919_gene_activity_matr
 tf_activity.var["tf_name"] = tf_activity.var["name"].str.split("_", expand=True)[0].astype(str)
 tf_activity.var.index = tf_activity.var["tf_name"].astype(str)
 tf_activity.var.rename_axis("index", inplace=True)
+tf_activity.layers["source"] = tf_activity.X
+tf_activity.X = sciv.tl.scale_normalize(tf_activity.X, axis=0)
+
 gene_activity.var["gene_name"] = gene_activity.var["name"].astype(str)
 gene_activity.var.index = gene_activity.var["name"].astype(str)
+gene_activity.layers["source"] = gene_activity.X
+gene_activity.X = sciv.tl.scale_normalize(gene_activity.X, axis=0)
 
 _output_ = f"{plot_output}/element"
 file.makedirs(_output_)
@@ -545,6 +550,7 @@ def _plot_corr_(activity: AnnData, name: str, trait: str, correlation: str = "pe
         f"{name.lower()}_name",
         "corrs",
         label=f"{correlation.capitalize()} correlation",
+        y_limit=(corrs.min() - 0.1, corrs.max() + 0.1),
         title=f"Correlation between {name} motif activities and {trait} across cells",
         x_name=name,
         y_name=f"{correlation.capitalize()} correlation",
@@ -559,7 +565,7 @@ def _plot_corr_(activity: AnnData, name: str, trait: str, correlation: str = "pe
     sciv.pl.heatmap_annotation(
         adata=cell_activity_adata.T,
         title=f"{name} activities",
-        label=f"{name} activities",
+        label=f"Scale({name} activities)",
         is_sort=False,
         row_legend=True,
         col_legend=True,
@@ -581,8 +587,8 @@ def _plot_corr_(activity: AnnData, name: str, trait: str, correlation: str = "pe
 
 for _trait_ in example_trait_list:
     _plot_corr_(tf_activity, "TF", _trait_, correlation="pearson")
-    _plot_corr_(gene_activity, "Gene", _trait_, correlation="pearson")
     _plot_corr_(tf_activity, "TF", _trait_, correlation="spearman")
+    _plot_corr_(gene_activity, "Gene", _trait_, correlation="pearson")
     _plot_corr_(gene_activity, "Gene", _trait_, correlation="spearman")
 
 
