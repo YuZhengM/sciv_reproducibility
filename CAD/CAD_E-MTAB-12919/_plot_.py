@@ -528,6 +528,7 @@ tf_activity.var["tf_name"] = tf_activity.var["name"].str.split("_", expand=True)
 tf_activity.var.index = tf_activity.var["tf_name"].astype(str)
 tf_activity.var.rename_axis("index", inplace=True)
 tf_activity.layers["scale"] = sciv.tl.scale_normalize(tf_activity.X, axis=0)
+tf_activity.layers["normalize"] = sciv.tl.z_score_marginal(tf_activity.X, axis=0)[0]
 
 gene_activity.var.index = gene_activity.var["name"].astype(str)
 gene_activity.var.rename_axis("index", inplace=True)
@@ -604,19 +605,20 @@ sciv.pl.bar_correlation(
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 2.5))
 
-_cell_anno_ = tf_activity_sort.obs.copy()
-_cell_anno_["cell_type"] = pd.Categorical(_cell_anno_["cell_type"], categories=trait_trs.obs["cell_type"].unique().tolist(), ordered=True)
-_cell_anno_["cell_state"] = _cell_anno_["cell_state"].astype(str)
-_cell_anno_.sort_values(['cell_type', 'cell_state'], inplace=True)
+# _cell_anno_ = tf_activity_sort.obs.copy()
+# _cell_anno_["cell_type"] = pd.Categorical(_cell_anno_["cell_type"], categories=trait_trs.obs["cell_type"].unique().tolist(), ordered=True)
+# _cell_anno_["cell_state"] = _cell_anno_["cell_state"].astype(str)
+# _cell_anno_.sort_values(['cell_type', 'cell_state'], inplace=True)
 
 sciv.pl.heatmap_annotation(
-    adata=tf_activity_sort[_cell_anno_.index, text_labels].copy().T,
+    adata=tf_activity_sort[:, text_labels].copy().T,
+    layer="normalize",
     title="TF activities",
     label="Mean Scale(TF activities)",
     is_sort=False,
     row_legend=True,
     col_legend=True,
-    x_name="Box index",
+    x_name="Cell",
     y_name="TF",
     col_name="cell_type",
     anno_specific_labels=text_labels,
@@ -626,7 +628,7 @@ sciv.pl.heatmap_annotation(
     cluster_metric="euclidean",
     label_size=9,
     fontsize=9,
-    cmap="Oranges",
+    cmap="viridis",
     output=f"{_output_}/{_trait_}_cell_tf_activity_pearson_heatmap.pdf"
 )
 
