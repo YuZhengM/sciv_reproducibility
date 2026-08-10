@@ -543,23 +543,34 @@ trait_trs = trs_filter[tf_activity.obs.index, _trait_]
 trait_trs_value = sciv.ul.to_dense(trait_trs.X, is_array=True).ravel()
 trait_trs.obs["value"] = trait_trs_value
 trait_trs = trait_trs[trait_trs.obs.sort_values("value", ascending=False).index]
-# trait_trs.obs["box_group"] = (np.arange(trait_trs.shape[0]) // int(trait_trs.shape[0] / 1000)).astype(str)
-# trait_trs_group = sciv.pp.adata_group(trait_trs, groupby="box_group", axis=1)
+trait_trs.obs["box_group"] = (
+    np.floor(np.linspace(0, 10000, trait_trs.shape[0], endpoint=False))
+).astype(int).astype(str)
+trait_trs_group = sciv.pp.adata_group(trait_trs, groupby="box_group", axis=1)
 
 tf_activity_sort = tf_activity[trait_trs.obs.index]
-# tf_activity.obs["box_group"] = (np.arange(tf_activity.shape[0]) // int(trait_trs.shape[0] / 1000)).astype(str)
-# tf_activity_group = sciv.pp.adata_group(tf_activity, groupby="box_group", axis=1)
+tf_activity_sort.obs["box_group"] = (
+    np.floor(np.linspace(0, 10000, trait_trs.shape[0], endpoint=False))
+).astype(int).astype(str)
+tf_activity_sort_group = sciv.pp.adata_group(tf_activity_sort, groupby="box_group", axis=1)
 
-tf_corr = sciv.tl.pearsonr(trait_trs.obs["value"].values, tf_activity_sort.X, axis=0)
-tf_anno = tf_activity_sort.var.copy()
-tf_anno["tf_corr"] = tf_corr
+np.all(trait_trs_group.obs.index == tf_activity_sort_group.obs.index)
+
+trait_trs_value = sciv.ul.to_dense(trait_trs_group[:, _trait_].layers["sum"], is_array=True).ravel()
+tf_corr = sciv.tl.pearsonr(trait_trs_value, tf_activity_sort_group.layers["sum"].todense(), axis=0)
+tf_activity_sort_group.var["tf_corr"] = tf_corr
+tf_anno = tf_activity_sort_group.var.copy()
 tf_anno.sort_values("tf_corr", ascending=False, inplace=True)
-tf_selected_data = tf_anno[(tf_anno["tf_corr"] >= 0.3) | (tf_anno["tf_corr"] <= -0.3)]
-print(tf_selected_data["tf_name"].values.size) # 10
+tf_selected_data = tf_anno[(tf_anno["tf_corr"] >= 0.5) | (tf_anno["tf_corr"] <= -0.5)]
+print(tf_selected_data["tf_name"].values.size) # 62
+
+tf_selected_list = pd.concat([tf_anno.head(10), tf_anno.tail(10)])["tf_name"].values.tolist()
+print(tf_selected_list)
 
 """
->>> pd.concat([tf_anno.head(5), tf_anno.tail(5)])["tf_name"].values.tolist()
-['SOX12', 'SOX13', 'SOX9', 'SOX4', 'SOX30', 'ASCL1', 'NHLH2', 'MSC', 'ASCL2', 'TFAP4']
+>>> tf_selected_list
+['SOX13', 'SOX9', 'SOX12', 'SOX11', 'SOX30', 'SOX4', 'ELF2', 'STAT6', 'SRY', 'SOX5', 'LYL1', 'NFIC', 'MYF5', 'MITF',
+ 'NHLH2', 'SMAD1', 'ASCL1', 'MYOG', 'TFAP4', 'ASCL2']
 >>> 
 """
 
@@ -595,7 +606,7 @@ sciv.pl.bar_correlation(
     x="tf_name",
     y="tf_corr",
     label="Pearson correlation",
-    text_labels=text_labels,
+    text_labels=tf_selected_list,
     y_limit=(tf_corr.min() - 0.1, tf_corr.max() + 0.1),
     title=f"Correlation between TF motif activities and {_trait_} across cells",
     x_name="TF",
@@ -603,32 +614,30 @@ sciv.pl.bar_correlation(
     output=f"{_output_}/{_trait_}_tf_trs_pearson_correlation.pdf"
 )
 
+
+_box_anno_ = tf_activity_sort_group.obs.copy()
+_box_anno_["box_group"] = pd.Categorical(_box_anno_["box_group"], categories=np.arange(10000).astype(str), ordered=True)
+_box_anno_.sort_values("box_group", inplace=True)
+
+tf_activity_sort_group.layers["normalize"] = sciv.tl.z_score_marginal(tf_activity_sort_group.X, axis=0)[0]
+
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 2.5))
-
-# _cell_anno_ = tf_activity_sort.obs.copy()
-# _cell_anno_["cell_type"] = pd.Categorical(_cell_anno_["cell_type"], categories=trait_trs.obs["cell_type"].unique().tolist(), ordered=True)
-# _cell_anno_["cell_state"] = _cell_anno_["cell_state"].astype(str)
-# _cell_anno_.sort_values(['cell_type', 'cell_state'], inplace=True)
-
 sciv.pl.heatmap_annotation(
-    adata=tf_activity_sort[:, text_labels].copy().T,
-    layer="normalize",
-    title="TF activities",
-    label="Mean Scale(TF activities)",
+    adata=tf_activity_sort_group[_box_anno_.index, tf_anno[np.abs(tf_anno["tf_corr"]) >= 0.2].index].copy().T,
+    # layer="normalize",
+    label="TF activities",
     is_sort=False,
     row_legend=True,
     col_legend=True,
-    x_name="Cell",
+    x_name="Box index",
     y_name="TF",
-    col_name="cell_type",
-    anno_specific_labels=text_labels,
-    row_split=text_labels,
-    row_split_gap=1.5,
-    cluster_method="median",
-    cluster_metric="euclidean",
+    anno_specific_labels=tf_selected_list,
+    row_score_name="tf_corr",
     label_size=9,
     fontsize=9,
-    cmap="viridis",
+    # cmap="coolwarm",
+    cmap="seismic",
+    col_show_names=True,
     output=f"{_output_}/{_trait_}_cell_tf_activity_pearson_heatmap.pdf"
 )
 
