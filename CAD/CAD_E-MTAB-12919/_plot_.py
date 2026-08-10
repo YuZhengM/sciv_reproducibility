@@ -619,12 +619,9 @@ _box_anno_ = tf_activity_sort_group.obs.copy()
 _box_anno_["box_group"] = pd.Categorical(_box_anno_["box_group"], categories=np.arange(10000).astype(str), ordered=True)
 _box_anno_.sort_values("box_group", inplace=True)
 
-tf_activity_sort_group.layers["normalize"] = sciv.tl.z_score_marginal(tf_activity_sort_group.X, axis=0)[0]
-
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 2.5))
 sciv.pl.heatmap_annotation(
     adata=tf_activity_sort_group[_box_anno_.index, tf_anno[np.abs(tf_anno["tf_corr"]) >= 0.2].index].copy().T,
-    # layer="normalize",
     label="TF activities",
     is_sort=False,
     row_legend=True,
@@ -635,7 +632,6 @@ sciv.pl.heatmap_annotation(
     row_score_name="tf_corr",
     label_size=9,
     fontsize=9,
-    # cmap="coolwarm",
     cmap="seismic",
     col_show_names=True,
     output=f"{_output_}/{_trait_}_cell_tf_activity_pearson_heatmap.pdf"
