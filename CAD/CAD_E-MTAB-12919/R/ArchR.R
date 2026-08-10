@@ -172,16 +172,24 @@ gene_score_matrix <- getMatrixFromProject(
     useMatrix = "GeneScoreMatrix"
 )
 gene_matrix <- as.matrix(assays(gene_score_matrix)[[1]])
+impute_weights <- getImputeWeights(proj_info)
+gene_matrix_enhanced <- imputeMatrix(
+  mat = gene_matrix,
+  imputeWeights = impute_weights
+)
 cell_meta <- getCellColData(proj_info)
 rownames(cell_meta) <- separate(data = data.frame(names=rownames(cell_meta)), col = names, into = c("sample", "barcodes"), sep = "#", remove = F)$barcodes
 reticulate::use_condaenv("sciv_py312", required = TRUE)
-adata <- AnnData(
+gene_adata <- AnnData(
     X = t(gene_matrix),
     obs = as.data.frame(cell_meta),
     var = as.data.frame(rowData(gene_score_matrix)),
+    layers = list(
+        impute = t(gene_matrix_enhanced) # 增强数据 (通常为稠密)
+    ),
     dtype = "float32"
 )
-adata$write_h5ad("E-MTAB-12919_gene_activity_matrix_archr.h5ad")
+gene_adata$write_h5ad("E-MTAB-12919_gene_activity_matrix_archr.h5ad")
 
 # Add Motif Enrichment Motif Enrichment in Differential Peaks
 if("Motif" %ni% names(proj_info@peakAnnotation)){
@@ -206,13 +214,20 @@ tf_matrix <- getMatrixFromProject(
     useMatrix = "MotifMatrix"
 )
 tf_mat <- as.matrix(assay(tf_matrix, "z"))
-adata <- AnnData(
+tf_matrix_enhanced <- imputeMatrix(
+  mat = tf_mat,
+  imputeWeights = impute_weights
+)
+tf_adata <- AnnData(
     X = t(tf_mat),
     obs = as.data.frame(cell_meta),
     var = as.data.frame(rowData(tf_matrix)),
+    layers = list(
+        impute = t(tf_matrix_enhanced) # 增强数据 (通常为稠密)
+    ),
     dtype = "float32"
 )
-adata$write_h5ad("E-MTAB-12919_tf_activity_matrix_archr.h5ad")
+tf_adata$write_h5ad("E-MTAB-12919_tf_activity_matrix_archr.h5ad")
 
 # Motif Footprinting
 ######################

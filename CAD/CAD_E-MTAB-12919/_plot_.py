@@ -527,12 +527,12 @@ gene_activity = sciv.fl.read_h5ad(f"{archr_path}/E-MTAB-12919_gene_activity_matr
 tf_activity.var["tf_name"] = tf_activity.var["name"].str.split("_", expand=True)[0].astype(str)
 tf_activity.var.index = tf_activity.var["tf_name"].astype(str)
 tf_activity.var.rename_axis("index", inplace=True)
-tf_activity.layers["scale"] = sciv.tl.scale_normalize(tf_activity.X, axis=0)
-tf_activity.layers["normalize"] = sciv.tl.z_score_marginal(tf_activity.X, axis=0)[0]
+# tf_activity.layers["scale"] = sciv.tl.scale_normalize(tf_activity.X, axis=0)
+# tf_activity.layers["normalize"] = sciv.tl.z_score_marginal(tf_activity.X, axis=0)[0]
 
 gene_activity.var.index = gene_activity.var["name"].astype(str)
 gene_activity.var.rename_axis("index", inplace=True)
-gene_activity.layers["scale"] = sciv.tl.scale_normalize(gene_activity.X, axis=0)
+# gene_activity.layers["scale"] = sciv.tl.scale_normalize(gene_activity.X, axis=0)
 
 _output_ = f"{plot_output}/element"
 file.makedirs(_output_)
@@ -599,8 +599,6 @@ print(ramipril_inter_tf)
 {'SOX4'}
 """
 
-text_labels = tf_selected_data["tf_name"].values.tolist()
-
 sciv.pl.bar_correlation(
     df=tf_anno,
     x="tf_name",
@@ -640,62 +638,108 @@ sciv.pl.heatmap_annotation(
 
 
 
-gene_activity = gene_activity[trait_trs.obs.sort_values("value", ascending=False).index]
+gene_activity_sort = gene_activity[trait_trs.obs.index]
+gene_activity_sort.obs["box_group"] = (
+    np.floor(np.linspace(0, 10000, trait_trs.shape[0], endpoint=False))
+).astype(int).astype(str)
+gene_activity_sort_group = sciv.pp.adata_group(gene_activity_sort, groupby="box_group", axis=1)
 
-gene_activity_group = sciv.pp.adata_group(gene_activity, groupby="box_group", axis=1)
+np.all(trait_trs_group.obs.index == gene_activity_sort_group.obs.index)
 
-gene_corr = sciv.tl.pearsonr(trait_trs_group.X.todense(), gene_activity_group.X.todense(), axis=0)
-gene_anno = gene_activity_group.var.copy()
+
+gene_corr = sciv.tl.pearsonr(trait_trs_value, gene_activity_sort_group.layers["sum"].todense(), axis=0)
+gene_anno = gene_activity_sort.var.copy()
 gene_anno["gene_corr"] = gene_corr
+gene_anno = gene_anno[~np.isnan(gene_anno["gene_corr"])]
 gene_anno.sort_values("gene_corr", ascending=False, inplace=True)
 gene_selected_data = gene_anno[(gene_anno["gene_corr"] >= 0.5) | (gene_anno["gene_corr"] <= -0.5)]
-print(gene_selected_data["name"].values.size) # 282
+print(gene_selected_data["name"].values.size) # 94
+
+gene_selected_list = pd.concat([gene_anno.head(10), gene_anno.tail(10)])["name"].values.tolist()
+print(gene_selected_list)
 
 """
->>> pd.concat([gene_anno.head(5), gene_anno.tail(5)])["tf_name"].values.tolist()
-['SOX12', 'SOX13', 'SOX9', 'SOX4', 'SOX30', 'ASCL1', 'NHLH2', 'MSC', 'ASCL2', 'TFAP4']
+>>> gene_selected_list
+['SHANK3', 'HSPC324', 'SOX18', 'VWF', 'CDH5', 'EGFL7', 'NEDD9', 'TCEA2', 'MCF2L', 'SOX17', 'GATA4', 'ACTN2', 'RBM20',
+ 'MBP', 'SLC4A3', 'RYR2', 'ADCY5', 'ARHGEF10L', 'LDB3', 'PRKAG2']
 >>> 
 """
 
-request_ramipril_homer_data = sciv.tl.request_get_data("detail/gene_enrichment/trait_id_12398/hg38")
-ramipril_homer_data = pd.DataFrame(request_ramipril_homer_data)
+request_ramipril_magma_data = sciv.tl.request_get_data("detail/magma_gene/trait_id_12398/hg38")
+ramipril_magma_data = pd.DataFrame(request_ramipril_magma_data)
+
 """
->>> ramipril_homer_data["tf"].values
-array(['ABR1', 'ARE-FOX', 'AT1G49560', 'AT4G16750', 'BATF3-IRF8', 'BIM3',
-       'BRN1', 'CRF4', 'DEL1', 'ERF10', 'ERF9', 'GATA1', 'GATA12',
-       'GATA15', 'GATA4', 'HDG7', 'HOXD12', 'IRF3', 'IRF8', 'LBD13',
-       'LIN39', 'MEF2D', 'MYB13', 'MYB92', 'MYB94', 'MYRF', 'NFE2',
-       'OCT4', 'OCT4-SOX2', 'PAX5', 'PBX3', 'PU1-IRF', 'PU1-IRF8', 'RAV1',
-       'RUNX1M', 'SOX1', 'SOX4', 'UNKPRM2', 'UNKPRM4', 'WRKY7', 'ZNF675',
-       'ZNF768', 'ZNF91', 'ZSCAN4C'], dtype=object)
->>> ramipril_homer_data["tf"].values.size
-44
+>>> ramipril_magma_data["gene"].values
+array(['ARHGAP42', 'ATXN2', 'CDKN2B-AS1', 'CEP70', 'CSK', 'CUBN',
+       'CYP1A2', 'ENSG00000264545', 'ENSG00000269570', 'ENSG00000280010',
+       'ESYT3', 'FAIM', 'FES', 'FURIN', 'GLYAT', 'KCNA2', 'KCNK3',
+       'LINC02356', 'LPA', 'LPXN', 'MIR4513', 'MRAS', 'NOS3', 'OR5B12',
+       'OR5B2', 'PREP', 'RGL3', 'SH2B3', 'ZFP91', 'ZFP91-CNTF'],
+      dtype=object)
+>>> ramipril_magma_data["gene"].values.size
+30
 >>> 
 """
 
-ramipril_inter_tf = set(tf_selected_data["tf_name"].values).intersection(ramipril_homer_data["tf"].values)
+ramipril_inter_gene = set(gene_selected_data["name"].values).intersection(ramipril_magma_data["gene"].values)
+print(ramipril_inter_gene)
 
 """
->>> ramipril_inter_tf
-{'IRF3', 'SOX4', 'IRF8'}
+>>> ramipril_inter_gene
+{'NOS3'}
 """
-
-text_labels = ['SOX12', 'SOX13', 'SOX9', 'SOX4', 'SOX30', 'ASCL1', 'NHLH2', 'MSC', 'ASCL2', 'TFAP4', 'IRF3', 'IRF8']
 
 sciv.pl.bar_correlation(
-    df=tf_anno,
-    x="tf_name",
-    y="tf_corr",
+    df=gene_anno,
+    x="name",
+    y="gene_corr",
     label="Pearson correlation",
-    text_labels=text_labels,
-    y_limit=(tf_corr.min() - 0.1, tf_corr.max() + 0.1),
-    title=f"Correlation between TF motif activities and {_trait_} across cells",
-    x_name="TF",
+    text_labels=gene_selected_list,
+    y_limit=(gene_corr.min() - 0.1, gene_corr.max() + 0.1),
+    title=f"Correlation between Gene activities and {_trait_} across cells",
+    x_name="Gene",
     y_name="Pearson correlation",
-    output=f"{_output_}/{_trait_}_tf_trs_pearson_correlation.pdf"
+    output=f"{_output_}/{_trait_}_gene_trs_pearson_correlation.pdf"
 )
 
-value = trs_filter[cell_anno.index]
+_box_anno_ = gene_activity_sort_group.obs.copy()
+_box_anno_["box_group"] = pd.Categorical(_box_anno_["box_group"], categories=np.arange(10000).astype(str), ordered=True)
+_box_anno_.sort_values("box_group", inplace=True)
+
+gene_activity_sort_group.layers["normalize"] = sciv.tl.z_score_marginal(gene_activity_sort_group.X, axis=0)[0]
+
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 2.5))
+sciv.pl.heatmap_annotation(
+    adata=gene_activity_sort_group[_box_anno_.index, gene_anno[np.abs(gene_anno["gene_corr"]) >= 0.5].index].copy().T,
+    layer="normalize",
+    label="Gene activities",
+    is_sort=False,
+    row_legend=True,
+    col_legend=True,
+    x_name="Box index",
+    y_name="Gene",
+    anno_specific_labels=gene_selected_list,
+    row_score_name="gene_corr",
+    label_size=9,
+    fontsize=9,
+    # cmap="seismic",
+    col_show_names=True,
+    output=f"{_output_}/{_trait_}_cell_gene_activity_pearson_heatmap.pdf"
+)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 _cell_anno_ = trait_trs.obs.copy()
 _cell_anno_["value"] = trait_trs_value
@@ -719,6 +763,19 @@ sciv.pl.heatmap_annotation(
     cmap="Oranges",
     output=f"{_output_}/{_trait_}_cell_tf_activity_pearson_heatmap.pdf"
 )
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -731,57 +788,57 @@ trait_trs = trs_filter[tf_activity.obs.index, _trait_]
 trait_trs_value = sciv.ul.to_dense(trait_trs.X, is_array=True).ravel()
 trait_trs.obs["value"] = trait_trs_value
 trait_trs = trait_trs[trait_trs.obs.sort_values("value", ascending=False).index]
-trait_trs.obs["box_group"] = (np.arange(trait_trs.shape[0]) // 100).astype(str)
+trait_trs.obs["box_group"] = (
+    np.floor(np.linspace(0, 10000, trait_trs.shape[0], endpoint=False))
+).astype(int).astype(str)
 trait_trs_group = sciv.pp.adata_group(trait_trs, groupby="box_group", axis=1)
 
-tf_activity = tf_activity[trait_trs.obs.sort_values("value", ascending=False).index]
-tf_activity.obs["box_group"] = (np.arange(tf_activity.shape[0]) // 100).astype(str)
-tf_activity_group = sciv.pp.adata_group(tf_activity, groupby="box_group", axis=1)
+tf_activity_sort = tf_activity[trait_trs.obs.index]
+tf_activity_sort.obs["box_group"] = (
+    np.floor(np.linspace(0, 10000, trait_trs.shape[0], endpoint=False))
+).astype(int).astype(str)
+tf_activity_sort_group = sciv.pp.adata_group(tf_activity_sort, groupby="box_group", axis=1)
 
-tf_corr = sciv.tl.pearsonr(trait_trs_group.X.todense(), tf_activity_group.X.todense(), axis=0)
-tf_anno = tf_activity_group.var.copy()
-tf_anno["tf_corr"] = tf_corr
+np.all(trait_trs_group.obs.index == tf_activity_sort_group.obs.index)
+
+trait_trs_value = sciv.ul.to_dense(trait_trs_group[:, _trait_].layers["sum"], is_array=True).ravel()
+tf_corr = sciv.tl.pearsonr(trait_trs_value, tf_activity_sort_group.layers["sum"].todense(), axis=0)
+tf_activity_sort_group.var["tf_corr"] = tf_corr
+tf_anno = tf_activity_sort_group.var.copy()
 tf_anno.sort_values("tf_corr", ascending=False, inplace=True)
 tf_selected_data = tf_anno[(tf_anno["tf_corr"] >= 0.5) | (tf_anno["tf_corr"] <= -0.5)]
-print(tf_selected_data["tf_name"].values.size) # 282
+print(tf_selected_data["tf_name"].values.size) # 62
+
+tf_selected_list = pd.concat([tf_anno.head(10), tf_anno.tail(10)])["tf_name"].values.tolist()
+print(tf_selected_list)
+
+
+request_hf_hcm_homer_data = sciv.tl.request_get_data("detail/homer_tf/trait_id_15088/hg38")
+hf_hcm_homer_data = pd.DataFrame(request_hf_hcm_homer_data)
 
 """
->>> pd.concat([tf_anno.head(5), tf_anno.tail(5)])["tf_name"].values.tolist()
-['SOX12', 'SOX13', 'SOX9', 'SOX4', 'SOX30', 'ASCL1', 'NHLH2', 'MSC', 'ASCL2', 'TFAP4']
+>>> hf_hcm_homer_data["tf"].values
+array(['ARNT', 'ETS-DISTAL', 'ETS-RUNX', 'EWS-FLI1', 'FLI', 'GAGA',
+       'MAFK', 'OTX2', 'SEP3', 'SOX21'], dtype=object)
+>>> hf_hcm_homer_data["tf"].values.size
+10
 >>> 
 """
 
-request_ramipril_homer_data = sciv.tl.request_get_data("detail/homer_tf/trait_id_12398/hg38")
-ramipril_homer_data = pd.DataFrame(request_ramipril_homer_data)
-"""
->>> ramipril_homer_data["tf"].values
-array(['ABR1', 'ARE-FOX', 'AT1G49560', 'AT4G16750', 'BATF3-IRF8', 'BIM3',
-       'BRN1', 'CRF4', 'DEL1', 'ERF10', 'ERF9', 'GATA1', 'GATA12',
-       'GATA15', 'GATA4', 'HDG7', 'HOXD12', 'IRF3', 'IRF8', 'LBD13',
-       'LIN39', 'MEF2D', 'MYB13', 'MYB92', 'MYB94', 'MYRF', 'NFE2',
-       'OCT4', 'OCT4-SOX2', 'PAX5', 'PBX3', 'PU1-IRF', 'PU1-IRF8', 'RAV1',
-       'RUNX1M', 'SOX1', 'SOX4', 'UNKPRM2', 'UNKPRM4', 'WRKY7', 'ZNF675',
-       'ZNF768', 'ZNF91', 'ZSCAN4C'], dtype=object)
->>> ramipril_homer_data["tf"].values.size
-44
->>> 
-"""
-
-ramipril_inter_tf = set(tf_selected_data["tf_name"].values).intersection(ramipril_homer_data["tf"].values)
+hf_hcm_inter_tf = set(tf_selected_data["tf_name"].values).intersection(hf_hcm_homer_data["tf"].values)
+print(hf_hcm_inter_tf)
 
 """
 >>> ramipril_inter_tf
-{'IRF3', 'SOX4', 'IRF8'}
+{'SOX4'}
 """
-
-text_labels = ['SOX12', 'SOX13', 'SOX9', 'SOX4', 'SOX30', 'ASCL1', 'NHLH2', 'MSC', 'ASCL2', 'TFAP4', 'IRF3', 'IRF8']
 
 sciv.pl.bar_correlation(
     df=tf_anno,
     x="tf_name",
     y="tf_corr",
     label="Pearson correlation",
-    text_labels=text_labels,
+    text_labels=tf_selected_list,
     y_limit=(tf_corr.min() - 0.1, tf_corr.max() + 0.1),
     title=f"Correlation between TF motif activities and {_trait_} across cells",
     x_name="TF",
@@ -789,25 +846,28 @@ sciv.pl.bar_correlation(
     output=f"{_output_}/{_trait_}_tf_trs_pearson_correlation.pdf"
 )
 
-_cell_anno_ = trait_trs.obs.copy()
-_cell_anno_["value"] = trait_trs_value
-_cell_anno_.sort_values("value", ascending=False, inplace=True)
-cell_activity_adata = tf_activity[_cell_anno_.index, tf_selected_data["tf_name"].index].copy()
+
+_box_anno_ = tf_activity_sort_group.obs.copy()
+_box_anno_["box_group"] = pd.Categorical(_box_anno_["box_group"], categories=np.arange(10000).astype(str), ordered=True)
+_box_anno_.sort_values("box_group", inplace=True)
+
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 2.5))
 sciv.pl.heatmap_annotation(
-    adata=cell_activity_adata.T,
-    title="TF activities",
-    label="Scale(TF activities)",
+    adata=tf_activity_sort_group[_box_anno_.index, tf_anno[np.abs(tf_anno["tf_corr"]) >= 0.2].index].copy().T,
+    label="TF activities",
     is_sort=False,
     row_legend=True,
     col_legend=True,
-    x_name="Cell",
+    x_name="Box index",
     y_name="TF",
-    col_name="cell_type",
-    col_colors=cell_type_color_map,
-    anno_specific_labels=text_labels,
+    anno_specific_labels=tf_selected_list,
+    row_score_name="tf_corr",
     label_size=9,
     fontsize=9,
-    cmap="Oranges",
+    cmap="seismic",
+    col_show_names=True,
     output=f"{_output_}/{_trait_}_cell_tf_activity_pearson_heatmap.pdf"
 )
+
+
+
