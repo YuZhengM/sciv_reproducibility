@@ -527,13 +527,11 @@ gene_activity = sciv.fl.read_h5ad(f"{archr_path}/E-MTAB-12919_gene_activity_matr
 tf_activity.var["tf_name"] = tf_activity.var["name"].str.split("_", expand=True)[0].astype(str)
 tf_activity.var.index = tf_activity.var["tf_name"].astype(str)
 tf_activity.var.rename_axis("index", inplace=True)
-tf_activity.layers["source"] = tf_activity.X
-tf_activity.X = sciv.tl.scale_normalize(tf_activity.X, axis=0)
+tf_activity.layers["scale"] = sciv.tl.scale_normalize(tf_activity.X, axis=0)
 
 gene_activity.var.index = gene_activity.var["name"].astype(str)
 gene_activity.var.rename_axis("index", inplace=True)
-gene_activity.layers["source"] = gene_activity.X
-gene_activity.X = sciv.tl.scale_normalize(gene_activity.X, axis=0)
+gene_activity.layers["scale"] = sciv.tl.scale_normalize(gene_activity.X, axis=0)
 
 _output_ = f"{plot_output}/element"
 file.makedirs(_output_)
@@ -544,19 +542,19 @@ trait_trs = trs_filter[tf_activity.obs.index, _trait_]
 trait_trs_value = sciv.ul.to_dense(trait_trs.X, is_array=True).ravel()
 trait_trs.obs["value"] = trait_trs_value
 trait_trs = trait_trs[trait_trs.obs.sort_values("value", ascending=False).index]
-trait_trs.obs["box_group"] = (np.arange(trait_trs.shape[0]) // 100).astype(str)
-trait_trs_group = sciv.pp.adata_group(trait_trs, groupby="box_group", axis=1)
+# trait_trs.obs["box_group"] = (np.arange(trait_trs.shape[0]) // int(trait_trs.shape[0] / 1000)).astype(str)
+# trait_trs_group = sciv.pp.adata_group(trait_trs, groupby="box_group", axis=1)
 
-tf_activity = tf_activity[trait_trs.obs.index]
-tf_activity.obs["box_group"] = (np.arange(tf_activity.shape[0]) // 100).astype(str)
-tf_activity_group = sciv.pp.adata_group(tf_activity, groupby="box_group", axis=1)
+tf_activity_sort = tf_activity[trait_trs.obs.index]
+# tf_activity.obs["box_group"] = (np.arange(tf_activity.shape[0]) // int(trait_trs.shape[0] / 1000)).astype(str)
+# tf_activity_group = sciv.pp.adata_group(tf_activity, groupby="box_group", axis=1)
 
-tf_corr = sciv.tl.pearsonr(trait_trs_group.X.todense(), tf_activity_group.X.todense(), axis=0)
-tf_anno = tf_activity_group.var.copy()
+tf_corr = sciv.tl.pearsonr(trait_trs.obs["value"].values, tf_activity_sort.X, axis=0)
+tf_anno = tf_activity_sort.var.copy()
 tf_anno["tf_corr"] = tf_corr
 tf_anno.sort_values("tf_corr", ascending=False, inplace=True)
-tf_selected_data = tf_anno[(tf_anno["tf_corr"] >= 0.5) | (tf_anno["tf_corr"] <= -0.5)]
-print(tf_selected_data["tf_name"].values.size) # 282
+tf_selected_data = tf_anno[(tf_anno["tf_corr"] >= 0.3) | (tf_anno["tf_corr"] <= -0.3)]
+print(tf_selected_data["tf_name"].values.size) # 10
 
 """
 >>> pd.concat([tf_anno.head(5), tf_anno.tail(5)])["tf_name"].values.tolist()
@@ -566,6 +564,7 @@ print(tf_selected_data["tf_name"].values.size) # 282
 
 request_ramipril_homer_data = sciv.tl.request_get_data("detail/homer_tf/trait_id_12398/hg38")
 ramipril_homer_data = pd.DataFrame(request_ramipril_homer_data)
+
 """
 >>> ramipril_homer_data["tf"].values
 array(['ABR1', 'ARE-FOX', 'AT1G49560', 'AT4G16750', 'BATF3-IRF8', 'BIM3',
@@ -581,13 +580,14 @@ array(['ABR1', 'ARE-FOX', 'AT1G49560', 'AT4G16750', 'BATF3-IRF8', 'BIM3',
 """
 
 ramipril_inter_tf = set(tf_selected_data["tf_name"].values).intersection(ramipril_homer_data["tf"].values)
+print(ramipril_inter_tf)
 
 """
 >>> ramipril_inter_tf
-{'IRF3', 'SOX4', 'IRF8'}
+{'SOX4'}
 """
 
-text_labels = ['IRF3', 'IRF8', 'SOX12', 'SOX13', 'SOX9', 'SOX4', 'SOX30', 'ASCL1', 'NHLH2', 'MSC', 'ASCL2', 'TFAP4']
+text_labels = tf_selected_data["tf_name"].values.tolist()
 
 sciv.pl.bar_correlation(
     df=tf_anno,
@@ -602,10 +602,15 @@ sciv.pl.bar_correlation(
     output=f"{_output_}/{_trait_}_tf_trs_pearson_correlation.pdf"
 )
 
-_cell_anno_ = trait_trs.obs.copy()
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 2.5))
+
+_cell_anno_ = tf_activity_sort.obs.copy()
+_cell_anno_["cell_type"] = pd.Categorical(_cell_anno_["cell_type"], categories=trait_trs.obs["cell_type"].unique().tolist(), ordered=True)
+_cell_anno_["cell_state"] = _cell_anno_["cell_state"].astype(str)
+_cell_anno_.sort_values(['cell_type', 'cell_state'], inplace=True)
+
 sciv.pl.heatmap_annotation(
-    adata=tf_activity_group[:, text_labels].copy().T,
+    adata=tf_activity_sort[_cell_anno_.index, text_labels].copy().T,
     title="TF activities",
     label="Mean Scale(TF activities)",
     is_sort=False,
@@ -613,7 +618,12 @@ sciv.pl.heatmap_annotation(
     col_legend=True,
     x_name="Box index",
     y_name="TF",
+    col_name="cell_type",
     anno_specific_labels=text_labels,
+    row_split=text_labels,
+    row_split_gap=1.5,
+    cluster_method="median",
+    cluster_metric="euclidean",
     label_size=9,
     fontsize=9,
     cmap="Oranges",
@@ -624,7 +634,7 @@ sciv.pl.heatmap_annotation(
 
 
 gene_activity = gene_activity[trait_trs.obs.sort_values("value", ascending=False).index]
-gene_activity.obs["box_group"] = (np.arange(gene_activity.shape[0]) // 100).astype(str)
+
 gene_activity_group = sciv.pp.adata_group(gene_activity, groupby="box_group", axis=1)
 
 gene_corr = sciv.tl.pearsonr(trait_trs_group.X.todense(), gene_activity_group.X.todense(), axis=0)
@@ -677,6 +687,8 @@ sciv.pl.bar_correlation(
     y_name="Pearson correlation",
     output=f"{_output_}/{_trait_}_tf_trs_pearson_correlation.pdf"
 )
+
+value = trs_filter[cell_anno.index]
 
 _cell_anno_ = trait_trs.obs.copy()
 _cell_anno_["value"] = trait_trs_value
