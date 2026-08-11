@@ -527,12 +527,6 @@ gene_activity = sciv.fl.read_h5ad(f"{archr_path}/E-MTAB-12919_gene_activity_matr
 tf_activity.var["tf_name"] = tf_activity.var["name"].str.split("_", expand=True)[0].astype(str)
 tf_activity.var.index = tf_activity.var["tf_name"].astype(str)
 tf_activity.var.rename_axis("index", inplace=True)
-# tf_activity.layers["scale"] = sciv.tl.scale_normalize(tf_activity.X, axis=0)
-# tf_activity.layers["normalize"] = sciv.tl.z_score_marginal(tf_activity.X, axis=0)[0]
-
-gene_activity.var.index = gene_activity.var["name"].astype(str)
-gene_activity.var.rename_axis("index", inplace=True)
-# gene_activity.layers["scale"] = sciv.tl.scale_normalize(gene_activity.X, axis=0)
 
 _output_ = f"{plot_output}/element"
 file.makedirs(_output_)
@@ -543,34 +537,23 @@ trait_trs = trs_filter[tf_activity.obs.index, _trait_]
 trait_trs_value = sciv.ul.to_dense(trait_trs.X, is_array=True).ravel()
 trait_trs.obs["value"] = trait_trs_value
 trait_trs = trait_trs[trait_trs.obs.sort_values("value", ascending=False).index]
-trait_trs.obs["box_group"] = (
-    np.floor(np.linspace(0, 10000, trait_trs.shape[0], endpoint=False))
-).astype(int).astype(str)
-trait_trs_group = sciv.pp.adata_group(trait_trs, groupby="box_group", axis=1)
 
 tf_activity_sort = tf_activity[trait_trs.obs.index]
-tf_activity_sort.obs["box_group"] = (
-    np.floor(np.linspace(0, 10000, trait_trs.shape[0], endpoint=False))
-).astype(int).astype(str)
-tf_activity_sort_group = sciv.pp.adata_group(tf_activity_sort, groupby="box_group", axis=1)
+tf_corr = sciv.tl.pearsonr(trait_trs.obs["value"].values, tf_activity_sort.layers["impute"], axis=0)
 
-np.all(trait_trs_group.obs.index == tf_activity_sort_group.obs.index)
-
-trait_trs_value = sciv.ul.to_dense(trait_trs_group[:, _trait_].layers["sum"], is_array=True).ravel()
-tf_corr = sciv.tl.pearsonr(trait_trs_value, tf_activity_sort_group.layers["sum"].todense(), axis=0)
-tf_activity_sort_group.var["tf_corr"] = tf_corr
-tf_anno = tf_activity_sort_group.var.copy()
+tf_activity_sort.var["tf_corr"] = tf_corr
+tf_anno = tf_activity_sort.var.copy()
 tf_anno.sort_values("tf_corr", ascending=False, inplace=True)
 tf_selected_data = tf_anno[(tf_anno["tf_corr"] >= 0.5) | (tf_anno["tf_corr"] <= -0.5)]
-print(tf_selected_data["tf_name"].values.size) # 62
+print(tf_selected_data["tf_name"].values.size) # 83
 
 tf_selected_list = pd.concat([tf_anno.head(10), tf_anno.tail(10)])["tf_name"].values.tolist()
 print(tf_selected_list)
 
 """
 >>> tf_selected_list
-['SOX13', 'SOX9', 'SOX12', 'SOX11', 'SOX30', 'SOX4', 'ELF2', 'STAT6', 'SRY', 'SOX5', 'LYL1', 'NFIC', 'MYF5', 'MITF',
- 'NHLH2', 'SMAD1', 'ASCL1', 'MYOG', 'TFAP4', 'ASCL2']
+['SOX9', 'SOX4', 'SOX13', 'SOX12', 'SOX5', 'SOX6', 'SOX30', 'SOX11', 'SOX15', 'SOX7', 'HOXB1', 'ASCL1', 'NEUROD6',
+ 'NEUROD4', 'NEUROG3', 'MSC', 'ASCL2', 'NHLH2', 'TFAP4', 'MAFA']
 >>> 
 """
 
@@ -612,25 +595,23 @@ sciv.pl.bar_correlation(
     output=f"{_output_}/{_trait_}_tf_trs_pearson_correlation.pdf"
 )
 
-
-_box_anno_ = tf_activity_sort_group.obs.copy()
-_box_anno_["box_group"] = pd.Categorical(_box_anno_["box_group"], categories=np.arange(10000).astype(str), ordered=True)
-_box_anno_.sort_values("box_group", inplace=True)
+tf_activity_sort.layers["impute_normalize"] = sciv.tl.z_score_marginal(tf_activity_sort.layers["impute"], axis=0)[0]
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 2.5))
 sciv.pl.heatmap_annotation(
-    adata=tf_activity_sort_group[_box_anno_.index, tf_anno[np.abs(tf_anno["tf_corr"]) >= 0.2].index].copy().T,
-    label="TF activities",
+    adata=tf_activity_sort[:, tf_selected_data.index].copy().T,
+    layer="impute_normalize",
+    label="Row Z−Scores, TF activities",
     is_sort=False,
     row_legend=True,
     col_legend=True,
-    x_name="Box index",
+    x_name="Cell",
     y_name="TF",
     anno_specific_labels=tf_selected_list,
     row_score_name="tf_corr",
     label_size=9,
     fontsize=9,
-    cmap="seismic",
+    cmap="coolwarm",
     col_show_names=True,
     output=f"{_output_}/{_trait_}_cell_tf_activity_pearson_heatmap.pdf"
 )
@@ -639,29 +620,21 @@ sciv.pl.heatmap_annotation(
 
 
 gene_activity_sort = gene_activity[trait_trs.obs.index]
-gene_activity_sort.obs["box_group"] = (
-    np.floor(np.linspace(0, 10000, trait_trs.shape[0], endpoint=False))
-).astype(int).astype(str)
-gene_activity_sort_group = sciv.pp.adata_group(gene_activity_sort, groupby="box_group", axis=1)
-
-np.all(trait_trs_group.obs.index == gene_activity_sort_group.obs.index)
-
-
-gene_corr = sciv.tl.pearsonr(trait_trs_value, gene_activity_sort_group.layers["sum"].todense(), axis=0)
+gene_corr = sciv.tl.pearsonr(trait_trs.obs["value"].values, gene_activity_sort.layers["impute"], axis=0)
 gene_anno = gene_activity_sort.var.copy()
 gene_anno["gene_corr"] = gene_corr
 gene_anno = gene_anno[~np.isnan(gene_anno["gene_corr"])]
 gene_anno.sort_values("gene_corr", ascending=False, inplace=True)
-gene_selected_data = gene_anno[(gene_anno["gene_corr"] >= 0.5) | (gene_anno["gene_corr"] <= -0.5)]
-print(gene_selected_data["name"].values.size) # 94
+gene_selected_data = gene_anno[(gene_anno["gene_corr"] >= 0.8) | (gene_anno["gene_corr"] <= -0.8)]
+print(gene_selected_data["name"].values.size) # 188
 
 gene_selected_list = pd.concat([gene_anno.head(10), gene_anno.tail(10)])["name"].values.tolist()
 print(gene_selected_list)
 
 """
 >>> gene_selected_list
-['SHANK3', 'HSPC324', 'SOX18', 'VWF', 'CDH5', 'EGFL7', 'NEDD9', 'TCEA2', 'MCF2L', 'SOX17', 'GATA4', 'ACTN2', 'RBM20',
- 'MBP', 'SLC4A3', 'RYR2', 'ADCY5', 'ARHGEF10L', 'LDB3', 'PRKAG2']
+['SOX18', 'SOX17', 'TCEA2', 'BTNL9', 'RP1L1', 'SLCO2A1', 'LINC01565', 'MIR8089', 'SHANK3', 'CX3CL1', 'ZNF703',
+ 'TMEM72-AS1', 'LINC01271', 'PRKAG2-AS1', 'CEBPB-AS1', 'ATP6V1E2', 'CCND2-AS1', 'CEBPB', 'NKD1', 'ZEB2']
 >>> 
 """
 
@@ -689,46 +662,40 @@ print(ramipril_inter_gene)
 {'NOS3'}
 """
 
+gene_selected_list.append("NOS3")
+
 sciv.pl.bar_correlation(
     df=gene_anno,
     x="name",
     y="gene_corr",
     label="Pearson correlation",
     text_labels=gene_selected_list,
-    y_limit=(gene_corr.min() - 0.1, gene_corr.max() + 0.1),
+    y_limit=(gene_anno["gene_corr"].min() - 0.1, gene_anno["gene_corr"].max() + 0.1),
     title=f"Correlation between Gene activities and {_trait_} across cells",
     x_name="Gene",
     y_name="Pearson correlation",
     output=f"{_output_}/{_trait_}_gene_trs_pearson_correlation.pdf"
 )
 
-_box_anno_ = gene_activity_sort_group.obs.copy()
-_box_anno_["box_group"] = pd.Categorical(_box_anno_["box_group"], categories=np.arange(10000).astype(str), ordered=True)
-_box_anno_.sort_values("box_group", inplace=True)
-
-gene_activity_sort_group.layers["normalize"] = sciv.tl.z_score_marginal(gene_activity_sort_group.X, axis=0)[0]
+gene_activity_sort.layers["impute_normalize"] = sciv.tl.z_score_marginal(gene_activity_sort.layers["impute"], axis=0)[0]
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 2.5))
 sciv.pl.heatmap_annotation(
-    adata=gene_activity_sort_group[_box_anno_.index, gene_anno[np.abs(gene_anno["gene_corr"]) >= 0.5].index].copy().T,
+    adata=gene_activity_sort[:, tf_selected_data.index].copy().T,
     layer="normalize",
-    label="Gene activities",
+    label="Row Z−Scores, gene activities",
     is_sort=False,
     row_legend=True,
     col_legend=True,
-    x_name="Box index",
+    x_name="Cell",
     y_name="Gene",
     anno_specific_labels=gene_selected_list,
     row_score_name="gene_corr",
     label_size=9,
     fontsize=9,
-    # cmap="seismic",
-    col_show_names=True,
+    cmap="coolwarm",
     output=f"{_output_}/{_trait_}_cell_gene_activity_pearson_heatmap.pdf"
 )
-
-
-
 
 
 

@@ -179,13 +179,15 @@ gene_matrix_enhanced <- imputeMatrix(
 )
 cell_meta <- getCellColData(proj_info)
 rownames(cell_meta) <- separate(data = data.frame(names=rownames(cell_meta)), col = names, into = c("sample", "barcodes"), sep = "#", remove = F)$barcodes
+gene_meta <- rowData(gene_score_matrix)
+rownames(gene_meta) <- gene_meta$name
 reticulate::use_condaenv("sciv_py312", required = TRUE)
 gene_adata <- AnnData(
     X = t(gene_matrix),
     obs = as.data.frame(cell_meta),
-    var = as.data.frame(rowData(gene_score_matrix)),
+    var = as.data.frame(gene_meta),
     layers = list(
-        impute = t(gene_matrix_enhanced) # 增强数据 (通常为稠密)
+        impute = t(gene_matrix_enhanced)
     ),
     dtype = "float32"
 )
@@ -223,7 +225,7 @@ tf_adata <- AnnData(
     obs = as.data.frame(cell_meta),
     var = as.data.frame(rowData(tf_matrix)),
     layers = list(
-        impute = t(tf_matrix_enhanced) # 增强数据 (通常为稠密)
+        impute = t(tf_matrix_enhanced)
     ),
     dtype = "float32"
 )
