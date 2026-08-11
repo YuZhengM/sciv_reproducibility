@@ -617,16 +617,15 @@ sciv.pl.heatmap_annotation(
 )
 
 
-
-
 gene_activity_sort = gene_activity[trait_trs.obs.index]
 gene_corr = sciv.tl.pearsonr(trait_trs.obs["value"].values, gene_activity_sort.layers["impute"], axis=0)
+gene_activity_sort.var["gene_corr"] = gene_corr
 gene_anno = gene_activity_sort.var.copy()
 gene_anno["gene_corr"] = gene_corr
 gene_anno = gene_anno[~np.isnan(gene_anno["gene_corr"])]
 gene_anno.sort_values("gene_corr", ascending=False, inplace=True)
-gene_selected_data = gene_anno[(gene_anno["gene_corr"] >= 0.8) | (gene_anno["gene_corr"] <= -0.8)]
-print(gene_selected_data["name"].values.size) # 188
+gene_selected_data = gene_anno[(gene_anno["gene_corr"] >= 0.7) | (gene_anno["gene_corr"] <= -0.7)]
+print(gene_selected_data["name"].values.size) # 497
 
 gene_selected_list = pd.concat([gene_anno.head(10), gene_anno.tail(10)])["name"].values.tolist()
 print(gene_selected_list)
@@ -677,13 +676,14 @@ sciv.pl.bar_correlation(
     output=f"{_output_}/{_trait_}_gene_trs_pearson_correlation.pdf"
 )
 
-gene_activity_sort.layers["impute_normalize"] = sciv.tl.z_score_marginal(gene_activity_sort.layers["impute"], axis=0)[0]
+gene_activity_sort_heatmap = gene_activity_sort[:, gene_selected_data.index].copy()
+gene_activity_sort_heatmap.layers["impute_normalize"] = sciv.tl.z_score_marginal(gene_activity_sort_heatmap.layers["impute"])[0]
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 2.5))
 sciv.pl.heatmap_annotation(
-    adata=gene_activity_sort[:, tf_selected_data.index].copy().T,
-    layer="normalize",
-    label="Row Z−Scores, gene activities",
+    adata=gene_activity_sort_heatmap.T,
+    layer="impute",
+    label="Row Z-scores, gene activities",
     is_sort=False,
     row_legend=True,
     col_legend=True,
@@ -693,7 +693,7 @@ sciv.pl.heatmap_annotation(
     row_score_name="gene_corr",
     label_size=9,
     fontsize=9,
-    cmap="coolwarm",
+    cmap="seismic",
     output=f"{_output_}/{_trait_}_cell_gene_activity_pearson_heatmap.pdf"
 )
 
@@ -702,34 +702,6 @@ sciv.pl.heatmap_annotation(
 
 
 
-
-
-
-
-
-
-_cell_anno_ = trait_trs.obs.copy()
-_cell_anno_["value"] = trait_trs_value
-_cell_anno_.sort_values("value", ascending=False, inplace=True)
-cell_activity_adata = tf_activity[_cell_anno_.index, tf_selected_data["tf_name"].index].copy()
-sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 2.5))
-sciv.pl.heatmap_annotation(
-    adata=cell_activity_adata.T,
-    title="TF activities",
-    label="Scale(TF activities)",
-    is_sort=False,
-    row_legend=True,
-    col_legend=True,
-    x_name="Cell",
-    y_name="TF",
-    col_name="cell_type",
-    col_colors=cell_type_color_map,
-    anno_specific_labels=text_labels,
-    label_size=9,
-    fontsize=9,
-    cmap="Oranges",
-    output=f"{_output_}/{_trait_}_cell_tf_activity_pearson_heatmap.pdf"
-)
 
 
 

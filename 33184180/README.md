@@ -1,5 +1,7 @@
 
 > A human cell atlas of fetal chromatin accessibility
+> 
+> Download URL: https://descartes.brotmanbaty.org/bbi/human-chromatin-during-development/
 
 | 英文         | 中文  |
 |:-----------|:----|
@@ -25,7 +27,7 @@
 |:---------------------------|:----------------------|:---------|
 | Adrenocortical cells       | Adreno                | 肾上腺皮质细胞  |
 | Stromal cells              | Stromal               | 间质细胞     |
-| Megakaryocytes             | Megas                 | 巨核细胞     |
+| Megakaryocytes             | Mega                  | 巨核细胞     |
 | Schwann cells              | Schwann               | 施旺细胞     |
 | Sympathoblasts             | Sym                   | 交感神经母细胞  |
 | Vascular endothelial cells | Endo                  | 血管内皮细胞   |

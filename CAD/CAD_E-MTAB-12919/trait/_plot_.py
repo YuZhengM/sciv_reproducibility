@@ -55,6 +55,46 @@ def plot_bar(trait_gene_set: DataFrame, trait_name: str, _output_: str):
         output=os.path.join(_output_, f"{trait_name}_{gene_set}.pdf")
     )
 
+def plot_network():
+
+    gene_variant_map = gene_variant_map.merge(variant_info, on="rsId", how="left")
+    gene_variant_map.sort_values(by="pp", ascending=True, inplace=True)
+
+    gene_variant_pairs = list(zip(gene_variant_map['gene_name'], gene_variant_map['rsId']))
+
+    # 节点
+    gene_nodes = gene_variant_map["gene_name"].unique().tolist()
+    variant_nodes = gene_variant_map["rsId"].unique().tolist()
+
+    have_variant_info = variant_info[variant_info["rsId"].isin(variant_nodes)]
+
+    variant_scores = dict(zip(have_variant_info['rsId'], have_variant_info['pp']))
+    gene_scores = dict(zip(magma_result['gene_name'], magma_result['-log10(p_value)']))
+
+    variant_node_sizes = dict(zip(have_variant_info['rsId'], 25 * np.log(have_variant_info['pp'] * 1E3)))
+    gene_node_sizes = dict(zip(magma_result['gene_name'], 25 * magma_result['-log10(p_value)']))
+
+    label_nodes = have_variant_info[have_variant_info["pp"] >= 0.5]["rsId"].tolist()
+    label_nodes.extend(gene_nodes)
+
+    sciv.pl.network_two_types(
+        data_pairs=gene_variant_pairs,
+        type1_scores=gene_scores,
+        type2_scores=variant_scores,
+        type1_node_size=gene_node_sizes,
+        type2_node_size=variant_node_sizes,
+        label_nodes=label_nodes,
+        layout_type="square_type1",
+        type1_bar_label='-log10(P value)',
+        type2_bar_label='pp',
+        type1_cmap_str="Blues",
+        type2_cmap_str="Reds",
+        width=math.sqrt(len(gene_nodes)) * 1.5 + 3,
+        height=math.sqrt(len(gene_nodes)) * 1.5,
+        output=f"{plot_output}/magma_key_genes_{_trait_code_}.pdf"
+    )
+
+
 
 if __name__ == '__main__':
     print("run...")
@@ -183,4 +223,6 @@ if __name__ == '__main__':
     )
     ax.set_xticklabels(ax.get_xticklabels(), rotation=65)
     sciv.ul.plot_end(title="HF & HCM", x_name="Chromosome", y_name="PP", output=f"{_output_}/manhattan_hf_hcm.pdf")
+
+
 
