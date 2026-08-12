@@ -607,12 +607,12 @@ sciv.pl.heatmap_annotation(
     col_legend=True,
     x_name="Cell",
     y_name="TF",
+    col_name="cell_type",
     anno_specific_labels=tf_selected_list,
     row_score_name="tf_corr",
     label_size=9,
     fontsize=9,
     cmap="coolwarm",
-    col_show_names=True,
     output=f"{_output_}/{_trait_}_cell_tf_activity_pearson_heatmap.pdf"
 )
 
@@ -676,24 +676,30 @@ sciv.pl.bar_correlation(
     output=f"{_output_}/{_trait_}_gene_trs_pearson_correlation.pdf"
 )
 
-gene_activity_sort_heatmap = gene_activity_sort[:, gene_selected_data.index].copy()
+gene_activity_sort_heatmap = gene_activity_sort[:, gene_selected_list].copy()
+gene_activity_sort_heatmap = gene_activity_sort_heatmap[:, gene_activity_sort_heatmap.var.sort_values("gene_corr")[::-1].index]
 gene_activity_sort_heatmap.layers["impute_normalize"] = sciv.tl.z_score_marginal(gene_activity_sort_heatmap.layers["impute"])[0]
 
-sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 2.5))
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 3))
 sciv.pl.heatmap_annotation(
     adata=gene_activity_sort_heatmap.T,
-    layer="impute",
+    layer="impute_normalize",
     label="Row Z-scores, gene activities",
     is_sort=False,
     row_legend=True,
     col_legend=True,
     x_name="Cell",
     y_name="Gene",
+    col_name="cell_type",
+    col_colors=cell_type_color_map,
     anno_specific_labels=gene_selected_list,
-    row_score_name="gene_corr",
+    row_split=gene_selected_data[gene_selected_data["name"].isin(gene_selected_list)]["name"],
+    row_split_gap=0.6,
+    cluster_method="median",
+    cluster_metric="euclidean",
     label_size=9,
     fontsize=9,
-    cmap="seismic",
+    cmap="Oranges",
     output=f"{_output_}/{_trait_}_cell_gene_activity_pearson_heatmap.pdf"
 )
 
