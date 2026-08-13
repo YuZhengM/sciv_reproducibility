@@ -190,7 +190,7 @@ cell_type_base_colors = {
     'Mural cell':                 '#9219e3', # (壁细胞)
     'Lymphoid':                   '#1966e3', # (淋巴)
     'Mast cell':                  '#820e54', # (肥大细胞)
-    'Mesothelial cell':           '#0e824a', # (间皮)
+    'Mesothelial cell':           '#0e824a'  # (间皮)
 }
 
 color_dict = generate_distinct_colors(cell_type_base_colors, categories)
@@ -557,8 +557,7 @@ print(tf_selected_list)
 >>> 
 """
 
-request_ramipril_homer_data = sciv.tl.request_get_data("detail/homer_tf/trait_id_12398/hg38")
-ramipril_homer_data = pd.DataFrame(request_ramipril_homer_data)
+ramipril_homer_data = sciv.tl.list_homer_tf_by_trait_id("trait_id_12398", "hg38")
 
 """
 >>> ramipril_homer_data["tf"].values
@@ -637,8 +636,7 @@ print(gene_selected_list)
 >>> 
 """
 
-request_ramipril_magma_data = sciv.tl.request_get_data("detail/magma_gene/trait_id_12398/hg38")
-ramipril_magma_data = pd.DataFrame(request_ramipril_magma_data)
+ramipril_magma_data = sciv.tl.list_magma_gene_by_trait_id("trait_id_12398", "hg38")
 
 """
 >>> ramipril_magma_data["gene"].values
@@ -704,62 +702,33 @@ sciv.pl.heatmap_annotation(
 )
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 _trait_ = "HF & HCM, Kurki, M.I. et al"
 sciv.ul.log().info(f"Start {_trait_}, TF...")
 trait_trs = trs_filter[tf_activity.obs.index, _trait_]
 trait_trs_value = sciv.ul.to_dense(trait_trs.X, is_array=True).ravel()
 trait_trs.obs["value"] = trait_trs_value
 trait_trs = trait_trs[trait_trs.obs.sort_values("value", ascending=False).index]
-trait_trs.obs["box_group"] = (
-    np.floor(np.linspace(0, 10000, trait_trs.shape[0], endpoint=False))
-).astype(int).astype(str)
-trait_trs_group = sciv.pp.adata_group(trait_trs, groupby="box_group", axis=1)
 
 tf_activity_sort = tf_activity[trait_trs.obs.index]
-tf_activity_sort.obs["box_group"] = (
-    np.floor(np.linspace(0, 10000, trait_trs.shape[0], endpoint=False))
-).astype(int).astype(str)
-tf_activity_sort_group = sciv.pp.adata_group(tf_activity_sort, groupby="box_group", axis=1)
+tf_corr = sciv.tl.pearsonr(trait_trs.obs["value"].values, tf_activity_sort.layers["impute"], axis=0)
 
-np.all(trait_trs_group.obs.index == tf_activity_sort_group.obs.index)
-
-trait_trs_value = sciv.ul.to_dense(trait_trs_group[:, _trait_].layers["sum"], is_array=True).ravel()
-tf_corr = sciv.tl.pearsonr(trait_trs_value, tf_activity_sort_group.layers["sum"].todense(), axis=0)
-tf_activity_sort_group.var["tf_corr"] = tf_corr
-tf_anno = tf_activity_sort_group.var.copy()
+tf_activity_sort.var["tf_corr"] = tf_corr
+tf_anno = tf_activity_sort.var.copy()
 tf_anno.sort_values("tf_corr", ascending=False, inplace=True)
-tf_selected_data = tf_anno[(tf_anno["tf_corr"] >= 0.5) | (tf_anno["tf_corr"] <= -0.5)]
-print(tf_selected_data["tf_name"].values.size) # 62
+tf_selected_data = tf_anno[(tf_anno["tf_corr"] >= 0.75) | (tf_anno["tf_corr"] <= -0.75)]
+print(tf_selected_data["tf_name"].values.size) # 339
 
 tf_selected_list = pd.concat([tf_anno.head(10), tf_anno.tail(10)])["tf_name"].values.tolist()
 print(tf_selected_list)
 
+"""
+>>> tf_selected_list
+['PTF1A', 'TCF12', 'REST', 'TFAP2B', 'TP73', 'PPARA', 'MYF5', 'NR5A2', 'ZNF423', 'ZKSCAN1', 'KDM2B', 'EGR2', 'E2F4',
+ 'EGR3', 'CENPB', 'E2F5', 'E2F1', 'SPDEF', 'GMEB1', 'MYBL1']
+>>> 
+"""
 
-request_hf_hcm_homer_data = sciv.tl.request_get_data("detail/homer_tf/trait_id_15088/hg38")
-hf_hcm_homer_data = pd.DataFrame(request_hf_hcm_homer_data)
+hf_hcm_homer_data = sciv.tl.list_homer_tf_by_trait_id("trait_id_15088", "hg38")
 
 """
 >>> hf_hcm_homer_data["tf"].values
@@ -774,8 +743,8 @@ hf_hcm_inter_tf = set(tf_selected_data["tf_name"].values).intersection(hf_hcm_ho
 print(hf_hcm_inter_tf)
 
 """
->>> ramipril_inter_tf
-{'SOX4'}
+>>> hf_hcm_inter_tf
+{'OTX2'}
 """
 
 sciv.pl.bar_correlation(
@@ -791,28 +760,109 @@ sciv.pl.bar_correlation(
     output=f"{_output_}/{_trait_}_tf_trs_pearson_correlation.pdf"
 )
 
-
-_box_anno_ = tf_activity_sort_group.obs.copy()
-_box_anno_["box_group"] = pd.Categorical(_box_anno_["box_group"], categories=np.arange(10000).astype(str), ordered=True)
-_box_anno_.sort_values("box_group", inplace=True)
+tf_activity_sort.layers["impute_normalize"] = sciv.tl.z_score_marginal(tf_activity_sort.layers["impute"], axis=0)[0]
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 2.5))
 sciv.pl.heatmap_annotation(
-    adata=tf_activity_sort_group[_box_anno_.index, tf_anno[np.abs(tf_anno["tf_corr"]) >= 0.2].index].copy().T,
-    label="TF activities",
+    adata=tf_activity_sort[:, tf_selected_data.index].copy().T,
+    layer="impute_normalize",
+    label="Row Z−Scores, TF activities",
     is_sort=False,
     row_legend=True,
     col_legend=True,
-    x_name="Box index",
+    x_name="Cell",
     y_name="TF",
+    col_name="cell_type",
     anno_specific_labels=tf_selected_list,
     row_score_name="tf_corr",
     label_size=9,
     fontsize=9,
-    cmap="seismic",
-    col_show_names=True,
+    cmap="coolwarm",
     output=f"{_output_}/{_trait_}_cell_tf_activity_pearson_heatmap.pdf"
 )
 
 
+gene_activity_sort = gene_activity[trait_trs.obs.index]
+gene_corr = sciv.tl.pearsonr(trait_trs.obs["value"].values, gene_activity_sort.layers["impute"], axis=0)
+gene_activity_sort.var["gene_corr"] = gene_corr
+gene_anno = gene_activity_sort.var.copy()
+gene_anno["gene_corr"] = gene_corr
+gene_anno = gene_anno[~np.isnan(gene_anno["gene_corr"])]
+gene_anno.sort_values("gene_corr", ascending=False, inplace=True)
+gene_selected_data = gene_anno[(gene_anno["gene_corr"] >= 0.7) | (gene_anno["gene_corr"] <= -0.7)]
+print(gene_selected_data["name"].values.size) # 497
 
+gene_selected_list = pd.concat([gene_anno.head(10), gene_anno.tail(10)])["name"].values.tolist()
+print(gene_selected_list)
+
+"""
+>>> gene_selected_list
+['SOX18', 'SOX17', 'TCEA2', 'BTNL9', 'RP1L1', 'SLCO2A1', 'LINC01565', 'MIR8089', 'SHANK3', 'CX3CL1', 'ZNF703',
+ 'TMEM72-AS1', 'LINC01271', 'PRKAG2-AS1', 'CEBPB-AS1', 'ATP6V1E2', 'CCND2-AS1', 'CEBPB', 'NKD1', 'ZEB2']
+>>> 
+"""
+
+hf_hcm_homer_data = sciv.tl.list_magma_gene_by_trait_id("trait_id_12398", "hg38")
+
+"""
+>>> ramipril_magma_data["gene"].values
+array(['ARHGAP42', 'ATXN2', 'CDKN2B-AS1', 'CEP70', 'CSK', 'CUBN',
+       'CYP1A2', 'ENSG00000264545', 'ENSG00000269570', 'ENSG00000280010',
+       'ESYT3', 'FAIM', 'FES', 'FURIN', 'GLYAT', 'KCNA2', 'KCNK3',
+       'LINC02356', 'LPA', 'LPXN', 'MIR4513', 'MRAS', 'NOS3', 'OR5B12',
+       'OR5B2', 'PREP', 'RGL3', 'SH2B3', 'ZFP91', 'ZFP91-CNTF'],
+      dtype=object)
+>>> ramipril_magma_data["gene"].values.size
+30
+>>> 
+"""
+
+ramipril_inter_gene = set(gene_selected_data["name"].values).intersection(ramipril_magma_data["gene"].values)
+print(ramipril_inter_gene)
+
+"""
+>>> ramipril_inter_gene
+{'NOS3'}
+"""
+
+gene_selected_list.append("NOS3")
+
+sciv.pl.bar_correlation(
+    df=gene_anno,
+    x="name",
+    y="gene_corr",
+    label="Pearson correlation",
+    text_labels=gene_selected_list,
+    y_limit=(gene_anno["gene_corr"].min() - 0.1, gene_anno["gene_corr"].max() + 0.1),
+    title=f"Correlation between Gene activities and {_trait_} across cells",
+    x_name="Gene",
+    y_name="Pearson correlation",
+    output=f"{_output_}/{_trait_}_gene_trs_pearson_correlation.pdf"
+)
+
+gene_activity_sort_heatmap = gene_activity_sort[:, gene_selected_list].copy()
+gene_activity_sort_heatmap = gene_activity_sort_heatmap[:, gene_activity_sort_heatmap.var.sort_values("gene_corr")[::-1].index]
+gene_activity_sort_heatmap.layers["impute_normalize"] = sciv.tl.z_score_marginal(gene_activity_sort_heatmap.layers["impute"])[0]
+
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 3))
+sciv.pl.heatmap_annotation(
+    adata=gene_activity_sort_heatmap.T,
+    layer="impute_normalize",
+    label="Row Z-scores, gene activities",
+    is_sort=False,
+    row_legend=True,
+    col_legend=True,
+    x_name="Cell",
+    y_name="Gene",
+    col_name="cell_type",
+    col_colors=cell_type_color_map,
+    anno_specific_labels=gene_selected_list,
+    row_split=gene_selected_data[gene_selected_data["name"].isin(gene_selected_list)]["name"],
+    row_split_gap=0.6,
+    cluster_method="median",
+    cluster_metric="euclidean",
+    label_size=9,
+    fontsize=9,
+    cmap="Oranges",
+    output=f"{_output_}/{_trait_}_cell_gene_activity_pearson_heatmap.pdf"
+)

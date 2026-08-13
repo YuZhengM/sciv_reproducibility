@@ -1,5 +1,6 @@
 # -*- coding: UTF-8 -*-
 
+import math
 import os
 
 import numpy as np
@@ -55,24 +56,27 @@ def plot_bar(trait_gene_set: DataFrame, trait_name: str, _output_: str):
         output=os.path.join(_output_, f"{trait_name}_{gene_set}.pdf")
     )
 
-def plot_network():
+
+def plot_network(gene_variant_map: DataFrame, variant_info: DataFrame, magma_result: DataFrame, output: str):
+    gene_variant_map = gene_variant_map[gene_variant_map["gene"].isin(magma_result["gene"])]
 
     gene_variant_map = gene_variant_map.merge(variant_info, on="rsId", how="left")
     gene_variant_map.sort_values(by="pp", ascending=True, inplace=True)
 
-    gene_variant_pairs = list(zip(gene_variant_map['gene_name'], gene_variant_map['rsId']))
+    gene_variant_pairs = list(zip(gene_variant_map['gene'], gene_variant_map['rsId']))
 
     # 节点
-    gene_nodes = gene_variant_map["gene_name"].unique().tolist()
+    gene_nodes = gene_variant_map["gene"].unique().tolist()
     variant_nodes = gene_variant_map["rsId"].unique().tolist()
 
+    have_magma_result = magma_result[magma_result["gene"].isin(gene_nodes)]
     have_variant_info = variant_info[variant_info["rsId"].isin(variant_nodes)]
 
     variant_scores = dict(zip(have_variant_info['rsId'], have_variant_info['pp']))
-    gene_scores = dict(zip(magma_result['gene_name'], magma_result['-log10(p_value)']))
+    gene_scores = dict(zip(have_magma_result['gene'], have_magma_result['-log10(p_value)']))
 
     variant_node_sizes = dict(zip(have_variant_info['rsId'], 25 * np.log(have_variant_info['pp'] * 1E3)))
-    gene_node_sizes = dict(zip(magma_result['gene_name'], 25 * magma_result['-log10(p_value)']))
+    gene_node_sizes = dict(zip(have_magma_result['gene'], 25 * have_magma_result['-log10(p_value)']))
 
     label_nodes = have_variant_info[have_variant_info["pp"] >= 0.5]["rsId"].tolist()
     label_nodes.extend(gene_nodes)
@@ -91,7 +95,7 @@ def plot_network():
         type2_cmap_str="Reds",
         width=math.sqrt(len(gene_nodes)) * 1.5 + 3,
         height=math.sqrt(len(gene_nodes)) * 1.5,
-        output=f"{plot_output}/magma_key_genes_{_trait_code_}.pdf"
+        output=output
     )
 
 
@@ -121,16 +125,9 @@ if __name__ == '__main__':
     file.makedirs(_output_)
 
     for gene_set in gene_sets:
-        request_ramipril_gene_enrichment = sciv.tl.request_post_data(
-            "analysis/gene/enrichment?id=38147964610",
-            {
-                "traitId": "trait_id_12398",
-                "geneSet": gene_set,
-                "value": 1e-2,
-                "genome": "hg38"
-             }
+        ramipril_info: DataFrame = sciv.tl.list_trait_gene_enrichment_data(
+            "trait_id_12398", gene_set, 1e-2, "hg38"
         )
-        ramipril_info: DataFrame = pd.DataFrame(request_ramipril_gene_enrichment["traitGeneEnrichmentList"])
 
         if ramipril_info.empty:
             continue
@@ -139,16 +136,9 @@ if __name__ == '__main__':
         plot_bar(ramipril_info, "ramipril", _output_)
 
     for gene_set in gene_sets:
-        request_hf_hcm_gene_enrichment = sciv.tl.request_post_data(
-            "analysis/gene/enrichment?id=38147964610",
-            {
-                "traitId": "trait_id_15088",
-                "geneSet": gene_set,
-                "value": 1e-2,
-                "genome": "hg38"
-             }
+        hf_hcm_info: DataFrame = sciv.tl.list_trait_gene_enrichment_data(
+            "trait_id_15088", gene_set, 1e-2, "hg38"
         )
-        hf_hcm_info: DataFrame = pd.DataFrame(request_hf_hcm_gene_enrichment["traitGeneEnrichmentList"])
 
         if hf_hcm_info.empty:
             continue
@@ -159,23 +149,7 @@ if __name__ == '__main__':
     _output_ = os.path.join(plot_output, "variant")
     file.makedirs(_output_)
 
-    total_size = sciv.tl.request_post_data(
-        "/detail/trait_info/trait_id_15088/hg38/finemap",
-        {
-            "page": 1,
-            "size": 1,
-            "order": 0
-        }
-    )["total"]
-    request_ramipril_variant = sciv.tl.request_post_data(
-        "/detail/trait_info/trait_id_15088/hg38/finemap",
-        {
-            "page": 1,
-            "size": total_size,
-            "order": 0
-        }
-    )["data"]
-    ramipril_variant_info = pd.DataFrame(request_ramipril_variant)
+    ramipril_variant_info = sciv.tl.list_trait_info_data("trait_id_12398", "hg38", "finemap")
     variant_labels = ramipril_variant_info[ramipril_variant_info["pp"] >= 0.5]["rsId"].tolist()
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(6, 2))
     ax = sciv.pl.manhattan(
@@ -191,23 +165,7 @@ if __name__ == '__main__':
     ax.set_xticklabels(ax.get_xticklabels(), rotation=65)
     sciv.ul.plot_end(title="Ramipril", x_name="Chromosome", y_name="PP", output=f"{_output_}/manhattan_ramipril.pdf")
 
-    total_size = sciv.tl.request_post_data(
-        "/detail/trait_info/trait_id_12398/hg38/finemap",
-        {
-            "page": 1,
-            "size": 1,
-            "order": 0
-        }
-    )["total"]
-    request_hf_hcm_variant = sciv.tl.request_post_data(
-        "/detail/trait_info/trait_id_12398/hg38/finemap",
-        {
-            "page": 1,
-            "size": total_size,
-            "order": 0
-        }
-    )["data"]
-    hf_hcm_variant_info = pd.DataFrame(request_hf_hcm_variant)
+    hf_hcm_variant_info = sciv.tl.list_trait_info_data("trait_id_15088", "hg38", "finemap")
     variant_labels = hf_hcm_variant_info[hf_hcm_variant_info["pp"] >= 0.5]["rsId"].tolist()
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(6, 2))
     ax = sciv.pl.manhattan(
@@ -224,5 +182,22 @@ if __name__ == '__main__':
     ax.set_xticklabels(ax.get_xticklabels(), rotation=65)
     sciv.ul.plot_end(title="HF & HCM", x_name="Chromosome", y_name="PP", output=f"{_output_}/manhattan_hf_hcm.pdf")
 
+    _output_ = os.path.join(plot_output, "network")
+    file.makedirs(_output_)
+    ramipril_magma_info["-log10(p_value)"] = -np.log10(ramipril_magma_info["pvalue"].astype(float).values)
+    ramipril_gene_variant_map_data = sciv.tl.list_magma_variant_info_data_by_trait_id("trait_id_12398", "hg38")
+    plot_network(
+        gene_variant_map=ramipril_gene_variant_map_data,
+        variant_info=ramipril_variant_info,
+        magma_result=ramipril_magma_info,
+        output=f"{_output_}/ramipril_gene_variant_network.pdf"
+    )
 
-
+    hf_hcm_magma_info["-log10(p_value)"] = -np.log10(hf_hcm_magma_info["pvalue"].astype(float).values)
+    hf_hcm_gene_variant_map_data = sciv.tl.list_magma_variant_info_data_by_trait_id("trait_id_15088", "hg38")
+    plot_network(
+        gene_variant_map=hf_hcm_gene_variant_map_data,
+        variant_info=hf_hcm_variant_info,
+        magma_result=hf_hcm_magma_info,
+        output=f"{_output_}/hf_hcm_gene_variant_network.pdf"
+    )
