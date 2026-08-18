@@ -237,13 +237,13 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
 _output_: str = f"{plot_output}/kde"
 file.makedirs(_output_)
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-sciv.pl.kde(trs, layer="trs_source", axis=0, title="TRS (source)", is_legend=False, output=f"{_output_}/kde_trs_source.pdf")
+sciv.pl.kde(trs, layer="trs_source", axis=0, title="NPS", is_legend=False, output=f"{_output_}/kde_nps.pdf")
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-sciv.pl.kde(trs, layer="trs", axis=0, title="TRS (scale)", is_legend=False, output=f"{_output_}/kde_trs.pdf")
+sciv.pl.kde(trs, layer="trs", axis=0, title="TRS", is_legend=False, output=f"{_output_}/kde_trs.pdf")
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-sciv.pl.kde(trs, layer="trs_source", axis=0, title="TRS (source)", output=f"{_output_}/kde_trs_source_legend.pdf")
+sciv.pl.kde(trs, layer="trs_source", axis=0, title="NPS", output=f"{_output_}/kde_nps_legend.pdf")
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-sciv.pl.kde(trs, layer="trs", axis=0, title="TRS (scale)", output=f"{_output_}/kde_trs_legend.pdf")
+sciv.pl.kde(trs, layer="trs", axis=0, title="TRS", output=f"{_output_}/kde_trs_legend.pdf")
 
 for trait in trait_list:
     _output_: str = f"{plot_output}/box/sciv"

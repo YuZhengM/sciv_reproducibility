@@ -623,7 +623,7 @@ gene_anno = gene_activity_sort.var.copy()
 gene_anno["gene_corr"] = gene_corr
 gene_anno = gene_anno[~np.isnan(gene_anno["gene_corr"])]
 gene_anno.sort_values("gene_corr", ascending=False, inplace=True)
-gene_selected_data = gene_anno[(gene_anno["gene_corr"] >= 0.7) | (gene_anno["gene_corr"] <= -0.7)]
+gene_selected_data = gene_anno[(gene_anno["gene_corr"] >= 0.5) | (gene_anno["gene_corr"] <= -0.5)]
 print(gene_selected_data["name"].values.size) # 497
 
 gene_selected_list = pd.concat([gene_anno.head(10), gene_anno.tail(10)])["name"].values.tolist()
@@ -715,7 +715,7 @@ tf_corr = sciv.tl.pearsonr(trait_trs.obs["value"].values, tf_activity_sort.layer
 tf_activity_sort.var["tf_corr"] = tf_corr
 tf_anno = tf_activity_sort.var.copy()
 tf_anno.sort_values("tf_corr", ascending=False, inplace=True)
-tf_selected_data = tf_anno[(tf_anno["tf_corr"] >= 0.75) | (tf_anno["tf_corr"] <= -0.75)]
+tf_selected_data = tf_anno[(tf_anno["tf_corr"] >= 0.5) | (tf_anno["tf_corr"] <= -0.5)]
 print(tf_selected_data["tf_name"].values.size) # 339
 
 tf_selected_list = pd.concat([tf_anno.head(10), tf_anno.tail(10)])["tf_name"].values.tolist()
@@ -789,43 +789,44 @@ gene_anno = gene_activity_sort.var.copy()
 gene_anno["gene_corr"] = gene_corr
 gene_anno = gene_anno[~np.isnan(gene_anno["gene_corr"])]
 gene_anno.sort_values("gene_corr", ascending=False, inplace=True)
-gene_selected_data = gene_anno[(gene_anno["gene_corr"] >= 0.7) | (gene_anno["gene_corr"] <= -0.7)]
-print(gene_selected_data["name"].values.size) # 497
+gene_selected_data = gene_anno[(gene_anno["gene_corr"] >= 0.5) | (gene_anno["gene_corr"] <= -0.5)]
+print(gene_selected_data["name"].values.size) # 828
 
 gene_selected_list = pd.concat([gene_anno.head(10), gene_anno.tail(10)])["name"].values.tolist()
 print(gene_selected_list)
 
 """
 >>> gene_selected_list
-['SOX18', 'SOX17', 'TCEA2', 'BTNL9', 'RP1L1', 'SLCO2A1', 'LINC01565', 'MIR8089', 'SHANK3', 'CX3CL1', 'ZNF703',
- 'TMEM72-AS1', 'LINC01271', 'PRKAG2-AS1', 'CEBPB-AS1', 'ATP6V1E2', 'CCND2-AS1', 'CEBPB', 'NKD1', 'ZEB2']
+['MIR208B', 'MYH7', 'MYL2', 'TDGF1', 'NRN1L', 'NGDN', 'LINC01405', 'LRRC2-AS1', 'LRRC2', 'C11orf21', 'AKT3', 'RTN4',
+ 'EEF1A1', 'VIM', 'PLXND1', 'EVL', 'LINC01714', 'HIST1H2BK', 'GSG1', 'TNFRSF1A']
 >>> 
 """
 
-hf_hcm_homer_data = sciv.tl.list_magma_gene_by_trait_id("trait_id_12398", "hg38")
+hf_hcm_magma_data = sciv.tl.list_magma_gene_by_trait_id("trait_id_15088", "hg38")
 
 """
->>> ramipril_magma_data["gene"].values
-array(['ARHGAP42', 'ATXN2', 'CDKN2B-AS1', 'CEP70', 'CSK', 'CUBN',
-       'CYP1A2', 'ENSG00000264545', 'ENSG00000269570', 'ENSG00000280010',
-       'ESYT3', 'FAIM', 'FES', 'FURIN', 'GLYAT', 'KCNA2', 'KCNK3',
-       'LINC02356', 'LPA', 'LPXN', 'MIR4513', 'MRAS', 'NOS3', 'OR5B12',
-       'OR5B2', 'PREP', 'RGL3', 'SH2B3', 'ZFP91', 'ZFP91-CNTF'],
+>>> hf_hcm_magma_data["gene"].values
+array(['AHNAK', 'AMBRA1', 'ARHGAP1', 'ATG13', 'CREB3L1', 'CSTPP1', 'DGKZ',
+       'ENSG00000254447', 'ENSG00000255041', 'ENSG00000255230',
+       'ENSG00000255240', 'ENSG00000255314', 'ENSG00000285658', 'EVA1CP4',
+       'GLYAT', 'GLYATL1', 'HNRNPUL2', 'HNRNPUL2-BSCL2', 'LINC02489',
+       'LINC02687', 'MS4A4A', 'PATL1', 'PPP2R5B', 'PTPRJ', 'RNU2-2P',
+       'SLC15A3', 'SLC43A1', 'SMTNL1', 'UBE2L6', 'UNC93B1', 'WDR74'],
       dtype=object)
->>> ramipril_magma_data["gene"].values.size
-30
+>>> hf_hcm_magma_data["gene"].values.size
+31
 >>> 
 """
 
-ramipril_inter_gene = set(gene_selected_data["name"].values).intersection(ramipril_magma_data["gene"].values)
+ramipril_inter_gene = set(gene_selected_data["name"].values).intersection(hf_hcm_magma_data["gene"].values)
 print(ramipril_inter_gene)
 
 """
 >>> ramipril_inter_gene
-{'NOS3'}
+{'ARHGAP1', 'UBE2L6'}
 """
 
-gene_selected_list.append("NOS3")
+gene_selected_list.extend(['ARHGAP1', 'UBE2L6'])
 
 sciv.pl.bar_correlation(
     df=gene_anno,
