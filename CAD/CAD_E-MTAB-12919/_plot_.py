@@ -539,7 +539,7 @@ trait_trs.obs["value"] = trait_trs_value
 trait_trs = trait_trs[trait_trs.obs.sort_values("value", ascending=False).index]
 
 tf_activity_sort = tf_activity[trait_trs.obs.index]
-tf_corr = sciv.tl.pearsonr(trait_trs.obs["value"].values, tf_activity_sort.layers["impute"], axis=0)
+tf_corr, _ = sciv.tl.pearsonr(trait_trs.obs["value"].values, tf_activity_sort.layers["impute"], axis=0)
 
 tf_activity_sort.var["tf_corr"] = tf_corr
 tf_anno = tf_activity_sort.var.copy()
@@ -557,28 +557,25 @@ print(tf_selected_list)
 >>> 
 """
 
-ramipril_homer_data = sciv.tl.list_homer_tf_by_trait_id("trait_id_12398", "hg38")
+ramipril_tf_data = pd.read_table(f"{data_path}/variant/ramipril_tf_enrichment.txt")
 
 """
->>> ramipril_homer_data["tf"].values
-array(['ABR1', 'ARE-FOX', 'AT1G49560', 'AT4G16750', 'BATF3-IRF8', 'BIM3',
-       'BRN1', 'CRF4', 'DEL1', 'ERF10', 'ERF9', 'GATA1', 'GATA12',
-       'GATA15', 'GATA4', 'HDG7', 'HOXD12', 'IRF3', 'IRF8', 'LBD13',
-       'LIN39', 'MEF2D', 'MYB13', 'MYB92', 'MYB94', 'MYRF', 'NFE2',
-       'OCT4', 'OCT4-SOX2', 'PAX5', 'PBX3', 'PU1-IRF', 'PU1-IRF8', 'RAV1',
-       'RUNX1M', 'SOX1', 'SOX4', 'UNKPRM2', 'UNKPRM4', 'WRKY7', 'ZNF675',
-       'ZNF768', 'ZNF91', 'ZSCAN4C'], dtype=object)
->>> ramipril_homer_data["tf"].values.size
-44
+>>> ramipril_tf_data["name"].unique().size
+451
 >>> 
 """
 
-ramipril_inter_tf = set(tf_selected_data["tf_name"].values).intersection(ramipril_homer_data["tf"].values)
+ramipril_inter_tf = list(set(tf_selected_data["tf_name"].values).intersection(ramipril_tf_data["name"].values))
+ramipril_inter_tf.sort()
 print(ramipril_inter_tf)
 
 """
+>>> len(ramipril_inter_tf)
+37
 >>> ramipril_inter_tf
-{'SOX4'}
+['BARX1', 'BARX2', 'CTCF', 'FOXA3', 'FOXD1', 'FOXE3', 'FOXF1', 'FOXI2', 'FOXJ2', 'FOXM1', 'FOXN3', 'FOXO1', 'FOXO3',
+ 'FOXP1', 'FOXP2', 'FOXP4', 'FOXQ1', 'KLF1', 'LEF1', 'MEOX2', 'NHLH2', 'ONECUT3', 'SOX11', 'SOX13', 'SOX15', 'SOX17',
+ 'SOX2', 'SOX21', 'SOX3', 'SOX30', 'SOX4', 'SOX5', 'SOX6', 'SOX7', 'SOX9', 'SRY', 'TFAP4']
 """
 
 sciv.pl.bar_correlation(
@@ -586,7 +583,7 @@ sciv.pl.bar_correlation(
     x="tf_name",
     y="tf_corr",
     label="Pearson correlation",
-    text_labels=tf_selected_list,
+    text_labels=ramipril_inter_tf,
     y_limit=(tf_corr.min() - 0.1, tf_corr.max() + 0.1),
     title=f"Correlation between TF motif activities and {_trait_} across cells",
     x_name="TF",
@@ -607,7 +604,7 @@ sciv.pl.heatmap_annotation(
     x_name="Cell",
     y_name="TF",
     col_name="cell_type",
-    anno_specific_labels=tf_selected_list,
+    anno_specific_labels=ramipril_inter_tf,
     row_score_name="tf_corr",
     label_size=9,
     fontsize=9,
@@ -615,9 +612,17 @@ sciv.pl.heatmap_annotation(
     output=f"{_output_}/{_trait_}_cell_tf_activity_pearson_heatmap.pdf"
 )
 
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.venn_two(
+    set1=tf_selected_data["tf_name"].values,
+    set2=ramipril_tf_data["name"].values,
+    name1="TF with high similarity",
+    name2="TF with enriched the trait",
+    output=f"{_output_}/{_trait_}_tf_venn.pdf"
+)
 
 gene_activity_sort = gene_activity[trait_trs.obs.index]
-gene_corr = sciv.tl.pearsonr(trait_trs.obs["value"].values, gene_activity_sort.layers["impute"], axis=0)
+gene_corr, _ = sciv.tl.pearsonr(trait_trs.obs["value"].values, gene_activity_sort.layers["impute"], axis=0)
 gene_activity_sort.var["gene_corr"] = gene_corr
 gene_anno = gene_activity_sort.var.copy()
 gene_anno["gene_corr"] = gene_corr
@@ -656,10 +661,10 @@ print(ramipril_inter_gene)
 
 """
 >>> ramipril_inter_gene
-{'NOS3'}
+{'KCNA2', 'CYP1A2', 'FURIN', 'NOS3', 'FES'}
 """
 
-gene_selected_list.append("NOS3")
+gene_selected_list.extend(['KCNA2', 'CYP1A2', 'FURIN', 'NOS3', 'FES'])
 
 sciv.pl.bar_correlation(
     df=gene_anno,
@@ -701,6 +706,36 @@ sciv.pl.heatmap_annotation(
     output=f"{_output_}/{_trait_}_cell_gene_activity_pearson_heatmap.pdf"
 )
 
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.venn_two(
+    set1=gene_selected_data["name"].values,
+    set2=ramipril_magma_data["gene"].values,
+    name1="Gene with high similarity",
+    name2="Gene with enriched the trait",
+    output=f"{_output_}/{_trait_}_gene_venn.pdf"
+)
+
+
+ramipril_gene_variant_map_data = sciv.tl.list_magma_variant_info_data_by_trait_id("trait_id_12398", "hg38")
+
+ramipril_g2v_map = ramipril_gene_variant_map_data[ramipril_gene_variant_map_data["gene"].isin(ramipril_inter_gene)]
+ramipril_t2v_map = ramipril_tf_data[ramipril_tf_data["name"].isin(ramipril_inter_tf)]
+
+ramipril_g2v_overlap_map = ramipril_g2v_map[ramipril_g2v_map["rsId"].isin(ramipril_t2v_map["rsId"])]
+ramipril_t2v_overlap_map = ramipril_t2v_map[ramipril_t2v_map["rsId"].isin(ramipril_g2v_map["rsId"])]
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 _trait_ = "HF & HCM, Kurki, M.I. et al"
 sciv.ul.log().info(f"Start {_trait_}, TF...")
@@ -710,7 +745,7 @@ trait_trs.obs["value"] = trait_trs_value
 trait_trs = trait_trs[trait_trs.obs.sort_values("value", ascending=False).index]
 
 tf_activity_sort = tf_activity[trait_trs.obs.index]
-tf_corr = sciv.tl.pearsonr(trait_trs.obs["value"].values, tf_activity_sort.layers["impute"], axis=0)
+tf_corr, _ = sciv.tl.pearsonr(trait_trs.obs["value"].values, tf_activity_sort.layers["impute"], axis=0)
 
 tf_activity_sort.var["tf_corr"] = tf_corr
 tf_anno = tf_activity_sort.var.copy()
@@ -728,23 +763,28 @@ print(tf_selected_list)
 >>> 
 """
 
-hf_hcm_homer_data = sciv.tl.list_homer_tf_by_trait_id("trait_id_15088", "hg38")
+hf_hcm_tf_data = pd.read_table(f"{data_path}/variant/hf_hcm_tf_enrichment.txt")
 
 """
->>> hf_hcm_homer_data["tf"].values
-array(['ARNT', 'ETS-DISTAL', 'ETS-RUNX', 'EWS-FLI1', 'FLI', 'GAGA',
-       'MAFK', 'OTX2', 'SEP3', 'SOX21'], dtype=object)
->>> hf_hcm_homer_data["tf"].values.size
-10
+>>> hf_hcm_tf_data["name"].unique().size
+167
 >>> 
 """
 
-hf_hcm_inter_tf = set(tf_selected_data["tf_name"].values).intersection(hf_hcm_homer_data["tf"].values)
+hf_hcm_inter_tf = list(set(tf_selected_data["tf_name"].values).intersection(hf_hcm_tf_data["name"].values))
+hf_hcm_inter_tf.sort()
 print(hf_hcm_inter_tf)
 
 """
 >>> hf_hcm_inter_tf
-{'OTX2'}
+['ARID3C', 'ATF1', 'BATF', 'CDX1', 'CDX2', 'CIC', 'CPEB1', 'CREM', 'CTCFL', 'DLX1', 'DLX2', 'DLX5', 'DNMT1', 'EHF',
+ 'ELF4', 'FIGLA', 'FOS', 'FOSL2', 'FOXC2', 'FOXJ1', 'FOXL1', 'FOXO6', 'GFI1', 'GFI1B', 'HDX', 'HOXA9', 'KLF10', 'KLF11',
+ 'KLF13', 'KLF14', 'KLF16', 'KLF4', 'KLF5', 'KLF6', 'KLF7', 'KLF8', 'KLF9', 'MEF2C', 'MEF2D', 'MYF5', 'MYOG', 'NFAT5',
+ 'NFATC4', 'NFE2', 'NFIC', 'NR1H2', 'NR3C1', 'OTX1', 'PGR', 'RARB', 'SMAD5', 'SMAD9', 'SOX11', 'SP7', 'SP8', 'SPDEF',
+ 'SPIC', 'SRF', 'STAT3', 'STAT5B', 'TCF21', 'TCF7', 'TEAD3', 'WT1', 'ZIC2', 'ZNF219', 'ZNF263', 'ZNF281', 'ZNF333',
+ 'ZNF35', 'ZNF524', 'ZSCAN16']
+>>> len(hf_hcm_inter_tf)
+72
 """
 
 sciv.pl.bar_correlation(
@@ -752,7 +792,7 @@ sciv.pl.bar_correlation(
     x="tf_name",
     y="tf_corr",
     label="Pearson correlation",
-    text_labels=tf_selected_list,
+    text_labels=hf_hcm_inter_tf,
     y_limit=(tf_corr.min() - 0.1, tf_corr.max() + 0.1),
     title=f"Correlation between TF motif activities and {_trait_} across cells",
     x_name="TF",
@@ -773,17 +813,25 @@ sciv.pl.heatmap_annotation(
     x_name="Cell",
     y_name="TF",
     col_name="cell_type",
-    anno_specific_labels=tf_selected_list,
+    anno_specific_labels=hf_hcm_inter_tf,
     row_score_name="tf_corr",
     label_size=9,
     fontsize=9,
-    cmap="coolwarm",
+    cmap="seismic",
     output=f"{_output_}/{_trait_}_cell_tf_activity_pearson_heatmap.pdf"
 )
 
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.venn_two(
+    set1=tf_selected_data["tf_name"].values,
+    set2=hf_hcm_tf_data["name"].values,
+    name1="TF with high similarity",
+    name2="TF with enriched the trait",
+    output=f"{_output_}/{_trait_}_tf_venn.pdf"
+)
 
 gene_activity_sort = gene_activity[trait_trs.obs.index]
-gene_corr = sciv.tl.pearsonr(trait_trs.obs["value"].values, gene_activity_sort.layers["impute"], axis=0)
+gene_corr, _ = sciv.tl.pearsonr(trait_trs.obs["value"].values, gene_activity_sort.layers["impute"], axis=0)
 gene_activity_sort.var["gene_corr"] = gene_corr
 gene_anno = gene_activity_sort.var.copy()
 gene_anno["gene_corr"] = gene_corr

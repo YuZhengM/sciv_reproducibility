@@ -1,14 +1,14 @@
 
-# library_path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/code"
+library_path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/code"
 # library_path <- "/public/home/ac1dyrvmyl/keti/topic/code"
-library_path <- "/work/home/ac1dyrvmyl/keti/topic/code"
+# library_path <- "/work/home/ac1dyrvmyl/keti/topic/code"
 source(paste0(library_path, "/library.R"))
 source(paste0(library_path, "/static_function.R"))
 source(paste0(library_path, "/integration.R"))
 # source(paste0(library_path, "/integration_muti.R"))
-# path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic"
+path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic"
 # path <- "/public/home/ac1dyrvmyl/keti/topic"
-path <- "/work/home/ac1dyrvmyl/keti/topic"
+# path <- "/work/home/ac1dyrvmyl/keti/topic"
 
 # simulate/PBMC/journal/cell_type4
 core_process(
@@ -40,6 +40,20 @@ for (n in noises) {
     path=paste0(path, "/comparison_result/scATAC/GSE139369"),
     base_path=paste0(path, "/comparison_result/sc_variant"),
     identifier=paste0("GSE139369_ELM_sim_6_", n),
+    genome="hg19",
+    layer="counts"
+  )
+}
+
+# simulate/PBMC/journal/cell_type2-5
+
+sim_counts <- as.character(c(2:5))
+
+for (count in sim_counts) {
+  core_process(
+    path=paste0(path, "/comparison_result/scATAC/GSE139369"),
+    base_path=paste0(path, "/comparison_result/sc_variant"),
+    identifier=paste0("GSE139369_ELM_sim_", count, "_0"),
     genome="hg19",
     layer="counts"
   )

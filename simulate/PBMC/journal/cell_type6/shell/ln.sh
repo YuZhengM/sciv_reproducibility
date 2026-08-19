@@ -1,4 +1,4 @@
-cd /work/home/ac1dyrvmyl/keti/topic/comparison_result/sc_variant/variant || exit
+cd /public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/variant || exit
 ln -s GSE139369_ELM_sim_6_0 GSE139369_ELM_sim_6_0.1
 ln -s GSE139369_ELM_sim_6_0 GSE139369_ELM_sim_6_0.2
 ln -s GSE139369_ELM_sim_6_0 GSE139369_ELM_sim_6_0.3
