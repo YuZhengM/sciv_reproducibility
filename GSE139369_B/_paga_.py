@@ -5,7 +5,7 @@
 import sciv
 from matplotlib import pyplot as plt
 
-# base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+# base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
 base_path = "/mnt/h/keti"
 
 adata = sciv.fl.read_h5ad(f"{base_path}/topic/result/GSE139369_B/data/sc_atac.h5ad")

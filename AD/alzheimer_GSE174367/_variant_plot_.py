@@ -9,7 +9,7 @@ from matplotlib import pyplot as plt
 
 file = sciv.ul.file_method("alzheimer_GSE174367")
 
-base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
 
 plot_output = f"{base_path}/topic/plot/GSE174367_alzheimer/variant"
 file.makedirs(plot_output)

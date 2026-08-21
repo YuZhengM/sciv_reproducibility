@@ -9,7 +9,7 @@ addArchRThreads(threads = 32)
 label <- "coronary_artery_disease"
 
 # path
-# path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE175621/ArchR"
+# path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE175621/ArchR"
 path <- "/mnt/l/keti/topic/comparison_result/scATAC/GSE175621/ArchR"
 setwd(path)
 

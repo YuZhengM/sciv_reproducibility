@@ -11,7 +11,7 @@ if __name__ == '__main__':
     file = sciv.ul.file_method("GSE139369_B_chromVAR")
 
     label: str = "GSE139369_B"
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/GSE139369"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti/scATAC/GSE139369"
 
     sc_atac = sciv.fl.read_h5ad(os.path.join(base_path, "data", label, f"{label}_sc_atac_snapATAC2.h5ad"))
 

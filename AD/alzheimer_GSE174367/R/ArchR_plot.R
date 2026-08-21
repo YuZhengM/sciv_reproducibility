@@ -3,7 +3,7 @@ library(ArchR)
 label <- "GSE174367_alzheimer"
 subLabel <- "ArchRSubset_cell_type"
 
-# path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE174367/ArchR"
+# path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE174367/ArchR"
 path <- "/mnt/l/keti/topic/comparison_result/scATAC/GSE174367/ArchR"
 setwd(path)
 

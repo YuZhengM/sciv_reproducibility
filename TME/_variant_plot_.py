@@ -9,7 +9,7 @@ from matplotlib import pyplot as plt
 
 file = sciv.ul.file_method("TME")
 
-base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
 
 plot_output = f"{base_path}/topic/plot/GSE129785_TME/variant"
 file.makedirs(plot_output)

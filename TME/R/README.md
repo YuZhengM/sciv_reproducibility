@@ -1,7 +1,7 @@
 `ArchR tutorial` https://www.archrproject.com/bookdown/index.html
 
 ```shell
-cd /public/home/lcq/rgzn/yuzhengmin/keti/scATAC/GSE129785/data/GSE129785_TME
+cd /public/home/lcq/yuzhengmin/data/keti/scATAC/GSE129785/data/GSE129785_TME
 cp GSE129785_TME_fragments.tsv.gz GSE129785_TME_symbol_fragments.tsv.gz
 gzip -d GSE129785_TME_symbol_fragments.tsv.gz
 head GSE129785_TME_symbol_fragments.tsv
@@ -11,7 +11,7 @@ sed -i '1,3d' GSE129785_TME_symbol_fragments.tsv
 sed -i 's/#/_/g' GSE129785_TME_symbol_fragments.tsv
 head GSE129785_TME_symbol_fragments.tsv
 bgzip GSE129785_TME_symbol_fragments.tsv
-mkdir /public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE129785/ArchR
-cp GSE129785_TME_symbol_fragments.tsv.gz /public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE129785/ArchR/
-cp annotation_stdn.txt /public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE129785/ArchR/
+mkdir /public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE129785/ArchR
+cp GSE129785_TME_symbol_fragments.tsv.gz /public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE129785/ArchR/
+cp annotation_stdn.txt /public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE129785/ArchR/
 ```

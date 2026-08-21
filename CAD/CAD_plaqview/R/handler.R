@@ -7,7 +7,7 @@ library(tidyverse)
 library(SummarizedExperiment)
 library(Seurat)
 
-path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE175621"
+path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE175621"
 read_path <- paste0(path, "/Turner_2022_ATAC_NEW")
 
 proj <- loadArchRProject(read_path)

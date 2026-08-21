@@ -13,8 +13,8 @@ if __name__ == '__main__':
     file = StaticMethod("GSE139369_B")
 
     label: str = "GSE139369_B"
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE139369_B"
-    output_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/GSE139369/data"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE139369_B"
+    output_path: str = "/public/home/lcq/yuzhengmin/data/keti/scATAC/GSE139369/data"
 
     # Annotation cells
     anno_info = pd.read_table(f"{output_path}/{label}/annotation.txt")

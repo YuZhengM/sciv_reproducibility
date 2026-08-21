@@ -25,7 +25,7 @@ def add_trs_anno(adata: AnnData) -> AnnData:
 
 
 # read trait information
-# file_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility"
+# file_path: str = "/public/home/lcq/yuzhengmin/data/keti/project_code/sciv_reproducibility"
 # file_path: str = "/mnt/e/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility"
 file_path: str = "E:/software/JetBrains/JetBrains/PyCharm/PyCharmwp/sciv_reproducibility"
 # noinspection DuplicatedCode
@@ -58,10 +58,10 @@ cell_type_cell_type2_map: dict = {
     "Mono": "Mono"
 }
 
-# base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim/data"
+# base_path: str = "/public/home/lcq/yuzhengmin/data/keti/topic/result/GSE139369_ELM_sim/data"
 # base_path: str = "/mnt/l/keti/topic/result/GSE139369_ELM_sim/data"
 base_path: str = "L:/keti/topic/result/GSE139369_ELM_sim/data"
-# plot_output = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369_ELM_sim/feat"
+# plot_output = "/public/home/lcq/yuzhengmin/data/keti/topic/plot/GSE139369_ELM_sim/feat"
 # plot_output = "/mnt/l/keti/topic/plot/GSE139369_ELM_sim/feat"
 plot_output = "L:/keti/topic/plot/GSE139369_ELM_sim/feat"
 file.makedirs(plot_output)
@@ -79,7 +79,7 @@ trait_cluster2_map: dict = dict(zip(trs.var.index, trait_info["f_cell_type2_map"
 
 cell_type_sort = ["CD4", "CD8", "Ery", "Mono"]
 
-# base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim"
+# base_path: str = "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim"
 base_path: str = "L:/keti/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim"
 # noinspection DuplicatedCode
 scavenge_trs = sciv.fl.read_h5ad(os.path.join(base_path, "GSE139369_ELM_sim_trs.h5ad"))
@@ -604,7 +604,7 @@ for layer in scavenge_trs.layers:
 
 del _trait_
 
-# base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim/data"
+# base_path: str = "/public/home/lcq/yuzhengmin/data/keti/topic/result/GSE139369_ELM_sim/data"
 base_path: str = "L:/keti/topic/result/GSE139369_ELM_sim/data"
 cc_data = sciv.fl.read_h5ad(os.path.join(base_path, "cc_data.h5ad"))
 

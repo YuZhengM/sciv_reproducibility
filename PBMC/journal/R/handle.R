@@ -4,8 +4,8 @@ library(tidyverse)
 
 label <- "GSE139369"
 
-input_path <- paste0("/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE139369")
-base_path <- paste0("/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/GSE139369")
+input_path <- paste0("/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE139369")
+base_path <- paste0("/public/home/lcq/yuzhengmin/data/keti/scATAC/GSE139369")
 output_path <- paste0(base_path, "/data/", label, "/meta")
 # https://github.com/GreenleafLab/MPAL-Single-Cell-2019
 data <- readRDS(paste0(input_path, "/scATAC-Healthy-Hematopoiesis-191120.rds"))

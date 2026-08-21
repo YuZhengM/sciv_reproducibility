@@ -1,5 +1,5 @@
-source_path="/public/home/lcq/rgzn/yuzhengmin/keti/database/sc_variant/variant/hg19"
-target_path="/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/variant/GSE139369_ELM_sim_2_0/hg19/"
+source_path="/public/home/lcq/yuzhengmin/data/keti/database/sc_variant/variant/hg19"
+target_path="/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/sc_variant/variant/GSE139369_ELM_sim_2_0/hg19/"
 mkdir -p "$target_path"
 cp $source_path/CAUSALdb_EC_GD01135_13655.bed $target_path
 cp $source_path/CAUSALdb_MECV_CA113_1064.bed $target_path

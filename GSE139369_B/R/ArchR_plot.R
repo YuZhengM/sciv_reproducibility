@@ -2,7 +2,7 @@ library(ArchR)
 
 label <- "GSE139369_B"
 
-# path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE139369_B/ArchR"
+# path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE139369_B/ArchR"
 path <- "/mnt/h/keti/topic/comparison_result/scATAC/GSE139369_B/ArchR"
 setwd(path)
 

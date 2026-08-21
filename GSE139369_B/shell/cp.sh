@@ -1,5 +1,5 @@
-source_path="/public/home/lcq/rgzn/yuzhengmin/keti/database/sc_variant/variant/hg19"
-target_path="/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/sc_variant/variant/GSE139369_B/hg19/"
+source_path="/public/home/lcq/yuzhengmin/data/keti/database/sc_variant/variant/hg19"
+target_path="/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/sc_variant/variant/GSE139369_B/hg19/"
 cp $source_path/CAUSALdb_CLLCEAC_F900153_5443.bed $target_path
 cp $source_path/CAUSALdb_CLL_PE04599_5831.bed $target_path
 cp $source_path/CAUSALdb_LLCEAC_F900371_2586.bed $target_path

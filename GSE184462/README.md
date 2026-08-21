@@ -4,7 +4,7 @@
 > https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE184462
 
 ```shell
-cd /public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE184462
+cd /public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE184462
 wget https://ftp.ncbi.nlm.nih.gov/geo/series/GSE184nnn/GSE184462/suppl/GSE184462%5Fmetadata%2Etsv%2Egz
 gunzip GSE184462_metadata.tsv.gz
 wget https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM5589nnn/GSM5589344/suppl/GSM5589344%5Fadipose%5Fomentum%5FSM%2DADYHB%5Frep1%5Ffragments%2Ebed%2Egz

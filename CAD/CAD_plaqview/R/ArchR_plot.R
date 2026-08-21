@@ -4,7 +4,7 @@ label <- "GSE129785_TME"
 
 # path
 # path <- "/mnt/d/test/ArchR"
-path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE129785/ArchR"
+path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE129785/ArchR"
 setwd(path)
 
 # project

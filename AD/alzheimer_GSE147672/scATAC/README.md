@@ -17,5 +17,5 @@
 > [Single-cell epigenomic analyses implicate candidate causal variants at inherited risk loci for Alzheimer’s and Parkinson’s diseases](https://www.nature.com/articles/s41588-020-00721-x)
 
 ```shell
-cd /public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE147672
+cd /public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE147672
 ```

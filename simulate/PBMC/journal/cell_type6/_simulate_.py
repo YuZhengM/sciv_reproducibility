@@ -135,7 +135,7 @@ def merge_simulated_data(sim_label: str):
 if __name__ == '__main__':
     util = StaticMethod(is_form_log_file=False)
 
-    # scatac_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC"
+    # scatac_path: str = "/public/home/lcq/yuzhengmin/data/keti/scATAC"
     # scatac_path: str = "/root/private_data/keti/scATAC"
     scatac_path: str = "/work/home/ac1dyrvmyl/keti/scATAC"
     gse_id: str = "GSE139369"

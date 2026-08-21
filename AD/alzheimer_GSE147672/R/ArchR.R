@@ -8,7 +8,7 @@ addArchRThreads(threads = 32)
 label <- "GSE147672_alzheimer"
 
 # path
-path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE147672/ArchR"
+path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE147672/ArchR"
 # path <- "/mnt/l/keti/topic/comparison_result/scATAC/GSE147672/ArchR"
 setwd(path)
 

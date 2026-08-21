@@ -74,7 +74,7 @@ def merge_simulated_data():
 if __name__ == '__main__':
     util = sciv.ul.file_method()
 
-    scatac_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC"
+    scatac_path: str = "/public/home/lcq/yuzhengmin/data/keti/scATAC"
     # scatac_path: str = "/root/private_data/keti/scATAC"
     # scatac_path: str = "/work/home/ac1dyrvmyl/keti/scATAC"
     gse_id: str = "GSE139369"

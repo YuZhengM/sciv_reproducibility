@@ -6,7 +6,7 @@ bowtie2-build reference.fasta reference
 ```
 
 ```shell
-base_path="/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/GSE129785/data/GSE129785_TME/diff_peaks"
+base_path="/public/home/lcq/yuzhengmin/data/keti/scATAC/GSE129785/data/GSE129785_TME/diff_peaks"
 hg19_genome="/public/home/lcq/rgzn/yuzhengmin/software/genome/hg19_reference.fa"
 hg19_reference=$(dirname "$hg19_genome")/hg19_reference
 

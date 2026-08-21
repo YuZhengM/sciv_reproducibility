@@ -10,7 +10,7 @@ library(tidyverse)
 
 # set information
 genome <- "hg19"
-# base_path <- "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/GSE139369/simulate_6"
+# base_path <- "/public/home/lcq/yuzhengmin/data/keti/scATAC/GSE139369/simulate_6"
 # base_path <- "/root/private_data/keti/scATAC/GSE139369/simulate_6"
 base_path <- "/work/home/ac1dyrvmyl/keti/scATAC/GSE139369/simulate_6"
 cell_types <- c('Mono', 'Ery', 'CD4', 'CD8', 'B', 'NK')

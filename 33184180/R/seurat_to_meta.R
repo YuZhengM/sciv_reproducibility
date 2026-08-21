@@ -6,8 +6,8 @@ library(tidyverse)
 for (label in c("adrenal", "cerebellum", "cerebrum", "eye", "heart", "intestine", "kidney", "liver", "lung", "muscle",
                 "pancreas", "placenta", "spleen", "stomach", "thymus")) {
 
-  base_path <- paste0("/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/33184180/data/", label)
-  path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/33184180"
+  base_path <- paste0("/public/home/lcq/yuzhengmin/data/keti/scATAC/33184180/data/", label)
+  path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/33184180"
 
   output_path <- paste0(base_path, "/meta")
 

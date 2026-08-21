@@ -3,7 +3,7 @@ library(Matrix)
 library(tidyverse)
 
 
-path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE147672"
+path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE147672"
 
 output_path <- paste0(path, "/meta")
 data <- readRDS(paste0(path, "/GSE147672_200324_Brain_scATAC_SummarizedExperiment_forGEO.rds"))

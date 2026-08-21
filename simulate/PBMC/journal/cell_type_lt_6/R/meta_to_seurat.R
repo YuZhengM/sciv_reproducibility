@@ -8,10 +8,10 @@ sim_counts <- as.character(c(2:5))
 for (count in sim_counts) {
 
 #   /work/home/ac1dyrvmyl/keti/scATAC/GSE139369/simulate_6/noise_0
-  base_path <- paste0("/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/GSE139369/simulate_", count)
+  base_path <- paste0("/public/home/lcq/yuzhengmin/data/keti/scATAC/GSE139369/simulate_", count)
 #   base_path <- paste0("/public/home/ac1dyrvmyl/keti/scATAC/GSE139369/simulate_", count)
 #   base_path <- paste0("/work/home/ac1dyrvmyl/keti/scATAC/GSE139369/simulate_", count)
-  result_path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE139369"
+  result_path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE139369"
 #   result_path <- "/public/home/ac1dyrvmyl/keti/topic/comparison_result/scATAC/GSE139369"
 #   result_path <- "/work/home/ac1dyrvmyl/keti/topic/comparison_result/scATAC/GSE139369"
 

@@ -7,8 +7,9 @@ import sciv
 if __name__ == '__main__':
     # base path
     # noinspection DuplicatedCode
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
     # base_path: str = "/public/home/ac1dyrvmyl/keti"
-    base_path: str = "/work/home/ac1dyrvmyl/keti"
+    # base_path: str = "/work/home/ac1dyrvmyl/keti"
 
     # path
     scatac_path: str = f"{base_path}/scATAC"

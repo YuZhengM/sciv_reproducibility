@@ -4,10 +4,10 @@ library(tidyverse)
 library(SummarizedExperiment)
 
 # /work/home/ac1dyrvmyl/keti/scATAC/GSE139369/simulate_6/noise_0
-# base_path <- "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/GSE139369/simulate_6"
+# base_path <- "/public/home/lcq/yuzhengmin/data/keti/scATAC/GSE139369/simulate_6"
 # base_path <- "/public/home/ac1dyrvmyl/keti/scATAC/GSE139369/simulate_6"
 base_path <- "/work/home/ac1dyrvmyl/keti/scATAC/GSE139369/simulate_6"
-# result_path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE139369"
+# result_path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE139369"
 # result_path <- "/public/home/ac1dyrvmyl/keti/topic/comparison_result/scATAC/GSE139369"
 result_path <- "/work/home/ac1dyrvmyl/keti/topic/comparison_result/scATAC/GSE139369"
 

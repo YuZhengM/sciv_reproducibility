@@ -1,4 +1,4 @@
-setwd("/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE139369_B")
+setwd("/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE139369_B")
 
 Heme_All <- readRDS("scATAC_Heme_All_SummarizedExperiment.final.rds")
 umap_data <- as.data.frame(Heme_All@colData)

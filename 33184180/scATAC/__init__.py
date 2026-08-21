@@ -17,8 +17,8 @@ if __name__ == '__main__':
     label_list: list = ["adrenal", "cerebellum", "cerebrum", "eye", "heart", "intestine", "kidney", "liver", "lung",
                         "muscle", "pancreas", "placenta", "spleen", "stomach", "thymus"]
 
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/33184180"
-    output_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/33184180/data"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/33184180"
+    output_path: str = "/public/home/lcq/yuzhengmin/data/keti/scATAC/33184180/data"
 
     # Annotation cells
     anno_info = pd.read_table(f"{base_path}/filtered.cell_metadata.for_website.txt")

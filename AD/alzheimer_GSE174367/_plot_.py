@@ -10,7 +10,7 @@ import sciv
 
 file = sciv.ul.file_method("alzheimer_GSE174367")
 
-# base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+# base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
 base_path: str = "/mnt/h/keti"
 
 # noinspection DuplicatedCode

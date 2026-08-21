@@ -125,9 +125,9 @@ if __name__ == '__main__':
     # base_path: str = rf"/mnt/l/keti/topic/comparison_result/scATAC/{label}"
     # result_path: str = rf"/mnt/l/keti/scATAC/{label}/data/{label}"
 
-    # cd /public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility/GSE184462/scATAC
-    # base_path: str = rf"/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/{label}"
-    # result_path: str = rf"/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/{label}/data/{label}"
+    # cd /public/home/lcq/yuzhengmin/data/keti/project_code/sciv_reproducibility/GSE184462/scATAC
+    # base_path: str = rf"/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/{label}"
+    # result_path: str = rf"/public/home/lcq/yuzhengmin/data/keti/scATAC/{label}/data/{label}"
 
     # cd /root/private_data/keti/project_code/sciv_reproducibility/GSE184462/scATAC
     base_path: str = f"/root/private_data/keti/topic/comparison_result/scATAC/{label}"

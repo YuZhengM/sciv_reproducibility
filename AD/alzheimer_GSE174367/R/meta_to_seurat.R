@@ -4,8 +4,8 @@ library(tidyverse)
 library(SummarizedExperiment)
 
 
-base_path <- "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/GSE174367/data/GSE174367_AD"
-result_path <- "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE174367"
+base_path <- "/public/home/lcq/yuzhengmin/data/keti/scATAC/GSE174367/data/GSE174367_AD"
+result_path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE174367"
 
 # Load the scATAC-seq dataset
 path <- paste0(base_path, "/meta")

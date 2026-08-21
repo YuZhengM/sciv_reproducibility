@@ -13,9 +13,9 @@ if __name__ == '__main__':
 
     method_name: str = "sciv"
 
-    # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim"
+    # base_path: str = "/public/home/lcq/yuzhengmin/data/keti/topic/result/GSE139369_ELM_sim"
     base_path: str = "L:/keti/topic/result/GSE139369_ELM_sim"
-    # plot_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369_ELM_sim/params_score"
+    # plot_path: str = "/public/home/lcq/yuzhengmin/data/keti/topic/plot/GSE139369_ELM_sim/params_score"
     plot_path: str = "L:/keti/topic/plot/GSE139369_ELM_sim/params_score"
     file.makedirs(plot_path)
 

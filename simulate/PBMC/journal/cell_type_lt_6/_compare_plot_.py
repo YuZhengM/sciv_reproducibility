@@ -336,12 +336,12 @@ if __name__ == '__main__':
         f"{method_name}_en_all_ablation": self_en_all_legend_list,
     }
 
-    # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/result/GSE139369_ELM_sim"
+    # base_path: str = "/public/home/lcq/yuzhengmin/data/keti/topic/result/GSE139369_ELM_sim"
     base_path: str = "L:/keti/topic/result/GSE139369_ELM_sim"
-    # plot_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/plot/GSE139369_ELM_sim"
+    # plot_path: str = "/public/home/lcq/yuzhengmin/data/keti/topic/plot/GSE139369_ELM_sim"
     plot_path: str = "L:/keti/topic/plot/GSE139369_ELM_sim"
 
-    # trait_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/project_code/sciv_reproducibility/simulate/PBMC/data"
+    # trait_path: str = "/public/home/lcq/yuzhengmin/data/keti/project_code/sciv_reproducibility/simulate/PBMC/data"
     trait_path: str = r"/simulate/PBMC/journal/data"
     traits_info = pd.read_excel(os.path.join(trait_path, "traits.xlsx"), sheet_name="Loop4")
     traits_info.index = traits_info["f_trait_abbr"] + ", " + traits_info["f_author"]

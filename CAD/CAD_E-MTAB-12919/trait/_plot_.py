@@ -105,7 +105,7 @@ if __name__ == '__main__':
 
     file = sciv.ul.file_method("CAD_E-MTAB-12919")
 
-    # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+    # base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
     # base_path: str = "/mnt/h/keti"
     base_path: str = "H:/keti"
     # base_path: str = "/work/home/ac1dyrvmyl/keti"

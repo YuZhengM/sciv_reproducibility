@@ -14,8 +14,8 @@ if __name__ == '__main__':
     file = sciv.ul.file_method("TME")
 
     label: str = "GSE129785_TME"
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE129785"
-    output_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/GSE129785/data"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE129785"
+    output_path: str = "/public/home/lcq/yuzhengmin/data/keti/scATAC/GSE129785/data"
 
     # format three files
     file.makedirs(f"{output_path}/{label}/meta")

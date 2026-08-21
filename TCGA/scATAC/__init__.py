@@ -6,21 +6,20 @@ import pandas as pd
 import sciv
 import snapatac2 as snap
 from matplotlib import pyplot as plt
-from yzm_file import StaticMethod
 
 if __name__ == '__main__':
     print("run...")
 
     # Initialize file utility helper
-    file = StaticMethod()
+    file = sciv.ul.file_method()
 
     # Dataset identifier
     label = "TCGA"
 
     # Define base directories
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/TCGA"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/TCGA"
     cancer_path: str = os.path.join(base_path, "Cancer_scATACseq_data")
-    output_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/TCGA"
+    output_path: str = "/public/home/lcq/yuzhengmin/data/keti/scATAC/TCGA"
     result_path: str = os.path.join(output_path, "data", "TCGA")
 
     # Build dictionary of fragment files

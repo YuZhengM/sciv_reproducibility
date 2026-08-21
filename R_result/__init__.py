@@ -62,7 +62,7 @@ if __name__ == '__main__':
 
     file = StaticMethod()
 
-    # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti"
+    # base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
     base_path: str = "/work/home/ac1dyrvmyl/keti"
 
     # simulate/PBMC/journal/cell_type4

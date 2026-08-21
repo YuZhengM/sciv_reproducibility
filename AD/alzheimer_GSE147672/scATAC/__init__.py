@@ -11,7 +11,7 @@ if __name__ == '__main__':
     file = StaticMethod("TME")
 
     label: str = "GSE147672_alzheimer"
-    base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE147672"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE147672"
 
     sc_atac_h5ad: str = os.path.join(base_path, f"{label}_sc_atac.h5ad")
 

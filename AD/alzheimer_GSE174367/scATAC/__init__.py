@@ -10,9 +10,9 @@ if __name__ == '__main__':
     print("run...")
 
     label: str = "GSE174367_AD"
-    # base_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/topic/comparison_result/scATAC/GSE174367"
+    # base_path: str = "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE174367"
     base_path: str = "/mnt/h/keti/topic/comparison_result/scATAC/GSE174367"
-    # output_path: str = "/public/home/lcq/rgzn/yuzhengmin/keti/scATAC/GSE174367/data"
+    # output_path: str = "/public/home/lcq/yuzhengmin/data/keti/scATAC/GSE174367/data"
     output_path: str = "/mnt/j/keti/scATAC/GSE174367/data"
 
     """
