@@ -5,18 +5,17 @@ library(BSgenome.Hsapiens.UCSC.hg19)
 library(BSgenome.Hsapiens.UCSC.hg38)
 
 addArchRGenome("hg38")
-addArchRThreads(threads = 64)
+addArchRThreads(threads = 50)
 
 label <- "TCGA"
 
 # path
-# path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/TCGA/ArchR"
+path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/TCGA/ArchR"
 # path <- "/mnt/h/keti/topic/comparison_result/scATAC/TCGA/ArchR"
-path <- "/work/home/ac1dyrvmyl/keti/topic/comparison_result/scATAC/TCGA/ArchR"
+# path <- "/work/home/ac1dyrvmyl/keti/topic/comparison_result/scATAC/TCGA/ArchR"
 setwd(path)
 
-base_path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/TCGA"
-cancer_path <- file.path(base_path, "Cancer_scATACseq_data")
+cancer_path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/TCGA/Cancer_scATACseq_data"
 
 # 获取所有 fragments.tsv.gz 文件
 frag_files <- list.files(path = cancer_path, pattern = "\\.fragments\\.tsv\\.gz$", full.names = TRUE, recursive = TRUE)
@@ -24,19 +23,11 @@ frag_files <- list.files(path = cancer_path, pattern = "\\.fragments\\.tsv\\.gz$
 # 提取样本名 (与 python 中 split('.')[0] 等价)
 sample_names <- basename(frag_files)
 sample_names <- sapply(strsplit(sample_names, "\\."), function(x) x[1])
-
-# 创建 ArchR 需要的 samples 和 filePaths 向量
-# 注意：ArchR 要求样本名唯一，如果遇到重名样本，需确保你的文件名能正确提取唯一ID
-arrowFiles <- file.path(result_path, paste0(sample_names, ".arrow"))
-
-
-# fragments file
-inputFiles <- c(paste0(path, "/TCGA_fragments.tsv.gz"))
-names(inputFiles) <- label
+names(frag_files) <- sample_names
 
 ArrowFiles <- createArrowFiles(
-  inputFiles = inputFiles,
-  sampleNames = names(inputFiles),
+  inputFiles = frag_files,
+  sampleNames = names(frag_files),
   filterTSS = 0.25,
   filterFrags = 100,
   minTSS = 0.25,

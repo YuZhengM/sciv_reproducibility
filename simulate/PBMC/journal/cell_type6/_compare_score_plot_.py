@@ -484,6 +484,8 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
     file.makedirs(new_output)
 
     df = sciv.pp.adata_map_df(data)
+    df["score_labels"] = pd.Categorical(df["score_labels"], categories=indicator_list, ordered=True)
+    df = df.sort_values(by="score_labels")
 
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 1.8))
     sciv.pl.bar_significance(
@@ -499,6 +501,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         y_name="Score",
         y_limit=(-0.03, 1),
         line_width=0.4,
+        anchor=method_name,
         close=True,
         output=os.path.join(new_output, f"{name}_{method_name}.pdf")
     )
@@ -512,11 +515,13 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         hue_order=self_en_legend_list,
         legend_list=self_en_legend_list,
         ci=95,
+        start_color_index=13,
         x_rotation=65,
         x_name="Indicator",
         y_name="Score",
         y_limit=(0, 1),
         line_width=0.4,
+        anchor=f"{method_name}_en",
         close=True,
         output=os.path.join(new_output, f"{name}_{method_name}_en.pdf")
     )
@@ -530,6 +535,8 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         hue_order=self_ablation_legend_list,
         legend_list=self_ablation_legend_list,
         ci=95,
+        cmap="Set2",
+        start_color_index=3,
         x_name="Indicator",
         y_name="Score",
         y_limit=(0, 1),
@@ -547,6 +554,8 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         hue_order=self_en_ablation_legend_list,
         legend_list=self_en_ablation_legend_list,
         ci=95,
+        cmap="Set2",
+        start_color_index=3,
         y_limit=(0, 1),
         x_name="Indicator",
         y_name="Score",
@@ -636,6 +645,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         legend="Method",
         legend_list=self_en_legend_list,
         ci=95,
+        start_color_index=13,
         x_rotation=65,
         x_name="Trait",
         y_name="Score",
@@ -692,6 +702,7 @@ def plot_noise(adata_file: str, data_file: str, name: str, output: str):
         y_name="Score",
         legend="Method",
         legend_list=self_en_legend_list,
+        start_color_index=13,
         output=os.path.join(new_output, f"score_noise_{method_name}_en.pdf")
     )
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
@@ -706,6 +717,8 @@ def plot_noise(adata_file: str, data_file: str, name: str, output: str):
         y_name="Score",
         legend="Method",
         legend_list=self_ablation_legend_list,
+        cmap="Set2",
+        start_color_index=3,
         output=os.path.join(new_output, f"score_noise_{method_name}_ablation.pdf")
     )
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
@@ -733,6 +746,8 @@ def plot_noise(adata_file: str, data_file: str, name: str, output: str):
         y_name="Score",
         legend="Method",
         legend_list=self_en_ablation_legend_list,
+        cmap="Set2",
+        start_color_index=3,
         output=os.path.join(new_output, f"score_noise_{method_name}_en_ablation.pdf")
     )
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
@@ -879,7 +894,8 @@ if __name__ == '__main__':
 
     # base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
     # base_path: str = "/work/home/ac1dyrvmyl/keti"
-    base_path: str = "/mnt/h/keti"
+    # base_path: str = "/mnt/h/keti"
+    base_path: str = "H:/keti"
 
     sciv_path: str = f"{base_path}/topic/result/GSE139369_ELM_sim_6"
     plot_path: str = f"{base_path}/topic/plot/GSE139369_ELM_sim_6"
@@ -910,16 +926,16 @@ if __name__ == '__main__':
 
     # for noise in noise_rates:
     #     noise = "0" if noise == 0.0 else str(noise)
-    #     set_score(adata_file=f"{base_path}/noise_{noise}/data/trs.h5ad")
+    #     set_score(adata_file=f"{sciv_path}/noise_{noise}/data/trs.h5ad")
     #     set_compare_score(adata_file=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/GSE139369_ELM_sim_6_trs_{noise}.h5ad")
     #
     #     score = create_method_score(
-    #         score1=f"{base_path}/noise_{noise}/data/trait_score.txt",
+    #         score1=f"{sciv_path}/noise_{noise}/data/trait_score.txt",
     #         score2=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/trait_score.txt"
     #     )
-    #     sciv.fl.save_h5ad(score, f"{base_path}/noise_{noise}/data/trs_method_score.h5ad")
+    #     sciv.fl.save_h5ad(score, f"{sciv_path}/noise_{noise}/data/trs_method_score.h5ad")
 
-    indicator_list: list[str] = ["auROC", "auPRC", "Accuracy", "F1", "MCC"]
+    indicator_list: list[str] = ["F1", "auPRC", "auROC", "MCC"]
 
     for noise in noise_rates:
         noise = "0" if noise == 0.0 else str(noise)
@@ -1139,7 +1155,27 @@ if __name__ == '__main__':
             "g-chromVAR": trs_scavenge_metrics.uns["score"]["gchromvar"][trait]
         }
 
-    axes, _ = sciv.pl.roc_prc(score_data, alpha=0.5, line_width=0.5, marker_size=1.5, width=4.5, height=1.75, close=False)
+
+    default_linestyles = ['-', '--', '-.', ':']
+    default_markers = ['o', 'P', '*', 'v', 'X', 's', 'D', '^']
+
+    # Extract elements and methods from the outer dictionary
+    elements = list(score_data.keys())
+    element_styles = {
+        e: (default_linestyles[i % len(default_linestyles)], default_markers[i % len(default_markers)])
+        for i, e in enumerate(elements)
+    }
+
+    axes, _ = sciv.pl.roc_prc(
+        score_data,
+        element_styles=element_styles,
+        alpha=0.5,
+        line_width=0.5,
+        marker_size=0.7,
+        width=4.5,
+        height=1.75,
+        close=False
+    )
 
     for ax in axes:
         for spine in ax.spines.values():

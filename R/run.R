@@ -46,7 +46,6 @@ for (n in noises) {
 }
 
 # simulate/PBMC/journal/cell_type2-5
-
 sim_counts <- as.character(c(2:5))
 
 for (count in sim_counts) {

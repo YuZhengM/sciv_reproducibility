@@ -74,6 +74,8 @@ trs = add_trs_anno(trs)
 trs.layers["trs"] = trs.X
 sciv.ml.association_score(trs, layer="trs_source", axis=0)
 
+trs.layers["sciv_z_score"] = sciv.tl.z_score_marginal(trs.layers["trs_source"], axis=0)[0]
+
 # ['CD4', 'CD8', 'Ery', 'Mono']
 trait_cluster_map: dict = dict(zip(trs.var.index, [t.split(",") if len(t.split(",")) > 1 else t for t in trait_info["f_cell_type_map"]]))
 trait_cluster2_map: dict = dict(zip(trs.var.index, trait_info["f_cell_type2_map"]))
@@ -174,37 +176,36 @@ sort_values = trait_labels.map(lambda x: sort_mapping.get(x, len(trait_label_sor
 sorted_indices = sort_values.sort_values().index
 trs = trs[:, sorted_indices]
 
-layer = "trs"
-_output_: str = f"{plot_output}/heatmap/{layer}"
-file.makedirs(_output_)
-# "B", "CD4", "CD8", "NK", "Mono", "Ery"
-_trs_cluster_ = sciv.pp.adata_group(trs, clusters, extra_column="cell_type2", layer=layer, axis=1, method="mean")
-_trs_cluster_ = _trs_cluster_[cell_type_sort, :].copy()
-sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 5))
-sciv.pl.heatmap_annotation(
-    adata=_trs_cluster_.T,
-    title="TRS",
-    label="Mean TRS",
-    is_sort=False,
-    row_legend=True,
-    col_legend=True,
-    x_name="Cell type",
-    y_name="Trait",
-    row_name="f_trait_label2",
-    col_name="cell_type2",
-    category_height=1.5,
-    anno_specific_labels=traits,
-    row_score_name="association_score",
-    x_label_rotation=65,
-    label_size=9,
-    fontsize=9,
-    cmap="Oranges",
-    row_show_names=True,
-    col_show_names=True,
-    output=f"{_output_}/heatmap_{layer}_mean.pdf"
-)
-
-del layer, _output_, _trs_cluster_
+for layer in ["trs", "sciv_z_score"]:
+    _output_: str = f"{plot_output}/heatmap/{layer}"
+    file.makedirs(_output_)
+    # "B", "CD4", "CD8", "NK", "Mono", "Ery"
+    _trs_cluster_ = sciv.pp.adata_group(trs, clusters, extra_column="cell_type2", layer=layer, axis=1, method="mean")
+    _trs_cluster_ = _trs_cluster_[cell_type_sort, :].copy()
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 5))
+    sciv.pl.heatmap_annotation(
+        adata=_trs_cluster_.T,
+        title="TRS",
+        label="Mean TRS",
+        is_sort=False,
+        row_legend=True,
+        col_legend=True,
+        x_name="Cell type",
+        y_name="Trait",
+        row_name="f_trait_label2",
+        col_name="cell_type2",
+        category_height=1.5,
+        anno_specific_labels=traits,
+        row_score_name="association_score",
+        x_label_rotation=65,
+        label_size=9,
+        fontsize=9,
+        cmap="Oranges",
+        row_show_names=True,
+        col_show_names=True,
+        output=f"{_output_}/heatmap_{layer}_mean.pdf"
+    )
+    del layer, _output_, _trs_cluster_
 
 for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
     _output_: str = f"{plot_output}/heatmap/{layer}"
@@ -236,10 +237,27 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
 
 _output_: str = f"{plot_output}/kde"
 file.makedirs(_output_)
+
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-sciv.pl.kde(trs, layer="trs_source", axis=0, title="NPS", is_legend=False, output=f"{_output_}/kde_nps.pdf")
+ax = sciv.pl.kde(trs, layer="trs_source", axis=0, is_legend=False, close=False)
+ax.locator_params(axis='x', nbins=6)
+
+for spine in ax.spines.values():
+    spine.set_edgecolor('black')
+
+ax.tick_params(axis='x', rotation=65)
+sciv.ul.plot_end(title="NPS", output=f"{_output_}/kde_nps.pdf")
+
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-sciv.pl.kde(trs, layer="trs", axis=0, title="TRS", is_legend=False, output=f"{_output_}/kde_trs.pdf")
+ax = sciv.pl.kde(trs, layer="trs", axis=0, is_legend=False, close=False)
+ax.locator_params(axis='x', nbins=6)
+
+for spine in ax.spines.values():
+    spine.set_edgecolor('black')
+
+ax.tick_params(axis='x', rotation=65)
+sciv.ul.plot_end(title="TRS", output=f"{_output_}/kde_trs.pdf")
+
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
 sciv.pl.kde(trs, layer="trs_source", axis=0, title="NPS", output=f"{_output_}/kde_nps_legend.pdf")
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))

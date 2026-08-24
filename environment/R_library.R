@@ -14,6 +14,7 @@ BiocManager::install("magick")
 BiocManager::install("ggplot2")
 BiocManager::install("tidyverse")
 BiocManager::install("data.table")
+# conda install -c conda-forge -c bioconda bioconductor-chromvar
 BiocManager::install("chromVAR")
 BiocManager::install("gchromVAR")
 BiocManager::install("SummarizedExperiment")

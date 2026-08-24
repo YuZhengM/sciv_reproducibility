@@ -5,7 +5,6 @@ import pandas as pd
 from anndata import AnnData
 import sciv
 from tqdm import tqdm
-from yzm_file import StaticMethod
 
 
 def process_scavenge(path: str, anno_file: str, anno_file_barcodes_column: str = "barcodes"):
@@ -60,29 +59,10 @@ def process_scavenge(path: str, anno_file: str, anno_file_barcodes_column: str =
 if __name__ == '__main__':
     print("run..")
 
-    file = StaticMethod()
+    file = sciv.ul.file_method()
 
-    # base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
-    base_path: str = "/work/home/ac1dyrvmyl/keti"
-
-    # simulate/PBMC/journal/cell_type4
-    trs = process_scavenge(
-        f"{base_path}/topic/comparison_result/sc_variant/result/GSE139369_ELM_sim",
-        f"{base_path}/scATAC/GSE139369/simulate/GSE139369_ELM_sim/meta/annotation.txt"
-    )
-    print(trs)
-    sciv.fl.save_h5ad(trs, f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim/GSE139369_ELM_sim_trs.h5ad")
-
-    noise_rates = np.array(range(1, 20)) / 20
-
-    # simulated, robustness
-    for noise in noise_rates:
-        trs = process_scavenge(
-            f"{base_path}/topic/comparison_result/sc_variant/result/GSE139369_ELM_sim_{noise}",
-            f"{base_path}/scATAC/GSE139369/simulate/GSE139369_ELM_sim/meta_{noise}/annotation.txt"
-        )
-        print(trs)
-        sciv.fl.save_h5ad(trs, f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_{noise}/GSE139369_ELM_sim_trs_{noise}.h5ad")
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+    # base_path: str = "/work/home/ac1dyrvmyl/keti"
 
     # simulate/PBMC/graduation
     trs = process_scavenge(
@@ -122,6 +102,17 @@ if __name__ == '__main__':
     )
     print(trs)
     sciv.fl.save_h5ad(trs, f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369/GSE139369_trs.h5ad")
+
+    # simulate/PBMC/journal/cell_type2-5
+    sim_counts = range(2, 6)
+
+    for count in sim_counts:
+        trs = process_scavenge(
+            f"{base_path}/topic/comparison_result/sc_variant/result/GSE139369_ELM_sim_{count}_0",
+            f"{base_path}/scATAC/GSE139369/simulate_{count}/noise_0/GSE139369_ELM_sim/meta/annotation.txt"
+        )
+        print(trs)
+        sciv.fl.save_h5ad(trs, f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_{count}_0/GSE139369_ELM_sim_{count}_trs_0.h5ad")
 
     # TME
     trs = process_scavenge(
