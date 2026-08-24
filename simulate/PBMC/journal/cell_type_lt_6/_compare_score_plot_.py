@@ -959,7 +959,7 @@ if __name__ == '__main__':
                              & (data_group.obs["count"] > variant_size), :]
             loop_traits = pd.merge(data_loop.obs, trait_info, left_index=True, right_index=True, how="inner")
             loop_traits = loop_traits[trait_info.columns]
-            loop_traits.to_excel(os.path.join(trait_path, f"traits_{threshold}_{variant_size}.xlsx"), index=False)
+            loop_traits.to_excel(os.path.join(trait_path, f"traits{count}_{threshold}_{variant_size}.xlsx"), index=False)
             return data_loop
 
 
