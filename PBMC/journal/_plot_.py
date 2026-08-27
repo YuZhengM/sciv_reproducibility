@@ -168,34 +168,35 @@ sciv.pl.scatter(
 plt.legend(title='cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=4)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_{clusters}.pdf")
 
-layer = "trs"
-_output_: str = f"{plot_output}/heatmap/{layer}"
-file.makedirs(_output_)
-_trs_cluster_ = sciv.pp.adata_group(trs, clusters, layer=layer, axis=1, method="mean")
-_trs_cluster_ = _trs_cluster_[cell_type_sort, :].copy()
-sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 4))
-sciv.pl.heatmap_annotation(
-    adata=_trs_cluster_.T,
-    title="TRS-Heatmap",
-    label="Mean TRS",
-    is_sort=False,
-    row_legend=True,
-    col_legend=True,
-    x_name="Cell type",
-    y_name="Trait",
-    row_name="f_trait_label",
-    anno_specific_labels=traits,
-    row_split=_trs_cluster_.var["f_trait_label"],
-    row_split_order=_trs_cluster_.var["f_trait_label"].unique().tolist(),
-    row_split_gap=0.6,
-    category_height=1.5,
-    cmap="Oranges",
-    x_label_rotation=65,
-    col_show_names=True,
-    output=f"{_output_}/heatmap_{layer}_mean.pdf"
-)
+trs.layers["trs_z_score"] = sciv.tl.z_score_marginal(trs.X, axis=0)[0]
 
-del layer, _output_, _trs_cluster_
+for layer in ["trs", "trs_z_score"]:
+    _output_: str = f"{plot_output}/heatmap/{layer}"
+    file.makedirs(_output_)
+    _trs_cluster_ = sciv.pp.adata_group(trs, clusters, layer=layer, axis=1, method="mean")
+    _trs_cluster_ = _trs_cluster_[cell_type_sort, :].copy()
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 4))
+    sciv.pl.heatmap_annotation(
+        adata=_trs_cluster_.T,
+        title="TRS-Heatmap",
+        label="Mean TRS",
+        is_sort=False,
+        row_legend=True,
+        col_legend=True,
+        x_name="Cell type",
+        y_name="Trait",
+        row_name="f_trait_label",
+        anno_specific_labels=traits,
+        row_split=_trs_cluster_.var["f_trait_label"],
+        row_split_order=_trs_cluster_.var["f_trait_label"].unique().tolist(),
+        row_split_gap=0.6,
+        category_height=1.5,
+        cmap="Oranges",
+        x_label_rotation=65,
+        col_show_names=True,
+        output=f"{_output_}/heatmap_{layer}_mean.pdf"
+    )
+    del layer, _output_, _trs_cluster_
 
 scavenge_trs.layers["scavenge"] = scavenge_trs.X
 scavenge_trs.layers["scavenge_z_score"] = sciv.tl.z_score_marginal(scavenge_trs.X, axis=0)[0]

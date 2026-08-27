@@ -65,6 +65,10 @@ if __name__ == '__main__':
 
     # adata = sciv.fl.read_h5ad(os.path.join(result_path, "TCGA_snapATAC2.h5ad"))
 
+    # export fragments
+    tcga_adata = sciv.fl.read_h5ad(os.path.join(result_path, "TCGA.h5ad"))
+    snap.ex.export_fragments(adata, groupby="cancer_type", out_dir=os.path.join(output_path, "data", "fragments"))
+
     # Filter low-quality cells/peaks and save
     sciv.pp.filter_data(adata, cell_rate=0.001)
 
@@ -92,6 +96,7 @@ if __name__ == '__main__':
 
     # new_adata = sciv.fl.read_h5ad(os.path.join(result_path, f"{label}_sc_atac_finish.h5ad"))
     # new_cell_anno = new_adata.obs
+    new_adata.obs.to_csv(os.path.join(result_path, "cell_annotation.txt"), sep="\t", index=False, encoding="utf-8", lineterminator="\n")
 
     # Generate UMAP scatter plot colored by cell type
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))

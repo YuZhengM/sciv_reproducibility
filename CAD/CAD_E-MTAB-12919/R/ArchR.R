@@ -100,7 +100,7 @@ barcodesFile <- read.table(paste0(path, "/annotation_stdn.txt"), sep="\t", quote
 head(barcodesFile)
 
 barcodesInfo <- plyr::join(x = samplesBarcodes, y = barcodesFile, by = "barcodes", type = "left", match = "first")
-barcodesInfo <- barcodesInfo[!is.na(barcodesInfo$cell_type),]
+barcodesInfo <- barcodesInfo[!is.na(barcodesInfo$cell_type),] # delete
 head(barcodesInfo)
 nrow(barcodesInfo)
 

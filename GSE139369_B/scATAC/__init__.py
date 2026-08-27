@@ -31,7 +31,7 @@ if __name__ == '__main__':
     sciv.fl.save_h5ad(adata, sc_atac_h5ad)
 
     # export fragments file
-    sciv.fl.to_fragments(adata, fragments_file, is_sort=True)
+    sciv.fl.to_pseudo_fragments(adata, fragments_file, is_sort=True)
 
     # Gene expression
     gene_file: str = os.path.join(output_path, label, f"{label}_gene_expression_data.h5ad")

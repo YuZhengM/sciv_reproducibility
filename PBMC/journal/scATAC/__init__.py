@@ -30,7 +30,7 @@ if __name__ == '__main__':
     sciv.fl.save_h5ad(adata, sc_atac_h5ad)
 
     # export fragments file
-    sciv.fl.to_fragments(adata, fragments_file, is_sort=True)
+    sciv.fl.to_pseudo_fragments(adata, fragments_file, is_sort=True)
 
     # Gene expression (shape: 28774, 41105) scATAC data: (28774, 813635)
     sc_atac_file: str = os.path.join(output_path, label, f"{label}_sc_atac_snapATAC2.h5ad")

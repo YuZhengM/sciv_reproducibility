@@ -40,7 +40,7 @@ if __name__ == '__main__':
         sciv.fl.save_h5ad(adata, sc_atac_h5ad)
 
         # export fragments file
-        sciv.fl.to_fragments(adata, fragments_file, is_sort=True)
+        sciv.fl.to_pseudo_fragments(adata, fragments_file, is_sort=True)
 
     # Map sample names to full fragment file paths
     file_dict: dict = {}

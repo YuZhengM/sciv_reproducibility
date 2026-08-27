@@ -21,5 +21,5 @@ if __name__ == '__main__':
     sciv.fl.save_h5ad(adata, sc_atac_h5ad)
 
     # export fragments file
-    sciv.fl.to_fragments(adata, os.path.join(base_path, "ArchR", "GSE147672_AD_fragments.tsv"), is_sort=True)
+    sciv.fl.to_pseudo_fragments(adata, os.path.join(base_path, "ArchR", "GSE147672_AD_fragments.tsv"), is_sort=True)
 

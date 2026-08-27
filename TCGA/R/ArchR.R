@@ -28,11 +28,7 @@ names(frag_files) <- sample_names
 ArrowFiles <- createArrowFiles(
   inputFiles = frag_files,
   sampleNames = names(frag_files),
-  filterTSS = 0.25,
-  filterFrags = 100,
-  minTSS = 0.25,
-  minFrags = 100,
-  minFragSize = 10,
+  minTSS = 5,
   addTileMat = TRUE,
   addGeneScoreMat = TRUE
 )
@@ -55,8 +51,45 @@ saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 
 proj_info <- filterDoublets(proj_info)
 
-proj_info <- addIterativeLSI(
+# path=/public/home/lcq/yuzhengmin/data/keti
+# cp $path/scATAC/TCGA/data/TCGA/cell_annotation.txt $path/topic/comparison_result/scATAC/TCGA/ArchR/
+
+# Add cell type annotation
+cellNames <- data.frame(barcodes=proj_info$cellNames)
+head(cellNames)
+
+barcodesFile <- read.table(paste0(path, "/cell_annotation.txt"), sep="\t", quote="\"", header = TRUE, comment.char = "")
+head(barcodesFile)
+
+barcodesInfo <- plyr::join(x = cellNames, y = barcodesFile, by = "barcodes", type = "left", match = "first")
+head(barcodesInfo)
+nrow(barcodesInfo)
+
+proj_info$cancer_type <- barcodesInfo$cancer_type
+proj_info$cell_type <- barcodesInfo$cell_type
+proj_info$source_UMAP1 <- barcodesInfo$source_UMAP1
+proj_info$source_UMAP2 <- barcodesInfo$source_UMAP2
+proj_info$UMAP1 <- barcodesInfo$UMAP1
+proj_info$UMAP2 <- barcodesInfo$UMAP2
+proj_info$TSNE1 <- barcodesInfo$TSNE1
+proj_info$TSNE2 <- barcodesInfo$TSNE2
+
+saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
+# proj_info <- loadArchRProject(label)
+
+barcodesInfoSub <- barcodesInfo %>% group_by(!!as.symbol("cancer_type")) %>% filter(n() > 1)
+idxCellNamesSub <- BiocGenerics::which(proj_info$cellNames %in% barcodesInfoSub$names)
+
+projSubsetSubTCGA <- subsetArchRProject(
   ArchRProj = proj_info,
+  cells = proj_info$cellNames[!is.na(barcodesInfo$cell_type)],
+  outputDirectory = "ArchRSubset_sub_TCGA",
+  dropCells = TRUE,
+  force = TRUE
+)
+
+projSubsetSubTCGA <- addIterativeLSI(
+  ArchRProj = projSubsetSubTCGA,
   useMatrix = "TileMatrix",
   name = "IterativeLSI",
   iterations = 2,
@@ -69,16 +102,16 @@ proj_info <- addIterativeLSI(
   dimsToUse = 1:30
 )
 
-proj_info <- addClusters(
-  input = proj_info,
+projSubsetSubTCGA <- addClusters(
+  input = projSubsetSubTCGA,
   reducedDims = "IterativeLSI",
   method = "Seurat",
   name = "SeuratClusters",
   resolution = 0.8
 )
 
-proj_info <- addUMAP(
-  ArchRProj = proj_info,
+projSubsetSubTCGA <- addUMAP(
+  ArchRProj = projSubsetSubTCGA,
   reducedDims = "IterativeLSI",
   name = "UMAP",
   nNeighbors = 30,
@@ -86,41 +119,87 @@ proj_info <- addUMAP(
   metric = "cosine"
 )
 
-proj_info <- addTSNE(
-  ArchRProj = proj_info,
+projSubsetSubTCGA <- addTSNE(
+  ArchRProj = projSubsetSubTCGA,
   reducedDims = "IterativeLSI",
   name = "TSNE",
   perplexity = 30,
   check_duplicates = FALSE
 )
 
-saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
-# proj_info <- loadArchRProject(label)
-
 # Add cell type annotation
-cellNames <- data.frame(names=proj_info$cellNames)
-samplesBarcodes <- separate(data = cellNames, col = names, into = c("sample", "barcodes"), sep = "#", remove = F)
-head(samplesBarcodes)
+cellNames <- data.frame(barcodes=projSubsetSubTCGA$cellNames)
+head(cellNames)
 
-barcodesFile <- read.table(paste0(path, "/annotation_stdn.txt"), sep="\t", quote="\"", header = TRUE, comment.char = "")
+barcodesFile <- read.table(paste0(path, "/cell_annotation.txt"), sep="\t", quote="\"", header = TRUE, comment.char = "")
 head(barcodesFile)
 
-barcodesInfo <- plyr::join(x = samplesBarcodes, y = barcodesFile, by = "barcodes", type = "left", match = "first")
-barcodesInfo <- barcodesInfo[!is.na(barcodesInfo$cell_type),]
+barcodesInfo <- plyr::join(x = cellNames, y = barcodesFile, by = "barcodes", type = "left", match = "first")
 head(barcodesInfo)
 nrow(barcodesInfo)
 
-proj_info$cell_type <- barcodesInfo$cell_type
-proj_info$cell_state <- barcodesInfo$cell_state
-proj_info$region <- barcodesInfo$region
-proj_info$UMAP1 <- barcodesInfo$latent_umap1
-proj_info$UMAP2 <- barcodesInfo$latent_umap2
-proj_info$color <- barcodesInfo$color
+projSubsetSubTCGA$cancer_type <- barcodesInfo$cancer_type
+projSubsetSubTCGA$cell_type <- barcodesInfo$cell_type
+projSubsetSubTCGA$source_UMAP1 <- barcodesInfo$source_UMAP1
+projSubsetSubTCGA$source_UMAP2 <- barcodesInfo$source_UMAP2
+projSubsetSubTCGA$UMAP1 <- barcodesInfo$UMAP1
+projSubsetSubTCGA$UMAP2 <- barcodesInfo$UMAP2
+projSubsetSubTCGA$TSNE1 <- barcodesInfo$TSNE1
+projSubsetSubTCGA$TSNE2 <- barcodesInfo$TSNE2
 
-proj_info <- addGroupCoverages(ArchRProj = proj_info, groupBy = "cell_state")
+saveArchRProject(ArchRProj = projSubsetSubTCGA, outputDirectory = label, load = FALSE)
+# projSubsetSubTCGA <- loadArchRProject("ArchRSubset_sub_TCGA")
 
-saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
-# proj_info <- loadArchRProject(label)
+frags <- getGroupFragments(ArchRProj = projSubsetSubTCGA, groupBy = "cancer_type")
+
+# 1. 获取当前所有 Arrow 文件
+ArrowFiles <- getArrowFiles(projSubsetSubTCGA)
+
+# 2. 重新计算每个 Arrow 文件的染色体数量
+chr_counts <- sapply(ArrowFiles, function(af) {
+  seqs <- h5ls(af) %>% filter(group == "/Fragments") %>% pull(name) %>% .[!grepl("Info", .)]
+  length(seqs)
+})
+
+# 3. 定义合格的 Arrow 文件标准
+valid_ArrowFiles <- ArrowFiles[chr_counts >= 23]
+invalid_ArrowFiles <- ArrowFiles[chr_counts < 23]
+
+cat("发现", length(invalid_ArrowFiles), "个有问题的 Arrow 文件，已剔除。\n")
+print(basename(invalid_ArrowFiles))
+
+# 4. 使用合格的 Arrow 文件重新构建 ArchR 项目对象
+# (不需要重新 createArrowFiles，只需用保留的文件重新建项目)
+projSubsetSubTCGA_clean <- ArchRProject(
+  ArrowFiles = valid_ArrowFiles,
+  outputDirectory = "TCGA_Clean_Output", # 建议新建一个输出目录
+  copyArrows = TRUE # 推荐复制一份干净的 Arrow 到新目录
+)
+
+# Add cell type annotation
+cellNames <- data.frame(barcodes=projSubsetSubTCGA_clean$cellNames)
+head(cellNames)
+
+barcodesFile <- read.table(paste0(path, "/cell_annotation.txt"), sep="\t", quote="\"", header = TRUE, comment.char = "")
+head(barcodesFile)
+
+barcodesInfo <- plyr::join(x = cellNames, y = barcodesFile, by = "barcodes", type = "left", match = "first")
+head(barcodesInfo)
+nrow(barcodesInfo)
+
+projSubsetSubTCGA_clean$cancer_type <- barcodesInfo$cancer_type
+projSubsetSubTCGA_clean$cell_type <- barcodesInfo$cell_type
+projSubsetSubTCGA_clean$source_UMAP1 <- barcodesInfo$source_UMAP1
+projSubsetSubTCGA_clean$source_UMAP2 <- barcodesInfo$source_UMAP2
+projSubsetSubTCGA_clean$UMAP1 <- barcodesInfo$UMAP1
+projSubsetSubTCGA_clean$UMAP2 <- barcodesInfo$UMAP2
+projSubsetSubTCGA_clean$TSNE1 <- barcodesInfo$TSNE1
+projSubsetSubTCGA_clean$TSNE2 <- barcodesInfo$TSNE2
+
+projSubsetSubTCGA_clean <- addGroupCoverages(ArchRProj = projSubsetSubTCGA_clean, groupBy = "cancer_type")
+
+saveArchRProject(ArchRProj = projSubsetSubTCGA_clean, outputDirectory = label, load = FALSE)
+# projSubsetSubTCGA_clean <- loadArchRProject("TCGA_Clean_Output")
 
 # Add gene score weights MAGIC weights
 proj_info <- addImputeWeights(proj_info)

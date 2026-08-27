@@ -40,7 +40,7 @@ if __name__ == '__main__':
     demand_anno_file: str = os.path.join(output_path, label, "demand_annotation.txt")
     sc_atac_h5ad: str = os.path.join(output_path, label, f"{label}_sc_atac.h5ad")
     fragments_file: str = os.path.join(output_path, label, f"{label}_fragments.tsv")
-    sciv.fl.to_fragments(adata, fragments_file, is_sort=True)
+    sciv.fl.to_pseudo_fragments(adata, fragments_file, is_sort=True)
     sciv.fl.save_h5ad(adata, sc_atac_h5ad)
     demand_anno_info.to_csv(demand_anno_file, sep="\t", index=False, encoding="utf-8", lineterminator="\n")
 

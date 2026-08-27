@@ -103,7 +103,7 @@ head(barcodesFile)
 
 # 合并信息
 barcodesInfo <- plyr::join(x = samplesBarcodes, y = barcodesFile, by = "barcode", type = "left", match = "first")
-barcodesInfo <- barcodesInfo[!is.na(barcodesInfo$cell_type),]
+barcodesInfo <- barcodesInfo[!is.na(barcodesInfo$cell_type),] # delete
 colNames = c("barcode", "names", "sample", "n_fragment", "frac_dup", "frac_mito", "tsse", "doublet_probability", "doublet_score", "barcodes", "batch_id", "batch", "age", "sex", "pmi", "tangle_stage", "plaque_stage", "diagnosis", "rin", "cluster", "cell_type", "n_genes", "n_counts", "X_scvi_batch", "X_scvi_labels", "clusters", "latent_umap1", "latent_umap2", "latent_tsne1", "latent_tsne2")
 barcodesInfo <- barcodesInfo[, colNames]
 head(barcodesInfo)

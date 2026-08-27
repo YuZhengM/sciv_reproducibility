@@ -104,7 +104,7 @@ head(barcodesFile)
 
 # 合并信息
 barcodesInfo <- plyr::join(x = samplesBarcodes, y = barcodesFile, by = "barcode", type = "left", match = "first")
-barcodesInfo <- barcodesInfo[!is.na(barcodesInfo$cell_type),]
+barcodesInfo <- barcodesInfo[!is.na(barcodesInfo$cell_type),] # delete
 head(barcodesInfo)
 
 # 22566, 22497
