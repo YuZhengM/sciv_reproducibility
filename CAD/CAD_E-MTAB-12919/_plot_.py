@@ -287,8 +287,8 @@ ClusterMapPlotter(
     row_dendrogram=False
 )
 
-plt.savefig(f"{_output_}/heatmap_trs_cell_mean.png", bbox_inches='tight', pad_inches=0.1)
-plt.savefig(f"{_output_}/heatmap_trs_cell_mean.pdf", bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{_output_}/heatmap_trs_cell.png", bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{_output_}/heatmap_trs_cell.pdf", bbox_inches='tight', pad_inches=0.1)
 plt.close('all')
 
 trait_list: list = [
@@ -408,8 +408,8 @@ ClusterMapPlotter(
     row_dendrogram=False
 )
 
-plt.savefig(f"{_output_}/heatmap_trs_cell_mean_use.png", bbox_inches='tight', pad_inches=0.1)
-plt.savefig(f"{_output_}/heatmap_trs_cell_mean_use.pdf", bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{_output_}/heatmap_trs_cell_use.png", bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{_output_}/heatmap_trs_cell_use.pdf", bbox_inches='tight', pad_inches=0.1)
 plt.close('all')
 
 trait_anno = trs_filter.var.copy()

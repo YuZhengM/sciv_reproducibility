@@ -29,7 +29,7 @@ if __name__ == '__main__':
         "CAUSALdb_NNS_PE05045_6200"
     ]
 
-    data = pd.read_excel(r"H:\keti\topic\result\TCGA\data_use\difference\trait_info_filtered_calibration.xlsx")
+    data = pd.read_excel(r"H:\keti\topic\result\TCGA\data\difference\trait_info_filtered_calibration.xlsx")
     data = data[data["f_trait_code"].isin(traits)]
     data.index = data["f_trait_code"].astype(str)
     data = data[["f_trait", "f_author"]]

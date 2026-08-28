@@ -94,7 +94,7 @@ def merge_simulated_data(sim_label: str):
 
             sc_atac = sciv.fl.read_sc_atac(meta_path, annotation_file=os.path.join(path, "annotation.txt"))
             sc_atac.obs.index = key + "_" + sc_atac.obs.index
-            sciv.fl.to_pseudo_fragments(sc_atac, fragments_file)
+            sciv.fl.to_pseudo_fragments(sc_atac, export_key=f"GSE139369_{key}_sim_fragments", output=path)
             datas.update({key: f"{fragments_file}.gz"})
 
         adata = sciv.pp.merge_sc_atac(

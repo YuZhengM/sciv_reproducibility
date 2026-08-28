@@ -11,8 +11,8 @@ file = sciv.ul.file_method("TCGA_difference")
 
 base_path: str = "/work/home/ac1dyrvmyl/keti"
 
-data_path: str = f"{base_path}/topic/result/TCGA/data_use"
-file_output: str = f"{base_path}/topic/result/TCGA/data_use/difference"
+data_path: str = f"{base_path}/topic/result/TCGA/data"
+file_output: str = f"{base_path}/topic/result/TCGA/data/difference"
 plot_output: str = f"{base_path}/topic/plot/TCGA/feat"
 
 trait_info = pd.read_excel(f"{base_path}/project_code/sciv_reproducibility/TCGA/data/traits.xlsx", sheet_name="All")
@@ -200,7 +200,7 @@ trait_top = (
 )[["f_trait", "cancer_type", "cell_type"]]
 
 trait_names: list = trait_top.index.values.tolist()
-trait_names.extend(['CAUSALdb_LA_GCST004744_11179', 'CAUSALdb_LSCDTCETNR_AT278_3943',
+trait_names.extend(['CAUSALdb_BC_AT546_7929', 'CAUSALdb_LSCDTCETNR_AT278_3943',
                     'CAUSALdb_NPG_PE06315_8813', 'FinnGen_C3_COLON_ADENO_EXALLC_75'])
 trait_names = list(set(trait_names))
 
@@ -279,7 +279,7 @@ ClusterMapPlotter(
     row_dendrogram=False
 )
 
-plt.savefig(f"{diff_output}/heatmap_trs_diff_cell_mean.pdf", bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{diff_output}/heatmap_trs_diff_cell.pdf", bbox_inches='tight', pad_inches=0.1)
 plt.close('all')
 
 along_output: str = f"{plot_output}/along"
@@ -327,8 +327,6 @@ CAUSALdb_BNOC_FG02176_4850    结肠良性肿瘤  COAD
 CAUSALdb_CC_GCST012876_12171    结直肠癌  COAD
 FinnGen_C3_COLON_ADENO_EXALLC_75    结肠腺癌  COAD  1
 FinnGen_C3_COLON_EXALLC_76    结肠恶性肿瘤  COAD
-
-CAUSALdb_LA_GCST004744_11179    肺腺癌  LUAD   -
 
 CAUSALdb_BC_AT546_7929    乳腺囊肿  BRCA
 CAUSALdb_BC_AT546_7929    乳腺囊肿  BRCA

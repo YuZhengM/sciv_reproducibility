@@ -31,25 +31,28 @@ if __name__ == '__main__':
     sciv.fl.save_h5ad(adata, sc_atac_h5ad)
 
     # export fragments file
-    sciv.fl.to_pseudo_fragments(adata, fragments_file, is_sort=True)
-
-    # Gene expression
-    gene_file: str = os.path.join(output_path, label, f"{label}_gene_expression_data.h5ad")
+    sciv.fl.to_pseudo_fragments(adata, export_key=f"{label}_fragments", output=os.path.join(output_path, label))
     sc_atac_file: str = os.path.join(output_path, label, f"{label}_sc_atac_snapATAC2.h5ad")
-    gene_adata = sciv.pp.get_gene_expression(
+    sc_atac_adata = sciv.pp.get_sc_atac(
         fragment_file=f"{fragments_file}.gz",
         h5ad_file=sc_atac_file,
         genome_anno=snap.genome.hg19,
-        gene_save_file=gene_file,
         min_tsse=1.0
     )
 
-    # Difference genes
+    gene_file: str = os.path.join(output_path, label, f"{label}_gene_expression_data.h5ad")
+    gene_adata = sciv.pp.get_gene_expression(
+        adata=sc_atac_adata,
+        genome_anno=snap.genome.hg19,
+        gene_save_file=gene_file
+    )
+
     diff_genes_adata = sciv.pp.get_difference_genes(
         adata=gene_adata,
-        cluster="cell_type",
+        groupby="cell_type",
         cell_anno=anno_info
     )
+
     diff_genes_adata.var.index = diff_genes_adata.var["cell_type"].str.replace(" ", "_").tolist()
     diff_genes_file: str = os.path.join(output_path, label, f"{label}_difference_gene.h5ad")
     sciv.fl.save_h5ad(diff_genes_adata, diff_genes_file)
@@ -73,10 +76,9 @@ if __name__ == '__main__':
 
     # TF activity
     tf_adata = sciv.pp.get_tf_data(
-        fragment_file=f"{fragments_file}.gz",
-        h5ad_file=sc_atac_file,
+        adata=adata,
         genome_anno=snap.genome.hg19,
-        cluster="cell_type",
+        groupby="cell_type",
         cell_anno=anno_info
     )
     tf_file: str = os.path.join(output_path, label, f"{label}_tf_activity_data.h5ad")
@@ -85,10 +87,9 @@ if __name__ == '__main__':
     # Difference peaks
     diff_peaks_file: str = os.path.join(output_path, label, f"{label}_difference_peak.h5ad")
     sciv.pp.get_difference_peaks(
-        fragment_file=f"{fragments_file}.gz",
-        h5ad_file=sc_atac_file,
+        adata=adata,
         genome_anno=snap.genome.hg19,
-        cluster="cell_type",
+        groupby="cell_type",
         cell_anno=anno_info,
         diff_peaks_save_file=diff_peaks_file
     )

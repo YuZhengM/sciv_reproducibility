@@ -13,7 +13,7 @@ file = sciv.ul.file_method("TCGA")
 
 base_path: str = "/work/home/ac1dyrvmyl/keti"
 
-data_path: str = f"{base_path}/topic/result/TCGA/data_use"
+data_path: str = f"{base_path}/topic/result/TCGA/data"
 plot_output = f"{base_path}/topic/plot/TCGA/feat"
 
 sc_atac = sciv.fl.read_h5ad(os.path.join(data_path, "sc_atac.h5ad"))

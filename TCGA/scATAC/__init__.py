@@ -66,8 +66,8 @@ if __name__ == '__main__':
     # adata = sciv.fl.read_h5ad(os.path.join(result_path, "TCGA_snapATAC2.h5ad"))
 
     # export fragments
-    tcga_adata = sciv.fl.read_h5ad(os.path.join(result_path, "TCGA.h5ad"))
-    snap.ex.export_fragments(adata, groupby="cancer_type", out_dir=os.path.join(output_path, "data", "fragments"))
+    adata.obs["cancer_type"] = adata.obs["sample"].str.split("_", expand=True)[1].tolist()
+    sciv.fl.to_pseudo_fragments(adata, groupby="cancer_type", export_key="TCGA", output=os.path.join(output_path, "data", "fragments"))
 
     # Filter low-quality cells/peaks and save
     sciv.pp.filter_data(adata, cell_rate=0.001)

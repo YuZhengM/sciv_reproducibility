@@ -11,8 +11,8 @@ file = sciv.ul.file_method("33184180_difference")
 
 base_path: str = "/work/home/ac1dyrvmyl/keti"
 
-data_path: str = f"{base_path}/topic/result/33184180/data_use"
-file_output: str = f"{base_path}/topic/result/33184180/data_use/difference"
+data_path: str = f"{base_path}/topic/result/33184180/data"
+file_output: str = f"{base_path}/topic/result/33184180/data/difference"
 plot_output: str = f"{base_path}/topic/plot/33184180/feat"
 
 trait_info = pd.read_excel(f"{base_path}/project_code/sciv_reproducibility/33184180/data/traits.xlsx", sheet_name="All")
@@ -285,7 +285,7 @@ ClusterMapPlotter(
     row_dendrogram=False
 )
 
-plt.savefig(f"{diff_output}/heatmap_trs_diff_cell_mean.pdf", bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{diff_output}/heatmap_trs_diff_cell.pdf", bbox_inches='tight', pad_inches=0.1)
 plt.close('all')
 
 along_output: str = f"{plot_output}/along"

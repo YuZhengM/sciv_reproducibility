@@ -297,8 +297,8 @@ ClusterMapPlotter(
     row_dendrogram=False
 )
 
-plt.savefig(f"{diff_output}/heatmap_trs_diff_cell_mean.pdf", bbox_inches='tight', pad_inches=0.1)
-plt.savefig(f"{diff_output}/heatmap_trs_diff_cell_mean.png", bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{diff_output}/heatmap_trs_diff_cell.pdf", bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{diff_output}/heatmap_trs_diff_cell.png", bbox_inches='tight', pad_inches=0.1)
 plt.close('all')
 
 along_output: str = f"{plot_output}/along"
