@@ -82,11 +82,11 @@ saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 projSubsetTCGA <- subsetArchRProject(
   ArchRProj = proj_info,
   cells = proj_info$cellNames[!is.na(proj_info$cancer_type)],
-  outputDirectory = "ArchRSubset_TCGA",
+  outputDirectory = "TCGA_anno",
   dropCells = TRUE,
   force = TRUE
 )
-# projSubsetTCGA <- loadArchRProject("ArchRSubset_TCGA")
+# projSubsetTCGA <- loadArchRProject("TCGA_anno")
 
 projSubsetTCGA <- addIterativeLSI(
   ArchRProj = projSubsetTCGA,
@@ -119,13 +119,13 @@ projSubsetTCGA <- addUMAP(
   metric = "cosine"
 )
 
-saveArchRProject(ArchRProj = projSubsetTCGA, outputDirectory = label, load = FALSE)
-# projSubsetTCGA <- loadArchRProject("ArchRSubset_TCGA")
+saveArchRProject(ArchRProj = projSubsetTCGA, outputDirectory = "TCGA_anno", load = FALSE)
+# projSubsetTCGA <- loadArchRProject("TCGA_anno")
 
 projSubsetTCGA <- addGroupCoverages(ArchRProj = projSubsetTCGA, groupBy = "cancer_type")
 
-saveArchRProject(ArchRProj = projSubsetTCGA, outputDirectory = label, load = FALSE)
-# projSubsetTCGA <- loadArchRProject("ArchRSubset_TCGA")
+saveArchRProject(ArchRProj = projSubsetTCGA, outputDirectory = "TCGA_anno", load = FALSE)
+# projSubsetTCGA <- loadArchRProject("TCGA_anno")
 
 # Add gene score weights MAGIC weights
 projSubsetTCGA <- addImputeWeights(projSubsetTCGA)
@@ -140,59 +140,57 @@ projSubsetTCGA <- addReproduciblePeakSet(
   pathToMacs2 = pathToMacs2
 )
 
-proj_info <- addPeakMatrix(proj_info)
+projSubsetTCGA <- addPeakMatrix(projSubsetTCGA)
 
-saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
-# proj_info <- loadArchRProject(label)
+getAvailableMatrices(projSubsetTCGA)
+
+saveArchRProject(ArchRProj = projSubsetTCGA, outputDirectory = "TCGA_anno", load = FALSE)
+# projSubsetTCGA <- loadArchRProject("TCGA_anno")
 
 # Gene score calculation
 markersGS <- getMarkerFeatures(
-  ArchRProj = proj_info,
+  ArchRProj = projSubsetTCGA,
   useMatrix = "GeneScoreMatrix",
-  groupBy = "cell_state",
+  groupBy = "cancer_type",
   bias = c("TSSEnrichment", "log10(nFrags)"),
   testMethod = "wilcoxon"
 )
 
-getAvailableMatrices(proj_info)
-
-markerList <- getMarkers(markersGS, cutOff = "FDR <= 0.01 & Log2FC >= 1")
+markerList <- getMarkers(markersGS, cutOff = "FDR <= 0.01 & Log2FC >= 1.25")
 
 # save
 save(markersGS, markerList, file=paste0(path, "/", label, "_gene_data.rda"))
 
 # Marker Peaks/Different Peaks
 markerPeaks <- getMarkerFeatures(
-  ArchRProj = proj_info,
+  ArchRProj = projSubsetTCGA,
   useMatrix = "PeakMatrix",
-  groupBy = "cell_state",
+  groupBy = "cancer_type",
   bias = c("TSSEnrichment", "log10(nFrags)"),
   testMethod = "wilcoxon"
 )
 
 markerListPeaks <- getMarkers(markerPeaks, cutOff = "FDR <= 0.05 & Log2FC >= 1")
 
-saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
-# proj_info <- loadArchRProject(label)
-
 save(markerPeaks, markerListPeaks, file=paste0(path, "/", label, "_peak_data.rda"))
+
+impute_weights <- getImputeWeights(projSubsetTCGA)
+cell_meta <- getCellColData(projSubsetTCGA)
 
 # save gene activity
 gene_score_matrix <- getMatrixFromProject(
-    ArchRProj = proj_info,
+    ArchRProj = projSubsetTCGA,
     useMatrix = "GeneScoreMatrix"
 )
 gene_matrix <- as.matrix(assays(gene_score_matrix)[[1]])
-impute_weights <- getImputeWeights(proj_info)
 gene_matrix_enhanced <- imputeMatrix(
   mat = gene_matrix,
   imputeWeights = impute_weights
 )
-cell_meta <- getCellColData(proj_info)
 rownames(cell_meta) <- separate(data = data.frame(names=rownames(cell_meta)), col = names, into = c("sample", "barcodes"), sep = "#", remove = F)$barcodes
 gene_meta <- rowData(gene_score_matrix)
 rownames(gene_meta) <- gene_meta$name
-reticulate::use_condaenv("sciv_py312", required = TRUE)
+reticulate::use_condaenv("sciv", required = TRUE)
 gene_adata <- AnnData(
     X = t(gene_matrix),
     obs = as.data.frame(cell_meta),
@@ -202,28 +200,28 @@ gene_adata <- AnnData(
     ),
     dtype = "float32"
 )
-gene_adata$write_h5ad("E-MTAB-12919_gene_activity_matrix_archr.h5ad")
+gene_adata$write_h5ad("TCGA_gene_activity_matrix_archr.h5ad")
 
 # Add Motif Enrichment Motif Enrichment in Differential Peaks
-if("Motif" %ni% names(proj_info@peakAnnotation)){
-    proj_info <- addMotifAnnotations(ArchRProj = proj_info, motifSet = "cisbp", name = "Motif")
+if("Motif" %ni% names(projSubsetTCGA@peakAnnotation)){
+    projSubsetTCGA <- addMotifAnnotations(ArchRProj = projSubsetTCGA, motifSet = "cisbp", name = "Motif")
 }
 
 # chromVAR::getBackgroundPeaks()
-proj_info <- addBgdPeaks(proj_info, force = TRUE)
+projSubsetTCGA <- addBgdPeaks(projSubsetTCGA, force = TRUE)
 
 # ChromVAR
-proj_info <- addDeviationsMatrix(
-  ArchRProj = proj_info,
+projSubsetTCGA <- addDeviationsMatrix(
+  ArchRProj = projSubsetTCGA,
   peakAnnotation = "Motif",
   force = TRUE
 )
 
-saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
-# proj_info <- loadArchRProject(label)
+saveArchRProject(ArchRProj = projSubsetTCGA, outputDirectory = "TCGA_anno", load = FALSE)
+# projSubsetTCGA <- loadArchRProject("TCGA_anno")
 
 tf_matrix <- getMatrixFromProject(
-    ArchRProj = proj_info,
+    ArchRProj = projSubsetTCGA,
     useMatrix = "MotifMatrix"
 )
 tf_mat <- as.matrix(assay(tf_matrix, "z"))
@@ -240,84 +238,25 @@ tf_adata <- AnnData(
     ),
     dtype = "float32"
 )
-tf_adata$write_h5ad("E-MTAB-12919_tf_activity_matrix_archr.h5ad")
+tf_adata$write_h5ad("TCGA_tf_activity_matrix_archr.h5ad")
 
 # Motif Footprinting
 ######################
 
 # Co-accessibility
-proj_info <- addCoAccessibility(
-  ArchRProj = proj_info,
+projSubsetTCGA <- addCoAccessibility(
+  ArchRProj = projSubsetTCGA,
   reducedDims = "IterativeLSI"
 )
 
 cA <- getCoAccessibility(
-  ArchRProj = proj_info,
+  ArchRProj = projSubsetTCGA,
   corCutOff = 0.5,
   resolution = 1,
   returnLoops = TRUE
 )
 
-seGroupMotif <- getGroupSE(ArchRProj = proj_info, useMatrix = "MotifMatrix", groupBy = "cell_state")
+seGroupMotif <- getGroupSE(ArchRProj = projSubsetTCGA, useMatrix = "MotifMatrix", groupBy = "cell_state")
 
-saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
-# proj_info <- loadArchRProject(label)
-
-#########################################################################################################
-## Cell type
-#########################################################################################################
-
-proj_info <- addGroupCoverages(ArchRProj = proj_info, groupBy = "cell_type")
-
-saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
-# proj_info <- loadArchRProject(label)
-
-# Add gene score weights MAGIC weights
-proj_info <- addImputeWeights(proj_info)
-
-# MACS2 software for Peak calling
-pathToMacs2 <- findMacs2()
-
-# MACS2
-proj_info <- addReproduciblePeakSet(
-  ArchRProj = proj_info,
-  groupBy = "cell_type",
-  pathToMacs2 = pathToMacs2
-)
-
-proj_info <- addPeakMatrix(proj_info)
-
-saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
-# proj_info <- loadArchRProject(label)
-
-# Gene score calculation
-markersGSCellType <- getMarkerFeatures(
-  ArchRProj = proj_info,
-  useMatrix = "GeneScoreMatrix",
-  groupBy = "cell_type",
-  bias = c("TSSEnrichment", "log10(nFrags)"),
-  testMethod = "wilcoxon"
-)
-
-getAvailableMatrices(proj_info)
-
-markerListCellType <- getMarkers(markersGSCellType, cutOff = "FDR <= 0.01 & Log2FC >= 1.25")
-
-# save
-save(markersGSCellType, markerListCellType, file=paste0(path, "/", label, "_gene_cell_type_data.rda"))
-
-# Marker Peaks/Different Peaks
-markerPeaksCellType <- getMarkerFeatures(
-  ArchRProj = proj_info,
-  useMatrix = "PeakMatrix",
-  groupBy = "cell_type",
-  bias = c("TSSEnrichment", "log10(nFrags)"),
-  testMethod = "wilcoxon"
-)
-
-markerListPeaksCellType <- getMarkers(markerPeaksCellType, cutOff = "FDR <= 0.01 & Log2FC >= 1")
-
-saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
-# proj_info <- loadArchRProject(label)
-
-save(markerPeaksCellType, markerListPeaksCellType, file=paste0(path, "/", label, "_peak_cell_type_data.rda"))
+saveArchRProject(ArchRProj = projSubsetTCGA, outputDirectory = "TCGA_anno", load = FALSE)
+# projSubsetTCGA <- loadArchRProject("TCGA_anno")
