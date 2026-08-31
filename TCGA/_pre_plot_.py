@@ -11,7 +11,8 @@ from matplotlib.backends.backend_pdf import PdfPages
 
 file = sciv.ul.file_method("TCGA")
 
-base_path: str = "/work/home/ac1dyrvmyl/keti"
+# base_path: str = "/work/home/ac1dyrvmyl/keti"
+base_path: str = "/public/home/lcq/yuzhengmin/data//keti"
 
 data_path: str = f"{base_path}/topic/result/TCGA/data"
 plot_output = f"{base_path}/topic/plot/TCGA/feat"
@@ -22,6 +23,7 @@ sc_atac.obs['umap3d_1'] = sc_atac_umap[:, 0]
 sc_atac.obs['umap3d_2'] = sc_atac_umap[:, 1]
 sc_atac.obs['umap3d_3'] = sc_atac_umap[:, 2]
 sciv.fl.save_h5ad(sc_atac, f"{data_path}/sc_atac_with_cell_type_3d.h5ad")
+sc_atac.obs.to_csv(os.path.join(data_path, "cell_annotation.txt"), sep="\t", index=False, encoding="utf-8", lineterminator="\n")
 
 trs = sciv.fl.read_h5ad(os.path.join(data_path, "trs.h5ad"))
 

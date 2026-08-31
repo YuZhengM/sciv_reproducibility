@@ -65,9 +65,40 @@ if __name__ == '__main__':
 
     # adata = sciv.fl.read_h5ad(os.path.join(result_path, "TCGA_snapATAC2.h5ad"))
 
-    # export fragments
-    adata.obs["cancer_type"] = adata.obs["sample"].str.split("_", expand=True)[1].tolist()
-    sciv.fl.to_pseudo_fragments(adata, groupby="cancer_type", export_key="TCGA", output=os.path.join(output_path, "data", "fragments"))
+    dataset = snap.read_dataset(
+        os.path.join(result_path, "TCGA.h5ad"),
+        adata_files_update=result_path
+    )
+    dataset.obs["cancer_type"] = dataset.obs["sample"].str.split("_").list.get(1)
+    snap.ex.export_fragments(dataset, "cancer_type", out_dir=result_path)
+
+    """
+    (sciv) root@a292e8c945a8:/public/home/lcq/yuzhengmin/data/keti/scATAC/TCGA/data/TCGA# zstd -d COAD.bed.zst -o COAD.bed
+    COAD.bed.zst        : 135794828682 bytes
+    (sciv) root@a292e8c945a8:/public/home/lcq/yuzhengmin/data/keti/scATAC/TCGA/data/TCGA# zstd -d BLCA.bed.zst -o BLCA.bed
+    BLCA.bed.zst        : 108446243169 bytes
+    (sciv) root@a292e8c945a8:/public/home/lcq/yuzhengmin/data/keti/scATAC/TCGA/data/TCGA# zstd -d LUAD.bed.zst -o LUAD.bed
+    LUAD.bed.zst        : 83766250482 bytes
+    (sciv) root@a292e8c945a8:/public/home/lcq/yuzhengmin/data/keti/scATAC/TCGA/data/TCGA# zstd -d BRCA.bed.zst -o BRCA.bed
+    BRCA.bed.zst        : 166743068013 bytes
+    (sciv) root@a292e8c945a8:/public/home/lcq/yuzhengmin/data/keti/scATAC/TCGA/data/TCGA# zstd -d GBMx.bed.zst -o GBMx.bed
+    GBMx.bed.zst        : 99758191493 bytes
+    (sciv) root@a292e8c945a8:/public/home/lcq/yuzhengmin/data/keti/scATAC/TCGA/data/TCGA# zstd -d KIRC.bed.zst -o KIRC.bed
+    KIRC.bed.zst        : 25261172027 bytes
+    (sciv) root@a292e8c945a8:/public/home/lcq/yuzhengmin/data/keti/scATAC/TCGA/data/TCGA# zstd -d KIRP.bed.zst -o KIRP.bed
+    KIRP.bed.zst        : 32238924177 bytes
+    (sciv) root@a292e8c945a8:/public/home/lcq/yuzhengmin/data/keti/scATAC/TCGA/data/TCGA# zstd -d SKCM.bed.zst -o SKCM.bed
+    SKCM.bed.zst        : 76756727925 bytes
+    
+    bgzip -c COAD.bed > COAD_fragments.tsv.gz
+    bgzip -c BLCA.bed > BLCA_fragments.tsv.gz
+    bgzip -c LUAD.bed > LUAD_fragments.tsv.gz
+    bgzip -c BRCA.bed > BRCA_fragments.tsv.gz
+    bgzip -c GBMx.bed > GBMx_fragments.tsv.gz
+    bgzip -c KIRC.bed > KIRC_fragments.tsv.gz
+    bgzip -c KIRP.bed > KIRP_fragments.tsv.gz
+    bgzip -c SKCM.bed > SKCM_fragments.tsv.gz
+    """
 
     # Filter low-quality cells/peaks and save
     sciv.pp.filter_data(adata, cell_rate=0.001)
