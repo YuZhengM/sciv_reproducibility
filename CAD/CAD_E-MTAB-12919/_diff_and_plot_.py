@@ -18,8 +18,10 @@ data_path: str = f"{base_path}/topic/result/E-MTAB-12919/data"
 file_output: str = f"{base_path}/topic/result/E-MTAB-12919/data/difference"
 plot_output: str = f"{base_path}/topic/plot/E-MTAB-12919/feat"
 
-trait_info = pd.read_excel(f"{base_path}/project_code/sciv_reproducibility/CAD/CAD_E-MTAB-12919/data/traits.xlsx",
-                           sheet_name="All")
+trait_info = pd.read_excel(
+    f"{base_path}/project_code/sciv_reproducibility/CAD/CAD_E-MTAB-12919/data/traits.xlsx",
+    sheet_name="All"
+)
 trait_info.index = trait_info["f_trait_code"].astype(str)
 
 file.makedirs(file_output)

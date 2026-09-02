@@ -27,10 +27,10 @@ def add_trs_anno(adata: AnnData) -> AnnData:
     return adata
 
 
-# base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
 # base_path: str = "/mnt/h/keti"
 # base_path: str = "L:/keti"
-base_path: str = "/work/home/ac1dyrvmyl/keti"
+# base_path: str = "/work/home/ac1dyrvmyl/keti"
 
 file_path: str = f"{base_path}/project_code/sciv_reproducibility"
 trait_anno_file: str = f"{file_path}/CAD/CAD_E-MTAB-12919/data/traits.xlsx"
@@ -199,97 +199,94 @@ layer = "trs"
 _output_: str = f"{plot_output}/heatmap/{layer}"
 file.makedirs(_output_)
 
-# DataFrame
-df: DataFrame = trs_filter[cell_anno.index].copy().T.to_df()
-col_anno: DataFrame = trs_filter.obs.copy()
-
-plt.subplots(figsize=(3, 4))
-
-col_ha = HeatmapAnnotation(
-    label=anno_label(
-        col_anno["cell_type"],
-        merge=True,
-        extend=True,
-        frac=0.2,
-        relpos=(0.5, 0),
-        colors=cell_type_color_map
-    ),
-    CellType=anno_simple(
-        col_anno["cell_type"],
-        colors=cell_type_color_map,
-        legend=False,
-        text_kws={'fontsize': 8},
-        height=1.5
-    ),
-    CellState=anno_simple(
-        col_anno["cell_state"],
-        colors=color_dict,
-        legend=True,
-        height=1.5
-    ),
-    axis=1,
-    verbose=0,
-    label_side='right',
-    label_kws=dict(color="black", rotation=0, horizontalalignment="left", fontsize=8)
-)
-
-df_rows = df.apply(lambda x: x.name if x.name in trait_names else None, axis=1)
-df_rows.name = "Selected"
-
-trs_filter.var["f_trait_type"] = trs_filter.var["f_trait_type"].astype(str)
-trs_filter.var["f_trait_label"] = trs_filter.var["f_trait_label"].astype(str)
-
-row_ha_left = HeatmapAnnotation(
-    TraitType=anno_simple(
-        trs_filter.var["f_trait_type"],
-        cmap="Set2",
-        height=1.5
-    ),
-    TraitLabel=anno_simple(
-        trs_filter.var["f_trait_label"],
-        height=1.5
-    ),
-    axis=0,
-    verbose=0
-)
-
-row_ha_right = HeatmapAnnotation(
-    Score=None,
-    selected=anno_label(
-        df_rows,
-        merge=True,
-        extend=True,
-        frac=0.2,
-        relpos=(0, 0.5),
-        height=2.5,
-        **dict(fontsize=6)
-    ),
-    axis=0,
-    verbose=0
-)
-
-ClusterMapPlotter(
-    data=df,
-    top_annotation=col_ha,
-    right_annotation=row_ha_right,
-    left_annotation=row_ha_left,
-    label="TRS",
-    xticklabels=False,
-    yticklabels=False,
-    cmap="Oranges",
-    xlabel="Cell",
-    ylabel="Trait",
-    xlabel_kws=dict(color='black', fontsize=9),
-    ylabel_kws=dict(color='black', fontsize=9),
-    col_cluster=False,
-    row_cluster=False,
-    col_dendrogram=False,
-    row_dendrogram=False
-)
-
-plt.savefig(f"{_output_}/heatmap_trs_cell.png", bbox_inches='tight', pad_inches=0.1)
-plt.savefig(f"{_output_}/heatmap_trs_cell.pdf", bbox_inches='tight', pad_inches=0.1)
-plt.close('all')
+for _trait_type_, _trait_type_content_ in {
+    "chemical": ['chemical compound', 'indicator', 'therapy'],
+    "disease": ['disease'],
+    "drug": ['drug']
+}.items():
+    # DataFrame
+    trs_filter.var["f_trait_type"] = trs_filter.var["f_trait_type"].astype(str)
+    trs_filter.var["f_trait_label"] = trs_filter.var["f_trait_label"].astype(str)
+    df: DataFrame = trs_filter[cell_anno.index][:, trs_filter.var["f_type"].isin(_trait_type_content_)].copy().T.to_df()
+    col_anno: DataFrame = trs_filter.obs.copy()
+    plt.subplots(figsize=(3, 4))
+    col_ha = HeatmapAnnotation(
+        label=anno_label(
+            col_anno["cell_type"],
+            merge=True,
+            extend=True,
+            frac=0.2,
+            relpos=(0.5, 0),
+            colors=cell_type_color_map
+        ),
+        CellType=anno_simple(
+            col_anno["cell_type"],
+            colors=cell_type_color_map,
+            legend=False,
+            text_kws={'fontsize': 8},
+            height=1.5
+        ),
+        CellState=anno_simple(
+            col_anno["cell_state"],
+            colors=color_dict,
+            legend=True,
+            height=1.5
+        ),
+        axis=1,
+        verbose=0,
+        label_side='right',
+        label_kws=dict(color="black", rotation=0, horizontalalignment="left", fontsize=8)
+    )
+    df_rows = df.apply(lambda x: x.name if x.name in trait_names else None, axis=1)
+    df_rows.name = "Selected"
+    row_ha_left = HeatmapAnnotation(
+        TraitType=anno_simple(
+            trs_filter.var["f_trait_type"],
+            cmap="Set2",
+            height=1.5
+        ),
+        TraitLabel=anno_simple(
+            trs_filter.var["f_trait_label"],
+            height=1.5
+        ),
+        axis=0,
+        verbose=0
+    )
+    row_ha_right = HeatmapAnnotation(
+        Score=None,
+        selected=anno_label(
+            df_rows,
+            merge=True,
+            extend=True,
+            frac=0.2,
+            relpos=(0, 0.5),
+            height=2.5,
+            **dict(fontsize=6)
+        ),
+        axis=0,
+        verbose=0
+    )
+    ClusterMapPlotter(
+        data=df,
+        top_annotation=col_ha,
+        right_annotation=row_ha_right,
+        left_annotation=row_ha_left,
+        label="TRS",
+        xticklabels=False,
+        yticklabels=False,
+        cmap="Oranges",
+        xlabel="Cell",
+        ylabel="Trait",
+        xlabel_kws=dict(color='black', fontsize=9),
+        ylabel_kws=dict(color='black', fontsize=9),
+        col_cluster=False,
+        row_cluster=False,
+        col_dendrogram=False,
+        row_dendrogram=False
+    )
+    plt.savefig(f"{_output_}/heatmap_trs_cell_{_trait_type_}.png", bbox_inches='tight', pad_inches=0.1)
+    plt.savefig(f"{_output_}/heatmap_trs_cell_{_trait_type_}.pdf", bbox_inches='tight', pad_inches=0.1)
+    plt.close('all')
 
 trait_list: list = [
     'LV mass, Aung N. et al',
