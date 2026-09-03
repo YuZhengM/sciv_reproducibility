@@ -166,7 +166,10 @@ projSubsetTCGA <- subsetArchRProject(
   dropCells = TRUE,
   force = TRUE
 )
+
+# saveArchRProject(ArchRProj = projSubsetTCGA, outputDirectory = "TCGA_anno", load = FALSE)
 # projSubsetTCGA <- loadArchRProject("TCGA_anno")
+
 
 getAvailableMatrices(projSubsetTCGA)
 
@@ -224,7 +227,7 @@ gene_adata <- AnnData(
     ),
     dtype = "float32"
 )
-gene_adata$write_h5ad("TCGA_gene_activity_matrix_archr.h5ad")
+gene_adata$write_h5ad("TCGA_anno_gene_activity_matrix_archr.h5ad")
 
 tf_matrix <- getMatrixFromProject(
     ArchRProj = projSubsetTCGA,
@@ -244,142 +247,4 @@ tf_adata <- AnnData(
     ),
     dtype = "float32"
 )
-tf_adata$write_h5ad("TCGA_tf_activity_matrix_archr.h5ad")
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-projSubsetTCGA <- addIterativeLSI(
-  ArchRProj = projSubsetTCGA,
-  useMatrix = "TileMatrix",
-  name = "IterativeLSI",
-  iterations = 2,
-  clusterParams = list(
-    resolution = c(0.2),
-    sampleCells = 10000,
-    n.start = 10
-  ),
-  varFeatures = 25000,
-  dimsToUse = 1:30
-)
-
-projSubsetTCGA <- addClusters(
-  input = projSubsetTCGA,
-  reducedDims = "IterativeLSI",
-  method = "Seurat",
-  name = "SeuratClusters",
-  resolution = 0.8
-)
-
-projSubsetTCGA <- addUMAP(
-  ArchRProj = projSubsetTCGA,
-  reducedDims = "IterativeLSI",
-  name = "UMAP",
-  nNeighbors = 30,
-  minDist = 0.5,
-  metric = "cosine"
-)
-
-saveArchRProject(ArchRProj = projSubsetTCGA, outputDirectory = "TCGA_anno", load = FALSE)
-# projSubsetTCGA <- loadArchRProject("TCGA_anno")
-
-projSubsetTCGA <- addGroupCoverages(ArchRProj = projSubsetTCGA, groupBy = "cancer_type")
-
-saveArchRProject(ArchRProj = projSubsetTCGA, outputDirectory = "TCGA_anno", load = FALSE)
-# projSubsetTCGA <- loadArchRProject("TCGA_anno")
-
-# Add gene score weights MAGIC weights
-projSubsetTCGA <- addImputeWeights(projSubsetTCGA)
-
-# MACS2 software for Peak calling
-pathToMacs2 <- findMacs2()
-
-# MACS2
-projSubsetTCGA <- addReproduciblePeakSet(
-  ArchRProj = projSubsetTCGA,
-  groupBy = "cancer_type",
-  pathToMacs2 = pathToMacs2
-)
-
-projSubsetTCGA <- addPeakMatrix(projSubsetTCGA)
-
-getAvailableMatrices(projSubsetTCGA)
-
-saveArchRProject(ArchRProj = projSubsetTCGA, outputDirectory = "TCGA_anno", load = FALSE)
-# projSubsetTCGA <- loadArchRProject("TCGA_anno")
-
-# Add Motif Enrichment Motif Enrichment in Differential Peaks
-if("Motif" %ni% names(projSubsetTCGA@peakAnnotation)){
-    projSubsetTCGA <- addMotifAnnotations(ArchRProj = projSubsetTCGA, motifSet = "cisbp", name = "Motif")
-}
-
-# chromVAR::getBackgroundPeaks()
-projSubsetTCGA <- addBgdPeaks(projSubsetTCGA, force = TRUE)
-
-# ChromVAR
-projSubsetTCGA <- addDeviationsMatrix(
-  ArchRProj = projSubsetTCGA,
-  peakAnnotation = "Motif",
-  force = TRUE
-)
-
-saveArchRProject(ArchRProj = projSubsetTCGA, outputDirectory = "TCGA_anno", load = FALSE)
-# projSubsetTCGA <- loadArchRProject("TCGA_anno")
-
-tf_matrix <- getMatrixFromProject(
-    ArchRProj = projSubsetTCGA,
-    useMatrix = "MotifMatrix"
-)
-tf_mat <- as.matrix(assay(tf_matrix, "z"))
-tf_matrix_enhanced <- imputeMatrix(
-  mat = tf_mat,
-  imputeWeights = impute_weights
-)
-tf_adata <- AnnData(
-    X = t(tf_mat),
-    obs = as.data.frame(cell_meta),
-    var = as.data.frame(rowData(tf_matrix)),
-    layers = list(
-        impute = t(tf_matrix_enhanced)
-    ),
-    dtype = "float32"
-)
-tf_adata$write_h5ad("TCGA_tf_activity_matrix_archr.h5ad")
-
-# Motif Footprinting
-######################
-
-# Co-accessibility
-projSubsetTCGA <- addCoAccessibility(
-  ArchRProj = projSubsetTCGA,
-  reducedDims = "IterativeLSI"
-)
-
-cA <- getCoAccessibility(
-  ArchRProj = projSubsetTCGA,
-  corCutOff = 0.5,
-  resolution = 1,
-  returnLoops = TRUE
-)
-
-seGroupMotif <- getGroupSE(ArchRProj = projSubsetTCGA, useMatrix = "MotifMatrix", groupBy = "cell_state")
-
-saveArchRProject(ArchRProj = projSubsetTCGA, outputDirectory = "TCGA_anno", load = FALSE)
-# projSubsetTCGA <- loadArchRProject("TCGA_anno")
+tf_adata$write_h5ad("TCGA_anno_tf_activity_matrix_archr.h5ad")

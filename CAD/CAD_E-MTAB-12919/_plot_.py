@@ -199,15 +199,17 @@ layer = "trs"
 _output_: str = f"{plot_output}/heatmap/{layer}"
 file.makedirs(_output_)
 
+# DataFrame
+trs_filter.var["f_trait_type"] = trs_filter.var["f_trait_type"].astype(str)
+trs_filter.var["f_trait_label"] = trs_filter.var["f_trait_label"].astype(str)
+
 for _trait_type_, _trait_type_content_ in {
     "chemical": ['chemical compound', 'indicator', 'therapy'],
     "disease": ['disease'],
     "drug": ['drug']
 }.items():
-    # DataFrame
-    trs_filter.var["f_trait_type"] = trs_filter.var["f_trait_type"].astype(str)
-    trs_filter.var["f_trait_label"] = trs_filter.var["f_trait_label"].astype(str)
-    df: DataFrame = trs_filter[cell_anno.index][:, trs_filter.var["f_type"].isin(_trait_type_content_)].copy().T.to_df()
+    _trait_type_trs_ = trs_filter[cell_anno.index][:, trs_filter.var["f_type"].isin(_trait_type_content_)].copy()
+    df: DataFrame = _trait_type_trs_.T.to_df()
     col_anno: DataFrame = trs_filter.obs.copy()
     plt.subplots(figsize=(3, 4))
     col_ha = HeatmapAnnotation(
@@ -241,12 +243,12 @@ for _trait_type_, _trait_type_content_ in {
     df_rows.name = "Selected"
     row_ha_left = HeatmapAnnotation(
         TraitType=anno_simple(
-            trs_filter.var["f_trait_type"],
+            _trait_type_trs_.var["f_trait_type"],
             cmap="Set2",
             height=1.5
         ),
         TraitLabel=anno_simple(
-            trs_filter.var["f_trait_label"],
+            _trait_type_trs_.var["f_trait_label"],
             height=1.5
         ),
         axis=0,

@@ -1,15 +1,19 @@
 # -*- coding: UTF-8 -*-
 
+import colorsys
+
 import numpy as np
 import pandas as pd
 import sciv
 from PyComplexHeatmap import HeatmapAnnotation, anno_simple, ClusterMapPlotter, anno_label
 from matplotlib import pyplot as plt
+import matplotlib.colors as mcolors
 from pandas import DataFrame
 
 file = sciv.ul.file_method("TCGA_difference")
 
-base_path: str = "/work/home/ac1dyrvmyl/keti"
+base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+# base_path: str = "/work/home/ac1dyrvmyl/keti"
 
 data_path: str = f"{base_path}/topic/result/TCGA/data"
 file_output: str = f"{base_path}/topic/result/TCGA/data/difference"
@@ -46,18 +50,14 @@ trs_diff_cell_type.var["cell_type"] = cell_type_split[1]
 sciv.fl.save_h5ad(trs_diff_cell_type, f"{file_output}/trs_diff_trait_by_cell_type.h5ad")
 # trs_diff_cell_type = sciv.fl.read_h5ad(f"{file_output}/trs_diff_trait_by_cell_type.h5ad")
 
-cancer_type_rank_index = trs.shape[1] / (trs.shape[0] / ((trs_diff.var['size'].min() + trs_diff.var['size'].max()) / 2))
 mask_cancer_type = (
-    (trs_diff.layers['log2_fold_change'] >= 1.5) &
-    (trs_diff.layers['p_value'] <= 0.01) &
-    (trs_diff.layers['rank_index'] < cancer_type_rank_index)
+    (trs_diff.layers['log2_fold_change'] >= 1.25) &
+    (trs_diff.layers['p_value'] <= 0.01)
 )
 
-cell_type_rank_index = trs.shape[1] / (trs.shape[0] / ((trs_diff_cell_type.var['size'].min() + trs_diff_cell_type.var['size'].max()) / 2))
 mask_cell_type = (
-    (trs_diff_cell_type.layers['log2_fold_change'] >= 1.5) &
-    (trs_diff_cell_type.layers['p_value'] <= 0.01) &
-    (trs_diff_cell_type.layers['rank_index'] < cell_type_rank_index)
+    (trs_diff_cell_type.layers['log2_fold_change'] >= 1.25) &
+    (trs_diff_cell_type.layers['p_value'] <= 0.01)
 )
 
 # 1. 提取两个对象的 cancer_type
@@ -199,14 +199,35 @@ trait_top = (
     .head(3)
 )[["f_trait", "cancer_type", "cell_type"]]
 
+trait_examples: list = [
+    "CAUSALdb_CCMNOUT_AT369_2665",
+    "CAUSALdb_CRTOCICMNOB_GA474_5596",
+    "FinnGen_C3_COLON_ADENO_EXALLC_75",
+    "CAUSALdb_COB_FG02586_3229",
+    "CAUSALdb_RCC_GD09498_2126",
+    "CAUSALdb_LA_GCST004744_11179",
+    "CAUSALdb_MISCEAC_F900364_1489",
+    "BBJ_Urolithiasis_76"
+]
 trait_names: list = trait_top.index.values.tolist()
-trait_names.extend(['CAUSALdb_BC_AT546_7929', 'CAUSALdb_LSCDTCETNR_AT278_3943',
-                    'CAUSALdb_NPG_PE06315_8813', 'FinnGen_C3_COLON_ADENO_EXALLC_75'])
+trait_names.extend(trait_examples)
 trait_names = list(set(trait_names))
+trait_names.sort()
 
 # DataFrame
 df: DataFrame = trs_cell_trait.to_df()
 col_anno: DataFrame = trs_cell_trait.var.copy()
+
+categories = col_anno["cancer_type__cell_type"].unique()
+
+def gradient_color(base_hex, index, total):
+    """在 HLS 空间做平滑亮度渐变，保持色相和饱和度不变"""
+    rgb = mcolors.to_rgb(base_hex)
+    h, l, s = colorsys.rgb_to_hls(*rgb)
+    # 亮度范围：0.30 (较暗) → 0.78 (较亮)，避免过暗或过白
+    l_min, l_max = 0.30, 0.78
+    new_l = l_min + (index / max(total - 1, 1)) * (l_max - l_min)
+    return colorsys.hls_to_rgb(h, new_l, s)
 
 cancer_base_colors = {
     'BRCA': '#4393C3',  # 柔蓝
@@ -218,6 +239,19 @@ cancer_base_colors = {
     'KIRC': '#7e98e7',  # 柔亮蓝
     'KIRP': '#5C6770',  # 柔灰蓝
 }
+
+# 生成颜色字典
+color_dict = {}
+for cancer in cancer_base_colors:
+    base = cancer_base_colors[cancer]
+    # 关键修正：对细胞类型按名称排序，保证亮度渐变是连续的
+    cancer_cells = sorted(
+        [c for c in categories if c.startswith(cancer + '__')],
+        key=lambda x: x.split('__')[1]
+    )
+    n = len(cancer_cells)
+    for i, cc in enumerate(cancer_cells):
+        color_dict[cc] = gradient_color(base, i, n)
 
 fig, ax = plt.subplots(figsize=(3, 4))
 
@@ -235,6 +269,12 @@ col_ha = HeatmapAnnotation(
         colors=cancer_base_colors,
         legend=True,
         text_kws={'fontsize': 8},
+        height=1
+    ),
+    CellType=anno_simple(
+        col_anno["cancer_type__cell_type"],
+        colors=color_dict,
+        legend=False,
         height=1
     ),
     axis=1,
@@ -284,7 +324,7 @@ plt.close('all')
 
 along_output: str = f"{plot_output}/along"
 
-for _trait_code_ in trait_names:
+for _trait_code_ in trait_examples:
     df = sciv.pp.adata_map_df(trs_cell_trait[_trait_code_], "value")
     _output_ = f"{along_output}/violin_cell"
     file.makedirs(_output_)
@@ -311,6 +351,95 @@ for _trait_code_ in trait_names:
         y_name="TRS",
         output=f"{_output_}/trs_cancer_type_violin_{_trait_code_}.pdf"
     )
+    _trait_cancer_type_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["cancer_type"].values[0]
+    df_cancer_type = df[df["cancer_type"] == _trait_cancer_type_]
+    df_cancer_type["cell_type"] = df_cancer_type["cell_type"].astype(str)
+    _output_ = f"{along_output}/violin_cell_type"
+    file.makedirs(_output_)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
+    sciv.pl.violin_significance(
+        df=df_cancer_type,
+        value="value",
+        groupby="cell_type",
+        legend=False,
+        palette="Set2",
+        line_width=0.1,
+        marker_size=0.3,
+        strip_alpha=0.2,
+        strip_line_width=0,
+        inner_kws={
+            'box_width': 7,
+            'color': '#000000',
+            'linewidth': 0.1,
+            'alpha': 0.35
+        },
+        title=_trait_code_ + " " + _trait_cancer_type_,
+        x_name="Cell type",
+        y_name="TRS",
+        output=f"{_output_}/trs_cancer_cell_type_violin_{_trait_code_}.pdf"
+    )
+    df = sciv.pp.adata_map_df(trs_diff_cell_type_adata[:, _trait_code_], "value")
+    _output_ = f"{along_output}/manhattan_cell_type"
+    file.makedirs(_output_)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
+    ax = sciv.pl.manhattan(
+        df=df,
+        y="value",
+        groupby="cancer_type",
+        label="cell_type",
+        colors=list(cancer_base_colors.values()),
+        y_limit=(0, df["value"].values.max() + 0.1),
+        size=5,
+        close=False
+    )
+    ax.set_xticklabels(ax.get_xticklabels(), rotation=65, ha='right')
+    sciv.ul.plot_end(
+        title=_trait_code_,
+        x_name="Cancer type",
+        y_name="Mean TRS",
+        output=f"{_output_}/trs_manhattan_{_trait_code_}.pdf"
+    )
+
+scatac = sciv.fl.read_h5ad(f"{data_path}/sc_atac_with_cell_type_3d.h5ad")
+trs_all = sciv.fl.read_h5ad(f"{data_path}/trs.h5ad")
+cell_types = scatac.obs["cell_type"]
+cell_latent = scatac.obsm["latent"]
+
+for _trait_code_ in trait_examples:
+    _trait_cancer_type_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["cancer_type"].values[0]
+    _index_ = cell_types == _trait_cancer_type_ + " cells"
+    _cancer_type_cell_latent_ = cell_latent[_index_]
+    _cluster_label_ = sciv.tl.k_means(_cancer_type_cell_latent_, n_clusters=2)
+
+    df = sciv.pp.adata_map_df(trs_cell_trait[_trait_code_, _index_], "value")
+    df["sub_cluster_label"] = _cluster_label_
+    _output_ = f"{along_output}/scatter_cell"
+    file.makedirs(_output_)
+
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+    sciv.pl.scatter(
+        df=df,
+        x="UMAP1",
+        y="UMAP2",
+        hue="value",
+        number=True,
+        cmap='viridis',
+        size=0.1,
+        output=f"{_output_}/trs_scatter_{_trait_code_}.pdf",
+    )
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+    sciv.pl.scatter(
+        df,
+        x="latent_umap1",
+        y="latent_umap2",
+        hue="sub_cluster_label",
+        size=0.1,
+        type_colors=colors_list,
+        close=False
+    )
+    plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+    sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.png", close=False)
+    sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.pdf")
 
 """
 CAUSALdb_CCSRSC_PE00154_12715    皮肤癌症  SKCM
