@@ -24,7 +24,7 @@ trait_info.index = trait_info["f_trait_code"].astype(str)
 
 file.makedirs(file_output)
 
-trs = sciv.fl.read_h5ad(f"{data_path}/trs_with_cell_type_3d.h5ad")
+trs = sciv.fl.read_h5ad(f"{data_path}/trs_3d_sub_type.h5ad")
 
 print(trs)
 
@@ -34,6 +34,7 @@ sciv.fl.save_h5ad(trs_diff, f"{file_output}/trs_diff_trait_by_cancer_type.h5ad")
 # trs_diff = sciv.fl.read_h5ad(f"{file_output}/trs_diff_trait_by_cancer_type.h5ad")
 
 trs.obs["cancer_type__cell_type"] = trs.obs["cancer_type"].astype(str) + "__" + trs.obs["cell_type"].astype(str)
+trs.obs["cancer_type__new_cell_type"] = trs.obs["cancer_type"].astype(str) + "__" + trs.obs["new_cell_type"].astype(str)
 
 group_counts = trs.obs["cancer_type__cell_type"].value_counts()
 valid_groups = group_counts[group_counts >= 2].index.tolist()
@@ -181,7 +182,7 @@ for _trait_code_, _cancer_type_ in zip(trait_info_filtered["f_trait_code"], trai
 print("Trait count:", len(trait_code_list))
 
 trs_cell_trait = trs[
-    trs.obs.sort_values(['cancer_type', 'cell_type'], ascending=True).index, trait_code_list
+    trs.obs.sort_values(['cancer_type', 'new_cell_type'], ascending=True).index, trait_code_list
 ].copy().T
 sciv.fl.save_h5ad(trs_cell_trait, f"{file_output}/trs_diff_filter_trait.h5ad")
 # trs_cell_trait = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait.h5ad")
@@ -200,11 +201,11 @@ trait_top = (
 )[["f_trait", "cancer_type", "cell_type"]]
 
 trait_examples: list = [
-    "CAUSALdb_CCMNOUT_AT369_2665",
+    "CAUSALdb_UTIKI_AT108_519",
     "CAUSALdb_CRTOCICMNOB_GA474_5596",
     "FinnGen_C3_COLON_ADENO_EXALLC_75",
     "CAUSALdb_COB_FG02586_3229",
-    "CAUSALdb_RCC_GD09498_2126",
+    "CAUSALdb_NPG_PE06315_8813",
     "CAUSALdb_LA_GCST004744_11179",
     "CAUSALdb_MISCEAC_F900364_1489",
     "BBJ_Urolithiasis_76"
@@ -325,6 +326,7 @@ plt.close('all')
 along_output: str = f"{plot_output}/along"
 
 for _trait_code_ in trait_examples:
+    _trait_cancer_type_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["cancer_type"].values[0]
     df = sciv.pp.adata_map_df(trs_cell_trait[_trait_code_], "value")
     _output_ = f"{along_output}/violin_cell"
     file.makedirs(_output_)
@@ -349,9 +351,8 @@ for _trait_code_ in trait_examples:
         title=_trait_code_,
         x_name="cancer_type",
         y_name="TRS",
-        output=f"{_output_}/trs_cancer_type_violin_{_trait_code_}.pdf"
+        output=f"{_output_}/trs_cancer_type_violin_{_trait_cancer_type_}_{_trait_code_}.pdf"
     )
-    _trait_cancer_type_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["cancer_type"].values[0]
     df_cancer_type = df[df["cancer_type"] == _trait_cancer_type_]
     df_cancer_type["cell_type"] = df_cancer_type["cell_type"].astype(str)
     _output_ = f"{along_output}/violin_cell_type"
@@ -376,7 +377,7 @@ for _trait_code_ in trait_examples:
         title=_trait_code_ + " " + _trait_cancer_type_,
         x_name="Cell type",
         y_name="TRS",
-        output=f"{_output_}/trs_cancer_cell_type_violin_{_trait_code_}.pdf"
+        output=f"{_output_}/trs_cancer_cell_type_violin_{_trait_cancer_type_}_{_trait_code_}.pdf"
     )
     df = sciv.pp.adata_map_df(trs_diff_cell_type_adata[:, _trait_code_], "value")
     _output_ = f"{along_output}/manhattan_cell_type"
@@ -397,30 +398,61 @@ for _trait_code_ in trait_examples:
         title=_trait_code_,
         x_name="Cancer type",
         y_name="Mean TRS",
-        output=f"{_output_}/trs_manhattan_{_trait_code_}.pdf"
+        output=f"{_output_}/trs_manhattan_{_trait_cancer_type_}_{_trait_code_}.pdf"
     )
 
-scatac = sciv.fl.read_h5ad(f"{data_path}/sc_atac_with_cell_type_3d.h5ad")
-trs_all = sciv.fl.read_h5ad(f"{data_path}/trs.h5ad")
-cell_types = scatac.obs["cell_type"]
-cell_latent = scatac.obsm["latent"]
+trs_diff_new_cell_type_adata = sciv.pp.adata_group(
+    adata=trs[:, trs_diff_cancer_type_adata.var_names], groupby="cancer_type__new_cell_type"
+)
 
-for _trait_code_ in trait_examples:
-    _trait_cancer_type_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["cancer_type"].values[0]
-    _index_ = cell_types == _trait_cancer_type_ + " cells"
-    _cancer_type_cell_latent_ = cell_latent[_index_]
-    _cluster_label_ = sciv.tl.k_means(_cancer_type_cell_latent_, n_clusters=2)
+cell_type_split = trs_diff_new_cell_type_adata.obs["cancer_type__new_cell_type"].str.split("__", expand=True)
+trs_diff_new_cell_type_adata.obs["cancer_type"] = cell_type_split[0]
+trs_diff_new_cell_type_adata.obs["new_cell_type"] = cell_type_split[1]
+sciv.fl.save_h5ad(trs_diff_new_cell_type_adata, f"{file_output}/trs_diff_filter_trait_by_new_cell_type.h5ad")
+# trs_diff_new_cell_type_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_new_cell_type.h5ad")
 
-    df = sciv.pp.adata_map_df(trs_cell_trait[_trait_code_, _index_], "value")
-    df["sub_cluster_label"] = _cluster_label_
+for _trait_code_ in trait_info_calibration["f_trait_code"]:
+    code__trait_code__ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]
+    _trait_cancer_type_ = code__trait_code__["cancer_type"].values[0]
+    if code__trait_code__["cell_type"].values[0] != _trait_cancer_type_ + " cells" or code__trait_code__["f_type"].values[0] != "disease":
+        continue
+    df = sciv.pp.adata_map_df(trs_diff_new_cell_type_adata[:, _trait_code_], "value")
+    _output_ = f"{along_output}/manhattan_sub_cell_type"
+    file.makedirs(_output_)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
+    ax = sciv.pl.manhattan(
+        df=df,
+        y="value",
+        groupby="cancer_type",
+        label="new_cell_type",
+        colors=list(cancer_base_colors.values()),
+        y_limit=(0, df["value"].values.max() + 0.1),
+        size=5,
+        close=False
+    )
+    ax.set_xticklabels(ax.get_xticklabels(), rotation=65, ha='right')
+    sciv.ul.plot_end(
+        title=_trait_code_,
+        x_name="Cancer type",
+        y_name="Mean TRS",
+        output=f"{_output_}/trs_manhattan_{_trait_cancer_type_}_{_trait_code_}.pdf"
+    )
+
+
+
+
+    df = sciv.pp.adata_map_df(trs_cell_trait[_trait_code_], "value")
+    df = df[]
     _output_ = f"{along_output}/scatter_cell"
     file.makedirs(_output_)
 
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
     sciv.pl.scatter(
         df=df,
-        x="UMAP1",
-        y="UMAP2",
+        x="latent_umap1",
+        y="latent_umap2",
+        x_name="UMAP1",
+        y_name="UMAP2",
         hue="value",
         number=True,
         cmap='viridis',
@@ -432,14 +464,17 @@ for _trait_code_ in trait_examples:
         df,
         x="latent_umap1",
         y="latent_umap2",
-        hue="sub_cluster_label",
+        start_color_index=0,
+        color_step_size=1,
+        hue="new_cell_type",
         size=0.1,
-        type_colors=colors_list,
         close=False
     )
     plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
-    sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.png", close=False)
     sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.pdf")
+
+
+    df = sciv.pp.adata_map_df(trs_diff_new_cell_type_adata[:, _trait_code_], "value")
 
 """
 CAUSALdb_CCSRSC_PE00154_12715    皮肤癌症  SKCM

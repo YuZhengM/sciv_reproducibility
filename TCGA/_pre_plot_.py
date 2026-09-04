@@ -3,6 +3,7 @@
 import colorsys
 import os.path
 
+import pandas as pd
 from matplotlib import pyplot as plt
 import matplotlib.colors as mcolors
 from anndata import AnnData
@@ -182,3 +183,34 @@ sciv.pl.scatter(
 plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cancer_type.png", close=False)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cancer_type.pdf")
+
+cell_types = sc_atac.obs["cell_type"]
+
+new_cell_anno_list = []
+
+import scanpy as sc
+
+for _cancer_type_ in cancer_base_colors.keys():
+    sciv.ul.log().info(_cancer_type_)
+    _index_ = cell_types == _cancer_type_ + " cells"
+    _sub_scatac_ = sc_atac[_index_]
+    sc.pp.neighbors(_sub_scatac_, use_rep="latent")
+    sc.tl.leiden(_sub_scatac_, key_added="sub_cluster_label", resolution=1.0)
+    _sub_scatac_.obs["new_cell_type"] = _sub_scatac_.obs["cell_type"].astype(str) + _sub_scatac_.obs["sub_cluster_label"].astype(str)
+    # UMAP
+    sub_latent_umap = sciv.tl.umap(_sub_scatac_.obsm["latent"])
+    _sub_scatac_.obs["sub_latent_umap1"] = sub_latent_umap[:, 0]
+    _sub_scatac_.obs["sub_latent_umap2"] = sub_latent_umap[:, 1]
+    new_cell_anno_list.append(_sub_scatac_.obs)
+
+new_cell_anno = pd.concat(new_cell_anno_list)
+other_cell_anno = sc_atac.obs[~sc_atac.obs.index.isin(new_cell_anno.index)]
+other_cell_anno["new_cell_type"] = other_cell_anno["cell_type"].astype(str)
+
+finish_cell_anno = pd.concat([new_cell_anno, other_cell_anno])
+
+trs_finish.obs = trs_finish.obs.merge(
+    finish_cell_anno[["sub_cluster_label", "new_cell_type", "sub_latent_umap1", "sub_latent_umap2"]],
+    left_index=True, right_index=True, how="left"
+)
+sciv.fl.save_h5ad(trs_finish, f"{data_path}/trs_3d_sub_type.h5ad")

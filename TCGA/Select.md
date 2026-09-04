@@ -2,11 +2,11 @@
 
 | cancer_type | trait_id       | code                             | f_trait                                                                   | rank_index |
 |-------------|----------------|----------------------------------|---------------------------------------------------------------------------|------------|
-| BLCA        | trait_id_1456  | CAUSALdb_CCMNOUT_AT369_2665      | C64-C68 Malignant neoplasms of urinary tract                              | 882        |
+| BLCA        | trait_id_13265 | CAUSALdb_UTIKI_AT108_519         | urinary tract infection/kidney infection                                  | 288        |
 | BRCA        | trait_id_2472  | CAUSALdb_CRTOCICMNOB_GA474_5596  | Cancer register - Type of cancer: ICD10: C50 Malignant neoplasm of breast | 438        |
 | COAD        | trait_id_14571 | FinnGen_C3_COLON_ADENO_EXALLC_75 | Colon adenocarcinoma (controls excluding all cancers)                     | 109        |
 | GBMx        | trait_id_2023  | CAUSALdb_COB_FG02586_3229        | Cancer of brain                                                           | 45         |
-| KIRC        | trait_id_10793 | CAUSALdb_RCC_GD09498_2126        | Renal cell carcinoma                                                      | 373        |
+| KIRC        | trait_id_8371  | CAUSALdb_NPG_PE06315_8813        | Non-proliferative glomerulonephritis                                      | 64         |
 | LUAD        | trait_id_6091  | CAUSALdb_LA_GCST004744_11179     | Lung adenocarcinoma                                                       | 1363       |
 | SKCM        | trait_id_7011  | CAUSALdb_MISCEAC_F900364_1489    | Melanoma in situ (controls excluding all cancers)                         | 514        |
 | KIRP        | trait_id_76    | BBJ_Urolithiasis_76              | Urolithiasis                                                              | 370        |
