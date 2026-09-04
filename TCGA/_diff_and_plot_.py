@@ -411,87 +411,62 @@ trs_diff_new_cell_type_adata.obs["new_cell_type"] = cell_type_split[1]
 sciv.fl.save_h5ad(trs_diff_new_cell_type_adata, f"{file_output}/trs_diff_filter_trait_by_new_cell_type.h5ad")
 # trs_diff_new_cell_type_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_new_cell_type.h5ad")
 
-for _trait_code_ in trait_info_calibration["f_trait_code"]:
-    code__trait_code__ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]
-    _trait_cancer_type_ = code__trait_code__["cancer_type"].values[0]
-    if code__trait_code__["cell_type"].values[0] != _trait_cancer_type_ + " cells" or code__trait_code__["f_type"].values[0] != "disease":
-        continue
-    df = sciv.pp.adata_map_df(trs_diff_new_cell_type_adata[:, _trait_code_], "value")
-    _output_ = f"{along_output}/manhattan_sub_cell_type"
-    file.makedirs(_output_)
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
-    ax = sciv.pl.manhattan(
-        df=df,
-        y="value",
-        groupby="cancer_type",
-        label="new_cell_type",
-        colors=list(cancer_base_colors.values()),
-        y_limit=(0, df["value"].values.max() + 0.1),
-        size=5,
-        close=False
-    )
-    ax.set_xticklabels(ax.get_xticklabels(), rotation=65, ha='right')
-    sciv.ul.plot_end(
-        title=_trait_code_,
-        x_name="Cancer type",
-        y_name="Mean TRS",
-        output=f"{_output_}/trs_manhattan_{_trait_cancer_type_}_{_trait_code_}.pdf"
-    )
+cell_anno = trs_cell_trait.var
 
-
-
-
-    df = sciv.pp.adata_map_df(trs_cell_trait[_trait_code_], "value")
-    df = df[]
+for _trait_code_ in trait_examples:
+    _trait_cancer_type_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["cancer_type"].values[0]
+    df = sciv.pp.adata_map_df(trs_cell_trait[_trait_code_, cell_anno["cell_type"] == _trait_cancer_type_ + " cells"], "value")
     _output_ = f"{along_output}/scatter_cell"
     file.makedirs(_output_)
-
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+    sciv.pl.scatter(
+        df,
+        x="sub_latent_umap1",
+        y="sub_latent_umap2",
+        hue="new_cell_type",
+        text_fontsize=3,
+        text_lw=0.4,
+        is_text=True,
+        size=0.1,
+        close=False
+    )
+    plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+    sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_{_trait_cancer_type_}_new_cell_type.pdf")
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
     sciv.pl.scatter(
         df=df,
-        x="latent_umap1",
-        y="latent_umap2",
+        x="sub_latent_umap1",
+        y="sub_latent_umap2",
         x_name="UMAP1",
         y_name="UMAP2",
         hue="value",
         number=True,
         cmap='viridis',
         size=0.1,
-        output=f"{_output_}/trs_scatter_{_trait_code_}.pdf",
+        output=f"{_output_}/trs_scatter_{_trait_cancer_type_}_{_trait_code_}.pdf",
     )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-    sciv.pl.scatter(
-        df,
-        x="latent_umap1",
-        y="latent_umap2",
-        start_color_index=0,
-        color_step_size=1,
-        hue="new_cell_type",
-        size=0.1,
-        close=False
-    )
-    plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
-    sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.pdf")
 
 
-    df = sciv.pp.adata_map_df(trs_diff_new_cell_type_adata[:, _trait_code_], "value")
+archr_path = f"{base_path}/topic/comparison_result/scATAC/TCGA/ArchR"
 
-"""
-CAUSALdb_CCSRSC_PE00154_12715    皮肤癌症  SKCM
-CAUSALdb_DCISOS_AT219_2051    皮肤原位癌  SKCM
-CAUSALdb_CCSRSC_PE00154_12715    皮肤癌  SKCM
-CAUSALdb_COB_FG02586_3229    脑瘤  GBMx
+gene_scores = sciv.fl.read_h5ad(f"{archr_path}/TCGA_anno_gene_activity_matrix_archr.h5ad")
+tf_scores = sciv.fl.read_h5ad(f"{archr_path}/TCGA_anno_tf_activity_matrix_archr.h5ad")
 
-CAUSALdb_AAOKAU_PE06327_7065    肾脏和输尿管解剖异常  KIRC
-CAUSALdb_NNS_PE05045_6200    肾病综合征  KIRC
-CAUSALdb_NPG_PE06315_8813    非增殖性肾小球肾炎  KIRC
-CAUSALdb_CSSNS_GD00218_3016    儿童类固醇敏感性肾病综合征  KIRP
-FinnGen_N14_RENFAIL_1058    肾功能衰竭  KIRP
-CAUSALdb_BNOC_FG02176_4850    结肠良性肿瘤  COAD
-CAUSALdb_CC_GCST012876_12171    结直肠癌  COAD
-FinnGen_C3_COLON_ADENO_EXALLC_75    结肠腺癌  COAD  1
-FinnGen_C3_COLON_EXALLC_76    结肠恶性肿瘤  COAD
+trs_archr = trs_cell_trait.T.copy()
+trs_archr.obs.index = trs_archr.obs.index.str.replace("#", "_")
+trs_archr = trs_archr[gene_scores.obs.index].copy()
 
-CAUSALdb_BC_AT546_7929    乳腺囊肿  BRCA
+for _trait_code_ in trait_examples:
+    _trait_cancer_type_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["cancer_type"].values[0]
+    _cell_index_ = trs_archr.obs[trs_archr.obs["cell_type"] == _trait_cancer_type_ + " cells"].index
+    _cell_index_ = _cell_index_.str.replace("#", "_")
+    _trait_scores_ = trs_archr[_cell_index_, _trait_code_].X.todense().A.flatten()
 
-"""
+    gene_delete_index = gene_scores[_cell_index_].layers["impute"].sum(axis=0) == 0
+    gene_impute = gene_scores[_cell_index_, ~gene_delete_index]
+
+    spearmanr_scores, _ = sciv.tl.spearmanr(_trait_scores_, gene_impute.layers["impute"], axis=0)
+
+
+
+
