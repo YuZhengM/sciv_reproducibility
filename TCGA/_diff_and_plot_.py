@@ -456,17 +456,128 @@ trs_archr = trs_cell_trait.T.copy()
 trs_archr.obs.index = trs_archr.obs.index.str.replace("#", "_")
 trs_archr = trs_archr[gene_scores.obs.index].copy()
 
+trait_gene_dict: dict = {}
+
 for _trait_code_ in trait_examples:
+    sciv.ul.log().info(f"Gene: generating {_trait_code_}...")
     _trait_cancer_type_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["cancer_type"].values[0]
     _cell_index_ = trs_archr.obs[trs_archr.obs["cell_type"] == _trait_cancer_type_ + " cells"].index
     _cell_index_ = _cell_index_.str.replace("#", "_")
     _trait_scores_ = trs_archr[_cell_index_, _trait_code_].X.todense().A.flatten()
-
     gene_delete_index = gene_scores[_cell_index_].layers["impute"].sum(axis=0) == 0
     gene_impute = gene_scores[_cell_index_, ~gene_delete_index]
+    sciv.ul.log().info(f"Gene: {_trait_code_} spearmanr")
+    # spearmanr_scores, _ = sciv.tl.spearmanr(_trait_scores_, gene_impute.layers["impute"], axis=0)
+    spearmanr_scores = sciv.tl.spearmanr(_trait_scores_, gene_impute.layers["impute"], axis=0)
+    gene_info = gene_impute.var.copy()
+    gene_info["trs_spearmanr"] = spearmanr_scores
+    gene_info.sort_values(by="trs_spearmanr", ascending=False, inplace=True)
+    print(gene_info)
+    selected_data = pd.concat([gene_info[["name", "trs_spearmanr"]].head(5), gene_info[["name", "trs_spearmanr"]].tail(5)])
+    _gene_info_top_corr_ = gene_info[gene_info["trs_spearmanr"] >= 0.5]
+    if _gene_info_top_corr_.shape[0] == 0:
+        _gene_info_top_corr_ = gene_info[gene_info["trs_spearmanr"] >= 0.25]
+    trait_gene_dict.update({_trait_code_: _gene_info_top_corr_["name"].tolist()})
+    _output_ = f"{along_output}/correlation/gene"
+    file.makedirs(_output_)
+    sciv.pl.bar_correlation(
+        gene_info,
+        "name",
+        "trs_spearmanr",
+        text_labels=selected_data["name"].tolist(),
+        label="Spearman correlation",
+        title=f"Gene {_trait_code_}",
+        x_name="Gene",
+        y_name="Spearman correlation",
+        output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_gene_trs_spearman_correlation.pdf"
+    )
+    _gene_cell_trs_ = sciv.pp.adata_map_df(trs_archr[_cell_index_, _trait_code_], "value")
+    _middle_value_ = gene_info["trs_spearmanr"].max() / 2
+    gene_selected_data = gene_info[(gene_info["trs_spearmanr"] >= _middle_value_) | (gene_info["trs_spearmanr"] <= -_middle_value_)]
+    gene_activity_sort_heatmap = gene_impute[_gene_cell_trs_.sort_values(by="value")[::-1].index]
+    gene_activity_sort_heatmap = gene_activity_sort_heatmap[:, gene_selected_data["name"]].copy()
+    gene_activity_sort_heatmap.layers["impute_normalize"] = sciv.tl.z_score_marginal(gene_activity_sort_heatmap.layers["impute"])[0]
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 3))
+    sciv.pl.heatmap_annotation(
+        adata=gene_activity_sort_heatmap.T,
+        layer="impute_normalize",
+        label="Row Z-scores, gene activities",
+        is_sort=False,
+        row_legend=True,
+        col_legend=True,
+        x_name="Cell",
+        y_name="Gene",
+        col_name="cell_type",
+        anno_specific_labels=selected_data["name"].tolist(),
+        row_split=gene_selected_data[gene_selected_data["name"].isin(selected_data["name"].tolist())]["name"],
+        row_split_gap=1.5,
+        cluster_method="median",
+        cluster_metric="euclidean",
+        label_size=9,
+        fontsize=9,
+        cmap="Oranges",
+        output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_cell_gene_activity_heatmap.pdf"
+    )
 
-    spearmanr_scores, _ = sciv.tl.spearmanr(_trait_scores_, gene_impute.layers["impute"], axis=0)
 
+trait_tf_dict: dict = {}
 
+for _trait_code_ in trait_examples:
+    sciv.ul.log().info(f"TF: generating {_trait_code_}...")
+    _trait_cancer_type_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["cancer_type"].values[0]
+    _cell_index_ = trs_archr.obs[trs_archr.obs["cell_type"] == _trait_cancer_type_ + " cells"].index
+    _cell_index_ = _cell_index_.str.replace("#", "_")
+    _trait_scores_ = trs_archr[_cell_index_, _trait_code_].X.todense().A.flatten()
+    tf_delete_index = tf_scores[_cell_index_].layers["impute"].sum(axis=0) == 0
+    tf_impute = tf_scores[_cell_index_, ~tf_delete_index]
+    sciv.ul.log().info(f"{_trait_code_} spearmanr")
+    sciv.ul.log().info(f"TF: {_trait_code_} spearmanr")
+    # spearmanr_scores, _ = sciv.tl.spearmanr(_trait_scores_, tf_impute.layers["impute"], axis=0)
+    spearmanr_scores = sciv.tl.spearmanr(_trait_scores_, tf_impute.layers["impute"], axis=0)
+    tf_info = tf_impute.var.copy()
+    tf_info["trs_spearmanr"] = spearmanr_scores
+    tf_info.sort_values(by="trs_spearmanr", ascending=False, inplace=True)
+    selected_data = pd.concat([tf_info[["name", "trs_spearmanr"]].head(10), tf_info[["name", "trs_spearmanr"]].tail(10)])
+    _tf_info_top_corr_ = tf_info[tf_info["trs_spearmanr"] >= 0.5]
+    trait_tf_dict.update({_trait_code_: _tf_info_top_corr_["name"].tolist()})
+    _output_ = f"{along_output}/correlation/tf"
+    file.makedirs(_output_)
+    sciv.pl.bar_correlation(
+        tf_info,
+        "name",
+        "trs_spearmanr",
+        text_labels=selected_data["name"].tolist(),
+        label="Spearman correlation",
+        title=f"TF {_trait_code_}",
+        x_name="TF",
+        y_name="Spearman correlation",
+        output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_tf_trs_spearman_correlation.pdf"
+    )
+    _tf_cell_trs_ = sciv.pp.adata_map_df(trs_archr[_cell_index_, _trait_code_], "value")
+    _middle_value_ = tf_info["trs_spearmanr"].max() / 2
+    tf_selected_data = tf_info[(tf_info["trs_spearmanr"] >= _middle_value_) | (tf_info["trs_spearmanr"] <= -_middle_value_)]
+    tf_activity_sort_heatmap = tf_impute[_tf_cell_trs_.sort_values(by="value")[::-1].index]
+    tf_activity_sort_heatmap = tf_activity_sort_heatmap[:, tf_selected_data["name"]].copy()
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 3))
+    sciv.pl.heatmap_annotation(
+        adata=tf_activity_sort_heatmap.T,
+        label="Row Z-scores, tf activities",
+        is_sort=False,
+        row_legend=True,
+        col_legend=True,
+        x_name="Cell",
+        y_name="TF",
+        col_name="cell_type",
+        cluster_method="median",
+        cluster_metric="euclidean",
+        anno_specific_labels=selected_data["name"].tolist(),
+        row_score_name="trs_spearmanr",
+        label_size=9,
+        fontsize=9,
+        cmap="seismic",
+        output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_cell_tf_activity_heatmap.pdf"
+    )
 
+sciv.fl.save_pkl({"gene": trait_gene_dict, "tf": trait_tf_dict}, f"{file_output}/trait_element.pkl")
+# trait_element = sciv.fl.read_pkl(f"{file_output}/trait_element.pkl")
 

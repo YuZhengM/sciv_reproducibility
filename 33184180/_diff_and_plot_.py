@@ -9,10 +9,11 @@ from pandas import DataFrame
 
 file = sciv.ul.file_method("33184180_difference")
 
-base_path: str = "/work/home/ac1dyrvmyl/keti"
+base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+# base_path: str = "/work/home/ac1dyrvmyl/keti"
 
-data_path: str = f"{base_path}/topic/result/33184180/data"
-file_output: str = f"{base_path}/topic/result/33184180/data/difference"
+data_path: str = f"{base_path}/topic/result/33184180/data_use"
+file_output: str = f"{base_path}/topic/result/33184180/data_use/difference"
 plot_output: str = f"{base_path}/topic/plot/33184180/feat"
 
 trait_info = pd.read_excel(f"{base_path}/project_code/sciv_reproducibility/33184180/data/traits.xlsx", sheet_name="All")
@@ -46,18 +47,14 @@ trs_diff_cell_type.var["cell_type"] = cell_type_split[1]
 sciv.fl.save_h5ad(trs_diff_cell_type, f"{file_output}/trs_diff_trait_by_cell_type.h5ad")
 # trs_diff_cell_type = sciv.fl.read_h5ad(f"{file_output}/trs_diff_trait_by_cell_type.h5ad")
 
-tissue_rank_index = trs.shape[1] / (trs.shape[0] / ((trs_diff.var['size'].min() + trs_diff.var['size'].max()) / 2))
 mask_tissue = (
-    (trs_diff.layers['log2_fold_change'] >= 1.5) &
-    (trs_diff.layers['p_value'] <= 0.01) &
-    (trs_diff.layers['rank_index'] < tissue_rank_index)
+    (trs_diff.layers['log2_fold_change'] >= 1.25) &
+    (trs_diff.layers['p_value'] <= 0.01)
 )
 
-cell_type_rank_index = trs.shape[1] / (trs.shape[0] / ((trs_diff_cell_type.var['size'].min() + trs_diff_cell_type.var['size'].max()) / 2))
 mask_cell_type = (
-    (trs_diff_cell_type.layers['log2_fold_change'] >= 1.5) &
-    (trs_diff_cell_type.layers['p_value'] <= 0.01) &
-    (trs_diff_cell_type.layers['rank_index'] < cell_type_rank_index)
+    (trs_diff_cell_type.layers['log2_fold_change'] >= 1.25) &
+    (trs_diff_cell_type.layers['p_value'] <= 0.01)
 )
 
 # 1. 提取两个对象的 tissue
@@ -178,7 +175,7 @@ for _trait_code_, _tissue_ in zip(trait_info_filtered["f_trait_code"], trait_inf
     if _trait_label_ == 1:
         trait_code_list.append(_trait_code_)
 
-# 699
+# 1383
 print("Trait count:", len(trait_code_list))
 
 trs_cell_trait = trs[trs.obs.sort_values(['tissue', 'cell_type'], ascending=True).index, trait_code_list].copy().T
