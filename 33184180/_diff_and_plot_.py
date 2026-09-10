@@ -195,44 +195,25 @@ trait_top = (
     trait_info_calibration[trait_info_calibration['f_type'] == 'disease']
     .sort_values('rank_index')
     .groupby('tissue', group_keys=False)
-    .head(3)
+    .head(5)
 )[["f_trait", "tissue", "cell_type"]]
 
 trait_names: list = trait_top.index.values.tolist()
 
 trait_examples = [
     "FinnGen_CD2_BENIGN_ADRENAL_123",
-    "FinnGen_E4_CUSHING_264",
-    "CAUSALdb_SFN_FG00356_5812",
-    "CAUSALdb_COBANS_PE05561_2966",
-    "CAUSALdb_MCP_GD00546_11628",
-    "CAUSALdb_LS_GD09655_4977",
+    "CAUSALdb_Anorexia_PE05674_76",
     "FinnGen_H7_GLAUCOMA_NTG_488",
-    "FinnGen_H7_LAGOPHTALMOS_505",
-    "CAUSALdb_RARC_F901012_1304",
     "CAUSALdb_AF_CA249_11399",
-    "CAUSALdb_LLE_PE04987_2972",
-    "CAUSALdb_HFACHD_F901142_3402",
-    "CAUSALdb_DSIIEPH_MR34051_11933",
     "FinnGen_K11_PARALIL_780",
-    "CAUSALdb_AC_PE06233_8476",
-    "FinnGen_K11_IBD_STRICT_752",
-    "FinnGen_N14_DIALYSIS_1009",
-    "CAUSALdb_DSIZPHOMNOUT_MR15276_12860",
     "CAUSALdb_CKD_GD00545_12458",
     "CAUSALdb_KODOBT_PE04955_7146",
-    "CAUSALdb_MDCE_F901832_11689",
-    "CAUSALdb_OWON_PE06735_3876",
-    "CAUSALdb_MS_AT343_7340",
-    "CAUSALdb_PLDD_F901991_8922",
+    "CAUSALdb_CMNOBAL_BE149_5455",
+    "CAUSALdb_LOMG_GCST90093466_460",
     "CAUSALdb_CP_FG02678_2173",
     "CAUSALdb_OOMDCEBCPCATP_AT579_569",
-    "FinnGen_O15_PREG_OTHER_MAT_DISORD_1110",
-    "FinnGen_O15_ANTEPART_HAEM_NAS_1076",
-    "CAUSALdb_NL_F901160_2859",
     "CAUSALdb_MNOSCEAC_F900214_6066",
-    "CAUSALdb_HLCEAC_F900355_5640",
-    "BBJ_GD_30"
+    "CAUSALdb_CCDTCAC_GD01320_7183"
 ]
 
 trait_names.extend(trait_examples)
@@ -286,7 +267,7 @@ for tissue in organ_base_colors:
     for i, cc in enumerate(tissue_cells):
         color_dict[cc] = gradient_color(base, i, n)
 
-fig, ax = plt.subplots(figsize=(3, 4))
+fig, ax = plt.subplots(figsize=(5, 10))
 
 col_ha = HeatmapAnnotation(
     label=anno_label(
@@ -302,13 +283,13 @@ col_ha = HeatmapAnnotation(
         colors=organ_base_colors,
         legend=True,
         text_kws={'fontsize': 8},
-        height=1
+        height=2
     ),
     CellType=anno_simple(
         col_anno["tissue__cell_type"],
         colors=color_dict,
         legend=False,
-        height=1
+        height=2
     ),
     axis=1,
     verbose=0,
@@ -357,7 +338,9 @@ plt.close('all')
 
 along_output: str = f"{plot_output}/along"
 
+# for _trait_code_ in trait_info_calibration.index:
 for _trait_code_ in trait_examples:
+    _trait_tissue_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["tissue"].values[0]
     df = sciv.pp.adata_map_df(trs_diff_cell_type_adata[:, _trait_code_], "value")
     _output_ = f"{along_output}/violin_cell_type"
     file.makedirs(_output_)
@@ -382,7 +365,7 @@ for _trait_code_ in trait_examples:
         title=_trait_code_,
         x_name="Tissue",
         y_name="TRS",
-        output=f"{_output_}/trs_tissue_violin_{_trait_code_}.pdf"
+        output=f"{_output_}/trs_tissue_violin_{_trait_tissue_}_{_trait_code_}.pdf"
     )
     _output_ = f"{along_output}/manhattan_cell_type"
     file.makedirs(_output_)
@@ -400,9 +383,10 @@ for _trait_code_ in trait_examples:
         close=False
     )
     ax.set_xticklabels(ax.get_xticklabels(), rotation=65, ha='right')
-    sciv.ul.plot_end(title=_trait_code_, x_name="Cell type", y_name="Mean TRS", output=f"{_output_}/trs_tissue_manhattan_{_trait_code_}.pdf")
+    sciv.ul.plot_end(title=_trait_code_, x_name="Cell type", y_name="Mean TRS", output=f"{_output_}/trs_tissue_manhattan_{_trait_tissue_}_{_trait_code_}.pdf")
 
-for _trait_code_ in trait_names:
+for _trait_code_ in trait_examples:
+    _trait_tissue_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["tissue"].values[0]
     df = sciv.pp.adata_map_df(trs_cell_trait[_trait_code_], "value")
     _output_ = f"{along_output}/violin_cell"
     file.makedirs(_output_)
@@ -427,9 +411,8 @@ for _trait_code_ in trait_names:
         title=_trait_code_,
         x_name="Tissue",
         y_name="TRS",
-        output=f"{_output_}/trs_tissue_violin_{_trait_code_}.pdf"
+        output=f"{_output_}/trs_tissue_violin_{_trait_tissue_}_{_trait_code_}.pdf"
     )
-    _trait_tissue_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["tissue"].values[0]
     df_tissue = df[df["tissue"] == _trait_tissue_]
     df_tissue["cell_type"] = df_tissue["cell_type"].astype(str)
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
@@ -452,11 +435,5 @@ for _trait_code_ in trait_names:
         title=_trait_code_ + " " + _trait_tissue_,
         x_name="Cell type",
         y_name="TRS",
-        output=f"{_output_}/trs_tissue_cell_type_violin_{_trait_code_}.pdf"
+        output=f"{_output_}/trs_tissue_cell_type_violin_{_trait_tissue_}_{_trait_code_}.pdf"
     )
-
-"""
-CAUSALdb_BNAG_F900227_6106    良性肿瘤：肾上腺   肾上腺  肾上腺皮质细胞
-CAUSALdb_CP_FG02678_2173    慢性胰腺炎   胰腺  腺泡细胞
-FinnGen_E4_LACTONAS_292 乳糖不耐受   肠道  肠上皮细胞
-"""
