@@ -1,7 +1,6 @@
 # -*- coding: UTF-8 -*-
 
 import colorsys
-import time
 
 import numpy as np
 import pandas as pd
@@ -255,7 +254,7 @@ for cancer in cancer_base_colors:
     for i, cc in enumerate(cancer_cells):
         color_dict[cc] = gradient_color(base, i, n)
 
-fig, ax = plt.subplots(figsize=(3, 4))
+fig, ax = plt.subplots(figsize=(4, 8))
 
 col_ha = HeatmapAnnotation(
     label=anno_label(
@@ -459,15 +458,23 @@ trs_archr = trs_archr[gene_scores.obs.index].copy()
 
 trait_gene_dict: dict = {}
 
-trait_gene_example_dict = {
-    "CAUSALdb_CRTOCICMNOB_GA474_5596": ["BRCA1", "ERBB2", "AR"],
-    "FinnGen_C3_COLON_ADENO_EXALLC_75": ["MYC", "AXIN2", "EPCAM", "MUTYH"],
-    "CAUSALdb_LA_GCST004744_11179": ["TP53", "BCL2", "CDK4"],
-    "CAUSALdb_MISCEAC_F900364_1489": ["BRAF", "PMEL", "OCA2"],
-    "BBJ_Urolithiasis_76": ["SLC34A1", "CLDN14", "DGKH"],
-    "CAUSALdb_NPG_PE06315_8813": ["HNF1B", "PDGFB", "SHROOM3"],
-    "CAUSALdb_UTIKI_AT108_519": ["HAVCR1", "TLR7", "BRAF"],
-    "CAUSALdb_COB_FG02586_3229": ["CNTNAP2", "TENM3"]
+cancer_gene_whitelist = {
+    "CAUSALdb_UTIKI_AT108_519":        # 尿路/肾感染 (BLCA)
+        ["KRT20", "KRT12", "UPK2", "HNF1B", "CDH17", "MMP7", "KLF1", "AURKA", "BARD1", "FGFR2", "IKZF3"],
+    "CAUSALdb_CRTOCICMNOB_GA474_5596": # 乳腺癌 (BRCA)
+        ["BRCA1", "BRCA2", "AR", "KDM6A", "TP53", "PALB2", "ESR1", "AGR3", "SCGB2A2", "TARP", "STEAP2", "FOXC1", "CDKN2A", "ERBB2"],
+    "FinnGen_C3_COLON_ADENO_EXALLC_75":# 结肠腺癌 (COAD)
+        ["MYC", "APC", "KRAS", "TP53", "AXIN2", "MUTYH", "CDH17", "CEACAM5", "LGR5", "CD24", "TOP2A", "RRM2", "REG4", "VIL1", "FAP"],
+    "CAUSALdb_COB_FG02586_3229":       # 脑癌 (GBMx)
+        ["PTEN", "TP53", "EGFR", "NF1", "IDH1", "CDK4", "MDM2", "RB1", "PDGFRA", "BARD1", "NRAS"],
+    "CAUSALdb_NPG_PE06315_8813":       # 肾小球肾炎 (KIRC 背景可关注肾脏基因)
+        ["PKD1", "PKD2", "NPHS1", "NPHS2", "WT1", "LAMB2", "PROM1", "VAV2", "UMOD", "PTPRO", "ITGB4", "RUNX3", "PAX2"],
+    "CAUSALdb_LA_GCST004744_11179":    # 肺腺癌 (LUAD)
+        ["EGFR", "ALK", "EML4", "TP53", "STK11", "KEAP1", "MET", "ROS1", "BRAF", "KRAS", "RBM10", "EML4", "NFE2L2", "CDKN2A", "RBM20"],
+    "CAUSALdb_MISCEAC_F900364_1489":   # 黑色素瘤 (SKCM)
+        ["BRAF", "NRAS", "NF1", "KIT", "CDKN2A", "MITF", "BAP1", "TERT", "PTPN1", "CTNNB1", "DROSHA", "SLC45A2", "MLLT10", "RAC1", "TP53"],
+    "BBJ_Urolithiasis_76":             # 尿石症 (KIRP 背景可关注肾脏/尿路基因)
+        ["SLC17A1", "SLC17A3", "SLC22A6", "UMOD", "CASR", "VDR", "ALPL", "ANK1", "WNT5A", "TPH1", "ABCG2", "FLT4", "AKT2"],
 }
 
 for _trait_code_ in trait_examples:
@@ -485,8 +492,8 @@ for _trait_code_ in trait_examples:
     gene_info["trs_spearmanr"] = spearmanr_scores
     gene_info.sort_values(by="trs_spearmanr", ascending=False, inplace=True)
     trait_gene_dict.update({_trait_code_: gene_info})
-    selected_data = pd.concat([gene_info[["name", "trs_spearmanr"]].head(5), gene_info[["name", "trs_spearmanr"]].tail(5)])
-    _trait_gene_list_ = trait_gene_example_dict[_trait_code_]
+    # selected_data = pd.concat([gene_info[["name", "trs_spearmanr"]].head(5), gene_info[["name", "trs_spearmanr"]].tail(5)])
+    _trait_gene_list_ = cancer_gene_whitelist[_trait_code_]
     _output_ = f"{along_output}/correlation/gene"
     file.makedirs(_output_)
     sciv.pl.bar_correlation(
@@ -506,7 +513,7 @@ for _trait_code_ in trait_examples:
     gene_activity_sort_heatmap = gene_impute[_gene_cell_trs_.sort_values(by="value")[::-1].index]
     gene_activity_sort_heatmap = gene_activity_sort_heatmap[:, gene_selected_data["name"]].copy()
     gene_activity_sort_heatmap.layers["impute_normalize"] = sciv.tl.z_score_marginal(gene_activity_sort_heatmap.layers["impute"])[0]
-    _trait_gene_list_.extend(selected_data["name"].tolist())
+    # _trait_gene_list_.extend(selected_data["name"].tolist())
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 3))
     sciv.pl.heatmap_annotation(
         adata=gene_activity_sort_heatmap.T,
@@ -596,61 +603,103 @@ for trait_key, tf_info in trait_element["tf"].items():
     print(trait_key, "→", tf_info)
 """
 
-marker_gene_list = pd.read_table(f"{archr_path}/TCGA_anno_markerGeneList.txt")
-
-trait_gene_diff_dict = {}
-
-for _trait_code_ in trait_examples:
-    sciv.ul.log().info(f"Run {_trait_code_}...")
-    _trait_cancer_type_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["cancer_type"].values[0]
-    _diff_gene_ = marker_gene_list[marker_gene_list["cancer_type"] == _trait_cancer_type_]["name"].tolist()
-    _trait_gene_info_ = trait_gene_dict[_trait_code_]
-    _trait_gene_info_ = _trait_gene_info_[_trait_gene_info_["trs_spearmanr"] >= 0.2]
-    gene___intersection = set(_diff_gene_).intersection(set(_trait_gene_info_["name"].tolist()))
-    trait_gene_diff_dict.update({_trait_code_: gene___intersection})
-    print(gene___intersection)
-    time.sleep(1)
-
-for trait_key, gene_list in trait_gene_diff_dict.items():
-    print(trait_key, "→", gene_list)
-
 trait_element = sciv.fl.read_pkl(f"{file_output}/trait_element.pkl")
 trait_gene_dict = trait_element["gene"]
 trait_tf_dict = trait_element["tf"]
 
-trait_gene_diff_dict = {}
+trait_gene_select_dict = {}
 
 for _trait_code_ in trait_examples:
     sciv.ul.log().info(f"Run {_trait_code_}...")
     _trait_gene_info_ = trait_gene_dict[_trait_code_]
-    _trait_gene_info_top_ = _trait_gene_info_[_trait_gene_info_["trs_spearmanr"] >= 0.25].head(1000)
-    _trait_gene_info_tail_ = _trait_gene_info_[_trait_gene_info_["trs_spearmanr"] <= 0.25].tail(1000)
-    trait_gene_diff_dict.update({_trait_code_: {
+    _trait_gene_info_top_ = _trait_gene_info_.head(200)
+    _trait_gene_info_tail_ = _trait_gene_info_.tail(200)
+    trait_gene_select_dict.update({_trait_code_: {
         "top": _trait_gene_info_top_["name"].tolist(),
         "tail": _trait_gene_info_tail_["name"].tolist()
     }})
 
-for trait_key, gene_list in trait_gene_diff_dict.items():
+for trait_key, gene_list in trait_gene_select_dict.items():
     print(trait_key, "→", gene_list)
 
+trait_gene_final_dict = {
+    "CAUSALdb_UTIKI_AT108_519":        {"cancer": "BLCA", "top": "KRT20",   "tail": "BARD1"},
+    "CAUSALdb_CRTOCICMNOB_GA474_5596": {"cancer": "BRCA", "top": "AGR3",    "tail": "CDKN2A"},
+    "FinnGen_C3_COLON_ADENO_EXALLC_75":{"cancer": "COAD", "top": "MYC",     "tail": "CDKN2A"},
+    "CAUSALdb_COB_FG02586_3229":       {"cancer": "GBMx", "top": "FHIT",    "tail": "SMARCA4"},
+    "CAUSALdb_NPG_PE06315_8813":       {"cancer": "KIRC", "top": "PAX2",    "tail": "RUNX2"},
+    "CAUSALdb_LA_GCST004744_11179":    {"cancer": "LUAD", "top": "TP53",    "tail": "EML4"},
+    "CAUSALdb_MISCEAC_F900364_1489":   {"cancer": "SKCM", "top": "CTNNB1",  "tail": "CDK6"},
+    "BBJ_Urolithiasis_76":             {"cancer": "KIRP", "top": "SLC17A1", "tail": "HOXA9"},
+}
+
+for trait_key, trait_key_info in trait_gene_final_dict.items():
+    _trait_cancer_type_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == trait_key]["cancer_type"].values[0]
+    _cell_info_ = trs_archr.obs[trs_archr.obs["cell_type"] == _trait_cancer_type_ + " cells"]
+    _cell_index_ = _cell_info_.index.str.replace("#", "_")
+    for _elem_ in ["top", "tail"]:
+        _gene_score_ = gene_scores[_cell_index_, trait_key_info[_elem_]]
+        _gene_score_.obs = _cell_info_
+        df = sciv.pp.adata_map_df(_gene_score_, "value", layer="impute")
+        _output_ = f"{along_output}/scatter_cell_gene"
+        file.makedirs(_output_)
+        sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+        sciv.pl.scatter(
+            df=df,
+            x="sub_latent_umap1",
+            y="sub_latent_umap2",
+            x_name="UMAP1",
+            y_name="UMAP2",
+            hue="value",
+            number=True,
+            # cmap='viridis',
+            size=0.1,
+            output=f"{_output_}/trs_scatter_{_trait_cancer_type_}_{trait_key_info[_elem_]}_{_elem_}.pdf",
+        )
 
 
-trait_tf_diff_dict = {}
+
+trait_tf_select_dict = {}
 
 for _trait_code_ in trait_examples:
     sciv.ul.log().info(f"Run {_trait_code_}...")
     _trait_tf_info_ = trait_tf_dict[_trait_code_]
-    _trait_tf_info_top_ = _trait_tf_info_[_trait_tf_info_["trs_spearmanr"] >= 0.25].head(500)
-    _trait_tf_info_tail_ = _trait_tf_info_[_trait_tf_info_["trs_spearmanr"] <= 0.25].tail(500)
-    trait_tf_diff_dict.update({_trait_code_: {
+    _trait_tf_info_top_ = _trait_tf_info_.head(100)
+    _trait_tf_info_tail_ = _trait_tf_info_.tail(100)
+    trait_tf_select_dict.update({_trait_code_: {
         "top": _trait_tf_info_top_["name"].tolist(),
         "tail": _trait_tf_info_tail_["name"].tolist()
     }})
 
-for trait_key, tf_list in trait_tf_diff_dict.items():
+for trait_key, tf_list in trait_tf_select_dict.items():
     print(trait_key, "→", tf_list)
 
+# ============ 构建集合 ============
+
+top_sets = {trait: set(info["top"]) for trait, info in trait_tf_select_dict.items()}
+tail_sets = {trait: set(info["tail"]) for trait, info in trait_tf_select_dict.items()}
+
+def analyze(sets_dict, label):
+    # 统计每个 TF 出现的 trait
+    tf_to_traits = {}
+    for trait, s in sets_dict.items():
+        for tf in s:
+            tf_to_traits.setdefault(tf, []).append(trait)
+    # 共享：出现在 >=2 个 trait；独有：只出现在 1 个 trait
+    shared = {tf: traits for tf, traits in tf_to_traits.items() if len(traits) >= 3}
+    unique = {tf: traits[0] for tf, traits in tf_to_traits.items() if len(traits) == 1}
+    print(f"===== {label} =====")
+    print(f"共享 TF（≥2 个 trait，共 {len(shared)} 个）：")
+    for tf, traits in sorted(shared.items(), key=lambda x: -len(x[1])):
+        print(f"  {tf}: {traits}")
+    print(f"\n独有 TF（仅 1 个 trait，共 {len(unique)} 个）：")
+    for trait in sets_dict:
+        tfs = sorted([tf for tf, t in unique.items() if t == trait])
+        print(f"  {trait} ({len(tfs)}个): {tfs}")
+    print()
+    return shared, unique
 
 
-
+shared_top, unique_top = analyze(top_sets, "Top")
+shared_tail, unique_tail = analyze(tail_sets, "Tail")
 

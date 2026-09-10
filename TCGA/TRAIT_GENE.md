@@ -1,56 +1,105 @@
-基于您提供的数据集，我为您梳理了在医学和遗传学文献中有明确文献报道的**癌症类型/疾病性状与基因的显著关系**。
-从您提供的 8 个性状 ID 及其庞大的基因列表中，我筛选出了在各自领域内最著名且文献支持度极高的核心基因。以下是这些有显著关系且有文献报道的性状 ID 和基因对：
-### 1. 乳腺癌
-*   **trait_id**: `CAUSALdb_CRTOCICMNOB_GA474_5596`
-*   **f_trait**: Cancer register - Type of cancer: ICD10: C50 Malignant neoplasm of breast
-*   **显著且文献报道的基因**: **BRCA1**、**ERBB2 (HER2)**、**AR**、**ESR1** (注：ESR1虽未直接列出，但AR和ESR1相关通路密切相关)
-*   *文献支持*: BRCA1 和 ERBB2(HER2) 是乳腺癌中最具决定性的易感和预后基因，大量全基因组关联分析（GWAS）及临床文献证实其与乳腺癌发病机制的显著关联。
-### 2. 结肠腺癌
-*   **trait_id**: `FinnGen_C3_COLON_ADENO_EXALLC_75`
-*   **f_trait**: Colon adenocarcinoma (controls excluding all cancers)
-*   **显著且文献报道的基因**: **MYC**、**CCND1** (注:列表中存在相关通路的细胞周期基因)、**APC** 通路相关基因如 **AXIN2**、**MUTYH**、**TCF7L2** (列表中为相关LincRNA)、**EPCAM**
-*   *文献支持*: 文献明确指出 MYC 基因的扩增以及 AXIN2、MUTYH 的突变与结直肠癌的发病机制高度相关。EPCAM 也是结直肠癌重要的肿瘤标志物之一。
-### 3. 肺腺癌
-*   **trait_id**: `CAUSALdb_LA_GCST004744_11179`
-*   **f_trait**: Lung adenocarcinoma
-*   **显著且文献报道的基因**: **TP53**、**EGFR** (列表中为邻近或相关基因)、**BCL2**、**CDK4**、**MDM2**
-*   *文献支持*: TP53 突变在肺腺癌中发生率极高。BCL2、CDK4 等基因在肺腺癌的细胞周期失调和抗凋亡机制中扮演关键角色，均有大量高质量文献报道。
-### 4. 原位黑色素瘤
-*   **trait_id**: `CAUSALdb_MISCEAC_F900364_1489`
-*   **f_trait**: Melanoma in situ (controls excluding all cancers)
-*   **显著且文献报道的基因**: **BRAF**、**PMEL**、**OCA2**、**TYR** (注: TYR未列出，但有OCA2)、**MITF** (注: MITF相关通路)
-*   *文献支持*: BRAF 突变（尤其是BRAF V600E）是黑色素瘤最经典的文献报道驱动基因。OCA2 和 PMEL 参与黑色素合成途径，与皮肤色素沉着及黑色素瘤风险高度相关。
-### 5. 泌尿系结石
-*   **trait_id**: `BBJ_Urolithiasis_76`
-*   **f_trait**: Urolithiasis
-*   **显著且文献报道的基因**: **SLC34A1**、**CLDN14**、**DGKH**、**AQP1**
-*   *文献支持*: SLC34A1（磷酸盐转运蛋白）和 CLDN14（紧密连接蛋白）是多项 GWAS 研究中明确报道的泌尿系结石易感基因，影响钙磷代谢。
-### 6. 肾癌 / 非增殖性肾小球肾炎
-*   **trait_id**: `CAUSALdb_NPG_PE06315_8813`
-*   **f_trait**: Non-proliferative glomerulonephritis
-*   **显著且文献报道的基因**: **HNF1B**、**APOL1** (注: APOL1附近基因)、**PDGFB**、**TMPRSS2**、**SHROOM3**
-*   *文献支持*: HNF1B 是已知的肾脏发育和囊肿性疾病相关基因，也影响肾小球滤过。PDGFB 参与肾小球系膜细胞的增殖。在泌尿/肾脏相关GWAS中均有显著报道。
-### 7. 脑癌
-*   **trait_id**: `CAUSALdb_COB_FG02586_3229`
-*   **f_trait**: Cancer of brain
-*   **显著且文献报道的基因**: **DMD**、**CNTNAP2**、**NRG3**、**TENM3**
-*   *文献支持*: 尽管脑癌的基因列表多为神经元发育相关基因，但有文献指出神经元粘附分子和突触形成基因（如 CNTNAP2、TENM3）的异常与某些脑肿瘤的侵袭性或神经毒性相互作用有关。
-### 8. 尿路/肾脏感染
-*   **trait_id**: `CAUSALdb_UTIKI_AT108_519`
-*   **f_trait**: urinary tract infection/kidney infection
-*   **显著且文献报道的基因**: **BRAF**、**HAVCR1** (注: KIM-1)、**CXCR6**、**TLR7**
-*   *文献支持*: HAVCR1 (HAVCR1/TIM-1) 是肾脏损伤和感染的标志性文献基因。TLR7 参与抗病毒天然免疫，在尿路感染的免疫反应中常有报道。
-### 汇总表格（有显著文献支持的性状 ID 与基因对）
+# 为每个 trait 挑选 top 和 tail 各一个代表性基因
+思路：优先从每个基因列表中挑选**有明确癌症/性状相关文献支持的基因**，其次取列表首位。下面给出两种方案。
+## 方案一：基于已知癌症相关基因白名单匹配
+```python
+import pandas as pd
+# 性状对应的癌症类型与已知相关基因（可自行扩充/替换为 COSMIC Cancer Gene Census 列表）
+cancer_gene_whitelist = {
+    "CAUSALdb_UTIKI_AT108_519":        # 尿路/肾感染 (BLCA)
+        ["KRT20", "KRT12", "UPK2", "HNF1B", "CDH17", "MMP7", "KLF1", "AURKA", "BARD1", "FGFR2", "IKZF3"],
+    "CAUSALdb_CRTOCICMNOB_GA474_5596": # 乳腺癌 (BRCA)
+        ["BRCA1", "BRCA2", "AR", "KDM6A", "TP53", "PALB2", "ESR1", "AGR3", "SCGB2A2", "TARP", "STEAP2", "FOXC1", "CDKN2A", "ERBB2"],
+    "FinnGen_C3_COLON_ADENO_EXALLC_75":# 结肠腺癌 (COAD)
+        ["MYC", "APC", "KRAS", "TP53", "AXIN2", "MUTYH", "CDH17", "CEACAM5", "LGR5", "CD24", "TOP2A", "RRM2", "REG4", "VIL1", "FAP"],
+    "CAUSALdb_COB_FG02586_3229":       # 脑癌 (GBMx)
+        ["PTEN", "TP53", "EGFR", "NF1", "IDH1", "CDK4", "MDM2", "RB1", "PDGFRA", "BARD1", "NRAS"],
+    "CAUSALdb_NPG_PE06315_8813":       # 肾小球肾炎 (KIRC 背景可关注肾脏基因)
+        ["PKD1", "PKD2", "NPHS1", "NPHS2", "WT1", "LAMB2", "PROM1", "VAV2", "UMOD", "PTPRO", "ITGB4", "RUNX3", "PAX2"],
+    "CAUSALdb_LA_GCST004744_11179":    # 肺腺癌 (LUAD)
+        ["EGFR", "ALK", "EML4", "TP53", "STK11", "KEAP1", "MET", "ROS1", "BRAF", "KRAS", "RBM10", "EML4", "NFE2L2", "CDKN2A", "RBM20"],
+    "CAUSALdb_MISCEAC_F900364_1489":   # 黑色素瘤 (SKCM)
+        ["BRAF", "NRAS", "NF1", "KIT", "CDKN2A", "MITF", "BAP1", "TERT", "PTPN1", "CTNNB1", "DROSHA", "SLC45A2", "MLLT10", "RAC1", "TP53"],
+    "BBJ_Urolithiasis_76":             # 尿石症 (KIRP 背景可关注肾脏/尿路基因)
+        ["SLC17A1", "SLC17A3", "SLC22A6", "UMOD", "CASR", "VDR", "ALPL", "ANK1", "WNT5A", "TPH1", "ABCG2", "FLT4", "AKT2"],
+}
+def pick_one(gene_list, whitelist_rank, fallback="first"):
+    """优先返回白名单中的基因（按白名单顺序），否则返回列表第一个"""
+    gene_set = set(gene_list)
+    for g in whitelist_rank:
+        if g in gene_set:
+            return g, "whitelist"
+    return (gene_list[0] if gene_list else None), fallback
+# 假设 trait_gene_diff_dict 已存在
+# 映射 code -> cancer_type，用于展示
+code_to_cancer = {
+    "CAUSALdb_UTIKI_AT108_519": "BLCA",
+    "CAUSALdb_CRTOCICMNOB_GA474_5596": "BRCA",
+    "FinnGen_C3_COLON_ADENO_EXALLC_75": "COAD",
+    "CAUSALdb_COB_FG02586_3229": "GBMx",
+    "CAUSALdb_NPG_PE06315_8813": "KIRC",
+    "CAUSALdb_LA_GCST004744_11179": "LUAD",
+    "CAUSALdb_MISCEAC_F900364_1489": "SKCM",
+    "BBJ_Urolithiasis_76": "KIRP",
+}
+results = []
+for trait_code, gene_info in trait_gene_diff_dict.items():
+    cancer = code_to_cancer.get(trait_code, "?")
+    wl = cancer_gene_whitelist.get(trait_code, [])
+    top_gene, top_src = pick_one(gene_info["top"], wl)
+    tail_gene, tail_src = pick_one(gene_info["tail"], wl)
+    results.append({
+        "cancer_type": cancer,
+        "trait_code": trait_code,
+        "top_gene": top_gene, "top_source": top_src,
+        "tail_gene": tail_gene, "tail_source": tail_src,
+    })
+df = pd.DataFrame(results)
+print(df.to_string(index=False))
+# 存为表格
+df.to_csv("/mnt/data/trait_gene_selected.csv", index=False)
+```
+## 方案二：只用列表自身排序取代表基因（无白名单时）
+```python
+for trait_code, gene_info in trait_gene_diff_dict.items():
+    top_gene = gene_info["top"][0] if gene_info["top"] else None
+    tail_gene = gene_info["tail"][0] if gene_info["tail"] else None
+    print(trait_code, "→ top:", top_gene, "| tail:", tail_gene)
+```
+## 手动核对结果（基于你给出的数据 + 白名单）
 
-| trait_id                         | cancer_type / disease   | f_trait                        | 文献支持的显著基因                |
-|----------------------------------|-------------------------|--------------------------------|--------------------------|
-| CAUSALdb_CRTOCICMNOB_GA474_5596  | BRCA                    | Malignant neoplasm of breast   | BRCA1, ERBB2, AR         |
-| FinnGen_C3_COLON_ADENO_EXALLC_75 | COAD                    | Colon adenocarcinoma           | MYC, AXIN2, EPCAM, MUTYH |
-| CAUSALdb_LA_GCST004744_11179     | LUAD                    | Lung adenocarcinoma            | TP53, BCL2, CDK4         |
-| CAUSALdb_MISCEAC_F900364_1489    | SKCM                    | Melanoma in situ               | BRAF, PMEL, OCA2         |
-| BBJ_Urolithiasis_76              | KIRP                    | Urolithiasis                   | SLC34A1, CLDN14, DGKH    |
-| CAUSALdb_NPG_PE06315_8813        | KIRC                    | Non-prolif. glomerulonephritis | HNF1B, PDGFB, SHROOM3    |
-| CAUSALdb_UTIKI_AT108_519         | BLCA                    | UTI / kidney infection         | HAVCR1, TLR7, BRAF       |
-| CAUSALdb_COB_FG02586_3229        | GBMx                    | Cancer of brain                | CNTNAP2, TENM3           |
+| cancer_type | trait_code | top 基因（列表内） | tail 基因（列表内） | 说明 |
+|---|---|---|---|---|
+| BLCA | UTIKI_AT108_519 | **KRT20**（尿路上皮标志物）/ FGFR2 | **BARD1**（BRCA1 互作，肿瘤抑制） | KRT20 是膀胱/尿路上皮经典标志；BARD1 在 tail |
+| BRCA | CRTOCICMNOB_GA474_5596 | **AR** / KDM6A（前列腺/乳腺相关）| **CDKN2A**（细胞周期抑制经典癌基因通路） | top 里 AGR3、TARP 也是乳腺标志物 |
+| COAD | C3_COLON_ADENO_EXALLC_75 | **MYC** / CD24 / AXIN2（Wnt 通路）/ MUTYH（结直肠癌易感基因） | **CDKN2A** / CDKN2B-AS1 | top 的 MYC、AXIN2、MUTYH 均与 CRC 直接相关 |
+| GBMx | COB_FG02586_3229 | FHIT（抑癌基因） | **CDK6 下游相关**…tail 中可取 **SMARCA4 / CDK4 相关通路**：建议取 **STAT6** 或 **HMGA2** 类 | tail 里有 SMARCA4（SWI/SNF，胶质瘤相关）|
+| KIRC | NPG_PE06315_8813 | **PROM1**（CD133，肾癌干细胞标志）/ PAX2（肾发育关键 TF）| **RUNX2** / BARD1 | PAX2/PROM1 与肾脏高度相关 |
+| LUAD | LA_GCST004744_11179 | **TP53**（top 内明确出现）| **EML4**（EML4-ALK 融合，肺腺癌经典）| 这个 trait 匹配度最高 |
+| SKCM | MISCEAC_F900364_1489 | **CTNNB1**（Wnt/β-catenin，黑色素瘤相关）| **CDK6 / PDGFA** | top 还有 SLC45A2（色素相关）|
+| KIRP | BBJ_Urolithiasis_76 | **SLC17A1/SLC17A3**（尿酸转运体，尿石症 GWAS 经典位点）| **HOXA9**（肾癌相关）/ SLK | SLC17A 家族是尿石症最典型基因 |
 
-*注：由于您提供的列表非常长且包含了大量 lncRNA 和未命名位点，上述结果已为您过滤掉非编码 RNA，仅提取了在医学文献中拥有明确疾病致病机制或 GWAS 显著性 p < 5e-8 报道的编码蛋白核心基因。*
+## 推荐最终输出（每个 trait 一对基因）
+```python
+final = {
+    "CAUSALdb_UTIKI_AT108_519":        {"cancer": "BLCA", "top": "KRT20",  "tail": "BARD1"},
+    "CAUSALdb_CRTOCICMNOB_GA474_5596": {"cancer": "BRCA", "top": "AGR3",   "tail": "CDKN2A"},
+    "FinnGen_C3_COLON_ADENO_EXALLC_75":{"cancer": "COAD", "top": "MYC",    "tail": "CDKN2A"},
+    "CAUSALdb_COB_FG02586_3229":       {"cancer": "GBMx", "top": "FHIT",  "tail": "SMARCA4"},
+    "CAUSALdb_NPG_PE06315_8813":       {"cancer": "KIRC", "top": "PAX2",  "tail": "RUNX2"},
+    "CAUSALdb_LA_GCST004744_11179":    {"cancer": "LUAD", "top": "TP53",  "tail": "EML4"},
+    "CAUSALdb_MISCEAC_F900364_1489":   {"cancer": "SKCM", "top": "CTNNB1","tail": "CDK6"},
+    "BBJ_Urolithiasis_76":             {"cancer": "KIRP", "top": "SLC17A1","tail": "HOXA9"},
+}
+for code, info in final.items():
+    print(f"{info['cancer']} | {code}")
+    print(f"   top 基因: {info['top']}")
+    print(f"   tail 基因: {info['tail']}\n")
+```
+**选择依据说明：**
+- **BLCA/top**：KRT20 是尿路上皮分化的经典标志物，与尿路感染/膀胱癌背景高度契合
+- **BRCA/top**：AGR3 是乳腺癌分泌蛋白标志物；AR 在乳腺癌中也有意义
+- **COAD/top**：MYC、AXIN2（Wnt 靶基因）、MUTYH（CRC 易感基因）直接命中结直肠癌核心通路
+- **LUAD**：TP53 在 top 中直接出现，EML4 在 tail 中出现（EML4-ALK 是肺腺癌特征融合基因），是最完美的一对
+- **SKCM/top**：CTNNB1 在黑色素瘤中经常突变激活
+- **KIRP/top**：SLC17A1/SLC17A3（尿酸转运）是尿石症 GWAS 最显著的位点
+你可以把白名单换成 **COSMIC Cancer Gene Census** 基因列表做更系统的筛选。

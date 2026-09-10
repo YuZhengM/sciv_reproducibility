@@ -17,74 +17,37 @@ projSubsetTCGA@embeddings$UMAP$df[["IterativeLSI#UMAP_Dimension_1"]] = projSubse
 projSubsetTCGA@embeddings$UMAP$df[["IterativeLSI#UMAP_Dimension_2"]] = projSubsetTCGA@cellColData$UMAP2@values
 
 markerGenes <- c(
-    'BRCA1',
-    'ERBB2',
-    'AR',
-    'MYC',
-    'AXIN2',
-    'EPCAM',
-    'MUTYH',
-    'TP53',
-    'BCL2',
-    'CDK4',
-    'BRAF',
-    'PMEL',
-    'OCA2',
-    'SLC34A1',
-    'CLDN14',
-    'DGKH',
-    'HNF1B',
-    'PDGFB',
-    'SHROOM3',
-    'HAVCR1',
-    'TLR7',
-    'BRAF',
-    'CNTNAP2',
-    'TENM3'
+    "KRT20",
+    "AGR3",
+    "MYC",
+    "FHIT",
+    "PAX2",
+    "TP53",
+    "CTNNB1",
+    "SLC17A1",
+    "BARD1",
+    "CDKN2A",
+    "CDKN2A",
+    "SMARCA4",
+    "RUNX2",
+    "EML4",
+    "CDK6",
+    "HOXA9"
 )
-
-# 热图
-heatmapGS <- plotMarkerHeatmap(
-  seMarker = markersGS,
-  cutOff = "FDR <= 0.01 & Log2FC >= 1.25",
-  labelMarkers = markerGenes,
-  transpose = TRUE
-)
-
-heatmapGS@row_order <- c(12, 1, 7, 15, 8, 16, 13, 2, 9, 14, 6, 3, 11, 10, 19, 18, 17, 20, 5, 4)
-
-plotPDF(heatmapGS, name = "GeneScores-Marker-Heatmap", width = 10, height = 5, ArchRProj = projSubsetTCGA, addDOC = FALSE)
-
-projSubsetTCGA <- addImputeWeights(projSubsetTCGA)
-
-# 散点图
-p <- plotEmbedding(
-    ArchRProj = projSubsetTCGA,
-    colorBy = "GeneScoreMatrix",
-    name = markerGenes,
-    embedding = "UMAP",
-    quantCut = c(0.01, 0.95),
-    imputeWeights = getImputeWeights(projSubsetTCGA)
-)
-
-plotPDF(plotList = p, name = "Plot-UMAP-Marker-Genes-W-Imputation.pdf", ArchRProj = projSubsetTCGA, addDOC = FALSE, width = 5, height = 5)
-
 
 # Peak
 load(paste0(path, "/", label, "_peak_data.rda"))
 
-for (cellType in c("Tumor 1", "Tumor 2", "Tumor 3", "Tumor 4")) {
-    p <- plotBrowserTrack(
-        ArchRProj = projSubsetTCGA,
-        groupBy = "cell_type",
-        geneSymbol = markerGenes,
-        features =  getMarkers(markerPeaks, cutOff = "FDR <= 0.01 & Log2FC >= 1", returnGR = TRUE)[cellType],
-        upstream = 50000,
-        downstream = 50000
-    )
+p <- plotBrowserTrack(
+    ArchRProj = projSubsetTCGA,
+    groupBy = "cell_type",
+    geneSymbol = markerGenes,
+    upstream = 5000,
+    downstream = 5000,
+    loops = getCoAccessibility(projSubsetTCGA)
+)
 
-    plotPDF(p, name = paste0("Plot-Tracks-With-Features-", cellType), width = 5, height = 5, ArchRProj = projSubsetTCGA, addDOC = FALSE)
-}
+plotPDF(p, name = paste0("Plot-Tracks-With-with-CoAccessibility"), width = 5, height = 5, ArchRProj = projSubsetTCGA, addDOC = FALSE)
 
 ArchRBrowser(projSubsetTCGA)
 
