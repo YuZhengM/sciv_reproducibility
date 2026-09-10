@@ -7,93 +7,41 @@ path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/TC
 setwd(path)
 
 # project
-proj_info <- loadArchRProject(label)
+projSubsetTCGA <- loadArchRProject(label)
 
 # Gene
 load(paste0(path, "/", label, "_gene_data.rda"))
 
 # 这里将 UMAP 坐标进行替换为已有的坐标信息
-proj_info@embeddings$UMAP$df[["IterativeLSI#UMAP_Dimension_1"]] = proj_info@cellColData$UMAP1@values
-proj_info@embeddings$UMAP$df[["IterativeLSI#UMAP_Dimension_2"]] = proj_info@cellColData$UMAP2@values
+projSubsetTCGA@embeddings$UMAP$df[["IterativeLSI#UMAP_Dimension_1"]] = projSubsetTCGA@cellColData$UMAP1@values
+projSubsetTCGA@embeddings$UMAP$df[["IterativeLSI#UMAP_Dimension_2"]] = projSubsetTCGA@cellColData$UMAP2@values
 
-magmaGenes <- c(
-  'GRM5',
-  'ENSG00000285708',
-  'FOXP1',
-  'PIGU',
-  'DAB1',
-  'TYR',
-  'HLA-DRB1',
-  'CASP8',
-  'FLACC1',
-  'CASC15',
-  'ENSG00000286803',
-  'NCOA6',
-  'CLPTM1L',
-  'MTCO3P1',
-  'HLA-DQA1',
-  'AFG3L1P',
-  'ITCH',
-  'ENSG00000289720',
-  'HLA-DQB1',
-  'ENSG00000286022',
-  'ENSG00000257500',
-  'TGM3',
-  'PADI6',
-  'DEF8',
-  'MYH7B',
-  'SLC45A2',
-  'SPIRE2',
-  'VPS9D1',
-  'VPS9D1-AS1',
-  'TRPC4AP',
-  'RCC2',
-  'LINC02676',
-  'TCF25',
-  'NOX4',
-  'ENSG00000198211',
-  'MC1R',
-  'CHMP1A',
-  'ENSG00000267048',
-  'ASIP',
-  'SPATA33',
-  'TUBB3',
-  'ENSG00000250917',
-  'KRT5',
-  'RALY',
-  'IRF4'
+markerGenes <- c(
+    'BRCA1',
+    'ERBB2',
+    'AR',
+    'MYC',
+    'AXIN2',
+    'EPCAM',
+    'MUTYH',
+    'TP53',
+    'BCL2',
+    'CDK4',
+    'BRAF',
+    'PMEL',
+    'OCA2',
+    'SLC34A1',
+    'CLDN14',
+    'DGKH',
+    'HNF1B',
+    'PDGFB',
+    'SHROOM3',
+    'HAVCR1',
+    'TLR7',
+    'BRAF',
+    'CNTNAP2',
+    'TENM3'
 )
-
-markerGenes <- c()
-
-for (cellType in c("Tumor 1", "Tumor 2", "Tumor 3", "Tumor 4")) {
-    tmpMarkerGenes <- markerList[[cellType]][markerList[[cellType]]$name %in% magmaGenes, ]
-    markerGenes <- c(markerGenes, tmpMarkerGenes$name)
-}
-
-markerGenes <- unique(markerGenes)
-# [1] "KRT5"       "CASC15"     "TGM3"       "ASIP"       "PADI6"
-# [6] "NOX4"       "GRM5"       "TUBB3"      "VPS9D1-AS1" "TYR"
-
-markerGenes2 <- c()
-
-for (cellType in c("Endothelial", "Fibroblasts")) {
-    tmpMarkerGenes <- markerList[[cellType]][markerList[[cellType]]$name %in% magmaGenes, ]
-    markerGenes2 <- c(markerGenes2, tmpMarkerGenes$name)
-}
-
-markerGenes2 <- unique(markerGenes2)
-# [1] "CASC15"  "NOX4"    "TGM3"    "TUBB3"   "ASIP"    "GRM5"    "KRT5"
-# [8] "SLC45A2"
-
-markerGenesTop2 <- c()
-
-for (cellType in names(markerList)) {
-    tmpMarkerGenes <- markerList[[cellType]][order(markerList[[cellType]]$MeanDiff, decreasing = TRUE), ]
-    markerGenesTop2 <- c(markerGenesTop2, tmpMarkerGenes$name[1])
-}
-
-markerGenes <- unique(c(markerGenesTop2, markerGenes, markerGenes2))
 
 # 热图
 heatmapGS <- plotMarkerHeatmap(
@@ -105,22 +53,21 @@ heatmapGS <- plotMarkerHeatmap(
 
 heatmapGS@row_order <- c(12, 1, 7, 15, 8, 16, 13, 2, 9, 14, 6, 3, 11, 10, 19, 18, 17, 20, 5, 4)
 
-plotPDF(heatmapGS, name = "GeneScores-Marker-Heatmap", width = 10, height = 5, ArchRProj = proj_info, addDOC = FALSE)
+plotPDF(heatmapGS, name = "GeneScores-Marker-Heatmap", width = 10, height = 5, ArchRProj = projSubsetTCGA, addDOC = FALSE)
 
-
-proj_info <- addImputeWeights(proj_info)
+projSubsetTCGA <- addImputeWeights(projSubsetTCGA)
 
 # 散点图
 p <- plotEmbedding(
-    ArchRProj = proj_info,
+    ArchRProj = projSubsetTCGA,
     colorBy = "GeneScoreMatrix",
     name = markerGenes,
     embedding = "UMAP",
     quantCut = c(0.01, 0.95),
-    imputeWeights = getImputeWeights(proj_info)
+    imputeWeights = getImputeWeights(projSubsetTCGA)
 )
 
-plotPDF(plotList = p, name = "Plot-UMAP-Marker-Genes-W-Imputation.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 5, height = 5)
+plotPDF(plotList = p, name = "Plot-UMAP-Marker-Genes-W-Imputation.pdf", ArchRProj = projSubsetTCGA, addDOC = FALSE, width = 5, height = 5)
 
 
 # Peak
@@ -128,7 +75,7 @@ load(paste0(path, "/", label, "_peak_data.rda"))
 
 for (cellType in c("Tumor 1", "Tumor 2", "Tumor 3", "Tumor 4")) {
     p <- plotBrowserTrack(
-        ArchRProj = proj_info,
+        ArchRProj = projSubsetTCGA,
         groupBy = "cell_type",
         geneSymbol = markerGenes,
         features =  getMarkers(markerPeaks, cutOff = "FDR <= 0.01 & Log2FC >= 1", returnGR = TRUE)[cellType],
@@ -136,10 +83,10 @@ for (cellType in c("Tumor 1", "Tumor 2", "Tumor 3", "Tumor 4")) {
         downstream = 50000
     )
 
-    plotPDF(p, name = paste0("Plot-Tracks-With-Features-", cellType), width = 5, height = 5, ArchRProj = proj_info, addDOC = FALSE)
+    plotPDF(p, name = paste0("Plot-Tracks-With-Features-", cellType), width = 5, height = 5, ArchRProj = projSubsetTCGA, addDOC = FALSE)
 }
 
-ArchRBrowser(proj_info)
+ArchRBrowser(projSubsetTCGA)
 
 
 ############# Additional Params: Group Metadata ###############################
@@ -179,27 +126,27 @@ ArchRBrowser(proj_info)
 # chr6:21645002-22215003
 
 # plot Motif
-plotVarDev <- getVarDeviations(proj_info, name = "MotifMatrix", plot = TRUE)
-plotPDF(plotVarDev, name = "Variable-Motif-Deviation-Scores", width = 5, height = 5, ArchRProj = proj_info, addDOC = FALSE)
+plotVarDev <- getVarDeviations(projSubsetTCGA, name = "MotifMatrix", plot = TRUE)
+plotPDF(plotVarDev, name = "Variable-Motif-Deviation-Scores", width = 5, height = 5, ArchRProj = projSubsetTCGA, addDOC = FALSE)
 
 # Motif Footprinting
-motifPositions <- getPositions(proj_info)
+motifPositions <- getPositions(projSubsetTCGA)
 markerMotifs <- unlist(lapply(motifs, function(x) grep(x, names(motifPositions), value = TRUE)))
 markerMotifs
 #  [1] "JUNB_139"    "FOSL2_105"   "FOSL2_105"   "FOSB_121"    "FOS_137"
 #  [6] "FOSL1_142"   "FOSL1_142"   "JUND_124"    "JUNB_139"    "JUN_143"
 # [11] "SMARCC1_651" "JUND_124"    "BACH1_130"   "BACH2_113"   "FOSB_121"
 # [16] "JDP2_125"
-markerMotifsInfo <- getFeatures(proj_info, select = paste(markerMotifs, collapse="|"), useMatrix = "MotifMatrix")
+markerMotifsInfo <- getFeatures(projSubsetTCGA, select = paste(markerMotifs, collapse="|"), useMatrix = "MotifMatrix")
 
 markerMotifsInfo <- grep("z:", markerMotifsInfo, value = TRUE)
 markerMotifsInfo
 
-p <- plotGroups(ArchRProj = proj_info,
+p <- plotGroups(ArchRProj = projSubsetTCGA,
   groupBy = "cell_type",
   colorBy = "MotifMatrix",
   name = markerMotifsInfo,
-  imputeWeights = getImputeWeights(proj_info)
+  imputeWeights = getImputeWeights(projSubsetTCGA)
 )
 
 p2 <- lapply(seq_along(p), function(x){
@@ -224,15 +171,15 @@ p2 <- lapply(seq_along(p), function(x){
 })
 do.call(cowplot::plot_grid, c(list(nrow = 1, rel_widths = c(2, rep(1, length(p2) - 1))),p2))
 
-plotPDF(p, name = "Plot-Groups-Deviations-w-Imputation", width = 5, height = 5, ArchRProj = proj_info, addDOC = FALSE)
+plotPDF(p, name = "Plot-Groups-Deviations-w-Imputation", width = 5, height = 5, ArchRProj = projSubsetTCGA, addDOC = FALSE)
 
 
-if(is.null(proj_info@projectMetadata$GroupCoverages$cell_type)){
-  proj_info <- addGroupCoverages(ArchRProj = proj_info, groupBy = "cell_type")
+if(is.null(projSubsetTCGA@projectMetadata$GroupCoverages$cell_type)){
+  projSubsetTCGA <- addGroupCoverages(ArchRProj = projSubsetTCGA, groupBy = "cell_type")
 }
 
 seFoot <- getFootprints(
-  ArchRProj = proj_info,
+  ArchRProj = projSubsetTCGA,
   positions = motifPositions[markerMotifs],
   groupBy = "cell_type"
 )
@@ -240,7 +187,7 @@ seFoot <- getFootprints(
 
 plotFootprints(
   seFoot = seFoot,
-  ArchRProj = proj_info,
+  ArchRProj = projSubsetTCGA,
   normMethod = "Subtract",
   plotName = "Footprints-Subtract-Bias",
   addDOC = FALSE,
@@ -249,7 +196,7 @@ plotFootprints(
 
 plotFootprints(
   seFoot = seFoot,
-  ArchRProj = proj_info,
+  ArchRProj = projSubsetTCGA,
   normMethod = "Divide",
   plotName = "Footprints-Divide-Bias",
   addDOC = FALSE,
@@ -258,7 +205,7 @@ plotFootprints(
 
 plotFootprints(
   seFoot = seFoot,
-  ArchRProj = proj_info,
+  ArchRProj = projSubsetTCGA,
   normMethod = "None",
   plotName = "Footprints-No-Normalization",
   addDOC = FALSE,
@@ -266,15 +213,15 @@ plotFootprints(
 )
 
 seTSS <- getFootprints(
-  ArchRProj = proj_info,
-  positions = GRangesList(TSS = getTSS(proj_info)),
+  ArchRProj = projSubsetTCGA,
+  positions = GRangesList(TSS = getTSS(projSubsetTCGA)),
   groupBy = "cell_type",
   flank = 2000
 )
 
 plotFootprints(
   seFoot = seTSS,
-  ArchRProj = proj_info,
+  ArchRProj = projSubsetTCGA,
   normMethod = "None",
   plotName = "TSS-No-Normalization",
   addDOC = FALSE,
@@ -284,15 +231,15 @@ plotFootprints(
 
 
 p <- plotBrowserTrack(
-    ArchRProj = proj_info,
+    ArchRProj = projSubsetTCGA,
     groupBy = "cell_type",
     geneSymbol = markerGenesTop8,
     upstream = 50000,
     downstream = 50000,
-    loops = getCoAccessibility(proj_info)
+    loops = getCoAccessibility(projSubsetTCGA)
 )
 
-plotPDF(plotList = p, name = "Plot-Tracks-Marker-Genes-with-CoAccessibility.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 5, height = 5)
+plotPDF(plotList = p, name = "Plot-Tracks-Marker-Genes-with-CoAccessibility.pdf", ArchRProj = projSubsetTCGA, addDOC = FALSE, width = 5, height = 5)
 
 
 # Trajectory
@@ -304,13 +251,13 @@ cell_types <- c('B', 'CD8 TEx', 'Effector CD8 T', 'Endothelial', 'Fibroblasts', 
                 'Treg', 'Tumor 1', 'Tumor 2', 'Tumor 3', 'Tumor 4')
 disc_pal <- setNames(type_colors, cell_types)
 
-p <- plotEmbedding(ArchRProj = proj_info, colorBy = "cellColData", pal = disc_pal, name = "cell_type", embedding = "UMAP")
-plotPDF(p, name = "Plot-UMAP.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 5, height = 5)
+p <- plotEmbedding(ArchRProj = projSubsetTCGA, colorBy = "cellColData", pal = disc_pal, name = "cell_type", embedding = "UMAP")
+plotPDF(p, name = "Plot-UMAP.pdf", ArchRProj = projSubsetTCGA, addDOC = FALSE, width = 5, height = 5)
 
 trajectory <- c("Endothelial", "Fibroblasts", "Tumor 1", "Tumor 2", "Tumor 3", "Tumor 4")
 
-proj_info <- addTrajectory(
-    ArchRProj = proj_info,
+projSubsetTCGA <- addTrajectory(
+    ArchRProj = projSubsetTCGA,
     name = "Tumor",
     groupBy = "cell_type",
     trajectory = trajectory,
@@ -319,31 +266,31 @@ proj_info <- addTrajectory(
 )
 
 # each cell has a unique pseudotime value between 0 and 100
-head(proj_info$Tumor[!is.na(proj_info$Tumor)])
+head(projSubsetTCGA$Tumor[!is.na(projSubsetTCGA$Tumor)])
 
-p <- plotTrajectory(proj_info, trajectory = "Tumor", colorBy = "cellColData", name = "Tumor")
-plotPDF(p, name = "Plot-Tumor-Traj-UMAP.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 5, height = 5)
+p <- plotTrajectory(projSubsetTCGA, trajectory = "Tumor", colorBy = "cellColData", name = "Tumor")
+plotPDF(p, name = "Plot-Tumor-Traj-UMAP.pdf", ArchRProj = projSubsetTCGA, addDOC = FALSE, width = 5, height = 5)
 
-# proj_info <- addImputeWeights(proj_info)
+# projSubsetTCGA <- addImputeWeights(projSubsetTCGA)
 
 # cellType <- "Tumor 4"
 for (gene in markerGenes) {
-    p1 <- plotTrajectory(proj_info, trajectory = "Tumor", colorBy = "GeneScoreMatrix", name = gene, continuousSet = "horizonExtra")
-    plotPDF(p1, name = paste0("Plot-Tumor-Traj-GeneScoreMatrix-UMAP-", gene,".pdf"), ArchRProj = proj_info, addDOC = FALSE, width = 5, height = 5)
+    p1 <- plotTrajectory(projSubsetTCGA, trajectory = "Tumor", colorBy = "GeneScoreMatrix", name = gene, continuousSet = "horizonExtra")
+    plotPDF(p1, name = paste0("Plot-Tumor-Traj-GeneScoreMatrix-UMAP-", gene,".pdf"), ArchRProj = projSubsetTCGA, addDOC = FALSE, width = 5, height = 5)
 }
 
 
-trajMM  <- getTrajectory(ArchRProj = proj_info, name = "Tumor", useMatrix = "MotifMatrix", log2Norm = FALSE, trajectoryLabel = "cell_type")
+trajMM  <- getTrajectory(ArchRProj = projSubsetTCGA, name = "Tumor", useMatrix = "MotifMatrix", log2Norm = FALSE, trajectoryLabel = "cell_type")
 p1 <- plotTrajectoryHeatmap(trajMM, pal = paletteContinuous(set = "solarExtra"), labelTop = 50, colorColumns = TRUE, columnPal = paletteDiscrete(values = unique(colData(trajMM)$label)))
 
 geneLabelMarkers <- rownames(trajGSM)[grep(paste(markerGenes, collapse = "|"), rownames(trajGSM))]
-trajGSM <- getTrajectory(ArchRProj = proj_info, name = "Tumor", useMatrix = "GeneScoreMatrix", log2Norm = TRUE, trajectoryLabel = "cell_type")
+trajGSM <- getTrajectory(ArchRProj = projSubsetTCGA, name = "Tumor", useMatrix = "GeneScoreMatrix", log2Norm = TRUE, trajectoryLabel = "cell_type")
 p2 <- plotTrajectoryHeatmap(trajGSM,  pal = paletteContinuous(set = "horizonExtra"), labelMarkers =  geneLabelMarkers, labelTop = 50, colorColumns = TRUE, columnPal = paletteDiscrete(values = unique(colData(trajGSM)$label)))
 
-trajPM  <- getTrajectory(ArchRProj = proj_info, name = "Tumor", useMatrix = "PeakMatrix", log2Norm = TRUE, trajectoryLabel = "cell_type")
+trajPM  <- getTrajectory(ArchRProj = projSubsetTCGA, name = "Tumor", useMatrix = "PeakMatrix", log2Norm = TRUE, trajectoryLabel = "cell_type")
 p4 <- plotTrajectoryHeatmap(trajPM, pal = paletteContinuous(set = "solarExtra"), labelTop = 50, colorColumns = TRUE, columnPal = paletteDiscrete(values = unique(colData(trajPM)$label)))
-plotPDF(p1, p2, p4, name = "Plot-Tumor-Traj-Heatmaps.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 6, height = 10)
+plotPDF(p1, p2, p4, name = "Plot-Tumor-Traj-Heatmaps.pdf", ArchRProj = projSubsetTCGA, addDOC = FALSE, width = 6, height = 10)
 
-plotPDF(p2, name = "Plot-Tumor-Traj-Heatmaps-GeneScoreMatrix.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 6, height = 10)
+plotPDF(p2, name = "Plot-Tumor-Traj-Heatmaps-GeneScoreMatrix.pdf", ArchRProj = projSubsetTCGA, addDOC = FALSE, width = 6, height = 10)
 
 

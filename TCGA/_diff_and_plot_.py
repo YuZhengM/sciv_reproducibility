@@ -1,6 +1,7 @@
 # -*- coding: UTF-8 -*-
 
 import colorsys
+import time
 
 import numpy as np
 import pandas as pd
@@ -458,6 +459,17 @@ trs_archr = trs_archr[gene_scores.obs.index].copy()
 
 trait_gene_dict: dict = {}
 
+trait_gene_example_dict = {
+    "CAUSALdb_CRTOCICMNOB_GA474_5596": ["BRCA1", "ERBB2", "AR"],
+    "FinnGen_C3_COLON_ADENO_EXALLC_75": ["MYC", "AXIN2", "EPCAM", "MUTYH"],
+    "CAUSALdb_LA_GCST004744_11179": ["TP53", "BCL2", "CDK4"],
+    "CAUSALdb_MISCEAC_F900364_1489": ["BRAF", "PMEL", "OCA2"],
+    "BBJ_Urolithiasis_76": ["SLC34A1", "CLDN14", "DGKH"],
+    "CAUSALdb_NPG_PE06315_8813": ["HNF1B", "PDGFB", "SHROOM3"],
+    "CAUSALdb_UTIKI_AT108_519": ["HAVCR1", "TLR7", "BRAF"],
+    "CAUSALdb_COB_FG02586_3229": ["CNTNAP2", "TENM3"]
+}
+
 for _trait_code_ in trait_examples:
     sciv.ul.log().info(f"Gene: generating {_trait_code_}...")
     _trait_cancer_type_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["cancer_type"].values[0]
@@ -472,19 +484,16 @@ for _trait_code_ in trait_examples:
     gene_info = gene_impute.var.copy()
     gene_info["trs_spearmanr"] = spearmanr_scores
     gene_info.sort_values(by="trs_spearmanr", ascending=False, inplace=True)
-    print(gene_info)
+    trait_gene_dict.update({_trait_code_: gene_info})
     selected_data = pd.concat([gene_info[["name", "trs_spearmanr"]].head(5), gene_info[["name", "trs_spearmanr"]].tail(5)])
-    _gene_info_top_corr_ = gene_info[gene_info["trs_spearmanr"] >= 0.5]
-    if _gene_info_top_corr_.shape[0] == 0:
-        _gene_info_top_corr_ = gene_info[gene_info["trs_spearmanr"] >= 0.25]
-    trait_gene_dict.update({_trait_code_: _gene_info_top_corr_["name"].tolist()})
+    _trait_gene_list_ = trait_gene_example_dict[_trait_code_]
     _output_ = f"{along_output}/correlation/gene"
     file.makedirs(_output_)
     sciv.pl.bar_correlation(
         gene_info,
         "name",
         "trs_spearmanr",
-        text_labels=selected_data["name"].tolist(),
+        text_labels=_trait_gene_list_,
         label="Spearman correlation",
         title=f"Gene {_trait_code_}",
         x_name="Gene",
@@ -497,6 +506,7 @@ for _trait_code_ in trait_examples:
     gene_activity_sort_heatmap = gene_impute[_gene_cell_trs_.sort_values(by="value")[::-1].index]
     gene_activity_sort_heatmap = gene_activity_sort_heatmap[:, gene_selected_data["name"]].copy()
     gene_activity_sort_heatmap.layers["impute_normalize"] = sciv.tl.z_score_marginal(gene_activity_sort_heatmap.layers["impute"])[0]
+    _trait_gene_list_.extend(selected_data["name"].tolist())
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 3))
     sciv.pl.heatmap_annotation(
         adata=gene_activity_sort_heatmap.T,
@@ -508,8 +518,8 @@ for _trait_code_ in trait_examples:
         x_name="Cell",
         y_name="Gene",
         col_name="cell_type",
-        anno_specific_labels=selected_data["name"].tolist(),
-        row_split=gene_selected_data[gene_selected_data["name"].isin(selected_data["name"].tolist())]["name"],
+        anno_specific_labels=_trait_gene_list_,
+        row_split=gene_selected_data[gene_selected_data["name"].isin(_trait_gene_list_)]["name"],
         row_split_gap=1.5,
         cluster_method="median",
         cluster_metric="euclidean",
@@ -530,16 +540,14 @@ for _trait_code_ in trait_examples:
     _trait_scores_ = trs_archr[_cell_index_, _trait_code_].X.todense().A.flatten()
     tf_delete_index = tf_scores[_cell_index_].layers["impute"].sum(axis=0) == 0
     tf_impute = tf_scores[_cell_index_, ~tf_delete_index]
-    sciv.ul.log().info(f"{_trait_code_} spearmanr")
     sciv.ul.log().info(f"TF: {_trait_code_} spearmanr")
     # spearmanr_scores, _ = sciv.tl.spearmanr(_trait_scores_, tf_impute.layers["impute"], axis=0)
     spearmanr_scores = sciv.tl.spearmanr(_trait_scores_, tf_impute.layers["impute"], axis=0)
     tf_info = tf_impute.var.copy()
     tf_info["trs_spearmanr"] = spearmanr_scores
     tf_info.sort_values(by="trs_spearmanr", ascending=False, inplace=True)
+    trait_tf_dict.update({_trait_code_: tf_info})
     selected_data = pd.concat([tf_info[["name", "trs_spearmanr"]].head(10), tf_info[["name", "trs_spearmanr"]].tail(10)])
-    _tf_info_top_corr_ = tf_info[tf_info["trs_spearmanr"] >= 0.5]
-    trait_tf_dict.update({_trait_code_: _tf_info_top_corr_["name"].tolist()})
     _output_ = f"{along_output}/correlation/tf"
     file.makedirs(_output_)
     sciv.pl.bar_correlation(
@@ -579,5 +587,70 @@ for _trait_code_ in trait_examples:
     )
 
 sciv.fl.save_pkl({"gene": trait_gene_dict, "tf": trait_tf_dict}, f"{file_output}/trait_element.pkl")
-# trait_element = sciv.fl.read_pkl(f"{file_output}/trait_element.pkl")
+
+"""
+trait_element = sciv.fl.read_pkl(f"{file_output}/trait_element.pkl")
+for trait_key, gene_info in trait_element["gene"].items():
+    print(trait_key, "→", gene_info)
+for trait_key, tf_info in trait_element["tf"].items():
+    print(trait_key, "→", tf_info)
+"""
+
+marker_gene_list = pd.read_table(f"{archr_path}/TCGA_anno_markerGeneList.txt")
+
+trait_gene_diff_dict = {}
+
+for _trait_code_ in trait_examples:
+    sciv.ul.log().info(f"Run {_trait_code_}...")
+    _trait_cancer_type_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["cancer_type"].values[0]
+    _diff_gene_ = marker_gene_list[marker_gene_list["cancer_type"] == _trait_cancer_type_]["name"].tolist()
+    _trait_gene_info_ = trait_gene_dict[_trait_code_]
+    _trait_gene_info_ = _trait_gene_info_[_trait_gene_info_["trs_spearmanr"] >= 0.2]
+    gene___intersection = set(_diff_gene_).intersection(set(_trait_gene_info_["name"].tolist()))
+    trait_gene_diff_dict.update({_trait_code_: gene___intersection})
+    print(gene___intersection)
+    time.sleep(1)
+
+for trait_key, gene_list in trait_gene_diff_dict.items():
+    print(trait_key, "→", gene_list)
+
+trait_element = sciv.fl.read_pkl(f"{file_output}/trait_element.pkl")
+trait_gene_dict = trait_element["gene"]
+trait_tf_dict = trait_element["tf"]
+
+trait_gene_diff_dict = {}
+
+for _trait_code_ in trait_examples:
+    sciv.ul.log().info(f"Run {_trait_code_}...")
+    _trait_gene_info_ = trait_gene_dict[_trait_code_]
+    _trait_gene_info_top_ = _trait_gene_info_[_trait_gene_info_["trs_spearmanr"] >= 0.25].head(1000)
+    _trait_gene_info_tail_ = _trait_gene_info_[_trait_gene_info_["trs_spearmanr"] <= 0.25].tail(1000)
+    trait_gene_diff_dict.update({_trait_code_: {
+        "top": _trait_gene_info_top_["name"].tolist(),
+        "tail": _trait_gene_info_tail_["name"].tolist()
+    }})
+
+for trait_key, gene_list in trait_gene_diff_dict.items():
+    print(trait_key, "→", gene_list)
+
+
+
+trait_tf_diff_dict = {}
+
+for _trait_code_ in trait_examples:
+    sciv.ul.log().info(f"Run {_trait_code_}...")
+    _trait_tf_info_ = trait_tf_dict[_trait_code_]
+    _trait_tf_info_top_ = _trait_tf_info_[_trait_tf_info_["trs_spearmanr"] >= 0.25].head(500)
+    _trait_tf_info_tail_ = _trait_tf_info_[_trait_tf_info_["trs_spearmanr"] <= 0.25].tail(500)
+    trait_tf_diff_dict.update({_trait_code_: {
+        "top": _trait_tf_info_top_["name"].tolist(),
+        "tail": _trait_tf_info_tail_["name"].tolist()
+    }})
+
+for trait_key, tf_list in trait_tf_diff_dict.items():
+    print(trait_key, "→", tf_list)
+
+
+
+
 

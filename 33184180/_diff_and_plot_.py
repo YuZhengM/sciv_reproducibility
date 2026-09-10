@@ -1,7 +1,10 @@
 # -*- coding: UTF-8 -*-
 
+import colorsys
 import numpy as np
 import pandas as pd
+
+import matplotlib.colors as mcolors
 import sciv
 from PyComplexHeatmap import HeatmapAnnotation, anno_simple, ClusterMapPlotter, anno_label
 from matplotlib import pyplot as plt
@@ -192,12 +195,49 @@ trait_top = (
     trait_info_calibration[trait_info_calibration['f_type'] == 'disease']
     .sort_values('rank_index')
     .groupby('tissue', group_keys=False)
-    .head(2)
+    .head(3)
 )[["f_trait", "tissue", "cell_type"]]
 
 trait_names: list = trait_top.index.values.tolist()
-trait_names.extend(['CAUSALdb_BNAG_F900227_6106', 'CAUSALdb_CP_FG02678_2173', 'FinnGen_E4_LACTONAS_292'])
+
+trait_examples = [
+    "FinnGen_CD2_BENIGN_ADRENAL_123",
+    "FinnGen_E4_CUSHING_264",
+    "CAUSALdb_SFN_FG00356_5812",
+    "CAUSALdb_COBANS_PE05561_2966",
+    "CAUSALdb_MCP_GD00546_11628",
+    "CAUSALdb_LS_GD09655_4977",
+    "FinnGen_H7_GLAUCOMA_NTG_488",
+    "FinnGen_H7_LAGOPHTALMOS_505",
+    "CAUSALdb_RARC_F901012_1304",
+    "CAUSALdb_AF_CA249_11399",
+    "CAUSALdb_LLE_PE04987_2972",
+    "CAUSALdb_HFACHD_F901142_3402",
+    "CAUSALdb_DSIIEPH_MR34051_11933",
+    "FinnGen_K11_PARALIL_780",
+    "CAUSALdb_AC_PE06233_8476",
+    "FinnGen_K11_IBD_STRICT_752",
+    "FinnGen_N14_DIALYSIS_1009",
+    "CAUSALdb_DSIZPHOMNOUT_MR15276_12860",
+    "CAUSALdb_CKD_GD00545_12458",
+    "CAUSALdb_KODOBT_PE04955_7146",
+    "CAUSALdb_MDCE_F901832_11689",
+    "CAUSALdb_OWON_PE06735_3876",
+    "CAUSALdb_MS_AT343_7340",
+    "CAUSALdb_PLDD_F901991_8922",
+    "CAUSALdb_CP_FG02678_2173",
+    "CAUSALdb_OOMDCEBCPCATP_AT579_569",
+    "FinnGen_O15_PREG_OTHER_MAT_DISORD_1110",
+    "FinnGen_O15_ANTEPART_HAEM_NAS_1076",
+    "CAUSALdb_NL_F901160_2859",
+    "CAUSALdb_MNOSCEAC_F900214_6066",
+    "CAUSALdb_HLCEAC_F900355_5640",
+    "BBJ_GD_30"
+]
+
+trait_names.extend(trait_examples)
 trait_names = list(set(trait_names))
+trait_names.sort()
 
 # DataFrame
 df: DataFrame = trs_cell_trait.to_df()
@@ -222,6 +262,30 @@ organ_base_colors = {
     'thymus':     '#79A4C7',  # 柔浅蓝
 }
 
+categories = col_anno["tissue__cell_type"].unique()
+
+def gradient_color(base_hex, index, total):
+    """在 HLS 空间做平滑亮度渐变，保持色相和饱和度不变"""
+    rgb = mcolors.to_rgb(base_hex)
+    h, l, s = colorsys.rgb_to_hls(*rgb)
+    # 亮度范围：0.30(较暗) → 0.78(较亮)，避免过暗或过白
+    l_min, l_max = 0.30, 0.78
+    new_l = l_min + (index / max(total - 1, 1)) * (l_max - l_min)
+    return colorsys.hls_to_rgb(h, new_l, s)
+
+# 生成颜色字典
+color_dict = {}
+for tissue in organ_base_colors:
+    base = organ_base_colors[tissue]
+    # 关键修正：对细胞类型按名称排序，保证亮度渐变是连续的
+    tissue_cells = sorted(
+        [c for c in categories if c.startswith(tissue + '__')],
+        key=lambda x: x.split('__')[1]
+    )
+    n = len(tissue_cells)
+    for i, cc in enumerate(tissue_cells):
+        color_dict[cc] = gradient_color(base, i, n)
+
 fig, ax = plt.subplots(figsize=(3, 4))
 
 col_ha = HeatmapAnnotation(
@@ -238,6 +302,12 @@ col_ha = HeatmapAnnotation(
         colors=organ_base_colors,
         legend=True,
         text_kws={'fontsize': 8},
+        height=1
+    ),
+    CellType=anno_simple(
+        col_anno["tissue__cell_type"],
+        colors=color_dict,
+        legend=False,
         height=1
     ),
     axis=1,
@@ -287,7 +357,7 @@ plt.close('all')
 
 along_output: str = f"{plot_output}/along"
 
-for _trait_code_ in trait_names:
+for _trait_code_ in trait_examples:
     df = sciv.pp.adata_map_df(trs_diff_cell_type_adata[:, _trait_code_], "value")
     _output_ = f"{along_output}/violin_cell_type"
     file.makedirs(_output_)

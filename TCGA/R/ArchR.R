@@ -187,6 +187,15 @@ markerList <- getMarkers(markersGS, cutOff = "FDR <= 0.01 & Log2FC >= 1.25")
 # save
 save(markersGS, markerList, file=paste0(path, "/TCGA_anno_gene_data.rda"))
 
+# 合并所有基因集，加 cancer_type 列
+gene_big_df <- do.call(rbind, lapply(names(markerList), function(nm) {
+  df <- as.data.frame(markerList[[nm]])
+  df$cancer_type <- nm
+  df$row_name <- rownames(df) # 若行名有信息则保留
+  df
+}))
+write.table(gene_big_df, "TCGA_anno_markerGeneList.txt", sep = "\t", row.names = FALSE, quote = FALSE)
+
 # Marker Peaks/Different Peaks
 markerPeaks <- getMarkerFeatures(
   ArchRProj = projSubsetTCGA,
