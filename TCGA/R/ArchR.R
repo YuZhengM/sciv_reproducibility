@@ -257,3 +257,138 @@ tf_adata <- AnnData(
     dtype = "float32"
 )
 tf_adata$write_h5ad("TCGA_anno_tf_activity_matrix_archr.h5ad")
+
+
+########################################################################################################################
+## cancer
+########################################################################################################################
+
+cancers = rownames(getSampleColData(proj_info))
+
+for (cancer in cancers) {
+    cell_ids = proj_info$cellNames[(proj_info$cell_type == paste0(cancer, " cells")) & (!is.na(proj_info$cancer_type))]
+    projSubsetTCGACancer <- subsetArchRProject(
+      ArchRProj = proj_info,
+      cells = cell_ids,
+      outputDirectory = paste0("TCGA_anno_", cancer),
+      dropCells = TRUE,
+      force = TRUE
+    )
+
+    # saveArchRProject(ArchRProj = projSubsetTCGACancer, outputDirectory = paste0("TCGA_anno_", cancer), load = FALSE)
+    # projSubsetTCGACancer <- loadArchRProject(paste0("TCGA_anno_", cancer))
+
+    projSubsetTCGACancer <- addIterativeLSI(
+      ArchRProj = projSubsetTCGACancer,
+      useMatrix = "TileMatrix",
+      name = "IterativeLSI",
+      iterations = 2,
+      clusterParams = list(
+        resolution = c(0.2),
+        sampleCells = 10000,
+        n.start = 10
+      ),
+      varFeatures = 25000,
+      dimsToUse = 1:30,
+	  force = TRUE
+    )
+
+    projSubsetTCGACancer <- addClusters(
+      input = projSubsetTCGACancer,
+      reducedDims = "IterativeLSI",
+      method = "Seurat",
+      name = "SeuratCancerClusters",
+      resolution = 0.8
+    )
+
+    projSubsetTCGACancer <- addUMAP(
+      ArchRProj = projSubsetTCGACancer,
+      reducedDims = "IterativeLSI",
+      name = "CancerUMAP",
+      nNeighbors = 30,
+      minDist = 0.5,
+      metric = "cosine"
+    )
+
+    # saveArchRProject(ArchRProj = projSubsetTCGACancer, outputDirectory = paste0("TCGA_anno_", cancer), load = FALSE)
+    # projSubsetTCGACancer <- loadArchRProject(paste0("TCGA_anno_", cancer))
+
+    projSubsetTCGACancer <- addGroupCoverages(ArchRProj = projSubsetTCGACancer, groupBy = "SeuratCancerClusters")
+    projSubsetTCGACancer <- addImputeWeights(projSubsetTCGACancer)
+    # MACS2 software for Peak calling
+    pathToMacs2 <- findMacs2()
+
+    # MACS2
+    projSubsetTCGACancer <- addReproduciblePeakSet(
+      ArchRProj = projSubsetTCGACancer,
+      groupBy = "SeuratCancerClusters",
+      pathToMacs2 = pathToMacs2
+    )
+
+    projSubsetTCGACancer <- addPeakMatrix(projSubsetTCGACancer)
+
+    getAvailableMatrices(projSubsetTCGACancer)
+
+    saveArchRProject(ArchRProj = projSubsetTCGACancer, outputDirectory = paste0("TCGA_anno_", cancer), load = FALSE)
+    # projSubsetTCGACancer <- loadArchRProject(paste0("TCGA_anno_", cancer))
+
+
+    # 导出文件
+    umapDF <- projSubsetTCGACancer@embeddings$CancerUMAP$df
+    colnames(umapDF) <- c("UMAP_Dimension_1", "UMAP_Dimension_2")
+    mergedDF <- cbind(
+      as.data.frame(projSubsetTCGACancer@cellColData),
+      umapDF[rownames(projSubsetTCGACancer@cellColData), , drop = FALSE]
+    )
+    write.table(mergedDF, file = paste0("cellColData_with_UMAP_", cancer, ".txt"), sep = "\t", quote = FALSE, row.names = TRUE, col.names = NA)
+
+
+
+
+
+# Add Motif Enrichment Motif Enrichment in Differential Peaks
+if("Motif" %ni% names(proj_info@peakAnnotation)){
+    proj_info <- addMotifAnnotations(ArchRProj = proj_info, motifSet = "cisbp", name = "Motif")
+}
+
+# chromVAR::getBackgroundPeaks()
+proj_info <- addBgdPeaks(proj_info, force = TRUE)
+
+# ChromVAR
+proj_info <- addDeviationsMatrix(
+  ArchRProj = proj_info,
+  peakAnnotation = "Motif",
+  force = TRUE
+)
+
+    # saveArchRProject(ArchRProj = projSubsetTCGACancer, outputDirectory = paste0("TCGA_anno_", cancer), load = FALSE)
+    # projSubsetTCGACancer <- loadArchRProject(paste0("TCGA_anno_", cancer))
+
+# Co-accessibility
+proj_info <- addCoAccessibility(
+  ArchRProj = proj_info,
+  reducedDims = "IterativeLSI"
+)
+
+    # saveArchRProject(ArchRProj = projSubsetTCGACancer, outputDirectory = paste0("TCGA_anno_", cancer), load = FALSE)
+    # projSubsetTCGACancer <- loadArchRProject(paste0("TCGA_anno_", cancer))
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
