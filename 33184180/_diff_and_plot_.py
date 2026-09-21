@@ -219,10 +219,84 @@ trait_examples = [
 trait_names.extend(trait_examples)
 trait_names = list(set(trait_names))
 trait_names.sort()
+trait_info_calibration[trait_info_calibration["f_trait_code"].isin(trait_names)].to_excel(f"{file_output}/trait_info_label.xlsx", index=False)
+
+trait_abbr_dict = {
+    "FinnGen_CD2_BENIGN_ADRENAL_123": "BNAG",
+    "CAUSALdb_BNAG_F900227_6106": "BNAG_F900227",
+    "FinnGen_E4_CUSHING_264": "CS",
+    "CAUSALdb_CS_F900524_10227": "CS_F900524",
+    "CAUSALdb_COBANS_PE05561_2966": "COBANS",
+    "CAUSALdb_COB_FG02586_3229": "COB",
+    "CAUSALdb_Anorexia_PE05674_76": "AN",
+    "CAUSALdb_GAD_F900679_8583": "GAD",
+    "CAUSALdb_SFN_FG00356_5812": "SFN",
+    "CAUSALdb_SFN_FG03217_12355": "SFN_FG03217",
+    "CAUSALdb_ONR_PE05886_4117": "ONR",
+    "CAUSALdb_IOLPC_F900964_2004": "IOLPC",
+    "FinnGen_H7_GLAUCOMA_NTG_488": "NTG",
+    "CAUSALdb_RARC_F901012_1304": "RARC",
+    "CAUSALdb_MG_F900822_8994": "MG",
+    "CAUSALdb_AF_CA249_11399": "AF",
+    "FinnGen_I9_AVBLOCK_589": "AVB",
+    "CAUSALdb_Hypopotassemia_PE05706_3416": "HYPOK",
+    "CAUSALdb_PT_F901174_8133": "PT",
+    "CAUSALdb_LLE_PE04987_2972": "LE",
+    "FinnGen_K11_PARALIL_780": "PI",
+    "CAUSALdb_BNC_F900246_2103": "BNC",
+    "FinnGen_E4_LACTONAS_292": "LI",
+    "CAUSALdb_AC_PE06233_8476": "AC",
+    "CAUSALdb_Appendicitis_PE06234_672": "APP",
+    "CAUSALdb_CKD_GD00545_12458": "CKD",
+    "FinnGen_Z21_KIDNEY_TRANSPLANT_STATUS_1230": "KTS",
+    "FinnGen_N14_DIALYSIS_1009": "DIALYSIS",
+    "FinnGen_N14_GLOMER_NEPHRITIS_1032": "GN",
+    "CAUSALdb_MONV_PE05009_1847": "ONV",
+    "CAUSALdb_DSIZPHOMNOUT_MR15276_12860": "PHMNUT",
+    "CAUSALdb_CPCOCN_PE03711_12821": "COVID19",
+    "CAUSALdb_NFLDILIB_GCST90275044_14474": "NAFLD_LEAN",
+    "CAUSALdb_KC_BE112_2308": "CHOLE",
+    "CAUSALdb_KODOBT_PE04955_7146": "ODBT",
+    "CAUSALdb_ODOBT_PE06299_6363": "ODOBT",
+    "CAUSALdb_PO_F901267_2050": "PO",
+    "CAUSALdb_KAS_FG02749_1096": "KAS",
+    "CAUSALdb_OWON_PE06735_3876": "OWON",
+    "CAUSALdb_PP_F901258_663": "PP",
+    "FinnGen_J10_PLEURPLAGUE_679": "PP_PLEURPLAGUE",
+    "CAUSALdb_CMNOBAL_BE149_5455": "LUNGCA",
+    "CAUSALdb_IDDWM_PE06566_5008": "IDDWM",
+    "CAUSALdb_SCD_GCST90132193_2076": "SEV_COVID",
+    "FinnGen_M13_ILIOTIBBAND_928": "ITBS",
+    "CAUSALdb_MS_AT343_7340": "SPOND",
+    "CAUSALdb_LOMG_GCST90093466_460": "LOMG",
+    "CAUSALdb_MODOC_PE05040_2168": "ODOC",
+    "CAUSALdb_CP_FG02678_2173": "CP",
+    "CAUSALdb_ODOP_F901415_7488": "ODOP",
+    "CAUSALdb_EO_AT027_11871": "OBES",
+    "CAUSALdb_EEOAOH_AT381_541": "OAH",
+    "CAUSALdb_PC_GD00910_3033": "PC",
+    "FinnGen_O15_PREG_OTHER_MAT_DISORD_1110": "OMDRP",
+    "FinnGen_O15_ANTEPART_HAEM_NAS_1076": "APH",
+    "CAUSALdb_OOMDCEBCPCATP_AT579_569": "OMDCE",
+    "CAUSALdb_OOOOCNEC_AT012_9815": "OOCNEC",
+    "CAUSALdb_AIHA_GCST90270866_14361": "ANYINFECT",
+    "CAUSALdb_NL_F901160_2859": "NL",
+    "FinnGen_I9_LYMPHADE_616": "NL_LYMPHADE",
+    "CAUSALdb_Agranulocytosis_F900412_471": "AGRA",
+    "CAUSALdb_MNOSCEAC_F900214_6066": "MNST",
+    "CAUSALdb_HLCEAC_F900355_5640": "HL",
+    "CAUSALdb_CCSRHLHD_FG04673_4297": "HL_SR",
+    "CAUSALdb_FLCEAC_F900353_12182": "FL",
+    "CAUSALdb_CCDTCAC_GD01320_7183": "CD4_CD8dim",
+    "BBJ_GD_30": "GD",
+    "CAUSALdb_DA_AT037_3239": "AGRA_AT037",
+}
 
 # DataFrame
 df: DataFrame = trs_cell_trait.to_df()
 col_anno: DataFrame = trs_cell_trait.var.copy()
+
+df.index = [trait_abbr_dict.get(t, t) for t in df.index]
 
 # 柔和现代的15色基础配色 (对应15个器官)
 organ_base_colors = {
@@ -297,7 +371,7 @@ col_ha = HeatmapAnnotation(
     label_kws=dict(color="black", rotation=0, horizontalalignment="right", fontsize=8)
 )
 
-df_rows = df.apply(lambda x: x.name if x.name in trait_names else None, axis=1)
+df_rows = df.apply(lambda x: x.name if x.name in trait_abbr_dict.values() else None, axis=1)
 df_rows.name = "Selected"
 
 row_ha_right = HeatmapAnnotation(

@@ -25,7 +25,6 @@ trait_info.index = trait_info["f_trait_code"].astype(str)
 
 file.makedirs(file_output)
 
-# trs = sciv.fl.read_h5ad(f"{data_path}/trs.h5ad")
 trs = sciv.fl.read_h5ad(f"{data_path}/trs_3d_sub_type.h5ad")
 
 print(trs)
@@ -636,7 +635,11 @@ trait_gene_final_dict = {
 
 for trait_key, trait_key_info in trait_gene_final_dict.items():
     _trait_cancer_type_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == trait_key]["cancer_type"].values[0]
-    _archr_cancer_cell_anno_ = pd.read_table(f"{archr_path}/cellColData_with_UMAP_{_trait_cancer_type_}.txt")
+    _archr_cancer_cell_anno_ = pd.read_table(f"{archr_path}/cellColData_with_UMAP_{_trait_cancer_type_}.txt", index_col=0)
+    _cell_idx_ = pd.Series(_archr_cancer_cell_anno_.index).str.split("#", expand=True)[1]
+
+    trs_archr[_cell_idx_]
+
     _cell_info_ = trs_archr.obs[trs_archr.obs["cell_type"] == _trait_cancer_type_ + " cells"]
     _cell_index_ = _cell_info_.index.str.replace("#", "_")
     for _elem_ in ["top", "tail"]:
@@ -662,6 +665,9 @@ for trait_key, trait_key_info in trait_gene_final_dict.items():
         )
 
 
+trs_all = sciv.fl.read_h5ad(f"{data_path}/trs.h5ad")
+
+trs_all.obs["cancer_type__cell_type"] = trs_all.obs["cancer_type"].astype(str) + "__" + trs_all.obs["cell_type"].astype(str)
 
 trait_tf_select_dict = {}
 
