@@ -11,7 +11,8 @@ from matplotlib.backends.backend_pdf import PdfPages
 
 file = sciv.ul.file_method("33184180")
 
-base_path: str = "/work/home/ac1dyrvmyl/keti"
+# base_path: str = "/work/home/ac1dyrvmyl/keti"
+base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
 
 data_path: str = f"{base_path}/topic/result/33184180/data"
 plot_output = f"{base_path}/topic/plot/33184180/feat"
