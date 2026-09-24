@@ -1,7 +1,6 @@
 # -*- coding: UTF-8 -*-
 
 import colorsys
-import time
 
 import numpy as np
 import pandas as pd
@@ -28,12 +27,28 @@ file.makedirs(file_output)
 
 trs = sciv.fl.read_h5ad(f"{data_path}/trs_3d_sub_type.h5ad")
 
-print(trs)
+"""
+>>> trs
+AnnData object with n_obs × n_vars = 177171 × 15805
+    obs: 'barcode', 'barcodes', 'sample', 'tss_enrichment', 'n_frags', 'cancer_type', 'source_UMAP1', 'source_UMAP2', 'clusters', 'cell_type', 'UMAP1', 'UMAP2', 'TSNE1', 'TSNE2', 'n_genes', 'n_counts', '_scvi_batch', '_scvi_labels', 'clusters_x', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2', 'cancer_type__cell_type'
+    var: 'id', 'pp_sum', 'pp_mean', 'count', 'filename', 'labels', 'seed_cell_count', 'seed_cell_threshold'
+    uns: 'cluster_info', 'elapsed_time', 'is_sample', 'params'
+    layers: 'init_trs', 'seed_cell_index', 'tre', 'trs_source'
+"""
 
 trs_diff = sciv.pp.get_difference_genes(trs, "cancer_type")
 trs_diff.var.index.name = 'index'
 sciv.fl.save_h5ad(trs_diff, f"{file_output}/trs_diff_trait_by_cancer_type.h5ad")
 # trs_diff = sciv.fl.read_h5ad(f"{file_output}/trs_diff_trait_by_cancer_type.h5ad")
+
+"""
+>>> trs_diff
+AnnData object with n_obs × n_vars = 15805 × 8
+    obs: 'id', 'pp_sum', 'pp_mean', 'count', 'filename', 'labels', 'seed_cell_count', 'seed_cell_threshold'
+    var: 'cancer_type', 'size'
+    uns: 'diff_genes'
+    layers: 'adjusted_p_value', 'log2_fold_change', 'p_value', 'rank_index'
+"""
 
 trs.obs["cancer_type__cell_type"] = trs.obs["cancer_type"].astype(str) + "__" + trs.obs["cell_type"].astype(str)
 trs.obs["cancer_type__new_cell_type"] = trs.obs["cancer_type"].astype(str) + "__" + trs.obs["new_cell_type"].astype(str)
@@ -52,6 +67,15 @@ trs_diff_cell_type.var["cancer_type"] = cell_type_split[0]
 trs_diff_cell_type.var["cell_type"] = cell_type_split[1]
 sciv.fl.save_h5ad(trs_diff_cell_type, f"{file_output}/trs_diff_trait_by_cell_type.h5ad")
 # trs_diff_cell_type = sciv.fl.read_h5ad(f"{file_output}/trs_diff_trait_by_cell_type.h5ad")
+
+"""
+>>> trs_diff_cell_type
+AnnData object with n_obs × n_vars = 15805 × 59
+    obs: 'id', 'pp_sum', 'pp_mean', 'count', 'filename', 'labels', 'seed_cell_count', 'seed_cell_threshold'
+    var: 'cancer_type__cell_type', 'size', 'cancer_type', 'cell_type'
+    uns: 'diff_genes'
+    layers: 'adjusted_p_value', 'log2_fold_change', 'p_value', 'rank_index'
+"""
 
 mask_cancer_type = (
     (trs_diff.layers['log2_fold_change'] >= 1.25) &
@@ -112,6 +136,14 @@ trs_diff_cancer_type_adata = sciv.pp.adata_group(trs[:, trait_codes], "cancer_ty
 sciv.fl.save_h5ad(trs_diff_cancer_type_adata, f"{file_output}/trs_diff_filter_trait_by_cancer_type.h5ad")
 # trs_diff_cancer_type_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_cancer_type.h5ad")
 
+"""
+>>> trs_diff_cancer_type_adata
+AnnData object with n_obs × n_vars = 8 × 10651
+    obs: 'cancer_type'
+    var: 'id', 'pp_sum', 'pp_mean', 'count', 'filename', 'labels', 'seed_cell_count', 'seed_cell_threshold'
+    layers: 'median', 'sum'
+"""
+
 diff_output: str = f"{plot_output}/difference"
 file.makedirs(diff_output)
 
@@ -146,6 +178,14 @@ trs_diff_cell_type_adata.obs["cancer_type"] = cell_type_split[0]
 trs_diff_cell_type_adata.obs["cell_type"] = cell_type_split[1]
 sciv.fl.save_h5ad(trs_diff_cell_type_adata, f"{file_output}/trs_diff_filter_trait_by_cell_type.h5ad")
 # trs_diff_cell_type_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_cell_type.h5ad")
+
+"""
+>>> trs_diff_cell_type_adata
+AnnData object with n_obs × n_vars = 61 × 10651
+    obs: 'cancer_type__cell_type', 'cancer_type', 'cell_type'
+    var: 'id', 'pp_sum', 'pp_mean', 'count', 'filename', 'labels', 'seed_cell_count', 'seed_cell_threshold'
+    layers: 'median', 'sum'
+"""
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 7))
 sciv.pl.heatmap_annotation(
@@ -188,10 +228,37 @@ trs_cell_trait = trs[
 ].copy().T
 sciv.fl.save_h5ad(trs_cell_trait, f"{file_output}/trs_diff_filter_trait.h5ad")
 # trs_cell_trait = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait.h5ad")
+
+"""
+>>> trs_cell_trait
+AnnData object with n_obs × n_vars = 344 × 177171
+    obs: 'id', 'pp_sum', 'pp_mean', 'count', 'filename', 'labels', 'seed_cell_count', 'seed_cell_threshold'
+    var: 'barcode', 'barcodes', 'sample', 'tss_enrichment', 'n_frags', 'cancer_type', 'source_UMAP1', 'source_UMAP2', 'clusters', 'cell_type', 'UMAP1', 'UMAP2', 'TSNE1', 'TSNE2', 'n_genes', 'n_counts', '_scvi_batch', '_scvi_labels', 'clusters_x', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2', 'umap3d_1', 'umap3d_2', 'umap3d_3', 'cancer_type__cell_type', 'sub_cluster_label', 'new_cell_type', 'sub_latent_umap1', 'sub_latent_umap2', 'cancer_type__new_cell_type'
+"""
+
 trait_info_calibration = trait_info_filtered.loc[trait_code_list]
 trait_info_calibration.to_excel(f"{file_output}/trait_info_filtered_calibration.xlsx", index=False)
 # trait_info_calibration = pd.read_excel(f"{file_output}/trait_info_filtered_calibration.xlsx")
 # trait_info_calibration.index = trait_info_calibration["f_trait_code"]
+
+"""
+>>> trait_info_calibration
+                                         f_trait_id  f_trait_index                         f_trait_code  ... cancer_type rank_index   cell_type
+f_trait_code                                                                                             ...
+CAUSALdb_TSOCRMO_PE03274_3317        trait_id_12813          12813        CAUSALdb_TSOCRMO_PE03274_3317  ...        BLCA        229  BLCA cells
+CAUSALdb_UTIKI_AT108_519             trait_id_13265          13265             CAUSALdb_UTIKI_AT108_519  ...        BLCA        288  BLCA cells
+CAUSALdb_OPMOMBOU_PE02464_10359       trait_id_9208           9208      CAUSALdb_OPMOMBOU_PE02464_10359  ...        BLCA        303  BLCA cells
+CAUSALdb_BWG_GCST90267269_14193       trait_id_1274           1274      CAUSALdb_BWG_GCST90267269_14193  ...        BLCA        342  BLCA cells
+CAUSALdb_DSIZPHOMNOUT_MR15276_12860   trait_id_3233           3233  CAUSALdb_DSIZPHOMNOUT_MR15276_12860  ...        BLCA        368  BLCA cells
+...                                             ...            ...                                  ...  ...         ...        ...         ...
+CAUSALdb_OPSOZSOA_MR10764_4258        trait_id_9492           9492       CAUSALdb_OPSOZSOA_MR10764_4258  ...        SKCM        513  SKCM cells
+CAUSALdb_MISCEAC_F900364_1489         trait_id_7011           7011        CAUSALdb_MISCEAC_F900364_1489  ...        SKCM        514  SKCM cells
+CAUSALdb_TOCIPR_FG04233_8092         trait_id_12593          12593         CAUSALdb_TOCIPR_FG04233_8092  ...        SKCM        628  SKCM cells
+CAUSALdb_AK_FG02334_5976               trait_id_467            467             CAUSALdb_AK_FG02334_5976  ...        SKCM        672  SKCM cells
+CAUSALdb_MOS_FG02288_5421             trait_id_7448           7448            CAUSALdb_MOS_FG02288_5421  ...        SKCM       1116     T cells
+
+[344 rows x 35 columns]
+"""
 
 trait_info_calibration.loc[trait_info_calibration["f_type"].index.str.contains('TOCIPR'), "f_type"] = "other"
 

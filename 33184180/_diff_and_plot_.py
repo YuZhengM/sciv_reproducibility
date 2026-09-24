@@ -26,12 +26,26 @@ file.makedirs(file_output)
 
 trs = sciv.fl.read_h5ad(f"{data_path}/trs_with_cell_type_3d.h5ad")
 
-print(trs)
+"""
+>>> trs
+AnnData object with n_obs × n_vars = 330332 × 15805
+    obs: 'sample', 'barcodes', 'barcode', 'tissue', 'donor_id', 'day_of_pregnancy', 'sex', 'batch', 'total', 'total_deduplicated', 'total_deduplicated_peaks', 'total_deduplicated_tss', 'frip', 'frit', 'nFeature_peaks', 'seurat_clusters', 'tissue_umap_1', 'tissue_umap_2', 'cell_type', 'n_genes', 'n_counts', '_scvi_batch', '_scvi_labels', 'clusters', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2', 'umap3d_1', 'umap3d_2', 'umap3d_3', 'tissue__cell_type'
+    var: 'id', 'pp_sum', 'pp_mean', 'count', 'filename', 'labels', 'seed_cell_count', 'seed_cell_threshold'
+"""
 
 trs_diff = sciv.pp.get_difference_genes(trs, "tissue")
 trs_diff.var.index.name = 'index'
 sciv.fl.save_h5ad(trs_diff, f"{file_output}/trs_diff_trait_by_tissue.h5ad")
 # trs_diff = sciv.fl.read_h5ad(f"{file_output}/trs_diff_trait_by_tissue.h5ad")
+
+"""
+>>> trs_diff
+AnnData object with n_obs × n_vars = 15805 × 15
+    obs: 'id', 'pp_sum', 'pp_mean', 'count', 'filename', 'labels', 'seed_cell_count', 'seed_cell_threshold'
+    var: 'tissue', 'size'
+    uns: 'diff_genes'
+    layers: 'adjusted_p_value', 'log2_fold_change', 'p_value', 'rank_index'
+"""
 
 trs.obs["tissue__cell_type"] = trs.obs["tissue"].astype(str) + "__" + trs.obs["cell_type"].astype(str)
 
@@ -49,6 +63,15 @@ trs_diff_cell_type.var["tissue"] = cell_type_split[0]
 trs_diff_cell_type.var["cell_type"] = cell_type_split[1]
 sciv.fl.save_h5ad(trs_diff_cell_type, f"{file_output}/trs_diff_trait_by_cell_type.h5ad")
 # trs_diff_cell_type = sciv.fl.read_h5ad(f"{file_output}/trs_diff_trait_by_cell_type.h5ad")
+
+"""
+>>> trs_diff_cell_type
+AnnData object with n_obs × n_vars = 15805 × 122
+    obs: 'id', 'pp_sum', 'pp_mean', 'count', 'filename', 'labels', 'seed_cell_count', 'seed_cell_threshold'
+    var: 'tissue__cell_type', 'size', 'tissue', 'cell_type'
+    uns: 'diff_genes'
+    layers: 'adjusted_p_value', 'log2_fold_change', 'p_value', 'rank_index'
+"""
 
 mask_tissue = (
     (trs_diff.layers['log2_fold_change'] >= 1.25) &
@@ -109,6 +132,14 @@ trs_diff_tissue_adata = sciv.pp.adata_group(trs[:, trait_codes], "tissue")
 sciv.fl.save_h5ad(trs_diff_tissue_adata, f"{file_output}/trs_diff_filter_trait_by_tissue.h5ad")
 # trs_diff_tissue_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_tissue.h5ad")
 
+"""
+>>> trs_diff_tissue_adata
+AnnData object with n_obs × n_vars = 15 × 7815
+    obs: 'tissue'
+    var: 'id', 'pp_sum', 'pp_mean', 'count', 'filename', 'labels', 'seed_cell_count', 'seed_cell_threshold'
+    layers: 'median', 'sum'
+"""
+
 diff_output: str = f"{plot_output}/difference"
 file.makedirs(diff_output)
 
@@ -143,6 +174,14 @@ trs_diff_cell_type_adata.obs["tissue"] = cell_type_split[0]
 trs_diff_cell_type_adata.obs["cell_type"] = cell_type_split[1]
 sciv.fl.save_h5ad(trs_diff_cell_type_adata, f"{file_output}/trs_diff_filter_trait_by_cell_type.h5ad")
 # trs_diff_cell_type_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_cell_type.h5ad")
+
+"""
+>>> trs_diff_cell_type_adata
+AnnData object with n_obs × n_vars = 122 × 7815
+    obs: 'tissue__cell_type', 'tissue', 'cell_type'
+    var: 'id', 'pp_sum', 'pp_mean', 'count', 'filename', 'labels', 'seed_cell_count', 'seed_cell_threshold'
+    layers: 'median', 'sum'
+"""
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 7))
 sciv.pl.heatmap_annotation(
@@ -184,10 +223,38 @@ print("Trait count:", len(trait_code_list))
 trs_cell_trait = trs[trs.obs.sort_values(['tissue', 'cell_type'], ascending=True).index, trait_code_list].copy().T
 sciv.fl.save_h5ad(trs_cell_trait, f"{file_output}/trs_diff_filter_trait.h5ad")
 # trs_cell_trait = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait.h5ad")
+
+"""
+>>> trs_cell_trait
+AnnData object with n_obs × n_vars = 1383 × 330332
+    obs: 'id', 'pp_sum', 'pp_mean', 'count', 'filename', 'labels', 'seed_cell_count', 'seed_cell_threshold'
+    var: 'sample', 'barcodes', 'barcode', 'tissue', 'donor_id', 'day_of_pregnancy', 'sex', 'batch', 'total', 'total_deduplicated', 'total_deduplicated_peaks', 'total_deduplicated_tss', 'frip', 'frit', 'nFeature_peaks', 'seurat_clusters', 'tissue_umap_1', 'tissue_umap_2', 'cell_type', 'n_genes', 'n_counts', '_scvi_batch', '_scvi_labels', 'clusters', 'latent_umap1', 'latent_umap2', 'latent_tsne1', 'latent_tsne2', 'umap3d_1', 'umap3d_2', 'umap3d_3', 'tissue__cell_type'
+    uns: 'log1p', 'rank_genes_groups'
+"""
+
 trait_info_calibration = trait_info_filtered.loc[trait_code_list]
 trait_info_calibration.to_excel(f"{file_output}/trait_info_filtered_calibration.xlsx", index=False)
 # trait_info_calibration = pd.read_excel(f"{file_output}/trait_info_filtered_calibration.xlsx")
 # trait_info_calibration.index = trait_info_calibration["f_trait_code"]
+
+"""
+>>> trait_info_calibration
+                                       f_trait_id  f_trait_index                       f_trait_code  ...   tissue rank_index             cell_type
+f_trait_code                                                                                         ...
+FinnGen_CD2_BENIGN_ADRENAL_123     trait_id_14619          14619     FinnGen_CD2_BENIGN_ADRENAL_123  ...  adrenal         48  Adrenocortical cells
+CAUSALdb_TMCST_FG03939_1795        trait_id_12436          12436        CAUSALdb_TMCST_FG03939_1795  ...  adrenal         66  Adrenocortical cells
+CAUSALdb_BNAG_F900227_6106          trait_id_1097           1097         CAUSALdb_BNAG_F900227_6106  ...  adrenal        164  Adrenocortical cells
+CAUSALdb_fluticasone_PE06994_6386  trait_id_14377          14377  CAUSALdb_fluticasone_PE06994_6386  ...  adrenal        173  Adrenocortical cells
+CAUSALdb_WCBCGAFASSAM_DB664_7169   trait_id_13817          13817   CAUSALdb_WCBCGAFASSAM_DB664_7169  ...  adrenal        212  Adrenocortical cells
+...                                           ...            ...                                ...  ...      ...        ...                   ...
+CAUSALdb_COBC_GD01639_6762          trait_id_1997           1997         CAUSALdb_COBC_GD01639_6762  ...   thymus        677            Thymocytes
+CAUSALdb_CLL_GD01351_3668           trait_id_1863           1863          CAUSALdb_CLL_GD01351_3668  ...   thymus        711            Thymocytes
+CAUSALdb_COCCTC_GD01701_12462       trait_id_2081           2081      CAUSALdb_COCCTC_GD01701_12462  ...   thymus        717            Thymocytes
+CAUSALdb_COIBC_GD01582_4275         trait_id_2171           2171        CAUSALdb_COIBC_GD01582_4275  ...   thymus        730            Thymocytes
+CAUSALdb_COASCRTC_GD01443_671       trait_id_1987           1987      CAUSALdb_COASCRTC_GD01443_671  ...   thymus        770            Thymocytes
+
+[1383 rows x 35 columns]
+"""
 
 trait_info_calibration.loc[trait_info_calibration["f_type"].index.str.contains('TOCIPR'), "f_type"] = "other"
 
