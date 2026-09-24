@@ -546,6 +546,7 @@ for _trait_code_ in trait_examples:
         gene_info,
         "name",
         "trs_spearmanr",
+        width=2,
         text_labels=_trait_gene_list_,
         label="Spearman correlation",
         title=f"Gene {_trait_code_}",
@@ -669,19 +670,20 @@ for trait_key, gene_list in trait_gene_select_dict.items():
 trait_gene_final_dict = {
     "CAUSALdb_UTIKI_AT108_519":         {"cancer": "BLCA", "top": "KRT20", "tail": ""},
     "CAUSALdb_CRTOCICMNOB_GA474_5596":  {"cancer": "BRCA", "top": "AZGP1", "tail": ""},
-    "FinnGen_C3_COLON_ADENO_EXALLC_75": {"cancer": "COAD", "top": "VIL1", "tail": "CEACAM18"},
-    "CAUSALdb_COB_FG02586_3229":        {"cancer": "GBMx", "top": "GRIK1", "tail": "METRN"},
+    "FinnGen_C3_COLON_ADENO_EXALLC_75": {"cancer": "COAD", "top": "PHGR1", "tail": "CEACAM18"},
+    "CAUSALdb_COB_FG02586_3229":        {"cancer": "GBMx", "top": "GRIA2", "tail": "METRN"},
     "CAUSALdb_NPG_PE06315_8813":        {"cancer": "KIRC", "top": "PAX2", "tail": "EPHA7"},
-    "CAUSALdb_LA_GCST004744_11179":     {"cancer": "LUAD", "top": "", "tail": "IGF1"},
+    "CAUSALdb_LA_GCST004744_11179":     {"cancer": "LUAD", "top": "", "tail": "SFTA3"},
     "CAUSALdb_MISCEAC_F900364_1489":    {"cancer": "SKCM", "top": "SLC45A2", "tail": "PRAME"},
-    "BBJ_Urolithiasis_76":              {"cancer": "KIRP", "top": "SLC17A1", "tail": "UGT1A9"},
+    "BBJ_Urolithiasis_76":              {"cancer": "KIRP", "top": "SLC17A2", "tail": "UGT1A9"},
 }
 
 for trait_key, trait_key_info in trait_gene_final_dict.items():
     _trait_cancer_type_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == trait_key]["cancer_type"].values[0]
     _archr_cancer_cell_anno_ = pd.read_table(f"{archr_path}/cellColData_with_UMAP_{_trait_cancer_type_}.txt", index_col=0)
+    _gene_score_output_ = f"{along_output}/bar_cell_gene"
+    file.makedirs(_gene_score_output_)
     _output_ = f"{along_output}/scatter_cell_gene"
-    file.makedirs(_output_)
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
     sciv.pl.scatter(
         _archr_cancer_cell_anno_,
@@ -695,7 +697,7 @@ for trait_key, trait_key_info in trait_gene_final_dict.items():
         close=False
     )
     plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
-    sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/trs_scatter_{_trait_cancer_type_}_SeuratCancerClusters.pdf")
+    sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/cluster_scatter_{_trait_cancer_type_}_SeuratCancerClusters.pdf")
     _cell_idx_ = pd.Series(_archr_cancer_cell_anno_.index).str.split("#", expand=True)[1]
     for _elem_ in ["top", "tail"]:
         if trait_key_info[_elem_] == "":
@@ -714,7 +716,37 @@ for trait_key, trait_key_info in trait_gene_final_dict.items():
             number=True,
             # cmap='viridis',
             size=0.1,
-            output=f"{_output_}/trs_scatter_{_trait_cancer_type_}_{trait_key_info[_elem_]}_{_elem_}.pdf",
+            output=f"{_output_}/gene_activity_score_scatter_{_trait_cancer_type_}_{trait_key_info[_elem_]}_{_elem_}.pdf",
+        )
+        cluster_order = sorted(
+            df["SeuratCancerClusters"].unique(),
+            key=lambda x: int(x.replace("C", ""))
+        )
+        df["SeuratCancerClusters"] = pd.Categorical(
+            df["SeuratCancerClusters"],
+            categories=cluster_order,
+            ordered=True,
+        )
+        df = df.sort_values("SeuratCancerClusters").reset_index(drop=True)
+        sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 4))
+        ax = sciv.pl.box(
+            df,
+            x="SeuratCancerClusters",
+            y="value",
+            rotation=65,
+            line_width=0.3,
+            orient='h',
+            is_sort=False,
+            close=False
+        )
+        for spine in ax.spines.values():
+            spine.set_visible(True)
+            spine.set_color('#333333')
+        ax.yaxis.grid(True, linestyle='--', alpha=0.4)
+        ax.set_axisbelow(True)
+        sciv.ul.plot_end(
+            x_name="Gene activity score", y_name="Seurat cluster type", title=f"{_trait_cancer_type_}_{trait_key_info[_elem_]}",
+            output=f"{_gene_score_output_}/gene_activity_score_bar_{_trait_cancer_type_}_{trait_key_info[_elem_]}_{_elem_}.pdf"
         )
 
 trs_all = sciv.fl.read_h5ad(f"{data_path}/trs.h5ad")
@@ -763,4 +795,7 @@ for trait_key, trait_key_info in trait_gene_final_dict.items():
     tf_info = trait_tf_dict[trait_key].loc[tf_impute.var.index]
     tf_info["p_value"] = p_value_list
     tf_info["adj_p_value"] = p_adj_list
+    p_adj_list[p_adj_list < 0] = np.min(p_adj_list) / 2
+    tf_info["log10_adj_p_value"] = -np.log10(np.array(p_adj_list))
+
 

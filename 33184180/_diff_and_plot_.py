@@ -444,7 +444,7 @@ for _trait_code_ in trait_examples:
     _output_ = f"{along_output}/manhattan_cell_type"
     file.makedirs(_output_)
     labels = df[df["value"] > 0.4]["tissue__cell_type"].values.tolist()
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1))
     ax = sciv.pl.manhattan(
         df=df,
         y="value",
@@ -453,7 +453,7 @@ for _trait_code_ in trait_examples:
         labels=labels,
         colors=list(organ_base_colors.values()),
         y_limit=(0, df["value"].values.max() + 0.1),
-        size=5,
+        size=4,
         close=False
     )
     ax.set_xticklabels(ax.get_xticklabels(), rotation=65, ha='right')

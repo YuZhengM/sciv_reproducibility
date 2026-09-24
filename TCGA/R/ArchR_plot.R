@@ -66,28 +66,43 @@ p <- plotBrowserTrack(
     ArchRProj = projSubsetTCGA,
     groupBy = "cell_type",
     geneSymbol = markerGenes,
-    upstream = 20000,
-    downstream = 20000,
+    upstream = 25000,
+    downstream = 25000,
     loops = getCoAccessibility(projSubsetTCGA)
 )
 
-plotPDF(p, name = paste0("Plot-Tracks-With-with-CoAccessibility"), width = 5, height = 5, ArchRProj = projSubsetTCGA, addDOC = FALSE)
+plotPDF(p, name = paste0("Plot-Tracks-With-CoAccessibility"), width = 5, height = 5, ArchRProj = projSubsetTCGA, addDOC = FALSE)
 
 ############# Additional Params: Group Metadata ###############################
 ##
 ##############################################################################
 
-
-markerGenes <- c(
-    "KRT20", "KRT12", "KRT14"
-)
-
+projSubsetTCGACancerSKCM <- loadArchRProject("TCGA_anno_SKCM")
 p <- plotBrowserTrack(
-    ArchRProj = projSubsetTCGACancerBRCA,
+    ArchRProj = projSubsetTCGACancerSKCM,
     groupBy = "SeuratCancerClusters",
-    geneSymbol = markerGenes,
-    upstream = 20000,
-    downstream = 20000
+    geneSymbol = c("SLC45A2", "PRAME"),
+    upstream = 25000,
+    downstream = 25000
 )
+plotPDF(p, name = paste0("Plot-Tracks-With-CoAccessibility-SKCM"), width = 5, height = 5, ArchRProj = projSubsetTCGACancerSKCM, addDOC = FALSE)
 
-plotPDF(p, name = paste0("Plot-Tracks-With-with-CoAccessibility-BRCA"), width = 5, height = 5, ArchRProj = projSubsetTCGACancerBRCA, addDOC = FALSE)
+projSubsetTCGACancerKIRC <- loadArchRProject("TCGA_anno_KIRC")
+p <- plotBrowserTrack(
+    ArchRProj = projSubsetTCGACancerKIRC,
+    groupBy = "SeuratCancerClusters",
+    geneSymbol = c("PAX2", "EPHA7"),
+    upstream = 25000,
+    downstream = 25000
+)
+plotPDF(p, name = paste0("Plot-Tracks-With-CoAccessibility-KIRC"), width = 5, height = 5, ArchRProj = projSubsetTCGACancerKIRC, addDOC = FALSE)
+
+projSubsetTCGACancerKIRP <- loadArchRProject("TCGA_anno_KIRP")
+p <- plotBrowserTrack(
+    ArchRProj = projSubsetTCGACancerKIRP,
+    groupBy = "SeuratCancerClusters",
+    geneSymbol = c("SLC17A1", "UGT1A9"),
+    upstream = 25000,
+    downstream = 25000
+)
+plotPDF(p, name = paste0("Plot-Tracks-With-CoAccessibility-KIRP"), width = 5, height = 5, ArchRProj = projSubsetTCGACancerKIRP, addDOC = FALSE)

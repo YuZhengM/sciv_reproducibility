@@ -332,7 +332,6 @@ for (cancer in cancers) {
     saveArchRProject(ArchRProj = projSubsetTCGACancer, outputDirectory = paste0("TCGA_anno_", cancer), load = FALSE)
     # projSubsetTCGACancer <- loadArchRProject(paste0("TCGA_anno_", cancer))
 
-
     # 导出文件
     umapDF <- projSubsetTCGACancer@embeddings$CancerUMAP$df
     colnames(umapDF) <- c("UMAP_Dimension_1", "UMAP_Dimension_2")
@@ -342,37 +341,32 @@ for (cancer in cancers) {
     )
     write.table(mergedDF, file = paste0("cellColData_with_UMAP_", cancer, ".txt"), sep = "\t", quote = FALSE, row.names = TRUE, col.names = NA)
 
+    # Add Motif Enrichment Motif Enrichment in Differential Peaks
+    if("Motif" %ni% names(projSubsetTCGACancer@peakAnnotation)){
+        projSubsetTCGACancer <- addMotifAnnotations(ArchRProj = projSubsetTCGACancer, motifSet = "cisbp", name = "Motif")
+    }
 
+    # chromVAR::getBackgroundPeaks()
+    projSubsetTCGACancer <- addBgdPeaks(projSubsetTCGACancer, force = TRUE)
 
+    # ChromVAR
+    projSubsetTCGACancer <- addDeviationsMatrix(
+      ArchRProj = projSubsetTCGACancer,
+      peakAnnotation = "Motif",
+      force = TRUE
+    )
 
-
-# Add Motif Enrichment Motif Enrichment in Differential Peaks
-if("Motif" %ni% names(proj_info@peakAnnotation)){
-    proj_info <- addMotifAnnotations(ArchRProj = proj_info, motifSet = "cisbp", name = "Motif")
-}
-
-# chromVAR::getBackgroundPeaks()
-proj_info <- addBgdPeaks(proj_info, force = TRUE)
-
-# ChromVAR
-proj_info <- addDeviationsMatrix(
-  ArchRProj = proj_info,
-  peakAnnotation = "Motif",
-  force = TRUE
-)
-
-    # saveArchRProject(ArchRProj = projSubsetTCGACancer, outputDirectory = paste0("TCGA_anno_", cancer), load = FALSE)
+    saveArchRProject(ArchRProj = projSubsetTCGACancer, outputDirectory = paste0("TCGA_anno_", cancer), load = FALSE)
     # projSubsetTCGACancer <- loadArchRProject(paste0("TCGA_anno_", cancer))
 
-# Co-accessibility
-proj_info <- addCoAccessibility(
-  ArchRProj = proj_info,
-  reducedDims = "IterativeLSI"
-)
+    # Co-accessibility
+    projSubsetTCGACancer <- addCoAccessibility(
+      ArchRProj = projSubsetTCGACancer,
+      reducedDims = "IterativeLSI"
+    )
 
-    # saveArchRProject(ArchRProj = projSubsetTCGACancer, outputDirectory = paste0("TCGA_anno_", cancer), load = FALSE)
+    saveArchRProject(ArchRProj = projSubsetTCGACancer, outputDirectory = paste0("TCGA_anno_", cancer), load = FALSE)
     # projSubsetTCGACancer <- loadArchRProject(paste0("TCGA_anno_", cancer))
-
 
 }
 

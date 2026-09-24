@@ -138,6 +138,7 @@ dmypy.json
 cython_debug/
 
 .idea/
+.vscode
 
 t_variant_info.txt
 
