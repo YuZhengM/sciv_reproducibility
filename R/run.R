@@ -58,6 +58,18 @@ for (count in sim_counts) {
   )
 }
 
+cell_counts <- c(100, 500, 1000, 1500, 2000, 2500, 3000, 4000, 5000)
+
+for (n in cell_counts) {
+  core_process(
+    path=paste0(path, "/comparison_result/scATAC/GSE139369"),
+    base_path=paste0(path, "/comparison_result/sc_variant"),
+    identifier=paste0("GSE139369_ELM_sim_", n, "_0"),
+    genome="hg19",
+    layer="counts"
+  )
+}
+
 # simulate/PBMC/graduation
 core_process(
   path=paste0(path, "/comparison_result/scATAC/GSE139369"),

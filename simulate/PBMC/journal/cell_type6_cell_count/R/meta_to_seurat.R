@@ -3,20 +3,19 @@ library(Matrix)
 library(tidyverse)
 library(SummarizedExperiment)
 
-# /work/home/ac1dyrvmyl/keti/scATAC/GSE139369/simulate_6/noise_0
-# base_path <- "/public/home/lcq/yuzhengmin/data/keti/scATAC/GSE139369/simulate_6"
+base_path <- "/public/home/lcq/yuzhengmin/data/keti/scATAC/GSE139369/simulate_6"
 # base_path <- "/public/home/ac1dyrvmyl/keti/scATAC/GSE139369/simulate_6"
-base_path <- "/work/home/ac1dyrvmyl/keti/scATAC/GSE139369/simulate_6"
-# result_path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE139369"
+# base_path <- "/work/home/ac1dyrvmyl/keti/scATAC/GSE139369/simulate_6"
+result_path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE139369"
 # result_path <- "/public/home/ac1dyrvmyl/keti/topic/comparison_result/scATAC/GSE139369"
-result_path <- "/work/home/ac1dyrvmyl/keti/topic/comparison_result/scATAC/GSE139369"
+# result_path <- "/work/home/ac1dyrvmyl/keti/topic/comparison_result/scATAC/GSE139369"
 
-noises <- as.character(c(0:9) / 10)
+cell_counts <- c(100, 500, 1000, 1500, 2000, 2500, 3000, 4000, 5000)
 
-for (n in noises) {
+for (n in cell_counts) {
 
   # Load the scATAC-seq dataset
-  path <- paste0(base_path, "/noise_", n, "/GSE139369_ELM_sim/meta")
+  path <- paste0(base_path, "/ncells_", n, "/GSE139369_ELM_sim/meta")
   data <- readMM(file = paste0(path, "/matrix.mtx"))
   barcodes <- read.table(file = paste0(path, "/barcodes.tsv"), header = FALSE, sep = "\t", row.names = NULL)
   peaks <- read.table(file =  paste0(path, "/peaks.bed"), header = FALSE, sep = "\t", row.names = NULL)

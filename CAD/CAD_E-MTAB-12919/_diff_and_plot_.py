@@ -12,7 +12,8 @@ from pandas import DataFrame
 
 file = sciv.ul.file_method("CAD_E-MTAB-12919")
 
-base_path: str = "/work/home/ac1dyrvmyl/keti"
+# base_path: str = "/work/home/ac1dyrvmyl/keti"
+base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
 
 data_path: str = f"{base_path}/topic/result/E-MTAB-12919/data"
 file_output: str = f"{base_path}/topic/result/E-MTAB-12919/data/difference"
