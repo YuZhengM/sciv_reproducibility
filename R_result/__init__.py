@@ -114,6 +114,17 @@ if __name__ == '__main__':
         print(trs)
         sciv.fl.save_h5ad(trs, f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_{count}_0/GSE139369_ELM_sim_{count}_trs_0.h5ad")
 
+    # simulate/PBMC/journal/cell_type6_cell_count
+    cell_counts = [100, 500, 1000, 1500, 2000, 2500, 3000, 4000, 5000]
+
+    for cell_count in cell_counts:
+        trs = process_scavenge(
+            f"{base_path}/topic/comparison_result/sc_variant/result/GSE139369_ELM_sim_6_{cell_count}",
+            f"{base_path}/scATAC/GSE139369/simulate_6/ncells_{cell_count}/GSE139369_ELM_sim/meta/annotation.txt"
+        )
+        print(trs)
+        sciv.fl.save_h5ad(trs, f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_6_{cell_count}/GSE139369_ELM_sim_6_trs_{cell_count}.h5ad")
+
     # TME
     trs = process_scavenge(
         f"{base_path}/topic/comparison_result/sc_variant/result/GSE129785_TME",

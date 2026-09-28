@@ -45,7 +45,7 @@ for (n in noises) {
   )
 }
 
-# simulate/PBMC/journal/cell_type2-5
+# simulate/PBMC/journal/cell_type_lt_6
 sim_counts <- as.character(c(2:5))
 
 for (count in sim_counts) {
@@ -58,13 +58,14 @@ for (count in sim_counts) {
   )
 }
 
+# simulate/PBMC/journal/cell_type6_cell_count
 cell_counts <- c(100, 500, 1000, 1500, 2000, 2500, 3000, 4000, 5000)
 
 for (n in cell_counts) {
   core_process(
     path=paste0(path, "/comparison_result/scATAC/GSE139369"),
     base_path=paste0(path, "/comparison_result/sc_variant"),
-    identifier=paste0("GSE139369_ELM_sim_", n, "_0"),
+    identifier=paste0("GSE139369_ELM_sim_6_", n),
     genome="hg19",
     layer="counts"
   )

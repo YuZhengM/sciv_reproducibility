@@ -2,8 +2,32 @@
 
 import os.path
 
-import numpy as np
 import sciv
+from sciv.util import track_with_memory
+
+
+@track_with_memory(10)
+def _run_core_(cell_count):
+    # path
+    save_path = f"{topic_path}/result/GSE139369_ELM_sim_6/ncells_{cell_count}/data"
+
+    # scATAC-seq data
+    sc_atac_file = f"{scatac_path}/GSE139369/simulate_6/ncells_{cell_count}/GSE139369_ELM_sim/GSE139369_ELM_sim.h5ad"
+    sc_atac = sciv.fl.read_h5ad(file=sc_atac_file)
+
+    # run
+    trs = sciv.ml.trs(
+        adata=sc_atac,
+        variants=variants,
+        trait_info=trait_info,
+        save_path=save_path,
+        model_dir=os.path.join(save_path, "poisson_vi"),
+        cell_rate=cell_rate_dict[cell_count],
+        is_file_exist_loading=True
+    )
+
+    print(trs)
+
 
 if __name__ == '__main__':
 
@@ -22,30 +46,35 @@ if __name__ == '__main__':
     variant_column_map: dict = {0: "chr", 1: "position", 3: "rsId", 4: "pp"}
     variants, trait_info = sciv.fl.read_variants(variant_base_path, column_map=variant_column_map)
 
-    # run noise
-    noise_rates = np.array(range(0, 10)) / 10
+    # run cell counts
+    cell_counts = [100, 500, 1000, 1500, 2000, 2500, 3000, 4000, 5000]
 
-    for noise in noise_rates:
-        noise = "0" if noise == 0.0 else str(noise)
+    cell_rate_dict = {
+        100: None, #f
+        500: 0.005, #f
+        1000: 0.005, #f
+        1500: 0.005, #f
+        2000: 0.005, #f
+        2500: 0.005, #f
+        3000: 0.005, #f
+        4000: 0.005, #f
+        5000: 0.005
+    }
 
-        # path
-        save_path = f"{topic_path}/result/GSE139369_ELM_sim_6/noise_{noise}/data"
+    time_memory_dict = {}
 
-        # scATAC-seq data
-        sc_atac_file = f"{scatac_path}/GSE139369/simulate_6/noise_{noise}/GSE139369_ELM_sim/GSE139369_ELM_sim.h5ad"
-        sc_atac = sciv.fl.read_h5ad(file=sc_atac_file)
+    for _cell_count_ in cell_counts:
 
-        # run
-        trs = sciv.ml.trs(
-            adata=sc_atac,
-            variants=variants,
-            trait_info=trait_info,
-            save_path=save_path,
-            model_dir=os.path.join(save_path, "poisson_vi"),
-            is_simple=False,
-            is_ablation=True,
-            is_file_exist_loading=True
-        )
+        output_file = f"{topic_path}/result/GSE139369_ELM_sim_6/ncells_{_cell_count_}/data/trs_{_cell_count_}.pkl"
 
-        print(trs)
-        del trs, sc_atac
+        if os.path.exists(output_file):
+            print(f"File already exists, skipping: {output_file}")
+            trs_result = sciv.fl.read_pkl(output_file)
+        else:
+            # noinspection PyNoneFunctionAssignment
+            trs_result = _run_core_(_cell_count_)
+            sciv.fl.save_pkl(trs_result, output_file)
+
+        time_memory_dict.update({f"{_cell_count_}": trs_result})
+
+    sciv.fl.save_pkl(time_memory_dict, f"{topic_path}/result/GSE139369_ELM_sim_6/ncells_{cell_counts[0]}/data/trs_cell_count_time_memory.pkl")
