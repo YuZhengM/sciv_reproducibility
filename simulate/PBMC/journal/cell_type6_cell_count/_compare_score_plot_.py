@@ -486,80 +486,6 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         close=True,
         output=os.path.join(new_output, f"{name}_{method_name}_en.pdf")
     )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4.3, 1.8))
-    sciv.pl.bar_significance(
-        df,
-        x="score_labels",
-        y="value",
-        hue="sub_label",
-        legend="Method",
-        hue_order=self_ablation_legend_list,
-        legend_list=self_ablation_legend_list,
-        ci=95,
-        cmap="Set2",
-        start_color_index=3,
-        x_name="Indicator",
-        y_name="Score",
-        y_limit=(0, 1),
-        line_width=0.4,
-        close=True,
-        output=os.path.join(new_output, f"{name}_{method_name}_ablation.pdf")
-    )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.8))
-    sciv.pl.bar_significance(
-        df,
-        x="score_labels",
-        y="value",
-        hue="sub_label",
-        legend="Method",
-        hue_order=self_en_ablation_legend_list,
-        legend_list=self_en_ablation_legend_list,
-        ci=95,
-        cmap="Set2",
-        start_color_index=3,
-        y_limit=(0, 1),
-        x_name="Indicator",
-        y_name="Score",
-        line_width=0.4,
-        close=True,
-        output=os.path.join(new_output, f"{name}_{method_name}_en_ablation.pdf")
-    )
-    # noinspection DuplicatedCode
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4.5, 1.8))
-    sciv.pl.bar_significance(
-        df,
-        x="score_labels",
-        y="value",
-        hue="sub_label",
-        legend="Method",
-        hue_order=self_all_legend_list,
-        legend_list=self_all_legend_list,
-        ci=95,
-        y_limit=(-0.03, 1),
-        x_name="Indicator",
-        y_name="Score",
-        line_width=0.4,
-        close=True,
-        output=os.path.join(new_output, f"{name}_{method_name}_all_ablation.pdf")
-    )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4.5, 1.8))
-    sciv.pl.bar_significance(
-        df,
-        x="score_labels",
-        y="value",
-        hue="sub_label",
-        legend="Method",
-        hue_order=self_en_all_legend_list,
-        legend_list=self_en_all_legend_list,
-        ci=95,
-        y_limit=(0, 1),
-        x_name="Indicator",
-        y_name="Score",
-        line_width=0.4,
-        close=True,
-        output=os.path.join(new_output, f"{name}_{method_name}_en_all_ablation.pdf")
-    )
-
     # score_group = data_group[data_group.obs.sort_values("labels").index]
     # sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(15, 10))
     # sciv.pl.heatmap(score_group, annot=True, x_name="Indicator", y_name="Trait", output=os.path.join(new_output, f"{name}_mean_heatmap.pdf"))
@@ -615,64 +541,6 @@ def plot_noise(adata_file: str, data_file: str, name: str, output: str):
         legend_list=self_en_legend_list,
         start_color_index=13,
         output=os.path.join(new_output, f"score_noise_{method_name}_en.pdf")
-    )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
-    sciv.pl.line(
-        _stability_data_,
-        x="noise",
-        y="value",
-        label="sub_label",
-        x_ticks=x_ticks,
-        y_limit=(0, 1),
-        x_name="Noise",
-        y_name="Score",
-        legend="Method",
-        legend_list=self_ablation_legend_list,
-        cmap="Set2",
-        start_color_index=3,
-        output=os.path.join(new_output, f"score_noise_{method_name}_ablation.pdf")
-    )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
-    sciv.pl.line(
-        _stability_data_,
-        x="noise",
-        y="value",
-        label="sub_label",
-        x_ticks=x_ticks,
-        x_name="Noise",
-        y_name="Score",
-        legend="Method",
-        legend_list=self_all_legend_list,
-        output=os.path.join(new_output, f"score_noise_{method_name}_all.pdf")
-    )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
-    sciv.pl.line(
-        _stability_data_,
-        x="noise",
-        y="value",
-        label="sub_label",
-        x_ticks=x_ticks,
-        y_limit=(0, 1),
-        x_name="Noise",
-        y_name="Score",
-        legend="Method",
-        legend_list=self_en_ablation_legend_list,
-        cmap="Set2",
-        start_color_index=3,
-        output=os.path.join(new_output, f"score_noise_{method_name}_en_ablation.pdf")
-    )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
-    sciv.pl.line(
-        _stability_data_,
-        x="noise",
-        y="value",
-        label="sub_label",
-        x_ticks=x_ticks,
-        x_name="Noise",
-        y_name="Score",
-        legend="Method",
-        legend_list=self_en_all_legend_list,
-        output=os.path.join(new_output, f"score_noise_{method_name}_en_all.pdf")
     )
 
 
@@ -836,19 +704,19 @@ if __name__ == '__main__':
         Calculate relevant indicator information: "Accuracy", "F1", "Specificity", "MCC", "auROC", "auPRC"
         """
 
-        set_score(adata_file=f"{sciv_path}/data/trs.h5ad")
-        set_compare_score(adata_file=f"{compare_path}/GSE139369_ELM_sim_6_{count}/GSE139369_ELM_sim_6_trs_{count}.h5ad")
-
-        score = create_method_score(
-            score1=f"{sciv_path}/data/trait_score.txt",
-            score2=f"{compare_path}/GSE139369_ELM_sim_6_{count}/trait_score.txt"
-        )
-        sciv.fl.save_h5ad(score, f"{sciv_path}/data/trs_method_score.h5ad")
-
-        score = sciv.fl.read_h5ad(f"{sciv_path}/data/trs_method_score.h5ad")
-        score = subset_and_sort_adata(score, "score_labels", indicator_list)
-        score_group = create_method_score_group(score)
-        sciv.fl.save_h5ad(score_group, f"{sciv_path}/data/trs_method_score_group.h5ad")
+        # set_score(adata_file=f"{sciv_path}/data/trs.h5ad")
+        # set_compare_score(adata_file=f"{compare_path}/GSE139369_ELM_sim_6_{count}/GSE139369_ELM_sim_6_trs_{count}.h5ad")
+        # 
+        # score = create_method_score(
+        #     score1=f"{sciv_path}/data/trait_score.txt",
+        #     score2=f"{compare_path}/GSE139369_ELM_sim_6_{count}/trait_score.txt"
+        # )
+        # sciv.fl.save_h5ad(score, f"{sciv_path}/data/trs_method_score.h5ad")
+        # 
+        # score = sciv.fl.read_h5ad(f"{sciv_path}/data/trs_method_score.h5ad")
+        # score = subset_and_sort_adata(score, "score_labels", indicator_list)
+        # score_group = create_method_score_group(score)
+        # sciv.fl.save_h5ad(score_group, f"{sciv_path}/data/trs_method_score_group.h5ad")
 
     """
     Plot
@@ -864,52 +732,16 @@ if __name__ == '__main__':
 
         legend_list = [
             method_name,
-            f'{method_name}_m_knn',
-            f'{method_name}_ncw',
-            f'{method_name}_nsw',
-            f'{method_name}_ncsw',
             f'{method_name}_en',
-            f'{method_name}_en_m_knn',
-            f'{method_name}_en_ncw',
-            f'{method_name}_en_nsw',
-            f'{method_name}_en_ncsw',
-            'SCAVENGE_en', 'SCAVENGE', 'g-chromVAR', 'Benchmark'
+            'SCAVENGE_en', 'SCAVENGE', 'g-chromVAR'
         ]
-        self_legend_list = [method_name, "SCAVENGE", "g-chromVAR", "Benchmark"]
+        self_legend_list = [method_name, "SCAVENGE", "g-chromVAR"]
         self_en_legend_list = [f"{method_name}_en", "SCAVENGE_en"]
-
-        self_ablation_legend_list = [
-            method_name, f"{method_name}_m_knn", f"{method_name}_nsw", f"{method_name}_ncw", f"{method_name}_ncsw"
-        ]
-        self_all_legend_list = [
-            method_name, f"{method_name}_m_knn", f"{method_name}_nsw", f"{method_name}_ncw", f"{method_name}_ncsw",
-            "g-chromVAR", "SCAVENGE", "Benchmark"
-        ]
-
-        self_en_ablation_legend_list = [
-            f"{method_name}_en",
-            f"{method_name}_en_m_knn",
-            f"{method_name}_en_ncw",
-            f"{method_name}_en_nsw",
-            f"{method_name}_en_ncsw"
-        ]
-        self_en_all_legend_list = [
-            f"{method_name}_en",
-            f"{method_name}_en_m_knn",
-            f"{method_name}_en_ncw",
-            f"{method_name}_en_nsw",
-            f"{method_name}_en_ncsw",
-            "SCAVENGE_en"
-        ]
 
         show_legend_list = {
             "all": legend_list,
             method_name: self_legend_list,
-            f"{method_name}_en": self_en_legend_list,
-            f"{method_name}_ablation": self_ablation_legend_list,
-            f"{method_name}_all_ablation": self_all_legend_list,
-            f"{method_name}_en_ablation": self_en_ablation_legend_list,
-            f"{method_name}_en_all_ablation": self_en_all_legend_list,
+            f"{method_name}_en": self_en_legend_list
         }
 
         def _loop_(data_group, data, threshold: float, variant_size: int):
