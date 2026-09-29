@@ -17,7 +17,6 @@
 | Simulate    | noise: 0.7                 | 5,664       | 6                | 1                         |
 | Simulate    | noise: 0.8                 | 5,852       | 6                | 1                         |
 | Simulate    | noise: 0.9                 | 5,360       | 6                | 1                         |
-| Simulate    | noise: 0, 100 number/cell  | 4,89        | 6                | 1                         |
 | Simulate    | noise: 0, 500 number/cell  | 2,965       | 6                | 1                         |
 | Simulate    | noise: 0, 1000 number/cell | 5,904       | 6                | 1                         |
 | Simulate    | noise: 0, 1500 number/cell | 8,891       | 6                | 1                         |

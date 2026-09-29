@@ -25,8 +25,8 @@ mpl.rcParams.update({'font.family': 'sans-serif', 'font.sans-serif': ['Arial'],
 
 # ---------------- data ----------------
 sim_rows = [1981, 2771, 4801, 5591, 5887, 5885, 5873, 5828, 5646, 5891, 5763, 5664, 5852, 5360,
-            489, 2965, 5904, 8891, 11714, 14597, 17640, 23387, 29078]
-SIM = sum(sim_rows)  # 187,458
+            2965, 5904, 8891, 11714, 14597, 17640, 23387, 29078]
+SIM = sum(sim_rows)  # 186,969
 
 FETAL_T = ['Adrenal', 'Cerebellum', 'Cerebrum', 'Eye', 'Heart', 'Intestine', 'Kidney',
            'Liver', 'Lung', 'Muscle', 'Pancreas', 'Placenta', 'Spleen', 'Stomach', 'Thymus']
@@ -70,9 +70,9 @@ def cell_shade(col, frac):
 # ---------------- figure ----------------
 fig, ax = plt.subplots(figsize=(6.8, 6.6))
 fig.subplots_adjust(left=0.03, right=0.97, top=0.95, bottom=0.09)
-ax.set(aspect='equal');
+ax.set(aspect='equal')
 ax.axis('off')
-ax.set_xlim(-1.60, 1.60);
+ax.set_xlim(-1.60, 1.60)
 ax.set_ylim(-1.52, 1.55)
 
 R1, R2, R3, R4 = (0.30, 0.50), (0.55, 0.71), (0.76, 0.87), (0.91, 1.00)
@@ -162,17 +162,9 @@ for rmid, txt in ring_tags:
             fontsize=5, fontweight='bold', color='#1A1A1A')
 
 # ---------------- centre ----------------
-ax.text(0, 0.05, f'{int(TOT):,}', ha='center', va='center',
-        fontsize=14, fontweight='bold', color='#1A1A1A')
-ax.text(0, -0.11, 'total cells (6 samples)', ha='center', va='center',
-        fontsize=6.3, color='0.40')
+ax.text(0, 0.05, f'{int(TOT):,}', ha='center', va='center', fontsize=14, fontweight='bold', color='#1A1A1A')
+ax.text(0, -0.11, 'total cells (6 samples)', ha='center', va='center', fontsize=6.3, color='0.40')
 
-fig.text(0.5, 0.045, 'Angle ∝ cell number; Ring-2 shading subtly follows '
-                     'log10 cell number', ha='center', fontsize=6.3, color='0.35')
+fig.text(0.5, 0.045, 'Angle ∝ cell number; Ring-2 shading subtly follows log10 cell number', ha='center', fontsize=6.3, color='0.35')
 
-fig.savefig('/mnt/data/Figure1_four_rings_v9.png', dpi=450, facecolor='white')
-fig.savefig('/mnt/data/Figure1_four_rings_v9.pdf', facecolor='white')
-print(f'Simulate={SIM:,}  Total={int(TOT):,}')
-for n in names:
-    c = rgb(base[n])
-    print(f'{n:12s} {base[n]}  relative luminance = {lum(c):.2f}')
+fig.savefig(r'E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\record\data\Figure1_four_rings_v9.pdf', facecolor='white')
