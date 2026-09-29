@@ -20,7 +20,7 @@ file_output: str = f"{base_path}/topic/result/E-MTAB-12919/data/difference"
 plot_output: str = f"{base_path}/topic/plot/E-MTAB-12919/feat"
 
 trait_info = pd.read_excel(
-    f"{base_path}/project_code/sciv_reproducibility/CAD/CAD_E-MTAB-12919/data/traits.xlsx",
+    f"{base_path}/project_code/sciv_reproducibility/heart/normal_E-MTAB-12919/data/traits.xlsx",
     sheet_name="All"
 )
 trait_info.index = trait_info["f_trait_code"].astype(str)
@@ -41,11 +41,9 @@ del _tmp_df_
 sciv.fl.save_h5ad(trs_diff, f"{file_output}/trs_diff_trait_by_cell_state.h5ad")
 # trs_diff = sciv.fl.read_h5ad(f"{file_output}/trs_diff_trait_by_cell_state.h5ad")
 
-cell_state_rank_index = trs.shape[1] / (trs.shape[0] / ((trs_diff.var['size'].min() + trs_diff.var['size'].max()) / 2))
 mask_cell_state = (
-    (trs_diff.layers['log2_fold_change'] >= 1.5) &
-    (trs_diff.layers['p_value'] <= 0.01) &
-    (trs_diff.layers['rank_index'] < cell_state_rank_index)
+    (trs_diff.layers['log2_fold_change'] >= 1.25) &
+    (trs_diff.layers['p_value'] <= 0.01)
 )
 
 trait_indices, cell_type_indices = np.where(mask_cell_state)

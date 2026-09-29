@@ -33,7 +33,7 @@ base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
 # base_path: str = "/work/home/ac1dyrvmyl/keti"
 
 file_path: str = f"{base_path}/project_code/sciv_reproducibility"
-trait_anno_file: str = f"{file_path}/CAD/CAD_E-MTAB-12919/data/traits.xlsx"
+trait_anno_file: str = f"{file_path}/heart/normal_E-MTAB-12919/data/traits.xlsx"
 trait_info = pd.read_excel(trait_anno_file, sheet_name="result")
 trait_info.index = trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str)
 

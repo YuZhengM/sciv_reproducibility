@@ -27,7 +27,7 @@ base_path: str = "/mnt/h/keti"
 
 # read trait information
 file_path: str = f"{base_path}/project_code/sciv_reproducibility"
-trait_anno_file: str = f"{file_path}/CAD/CAD_plaqview/data/traits.xlsx"
+trait_anno_file: str = f"{file_path}/heart/CAD_plaqview/data/traits.xlsx"
 trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop5")
 
 clusters = "cell_type"
