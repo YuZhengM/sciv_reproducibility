@@ -1033,10 +1033,3 @@ if __name__ == '__main__':
             output=f"{plot_path}/compare",
             callback=_loop5_
         )
-
-        """
-        Group each rate and form the resulting results.
-        """
-
-        trait_good_data = pd.read_excel(f"{trait_path}/traits_{threshold_value}_{variant_size_value}.xlsx")
-        trait_good_list = trait_good_data["f_trait_abbr"].astype(str) + ", " + trait_good_data["f_author"].astype(str)

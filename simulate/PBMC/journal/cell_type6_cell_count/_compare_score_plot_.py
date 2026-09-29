@@ -18,7 +18,7 @@ def get_score(
     adata: AnnData,
     layer: str = None,
     clusters: str = "cell_type",
-    is_enrichment: bool = False
+    is_enrichment: bool = False,
 ) -> tuple[
     list[float], list[float], list[float], list[float], list[float],
     list[float], list[float], list[float], dict[str, Any]
@@ -176,16 +176,7 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
 
     for info, param in {
         method_name: (adata, None, clusters, False),
-        f"{method_name}_ncw": (adata, "trs_ncw", clusters, False),
-        f"{method_name}_nsw": (adata, "trs_nsw", clusters, False),
-        f"{method_name}_ncsw": (adata, "trs_ncsw", clusters, False),
-        f"{method_name}_m_knn": (adata, "trs_m_knn", clusters, False),
-        "benchmark": (adata, "benchmark", clusters, False),
-        f"{method_name}_en": (adata, "tre", clusters, True),
-        f"{method_name}_en_ncw": (adata, "tre_ncw", clusters, True),
-        f"{method_name}_en_nsw": (adata, "tre_nsw", clusters, True),
-        f"{method_name}_en_ncsw": (adata, "tre_ncsw", clusters, True),
-        f"{method_name}_en_m_knn": (adata, "tre_m_knn", clusters, True)
+        f"{method_name}_en": (adata, "tre", clusters, True)
     }.items():
         result = pool.apply_async(get_score, param)
         results.update({info: result})
@@ -231,15 +222,11 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
 def create_method_score(score1: str, score2: str) -> AnnData:
     score_list = ["accuracy", "precision", "recall", "f1", "specificity", "mcc", "auroc", "auprc"]
 
-    self_method_list = [
-        method_name, f"{method_name}_ncw", f"{method_name}_nsw", f"{method_name}_ncsw", f"{method_name}_m_knn",
-        "benchmark", f"{method_name}_en", f"{method_name}_en_ncw", f"{method_name}_en_nsw", f"{method_name}_en_ncsw",
-        f"{method_name}_en_m_knn"
-    ]
+    self_method_list = [method_name, f"{method_name}_en"]
 
     compare_method_list = ["gchromvar", "scavenge", "scavenge_en"]
 
-    self_method_columns = ["id", "pp_sum", "pp_mean", "count", "labels", "seed_cell_threshold", "seed_cell_threshold_nw"]
+    self_method_columns = ["id", "pp_sum", "pp_mean", "count", "labels", "seed_cell_threshold"]
     self_method_score_list = []
 
     for _method_ in self_method_list:
@@ -264,7 +251,7 @@ def create_method_score(score1: str, score2: str) -> AnnData:
     scavenge = pd.read_table(score2)[scavenge_columns]
     method_score = pd.merge(self_method, scavenge, how="inner", on="id")
 
-    _method_trait_info_ = method_score[["id", "pp_sum", "pp_mean", "count", "labels", "seed_cell_threshold", "seed_cell_threshold_nw"]]
+    _method_trait_info_ = method_score[["id", "pp_sum", "pp_mean", "count", "labels", "seed_cell_threshold"]]
     _method_trait_info_.index = _method_trait_info_["id"].astype(str)
 
     method_score_names = []
@@ -288,22 +275,14 @@ def create_method_score(score1: str, score2: str) -> AnnData:
         _is_en_ = _method_.find("en")
         is_en.extend([_is_en_ for _ in score_list])
 
-    all_method_capitalize_list = [
-        method_name, f"{method_name}_ncw", f"{method_name}_nsw", f"{method_name}_ncsw", f"{method_name}_m_knn",
-        "Benchmark", f"{method_name}_en", f"{method_name}_en_ncw", f"{method_name}_en_nsw", f"{method_name}_en_ncsw",
-        f"{method_name}_en_m_knn", "g-chromVAR", "SCAVENGE", "SCAVENGE_en"
-    ]
+    all_method_capitalize_list = [method_name, f"{method_name}_en", "g-chromVAR", "SCAVENGE", "SCAVENGE_en"]
 
     method_score_sub_labels = []
 
     for _method_ in all_method_capitalize_list:
         method_score_sub_labels.extend([_method_ for _ in score_list])
 
-    all_method_capitalize_belonging_list = [
-        method_name, method_name, method_name, method_name, method_name,
-        "Benchmark", method_name, method_name, method_name, method_name,
-        method_name, "g-chromVAR", "SCAVENGE", "SCAVENGE"
-    ]
+    all_method_capitalize_belonging_list = [method_name, method_name, "g-chromVAR", "SCAVENGE", "SCAVENGE"]
 
     method_score_labels = []
 
@@ -342,31 +321,13 @@ def create_method_score_group(score_adata) -> AnnData:
 
     method_score_group_names = [
         method_name,
-        f"{method_name}_ncw",
-        f"{method_name}_nsw",
-        f"{method_name}_ncsw",
-        f"{method_name}_m_knn",
-        "Benchmark",
         f"{method_name}_en",
-        f"{method_name}_en_ncw",
-        f"{method_name}_en_nsw",
-        f"{method_name}_en_ncsw",
-        f"{method_name}_en_m_knn",
         "g-chromVAR",
         "SCAVENGE",
         "SCAVENGE_en",
     ]
 
     method_score_group_labels = [
-        method_name,
-        method_name,
-        method_name,
-        method_name,
-        method_name,
-        "Benchmark",
-        method_name,
-        method_name,
-        method_name,
         method_name,
         method_name,
         "g-chromVAR",
@@ -605,56 +566,6 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
     # sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(15, 10))
     # sciv.pl.heatmap(score_group, layer="sum", annot=True, x_name="Indicator", y_name="Trait", output=os.path.join(new_output, f"{name}_sum_heatmap.pdf"))
 
-    # trait
-    traits_order = {t: traits.index(t) for t in traits}
-
-    df_trait_sort = df[df["x_index"].isin(traits)]
-    df_trait_sort.sort_values(by='x_index', key=lambda x: x.map(traits_order), inplace=True)
-    df_trait_sort_bar = df_trait_sort.copy()
-    df_trait_sort_bar["Method"] = pd.Categorical(df_trait_sort_bar["sub_label"], categories=self_legend_list, ordered=True)
-    df_trait_sort_bar = df_trait_sort_bar.sort_values(by="Method", kind='mergesort')
-    print(df_trait_sort_bar)
-
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.7, 1.8))
-    sciv.pl.bar_significance(
-        df_trait_sort_bar,
-        x="x_index",
-        y="value",
-        hue="sub_label",
-        legend="Method",
-        legend_list=self_legend_list,
-        ci=95,
-        y_limit=(-0.03, 1),
-        x_rotation=65,
-        x_name="Trait",
-        y_name="Score",
-        line_width=0.4,
-        close=True,
-        output=os.path.join(new_output, f"{name}_{method_name}_traits.pdf")
-    )
-
-    df_trait_sort_bar = df_trait_sort.copy()
-    df_trait_sort_bar["Method"] = pd.Categorical(df_trait_sort_bar["sub_label"], categories=self_en_legend_list, ordered=True)
-    df_trait_sort_bar = df_trait_sort_bar.sort_values(by="Method", kind='mergesort')
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 1.8))
-    sciv.pl.bar_significance(
-        df_trait_sort_bar,
-        x="x_index",
-        y="value",
-        hue="sub_label",
-        legend="Method",
-        legend_list=self_en_legend_list,
-        ci=95,
-        start_color_index=13,
-        x_rotation=65,
-        x_name="Trait",
-        y_name="Score",
-        line_width=0.4,
-        y_limit=(0, 1),
-        close=True,
-        output=os.path.join(new_output, f"{name}_{method_name}_en_traits.pdf")
-    )
-
 
 def plot_noise(adata_file: str, data_file: str, name: str, output: str):
 
@@ -892,305 +803,194 @@ if __name__ == '__main__':
 
     method_name: str = "sciv"
 
-    # base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
     # base_path: str = "/work/home/ac1dyrvmyl/keti"
     # base_path: str = "/mnt/h/keti"
-    base_path: str = "H:/keti"
-
-    sciv_path: str = f"{base_path}/topic/result/GSE139369_ELM_sim_6"
-    plot_path: str = f"{base_path}/topic/plot/GSE139369_ELM_sim_6"
-    compare_path: str = f"{base_path}/topic/comparison_result/sc_variant/scATAC"
-
-    # read trait information
-    trait_path: str = f"{base_path}/project_code/sciv_reproducibility/simulate/PBMC/journal/cell_type6/data"
-    trait_info = pd.read_excel(os.path.join(trait_path, "traits.xlsx"), sheet_name="Loop4")
-    trait_info.index = trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str)
-
-    # ['CD4', 'CD8', 'Ery', 'Mono', 'B', 'NK']
-    trait_cluster_map: dict = dict(zip(trait_info.index, [t.split(",") if len(t.split(",")) > 1 else t for t in trait_info["f_cell_type_map"]]))
-
-    trait_list: list = list(trait_info["f_trait_code"])
-    trait_id_list: list = list(trait_info.index)
-
-    """
-    `set_score`:
-        View information on your own method related indicators.
-    `set_compare_score`:
-        Comparative methods: `SCAVENGE`, `g-chromVAR`
-        View the relevant indicators for each trait based on the simulation data results.
-    Calculate relevant indicator information: "Accuracy", "F1", "Specificity", "MCC", "auROC", "auPRC"
-    """
-
-    # Noise effect data
-    noise_rates = np.array(range(0, 10)) / 10
-
-    # for noise in noise_rates:
-    #     noise = "0" if noise == 0.0 else str(noise)
-    #     set_score(adata_file=f"{sciv_path}/noise_{noise}/data/trs.h5ad")
-    #     set_compare_score(adata_file=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/GSE139369_ELM_sim_6_trs_{noise}.h5ad")
-    #
-    #     score = create_method_score(
-    #         score1=f"{sciv_path}/noise_{noise}/data/trait_score.txt",
-    #         score2=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/trait_score.txt"
-    #     )
-    #     sciv.fl.save_h5ad(score, f"{sciv_path}/noise_{noise}/data/trs_method_score.h5ad")
+    # base_path: str = "H:/keti"
 
     indicator_list: list[str] = ["F1", "auPRC", "auROC", "MCC"]
 
-    for noise in noise_rates:
-        noise = "0" if noise == 0.0 else str(noise)
-        score = sciv.fl.read_h5ad(f"{sciv_path}/noise_{noise}/data/trs_method_score.h5ad")
+    cell_counts = [500, 1000, 1500, 2000, 2500, 3000, 4000, 5000]
+
+    for count in cell_counts:
+        sciv_path: str = f"{base_path}/topic/result/GSE139369_ELM_sim_6/ncells_{count}"
+        plot_path: str = f"{base_path}/topic/plot/GSE139369_ELM_sim_6_cell/ncells_{count}"
+        compare_path: str = f"{base_path}/topic/comparison_result/sc_variant/scATAC"
+
+        # read trait information
+        trait_path: str = f"{base_path}/project_code/sciv_reproducibility/simulate/PBMC/journal/cell_type6_cell_count/data"
+        trait_info = pd.read_excel(os.path.join(trait_path, f"traits.xlsx"))
+        trait_info.index = trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str)
+
+        # ['CD4', 'CD8', 'Ery', 'Mono', 'B', 'NK'] # public variable
+        trait_cluster_map: dict = dict(zip(trait_info.index, [t.split(",") if len(t.split(",")) > 1 else t for t in trait_info["f_cell_type_map"]]))
+        trait_list: list = list(trait_info["f_trait_code"])
+        trait_id_list: list = list(trait_info.index)
+
+        """
+        `set_score`:
+            View information on your own method related indicators.
+        `set_compare_score`:
+            Comparative methods: `SCAVENGE`, `g-chromVAR`
+            View the relevant indicators for each trait based on the simulation data results.
+        Calculate relevant indicator information: "Accuracy", "F1", "Specificity", "MCC", "auROC", "auPRC"
+        """
+
+        set_score(adata_file=f"{sciv_path}/data/trs.h5ad")
+        set_compare_score(adata_file=f"{compare_path}/GSE139369_ELM_sim_6_{count}/GSE139369_ELM_sim_6_trs_{count}.h5ad")
+
+        score = create_method_score(
+            score1=f"{sciv_path}/data/trait_score.txt",
+            score2=f"{compare_path}/GSE139369_ELM_sim_6_{count}/trait_score.txt"
+        )
+        sciv.fl.save_h5ad(score, f"{sciv_path}/data/trs_method_score.h5ad")
+
+        score = sciv.fl.read_h5ad(f"{sciv_path}/data/trs_method_score.h5ad")
         score = subset_and_sort_adata(score, "score_labels", indicator_list)
         score_group = create_method_score_group(score)
-        sciv.fl.save_h5ad(score_group, f"{sciv_path}/noise_{noise}/data/trs_method_score_group.h5ad")
-
-    score_group_files = {}
-
-    for noise in noise_rates:
-        noise = "0" if noise == 0.0 else str(noise)
-        score_group_files.update({noise: f"{sciv_path}/noise_{noise}/data/trs_method_score_group.h5ad"})
-
-    stability_adata, stability_data = score_stability(score_group_files)
-    sciv.fl.save_h5ad(stability_adata, f"{sciv_path}/trs_method_score_stability_loop4.h5ad")
-    stability_data.to_csv(f"{sciv_path}/trs_method_score_stability_loop4.txt", sep="\t", index=False)
-
-    del stability_data, stability_adata
+        sciv.fl.save_h5ad(score_group, f"{sciv_path}/data/trs_method_score_group.h5ad")
 
     """
     Plot
     """
 
-    legend_list = [
-        method_name,
-        f'{method_name}_m_knn',
-        f'{method_name}_ncw',
-        f'{method_name}_nsw',
-        f'{method_name}_ncsw',
-        f'{method_name}_en',
-        f'{method_name}_en_m_knn',
-        f'{method_name}_en_ncw',
-        f'{method_name}_en_nsw',
-        f'{method_name}_en_ncsw',
-        'SCAVENGE_en', 'SCAVENGE', 'g-chromVAR', 'Benchmark'
-    ]
-    self_legend_list = [method_name, "SCAVENGE", "g-chromVAR", "Benchmark"]
-    self_en_legend_list = [f"{method_name}_en", "SCAVENGE_en"]
+    for count in cell_counts:
+        sciv_path: str = f"{base_path}/topic/result/GSE139369_ELM_sim_6/ncells_{count}"
+        plot_path: str = f"{base_path}/topic/plot/GSE139369_ELM_sim_6_cell/ncells_{count}"
+        compare_path: str = f"{base_path}/topic/comparison_result/sc_variant/scATAC"
+        trait_path: str = f"{base_path}/project_code/sciv_reproducibility/simulate/PBMC/journal/cell_type6_cell_count/data"
+        trait_info = pd.read_excel(os.path.join(trait_path, f"traits.xlsx"))
+        trait_info.index = trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str)
 
-    self_ablation_legend_list = [
-        method_name, f"{method_name}_m_knn", f"{method_name}_nsw", f"{method_name}_ncw", f"{method_name}_ncsw"
-    ]
-    self_all_legend_list = [
-        method_name, f"{method_name}_m_knn", f"{method_name}_nsw", f"{method_name}_ncw", f"{method_name}_ncsw",
-        "g-chromVAR", "SCAVENGE", "Benchmark"
-    ]
+        legend_list = [
+            method_name,
+            f'{method_name}_m_knn',
+            f'{method_name}_ncw',
+            f'{method_name}_nsw',
+            f'{method_name}_ncsw',
+            f'{method_name}_en',
+            f'{method_name}_en_m_knn',
+            f'{method_name}_en_ncw',
+            f'{method_name}_en_nsw',
+            f'{method_name}_en_ncsw',
+            'SCAVENGE_en', 'SCAVENGE', 'g-chromVAR', 'Benchmark'
+        ]
+        self_legend_list = [method_name, "SCAVENGE", "g-chromVAR", "Benchmark"]
+        self_en_legend_list = [f"{method_name}_en", "SCAVENGE_en"]
 
-    self_en_ablation_legend_list = [
-        f"{method_name}_en",
-        f"{method_name}_en_m_knn",
-        f"{method_name}_en_ncw",
-        f"{method_name}_en_nsw",
-        f"{method_name}_en_ncsw"
-    ]
-    self_en_all_legend_list = [
-        f"{method_name}_en",
-        f"{method_name}_en_m_knn",
-        f"{method_name}_en_ncw",
-        f"{method_name}_en_nsw",
-        f"{method_name}_en_ncsw",
-        "SCAVENGE_en"
-    ]
+        self_ablation_legend_list = [
+            method_name, f"{method_name}_m_knn", f"{method_name}_nsw", f"{method_name}_ncw", f"{method_name}_ncsw"
+        ]
+        self_all_legend_list = [
+            method_name, f"{method_name}_m_knn", f"{method_name}_nsw", f"{method_name}_ncw", f"{method_name}_ncsw",
+            "g-chromVAR", "SCAVENGE", "Benchmark"
+        ]
 
-    show_legend_list = {
-        "all": legend_list,
-        method_name: self_legend_list,
-        f"{method_name}_en": self_en_legend_list,
-        f"{method_name}_ablation": self_ablation_legend_list,
-        f"{method_name}_all_ablation": self_all_legend_list,
-        f"{method_name}_en_ablation": self_en_ablation_legend_list,
-        f"{method_name}_en_all_ablation": self_en_all_legend_list,
-    }
+        self_en_ablation_legend_list = [
+            f"{method_name}_en",
+            f"{method_name}_en_m_knn",
+            f"{method_name}_en_ncw",
+            f"{method_name}_en_nsw",
+            f"{method_name}_en_ncsw"
+        ]
+        self_en_all_legend_list = [
+            f"{method_name}_en",
+            f"{method_name}_en_m_knn",
+            f"{method_name}_en_ncw",
+            f"{method_name}_en_nsw",
+            f"{method_name}_en_ncsw",
+            "SCAVENGE_en"
+        ]
 
-    def _loop_(data_group, data, threshold: float, variant_size: int):
-        self_value = sciv.ul.to_dense(data_group[:, method_name].X, is_array=True).flatten()
-        scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].X, is_array=True).flatten()
-        gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].X, is_array=True).flatten()
-        data_loop = data[((self_value > threshold) | (scavenge_value > threshold) | (gchromvar_value > threshold))
-                         & (data_group.obs["count"] > variant_size), :]
-        loop_traits = pd.merge(data_loop.obs, trait_info, left_index=True, right_index=True, how="inner")
-        loop_traits = loop_traits[trait_info.columns]
-        loop_traits.to_excel(os.path.join(trait_path, f"traits_{threshold}_{variant_size}.xlsx"), index=False)
-        return data_loop
+        show_legend_list = {
+            "all": legend_list,
+            method_name: self_legend_list,
+            f"{method_name}_en": self_en_legend_list,
+            f"{method_name}_ablation": self_ablation_legend_list,
+            f"{method_name}_all_ablation": self_all_legend_list,
+            f"{method_name}_en_ablation": self_en_ablation_legend_list,
+            f"{method_name}_en_all_ablation": self_en_all_legend_list,
+        }
 
-
-    threshold_value: float = 0.5
-    variant_size_value: int = 50
-
-    variant_size_list: list = list(range(0, 51, 10))
-    variant_size_list.extend(list(range(50, 1001, 50)))
-
-    variant_size_plot(
-        score_group_file=f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad",
-        output=f"{plot_path}/compare",
-        variant_sizes=variant_size_list
-    )
-
-    variant_size_plot(
-        score_group_file=f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad",
-        output=f"{plot_path}/compare",
-        threshold=threshold_value,
-        variant_sizes=variant_size_list
-    )
-
-    score_trait_count(
-        score_group_file=f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad",
-        output=f"{plot_path}/compare",
-        threshold=threshold_value,
-        variant_size=0
-    )
-
-    score_trait_count(
-        score_group_file=f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad",
-        output=f"{plot_path}/compare",
-        threshold=threshold_value,
-        variant_size=variant_size_value
-    )
-
-    score_trait_advantage_count(
-        score_group_file=f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad",
-        output=f"{plot_path}/compare"
-    )
-
-    score_trait_advantage_count(
-        score_group_file=f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad",
-        output=f"{plot_path}/compare",
-        threshold=threshold_value
-    )
-
-    score_trait_advantage_count(
-        score_group_file=f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad",
-        output=f"{plot_path}/compare",
-        threshold=threshold_value,
-        variant_size=variant_size_value
-    )
+        def _loop_(data_group, data, threshold: float, variant_size: int):
+            self_value = sciv.ul.to_dense(data_group[:, method_name].X, is_array=True).flatten()
+            scavenge_value = sciv.ul.to_dense(data_group[:, "SCAVENGE"].X, is_array=True).flatten()
+            gchromvar_value = sciv.ul.to_dense(data_group[:, "g-chromVAR"].X, is_array=True).flatten()
+            data_loop = data[((self_value > threshold) | (scavenge_value > threshold) | (gchromvar_value > threshold))
+                             & (data_group.obs["count"] > variant_size), :]
+            loop_traits = pd.merge(data_loop.obs, trait_info, left_index=True, right_index=True, how="inner")
+            loop_traits = loop_traits[trait_info.columns]
+            loop_traits.to_excel(os.path.join(trait_path, f"traits_{count}_{threshold}_{variant_size}.xlsx"), index=False)
+            return data_loop
 
 
-    def _loop5_(data_group, data):
-        return _loop_(data_group, data, threshold_value, variant_size_value)
+        threshold_value: float = 0.5
+        variant_size_value: int = 50
 
+        variant_size_list: list = list(range(0, 51, 10))
+        variant_size_list.extend(list(range(50, 1001, 50)))
 
-    traits = [
-        "CD14+_GD01927, Orrù V. et al",
-        "RBC, Wang, Q.S. et al.",
-        "CD8+_GD01821, Orrù V. et al",
-        "CD4+_GD01640, Orrù V. et al",
-        "B_GD01625, Orrù V. et al"
-    ]
+        variant_size_plot(
+            score_group_file=f"{sciv_path}/data/trs_method_score_group.h5ad",
+            output=f"{plot_path}/compare",
+            variant_sizes=variant_size_list
+        )
 
-    plot(
-        score_file=f"{sciv_path}/noise_0/data/trs_method_score.h5ad",
-        score_group_file=f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad",
-        name="score",
-        output=f"{plot_path}/compare"
-    )
+        variant_size_plot(
+            score_group_file=f"{sciv_path}/data/trs_method_score_group.h5ad",
+            output=f"{plot_path}/compare",
+            threshold=threshold_value,
+            variant_sizes=variant_size_list
+        )
 
-    # This result plots are the main text images of the article
-    plot(
-        score_file=f"{sciv_path}/noise_0/data/trs_method_score.h5ad",
-        score_group_file=f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad",
-        name="score_loop5",
-        output=f"{plot_path}/compare",
-        callback=_loop5_
-    )
+        score_trait_count(
+            score_group_file=f"{sciv_path}/data/trs_method_score_group.h5ad",
+            output=f"{plot_path}/compare",
+            threshold=threshold_value,
+            variant_size=0
+        )
 
-    """
-    Group each rate and form the resulting results.
-    """
+        score_trait_count(
+            score_group_file=f"{sciv_path}/data/trs_method_score_group.h5ad",
+            output=f"{plot_path}/compare",
+            threshold=threshold_value,
+            variant_size=variant_size_value
+        )
 
-    trait_good_data = pd.read_excel(f"{trait_path}/traits_{threshold_value}_{variant_size_value}.xlsx")
-    trait_good_list = trait_good_data["f_trait_abbr"].astype(str) + ", " + trait_good_data["f_author"].astype(str)
-
-    stability_adata, stability_data = score_stability(score_group_files, trait_good_list)
-    sciv.fl.save_h5ad(stability_adata, f"{sciv_path}/trs_method_score_stability_loop5.h5ad")
-    stability_data.to_csv(f"{sciv_path}/trs_method_score_stability_loop5.txt", sep="\t", index=False)
-
-    del stability_data, stability_adata
-
-    """
-    rate plot
-    """
-
-    for sheet_name in ["loop4", "loop5"]:
-        plot_noise(
-            adata_file=f"{sciv_path}/trs_method_score_stability_{sheet_name}.h5ad",
-            data_file=f"{sciv_path}/trs_method_score_stability_{sheet_name}.txt",
-            name=f"score_stability_{sheet_name}",
+        score_trait_advantage_count(
+            score_group_file=f"{sciv_path}/data/trs_method_score_group.h5ad",
             output=f"{plot_path}/compare"
         )
 
-    def _loop5_noise_(_, data):
-        return data[trait_good_list, :]
-
-    for noise in noise_rates:
-
-        if noise == 0.0:
-            continue
-
-        plot(
-            score_file=f"{sciv_path}/noise_{noise}/data/trs_method_score.h5ad",
-            score_group_file=f"{sciv_path}/noise_{noise}/data/trs_method_score_group.h5ad",
-            name=f"score_{noise}",
+        score_trait_advantage_count(
+            score_group_file=f"{sciv_path}/data/trs_method_score_group.h5ad",
             output=f"{plot_path}/compare",
-            callback=_loop5_noise_
+            threshold=threshold_value
         )
 
-    trs_metrics = sciv.fl.read_h5ad(f"{sciv_path}/noise_0/data/trs_metrics.h5ad")
-    trs_scavenge_metrics = sciv.fl.read_h5ad(f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_6_0/GSE139369_ELM_sim_6_trs_0_metrics.h5ad")
-
-    score_data = {}
-
-    for trait in traits:
-        score_data[trait] = {
-            "SCIV": trs_metrics.uns["score"]["sciv"][trait],
-            "SCAVENGE": trs_scavenge_metrics.uns["score"]["scavenge"][trait],
-            "g-chromVAR": trs_scavenge_metrics.uns["score"]["gchromvar"][trait]
-        }
+        score_trait_advantage_count(
+            score_group_file=f"{sciv_path}/data/trs_method_score_group.h5ad",
+            output=f"{plot_path}/compare",
+            threshold=threshold_value,
+            variant_size=variant_size_value
+        )
 
 
-    default_linestyles = ['-', '--', '-.', ':']
-    default_markers = ['o', 'P', '*', 'v', 'X', 's', 'D', '^']
+        def _loop5_(data_group, data):
+            return _loop_(data_group, data, threshold_value, variant_size_value)
 
-    # Extract elements and methods from the outer dictionary
-    elements = list(score_data.keys())
-    element_styles = {
-        e: (default_linestyles[i % len(default_linestyles)], default_markers[i % len(default_markers)])
-        for i, e in enumerate(elements)
-    }
+        plot(
+            score_file=f"{sciv_path}/data/trs_method_score.h5ad",
+            score_group_file=f"{sciv_path}/data/trs_method_score_group.h5ad",
+            name="score",
+            output=f"{plot_path}/compare"
+        )
 
-    axes, _ = sciv.pl.roc_prc(
-        score_data,
-        element_styles=element_styles,
-        alpha=0.5,
-        line_width=0.5,
-        marker_size=0.7,
-        width=4.5,
-        height=1.75,
-        close=False
-    )
-
-    for ax in axes:
-        for spine in ax.spines.values():
-            spine.set_color('#E0E0E0')
-            spine.set_linewidth(0.5)
-
-    sciv.ul.plot_end(output=f"{plot_path}/compare/score_loop5/traits_roc_prc.pdf")
-
-    """
-    >>> trs_method_score_group = sciv.fl.read_h5ad(f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad")
-    2026-06-26 15:30:53 worker-0 SCIV_file_read[4680] INFO Reading AnnData file: /work/home/ac1dyrvmyl/keti/topic/result/GSE139369_ELM_sim_6/noise_0/data/trs_method_score_group.h5ad
-    >>> trs_method_score_group[traits, ["sciv", "g-chromVAR", "SCAVENGE"]].X.todense()
-    matrix([[0.96255816, 0.25089465, 0.72406056],
-            [1.        , 0.49535761, 0.82910961],
-            [1.        , 0.42631525, 0.83012146],
-            [0.99357079, 0.41933012, 0.56181412],
-            [1.        , 0.46694124, 0.79795797]])
-    """
+        # This result plots are the main text images of the article
+        plot(
+            score_file=f"{sciv_path}/data/trs_method_score.h5ad",
+            score_group_file=f"{sciv_path}/data/trs_method_score_group.h5ad",
+            name="score_loop5",
+            output=f"{plot_path}/compare",
+            callback=_loop5_
+        )

@@ -16,7 +16,7 @@ base_path <- "/work/home/ac1dyrvmyl/keti/scATAC/GSE139369/simulate_6"
 cell_types <- c('Mono', 'Ery', 'CD4', 'CD8', 'B', 'NK')
 
 # scenario: number of cells simulated per cell type
-cell_counts <- c(100, 500, 1000, 1500, 2000, 2500, 3000, 4000, 5000)
+cell_counts <- c(500, 1000, 1500, 2000, 2500, 3000, 4000, 5000)
 
 for (cell_type in cell_types) {
 

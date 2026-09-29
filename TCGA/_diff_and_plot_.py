@@ -570,8 +570,6 @@ trs_archr = trs_cell_trait.T.copy()
 trs_archr.obs.index = trs_archr.obs.index.str.replace("#", "_")
 trs_archr = trs_archr[gene_scores.obs.index].copy()
 
-trait_gene_dict: dict = {}
-
 cancer_gene_whitelist = {
     "CAUSALdb_UTIKI_AT108_519":         # 尿路/肾感染 (BLCA)
         ["KRT20", "KRT12", "UPK2", "HNF1B", "CDH17", "MMP7", "KLF1", "AURKA", "BARD1", "FGFR2", "IKZF3"],
@@ -590,6 +588,8 @@ cancer_gene_whitelist = {
     "BBJ_Urolithiasis_76":              # 尿石症 (KIRP 背景可关注肾脏/尿路基因)
         ["SLC17A1", "SLC17A3", "SLC22A6", "UMOD", "CASR", "VDR", "ALPL", "ANK1", "WNT5A", "TPH1", "ABCG2", "FLT4", "AKT2"],
 }
+
+trait_gene_dict: dict = {}
 
 for _trait_code_ in trait_examples:
     sciv.ul.log().info(f"Gene: generating {_trait_code_}...")
@@ -613,15 +613,21 @@ for _trait_code_ in trait_examples:
         gene_info,
         "name",
         "trs_spearmanr",
-        width=2,
+        width=3,
+        height=3,
         text_labels=_trait_gene_list_,
         label="Spearman correlation",
+        rasterized=True,
+        antialiased=False,
+        close=False
+    )
+    sciv.ul.plot_end(
         title=f"Gene {_trait_code_}",
         x_name="Gene",
         y_name="Spearman correlation",
+        dpi=12000,
         output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_gene_trs_spearman_correlation.pdf"
     )
-
 
 trait_tf_dict: dict = {}
 

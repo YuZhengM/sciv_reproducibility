@@ -151,7 +151,7 @@ if __name__ == '__main__':
         "NK": ["25_NK"]
     }
 
-    cell_counts = [100, 500, 1000, 1500, 2000, 2500, 3000, 4000, 5000]
+    cell_counts = [500, 1000, 1500, 2000, 2500, 3000, 4000, 5000]
 
     # form_cell_type_data("simulate_6")
     # exec R/simATAC.R

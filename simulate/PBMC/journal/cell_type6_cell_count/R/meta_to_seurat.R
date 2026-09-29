@@ -10,7 +10,7 @@ result_path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/sc
 # result_path <- "/public/home/ac1dyrvmyl/keti/topic/comparison_result/scATAC/GSE139369"
 # result_path <- "/work/home/ac1dyrvmyl/keti/topic/comparison_result/scATAC/GSE139369"
 
-cell_counts <- c(100, 500, 1000, 1500, 2000, 2500, 3000, 4000, 5000)
+cell_counts <- c(500, 1000, 1500, 2000, 2500, 3000, 4000, 5000)
 
 for (n in cell_counts) {
 

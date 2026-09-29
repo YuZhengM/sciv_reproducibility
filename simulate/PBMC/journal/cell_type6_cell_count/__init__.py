@@ -47,7 +47,7 @@ if __name__ == '__main__':
     variants, trait_info = sciv.fl.read_variants(variant_base_path, column_map=variant_column_map)
 
     # run cell counts
-    cell_counts = [100, 500, 1000, 1500, 2000, 2500, 3000, 4000, 5000]
+    cell_counts = [500, 1000, 1500, 2000, 2500, 3000, 4000, 5000]
 
     cell_rate_dict = {
         100: None, #f

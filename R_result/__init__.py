@@ -115,7 +115,7 @@ if __name__ == '__main__':
         sciv.fl.save_h5ad(trs, f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_{count}_0/GSE139369_ELM_sim_{count}_trs_0.h5ad")
 
     # simulate/PBMC/journal/cell_type6_cell_count
-    cell_counts = [100, 500, 1000, 1500, 2000, 2500, 3000, 4000, 5000]
+    cell_counts = [500, 1000, 1500, 2000, 2500, 3000, 4000, 5000]
 
     for cell_count in cell_counts:
         trs = process_scavenge(
