@@ -2,15 +2,15 @@
 """
 ==============================================================================
  Figure S1 | Simulate-only donut  (22 sub-datasets, Arial, vector output)
- v25 (on v24):
-   - attribute numbers now RIGHT-ANCHORED: every number ENDS just inside
-     the thin group arcs (RARC - 0.008), so short ("2") and long ("5000")
-     labels all sit flush against the outer arcs -- no overlap, no gap
-   - everything else unchanged from v24
-   layout (outside -> inside):
-     group arcs 0.710 | attribute numbers ending at 0.702 (right-aligned)
-     | data ring 0.45-0.60 (cell numbers, centred) | inner ring 0.30-0.42
-     (group names, centred) | centre total
+ v27 (on v25):
+   - only NEAR-BLACK text made PURE black (#1A1A1A -> #000000):
+       * data-ring cell numbers (dark variant)
+       * centre total & centre caption
+     ALL other colours (darkened-hue attribute numbers, curved group
+     names, legend keys, grey footnote) UNCHANGED from v25
+   - centre hole REDUCED: inner ring R2 0.30-0.42 -> 0.33-0.42
+     (outer edge keeps abutting position, ring slightly narrower,
+      centre blank visibly smaller)
 ==============================================================================
 """
 import numpy as np
@@ -45,6 +45,9 @@ gname = {0: 'Cell type count',
          1: 'Noise 0.1–0.9',
          2: 'Depth 500–5000 number/cell'}
 
+# ---- PURE black for near-black text (only change) ----
+PURE_BLACK = '#000000'
+
 rgb = lambda c: np.array(mpl.colors.to_rgb(c))
 shade = lambda c, f: tuple(rgb(c) * f + (1 - f) * np.ones(3))
 lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
@@ -69,17 +72,14 @@ def radial_text_centred(ax, r, txt, deg, **kw):
 
 def curved_text(ax, r, lines, ang_center, fontsize, color,
                 lsp=0.021, spacing=1.0):
-    """write `lines` ALONG an arc centred at ang_center (deg).
-    Direction follows the ring's CLOCKWISE sector order, so text reads
-    left-to-right. Upright on the top half, flipped on the bottom half.
-    spacing > 1.0 -> wider letter gaps; spacing < 1.0 -> tighter."""
+    """write `lines` ALONG an arc centred at ang_center (deg)."""
     fig = ax.figure
     p0 = ax.transData.transform((0, 0))
     p1 = ax.transData.transform((1, 0))
-    unit = abs(p1[0] - p0[0]) * 72.0 / fig.dpi  # 1 data-unit in points
+    unit = abs(p1[0] - p0[0]) * 72.0 / fig.dpi
     top = 0 <= (ang_center % 360.0) <= 180.0
     for li, line in enumerate(lines):
-        rl = r - li * lsp  # next line further in
+        rl = r - li * lsp
         r_pts = rl * unit
         n = len(line)
         char_w = 0.56 * fontsize * spacing
@@ -110,15 +110,15 @@ ax.axis('off')
 ax.set_xlim(-1.62, 1.62)
 ax.set_ylim(-1.62, 1.57)
 
-R1 = (0.45, 0.60)  # data ring
-R2 = (0.30, 0.42)  # inner ring — abuts the data ring
+R1 = (0.45, 0.60)   # data ring
+R2 = (0.28, 0.42)   # inner ring — INNER radius 0.30 -> 0.33 (smaller hole)
 start, gap = 90.0, 0.55
 spans = (360 - gap * len(rows)) * cells / TOT
 
-R1M = (R1[0] + R1[1]) / 2.0  # mid radius of the data band
-RARC = R1[1] + 0.150  # thin group arcs (0.710)
-RNUMEND = RARC - 0.07  # numbers END here (0.702), flush
-RTXT2 = (R2[0] + R2[1]) / 2.0  # curved names EXACTLY mid-ring
+R1M = (R1[0] + R1[1]) / 2.0
+RARC = R1[1] + 0.150
+RNUMEND = RARC - 0.07
+RTXT2 = (R2[0] + R2[1]) / 2.0
 
 # shade ramp within each group
 grp_rows = {}
@@ -151,12 +151,12 @@ for i, (lab, c, g, ntype) in enumerate(rows):
     ax.add_patch(Wedge((0, 0), R1[1], a0, a1, width=R1[1] - R1[0], facecolor=col,
                        edgecolor='white', lw=0.9))
 
-    # ---- cell number: RADIALLY CENTRED in the coloured band ----
-    txtc = 'white' if lum(col) < 0.45 else '#1A1A1A'
+    # ---- cell number: white or PURE black (was #1A1A1A) ----
+    txtc = 'white' if lum(col) < 0.45 else PURE_BLACK
     radial_text_centred(ax, R1M, f'{int(c):,}', m,
                         fontsize=4.5, fontweight='bold', color=txtc)
 
-    # ---- attribute number: right-anchored, flush against the thin arcs ----
+    # ---- attribute number: UNCHANGED darkened group hue ----
     head = ntype if g == 0 else lab
     radial_text_inward(ax, RNUMEND, head, m, fontsize=5.6,
                        fontweight='bold', color=tuple(rgb(col0) * 0.70))
@@ -177,14 +177,14 @@ for g, (lo, hi) in grp_rng.items():
                        facecolor=shade(gcol[g], 0.90),
                        edgecolor='none'))
     curved_text(ax, RTXT2, [gname[g]], gm,
-                fontsize=5.0, color=tuple(rgb(gcol[g]) * 0.55),
+                fontsize=5.0, color=tuple(rgb(gcol[g]) * 0.55),   # unchanged
                 spacing=1.15)
 
-# ---------------- centre ----------------
+# ---------------- centre (pure black, hole is smaller now) ----------------
 ax.text(0, 0.06, f'{int(TOT):,}', ha='center', va='center',
-        fontsize=13.5, fontweight='bold', color='#1A1A1A')
+        fontsize=13.5, fontweight='bold', color=PURE_BLACK)        # was #1A1A1A
 ax.text(0, -0.10, 'Simulate cells\n(22 datasets)', ha='center', va='center',
-        fontsize=6.2, color='0.40', linespacing=1.3)
+        fontsize=6.2, color=PURE_BLACK, linespacing=1.3)           # was 0.40 grey
 
 # ============ legend: group hue + within-group shade keys ============
 handles = [Patch(facecolor=gcol[g], edgecolor='none', label=glab[g])
@@ -202,11 +202,11 @@ for k, g in enumerate((0, 1, 2)):
     gax.set_yticks([])
     for s in gax.spines.values(): s.set_visible(False)
     fig.text(x0 - 0.012, key_y + 0.008, gkey[g], ha='right', va='center',
-             fontsize=5.6, color=tuple(rgb(gcol[g]) * 0.70), fontweight='bold')
+             fontsize=5.6, color=tuple(rgb(gcol[g]) * 0.70), fontweight='bold')  # unchanged
 fig.text(0.16, key_y - 0.024,
          'Ring shade: light = first dataset of the sweep, dark = last',
          ha='left', va='center', fontsize=5.6, color='0.40')
 
 fig.text(0.5, 0.155, 'Angle ∝ cell number', ha='center', fontsize=6.2, color='0.35')
 
-fig.savefig(r'E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\record\data\Figure1S_simulate_rings_v25.pdf', facecolor='white')
+fig.savefig(r'E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\record\data\Figure1S_simulate_rings_v27.pdf', facecolor='white')

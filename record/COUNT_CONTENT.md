@@ -45,7 +45,7 @@
 | TCGA        | 15               | 344                        |
 | AD          | 7                | 58                         |
 | BBC         | 20               | 22                         |
-| Platform    | >150             | 15805                      |
+| Platform    | >150             | 15884                      |
 
 ## Fetal organ tissue types
 
