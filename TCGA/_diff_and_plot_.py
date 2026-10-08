@@ -576,17 +576,17 @@ cancer_gene_whitelist = {
     "CAUSALdb_CRTOCICMNOB_GA474_5596":  # 乳腺癌 (BRCA)
         ["AZGP1", "BRCA1", "BRCA2", "AR", "KDM6A", "TP53", "PALB2", "ESR1", "AGR3", "SCGB2A2", "TARP", "STEAP2", "FOXC1", "CDKN2A", "ERBB2"],
     "FinnGen_C3_COLON_ADENO_EXALLC_75": # 结肠腺癌 (COAD)
-        ["VIL1", "MYC", "APC", "KRAS", "TP53", "AXIN2", "MUTYH", "CDH17", "CEACAM5", "LGR5", "CD24", "TOP2A", "RRM2", "REG4", "FAP"],
+        ["VIL1", "PHGR1", "MYC", "APC", "KRAS", "TP53", "AXIN2", "MUTYH", "CDH17", "CEACAM5", "LGR5", "CD24", "TOP2A", "RRM2", "REG4"],
     "CAUSALdb_COB_FG02586_3229":        # 脑癌 (GBMx)
-        ["GRIK1", "PTEN", "TP53", "EGFR", "NF1", "IDH1", "CDK4", "MDM2", "RB1", "PDGFRA", "BARD1", "NRAS"],
+        ["GRIA2", "GRIK1", "PTEN", "TP53", "EGFR", "NF1", "IDH1", "CDK4", "MDM2", "RB1", "PDGFRA", "BARD1", "NRAS"],
     "CAUSALdb_NPG_PE06315_8813":        # 肾小球肾炎 (KIRC 背景可关注肾脏基因)
         ["PAX2", "PKD1", "PKD2", "NPHS1", "NPHS2", "WT1", "LAMB2", "PROM1", "VAV2", "UMOD", "PTPRO", "ITGB4", "RUNX3"],
     "CAUSALdb_LA_GCST004744_11179":     # 肺腺癌 (LUAD)
-        ["IGF1", "EGFR", "ALK", "EML4", "TP53", "STK11", "KEAP1", "MET", "ROS1", "BRAF", "KRAS", "RBM10", "EML4", "NFE2L2", "CDKN2A", "RBM20"],
+        ["SFTA3", "IGF1", "EGFR", "ALK", "EML4", "TP53", "STK11", "KEAP1", "MET", "ROS1", "BRAF", "KRAS", "RBM10", "EML4", "NFE2L2", "CDKN2A", "RBM20"],
     "CAUSALdb_MISCEAC_F900364_1489":    # 黑色素瘤 (SKCM)
-        ["SLC45A2", "BRAF", "NRAS", "NF1", "KIT", "CDKN2A", "MITF", "BAP1", "TERT", "PTPN1", "CTNNB1", "DROSHA", "MLLT10", "RAC1", "TP53"],
+        ["SLC45A2", "BRAF", "PRAME", "NRAS", "NF1", "KIT", "CDKN2A", "MITF", "BAP1", "TERT", "PTPN1", "CTNNB1", "DROSHA", "MLLT10", "RAC1", "TP53"],
     "BBJ_Urolithiasis_76":              # 尿石症 (KIRP 背景可关注肾脏/尿路基因)
-        ["SLC17A1", "SLC17A3", "SLC22A6", "UMOD", "CASR", "VDR", "ALPL", "ANK1", "WNT5A", "TPH1", "ABCG2", "FLT4", "AKT2"],
+        ["SLC17A2", "UGT1A9", "SLC17A1", "SLC17A3", "SLC22A6", "UMOD", "CASR", "VDR", "ALPL", "ANK1", "WNT5A", "TPH1", "ABCG2", "FLT4", "AKT2"],
 }
 
 trait_gene_dict: dict = {}
