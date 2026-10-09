@@ -22,8 +22,7 @@ def add_trs_anno(adata: AnnData) -> AnnData:
     adata.obs['color'] = adata.obs[clusters].map(cell_type_color_map)
     adata.var.rename_axis("index", inplace=True)
     adata.var = pd.merge(adata.var, trait_info, left_on="id", right_on="f_trait_code", how="inner")
-    adata.var["id"] = adata.var["f_trait_abbr"].astype(str) + ", " + adata.var["f_author"].astype(str)
-    adata.var.index = adata.var["id"]
+    adata.var.index = adata.var["f_trait_code"]
     return adata
 
 
@@ -32,10 +31,172 @@ base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
 # base_path: str = "L:/keti"
 # base_path: str = "/work/home/ac1dyrvmyl/keti"
 
+data_path: str = f"{base_path}/topic/result/E-MTAB-12919/data"
+plot_output = f"{base_path}/topic/plot/E-MTAB-12919/feat"
+
 file_path: str = f"{base_path}/project_code/sciv_reproducibility"
 trait_anno_file: str = f"{file_path}/heart/normal_E-MTAB-12919/data/traits.xlsx"
-trait_info = pd.read_excel(trait_anno_file, sheet_name="result")
-trait_info.index = trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str)
+
+trait_info = pd.read_excel(f"{data_path}/difference/trait_info_filtered.xlsx")
+f_trait_code_list = [
+    # Adip1
+    'CAUSALdb_LDLCAEGAFAAS_DB562_9247', 'CAUSALdb_RLCAEG_DB648_9013', 'CAUSALdb_PA_PH085_7764',
+    'CAUSALdb_TOFOUICUOSM_FG03708_6612', 'CAUSALdb_TOBMSOOBM_PE01426_22',
+    # Adip3
+    'CAUSALdb_WHRINS_PH267_4835', 'CAUSALdb_TOSUOBCCLPMOBC_PE01304_9698',
+    # AVN_P_cell
+    'CAUSALdb_OCC_PE01179_7474', 'CAUSALdb_CS_GCST90104546_5937', 'CAUSALdb_NIC_F901165_5807',
+    'CAUSALdb_TMCS_PE00710_9916', 'CAUSALdb_TMCS_FG04458_9292', 'CAUSALdb_amiodarone_PE06820_10393',
+    'CAUSALdb_flecainide_PE06988_8773', 'CAUSALdb_TMCF_PE00775_5014', 'CAUSALdb_TMCF_FG04449_3844',
+    'FinnGen_I9_NONISCHCARDMYOP_618',
+    # SAN_P_cell
+    'CAUSALdb_MI_PA00494_8159', 'CAUSALdb_OPMOKPTAOAWN_PE02306_5532', 'CAUSALdb_rivaroxaban_PE07152_5167',
+    'CAUSALdb_ACFXI_PE06834_1188',
+    # aCM1
+    'CAUSALdb_DBP_MR02491_10208', 'CAUSALdb_DBP_OT279_724',
+    # aCM2
+    'CAUSALdb_PD_PE03962_779', 'CAUSALdb_PI_MR33487_8119', 'CAUSALdb_HR_MR03687_4882',
+    'CAUSALdb_EHR_BE222_6260', 'CAUSALdb_PRDBPM_MR36690_4572', 'CAUSALdb_PRDBPM_PE04476_2120',
+    'CAUSALdb_NTPBNPL_GD02071_3988', 'CAUSALdb_SNDB_PE06041_8686', 'CAUSALdb_CD_F901132_5822',
+    'CAUSALdb_HFS_F901139_5509', 'CAUSALdb_HFSMCE_F901145_2402', 'CAUSALdb_ACHF_F901140_9206',
+    'CAUSALdb_QCMOCS_PE05128_3689', 'CAUSALdb_CSHSD_PE06636_10188', 'CAUSALdb_LVSM_GD01009_8370',
+    'CAUSALdb_LVSM_GD01010_586', 'CAUSALdb_SBPCAMRABM_PA00442_7239', 'CAUSALdb_SBPARABM_PA00439_1173',
+    'CAUSALdb_SBPCAMR_PA00443_4129', 'CAUSALdb_PPCAMRABM_PA01273_8006',
+    # EC2_cap
+    'CAUSALdb_IHD_PA01047_12518', 'CAUSALdb_IIIHD_AT623_7454', 'CAUSALdb_IAP_PA01003_12763',
+    'CAUSALdb_AP_PA01050_12779', 'CAUSALdb_MI_FG02202_2611', 'CAUSALdb_MI_PA01049_11595',
+    'CAUSALdb_MI_GD03524_12724', 'CAUSALdb_IAMI_AT397_3754', 'CAUSALdb_IAMI_PE04817_2332',
+    'CAUSALdb_ICIHD_PA01004_12785', 'CAUSALdb_ICIHD_AT400_8702', 'CAUSALdb_OCIHDU_PA01052_12838',
+    'CAUSALdb_VHPDBDA_PA00759_6536', 'CAUSALdb_VHPDBDA_MR09598_4365', 'CAUSALdb_CA_PA01051_12798',
+    'CAUSALdb_CA_FG02182_12633', 'CAUSALdb_CAD_PH369_11255', 'UKBB_CAD_73',
+    'CAUSALdb_CDERE_F900741_12909', 'FinnGen_FG_CVD_385',
+    'CAUSALdb_AHBPD_FG01794_6396', 'CAUSALdb_AHBPD_GA174_7131', 'CAUSALdb_AHBPD_MR14447_6861',
+    'CAUSALdb_AHBPD_PE04239_873', 'CAUSALdb_IOMHBP_MR28999_551', 'CAUSALdb_IOMHBP_PE01463_12723',
+    'CAUSALdb_IOSHBP_FG00392_5673', 'CAUSALdb_IOSHBP_FG03221_9769', 'CAUSALdb_IOSHBP_GA466_3733',
+    'CAUSALdb_IOSHBP_MR33330_2470', 'CAUSALdb_IOSHBP_PA00681_12179', 'CAUSALdb_HHD_F901152_3946',
+    'FinnGen_I9_HYPTENSHD_610', 'CAUSALdb_DSIIEPH_MR34051_11933', 'CAUSALdb_DBPAR_MR30720_10852',
+    'CAUSALdb_AMNTTAOI_F902188_13634',
+    'CAUSALdb_TMCA_MR08697_9023', 'CAUSALdb_TMCA_FG00247_1944', 'CAUSALdb_TMCA_FG03526_9552',
+    'CAUSALdb_TMCA_GA432_4844', 'CAUSALdb_TMCA_PA00650_5219', 'CAUSALdb_atenolol_PE06857_4498',
+    'CAUSALdb_TMCA_PA00654_11203', 'CAUSALdb_TMCA_FG00257_11923', 'CAUSALdb_TMCA_FG03519_8310',
+    'CAUSALdb_TMCA_GA435_4643', 'CAUSALdb_TMCA_MR36943_11159', 'CAUSALdb_amlodipine_PE06822_10122',
+    'CAUSALdb_TMCR_PE00484_3532', 'CAUSALdb_TMCR_MR19121_6443', 'CAUSALdb_TMCR_FG00241_4268',
+    'CAUSALdb_TMCR_FG03491_1228', 'CAUSALdb_ramipril_PE07149_4039',
+    'CAUSALdb_bendroflumethiazide_PA01103_3373', 'CAUSALdb_TMCB_MR26448_11446',
+    'CAUSALdb_TMCB_GA441_860', 'CAUSALdb_TMCB_FG03461_11749', 'CAUSALdb_TMCB_FG00277_10767',
+    'CAUSALdb_TMCB_PA00660_12238', 'CAUSALdb_AIAH_PE06784_3774', 'CAUSALdb_ARBAHA_PE06828_3499',
+    'CAUSALdb_CCBDAH_PE06901_12806', 'CAUSALdb_TDD_PE07199_11636', 'CAUSALdb_HFAAM_F901141_7619',
+    'FinnGen_I9_HEARTFAIL_AND_ANTIHYPERT_603',
+    'CAUSALdb_TMCA_FG00248_8952', 'CAUSALdb_TMCA_FG03313_12648', 'CAUSALdb_TMCA_MR38574_1236',
+    'CAUSALdb_TMCA_PE00589_3470', 'CAUSALdb_MFPRCHA_FG02045_406', 'CAUSALdb_MFPRCHA_FG03306_869',
+    'CAUSALdb_MFPRCHA_MR30766_10228', 'CAUSALdb_MFPRCHA_PE03621_12258',
+    'CAUSALdb_VTD_AT497_7185', 'CAUSALdb_DVTD_AT262_2451', 'CAUSALdb_VT_GCST90038607_12888',
+    'CAUSALdb_DOAAACF_F900742_6219', 'FinnGen_FG_DOAAC_386',
+    'CAUSALdb_MONV_AT540_10339', 'CAUSALdb_MONV_PE05009_1847', 'CAUSALdb_GCA_PE06083_4441',
+    'CAUSALdb_TA_F901804_6515', 'CAUSALdb_EGWPMAP_GD00718_9690', 'CAUSALdb_EGWPMAP_GD09513_11471',
+    'CAUSALdb_TMCS_FG00242_7352', 'CAUSALdb_TMCS_PE00504_12140', 'CAUSALdb_MFCBPODCLM_FG02100_10951',
+    'CAUSALdb_MFCBPODCLM_FG03197_12683', 'CAUSALdb_MFCBPODCLM_PE03678_10826',
+    'CAUSALdb_OHD_F900743_8797', 'CAUSALdb_LVSM_GD01014_9685', 'CAUSALdb_LVSM_GD01012_6749',
+    'CAUSALdb_RVSVM_GCST90134594_5914',
+    'CAUSALdb_BMIF_PH002_7664', 'CAUSALdb_BMIM_PH003_8598', 'CAUSALdb_BMI_PH001_8012',
+    'CAUSALdb_OC_PH199_2515', 'FinnGen_E4_OBESITYNAS_301', 'CAUSALdb_WHRAFBIMYO_PH246_4661',
+    'CAUSALdb_CTS_PA00800_12703',
+    # EC3_cap
+    'FinnGen_Q17_CONGEN_MALFO_PULMONARY_TRICU_VALVES_1155', 'CAUSALdb_CMOPATV_F902128_10748',
+    'CAUSALdb_RVEDV_GCST90134588_921', 'CAUSALdb_RVEDVM_GCST90134592_8615',
+    # EC4_immune
+    'CAUSALdb_MAPAR_PA00965_13518', 'CAUSALdb_MAPAR_PA00968_13250', 'UKBB_MAP_31', 'UKBB_DBP_40',
+    'CAUSALdb_MAPCAMR_PA00972_12521', 'CAUSALdb_MAPCAMR_PA00969_13268', 'CAUSALdb_SBPAR_FG01897_12477',
+    'CAUSALdb_DBPAR_PA00921_13245', 'CAUSALdb_DBPAR_FG01896_11622', 'UKBB_SBP_21',
+    'FinnGen_I9_HYPTENS_609',
+    # EC5_art
+    'CAUSALdb_aging_GD09084_10255', 'CAUSALdb_IEPH_GA506_11602', 'CAUSALdb_VHPDBDHBP_GA366_13021',
+    'FinnGen_I9_MI_STRICT_617', 'CAUSALdb_MFCBPODCLM_GA405_11771', 'CAUSALdb_TMCS_FG03341_10819',
+    'CAUSALdb_BMI_PH153_11284',
+    # EC6_ven
+    'CAUSALdb_DBPCAMR_PA00959_13287', 'CAUSALdb_DBPAR_GA194_12301', 'CAUSALdb_MFCBPODBPM_PE03680_12008',
+    'CAUSALdb_MFCBPDOTEHBPM_MR04307_13379', 'CAUSALdb_MFCBPDOTEHBPM_FG02042_13135',
+    'CAUSALdb_NCICSRH_GA412_11720', 'CAUSALdb_CAD_CA449_9095', 'FinnGen_FG_OTHHEART_387',
+    # EC10_CMC-like
+    'CAUSALdb_PEHCPCATP_F901995_3137',
+    # FB1
+    'CAUSALdb_VEGFDL_GD02058_9654', 'CAUSALdb_MCIIMTAD_PE04155_6439',
+    # FB2
+    'CAUSALdb_Hypertension_MR11092_1524', 'CAUSALdb_lisinopril_PE07052_8668', 'CAUSALdb_EPT_BE225_3268',
+    'CAUSALdb_OPMOKIOCPSN_PE02317_676', 'CAUSALdb_OPMOUIOELR_PE02727_9975',
+    # FB3
+    'CAUSALdb_LAL_GCST90019513_13769', 'CAUSALdb_DOA_F901112_2791',
+    # EC8_ln
+    'CAUSALdb_SBPMRABM_PE04525_1102', 'CAUSALdb_LVSM_GD01008_3587', 'CAUSALdb_LVSM_GD01007_5949',
+    # B_plasma
+    'CAUSALdb_MORA_PE04992_12159', 'CAUSALdb_RA_FG02333_8954', 'FinnGen_M13_SYSTCONNECT_978',
+    # NK_CD16hi
+    'CAUSALdb_AHA_AT117_12388', 'CAUSALdb_AHOA_GCST90038661_11696', 'CAUSALdb_MSLE_PE05010_11278',
+    'CAUSALdb_SLE_PE06507_11676', 'CAUSALdb_MOIS_AT342_5563',
+    # NK_CD56hi
+    'CAUSALdb_aging_GD09088_6027', 'FinnGen_E4_GRAVES_STRICT_281', 'FinnGen_AUTOIMMUNE_HYPERTHYROIDISM_59',
+    # Mast
+    'CAUSALdb_PAM_GD00214_8237',
+    # Meso
+    'CAUSALdb_CIMTMOTMC_GCST90092503_5618', 'CAUSALdb_OPMOLEOCAAPROCA_PE02341_6977',
+    # PC1_vent
+    'CAUSALdb_VWFAEGAFM_DB182_3881', 'CAUSALdb_MCIIMTAD_PE04158_8333', 'CAUSALdb_MCIIMTAD_PE04149_3358',
+    'CAUSALdb_MCIIMTAD_PE04148_4124', 'CAUSALdb_TMCR_GA427_132', 'CAUSALdb_CS_GCST90104541_8396',
+    # SMC1_basic
+    'CAUSALdb_DBPMRABM_PE04488_5307', 'CAUSALdb_DBPMRABM_PE04487_5416', 'CAUSALdb_DBPMR_FG02169_11270',
+    'CAUSALdb_DBPMR_PE04474_10423', 'CAUSALdb_DBPMR_MR16140_5201',
+    # CD14+Mo
+    'FinnGen_AUTOIMMUNE_58', 'UKBB_DVT_19',
+    # CD16+Mo
+    'UKBB_AID_Combined_70', 'FinnGen_AUTOIMMUNE_NONTHYROID_60',
+    'FinnGen_AUTOIMMUNE_NONTHYROID_STRICT_61', 'CAUSALdb_NCICSRRA_PE00354_11643',
+    # DC
+    'CAUSALdb_SSSD_F902222_8727', 'CAUSALdb_ONVF_F901969_10908',
+    # LYVE1+IGF1+MP
+    'CAUSALdb_PRPPL_GD02026_2743', 'CAUSALdb_TTPAL_GD02055_6581', 'CAUSALdb_RA_PA01075_13779',
+    'FinnGen_OTHER_SYSTCON_FG_1121', 'FinnGen_Z21_TOBAC_USE_1234', 'CAUSALdb_PNAAC_PE06081_6409',
+    # LYVE1+TIMD4+MP
+    'CAUSALdb_CRPL_MR12753_12950', 'CAUSALdb_RL_GD02023_5626', 'CAUSALdb_SH_F901150_5479',
+    'CAUSALdb_UDWMUC_F900545_1280', 'CAUSALdb_ISLAA_MR39583_311', 'CAUSALdb_PVD_PE06075_7171',
+    'CAUSALdb_AOA_PE06066_3174', 'CAUSALdb_ODOAAC_F901116_4879', 'CAUSALdb_CP_GCST90038605_12873',
+    'CAUSALdb_RVT_GCST90270399_14511', 'CAUSALdb_IOSHD_GA463_8221', 'CAUSALdb_IOSHD_FG00382_3405',
+    'BBJ_RA_63', 'FinnGen_RHEUMA_SEROPOS_WIDE_1182', 'FinnGen_RHEUMA_OTHER_WIDE_1178',
+    'FinnGen_SPONDYLOARTHRITIS_1197', 'FinnGen_M13_ANKYLOSPON_STRICT_879', 'FinnGen_M13_ANKYLOSPON_878',
+    'FinnGen_M13_SACROILIITIS_961', 'FinnGen_M13_SPONDYLINFLAMNAS_970', 'CAUSALdb_AS_AT141_7981',
+    'CAUSALdb_LE_F901544_10938', 'FinnGen_L12_LUPUS_842', 'FinnGen_SLE_FG_1193',
+    'CAUSALdb_GDSD_F900566_13765', 'FinnGen_M13_SYSTSLCE_979',
+    # Purkinje_cell
+    'CAUSALdb_AB_F901118_2717', 'CAUSALdb_CCD_PE06016_3078', 'CAUSALdb_HFN_PE06045_8901',
+    'CAUSALdb_IHF_PE04837_9037', 'CAUSALdb_CHFN_PE06043_3496', 'CAUSALdb_NC_F901166_5300',
+    'CAUSALdb_IM_PE07035_1061', 'CAUSALdb_TMCCA_PE00836_5385', 'CAUSALdb_TMCLHMMT_PE00537_3962',
+    # vCM1
+    'CAUSALdb_PT_F901174_8133', 'FinnGen_I9_PAROXTAC_623', 'CAUSALdb_QI_GCST90165290_10872',
+    'FinnGen_I9_CONDUCTIO_598', 'CAUSALdb_LDD_PE07058_2753', 'CAUSALdb_furosemide_PE07000_8359',
+    'CAUSALdb_TMCCA_PE00831_1337', 'CAUSALdb_TMCD_FG00256_357', 'CAUSALdb_doxazosin_PA01112_3901',
+    'FinnGen_I9_HEARTFAIL_EXMORE_607', 'FinnGen_Q17_OTHER_CONGEN_MALFO_HEART_1168',
+    # vCM3_stressed
+    'CAUSALdb_HN_FG02755_4618', 'CAUSALdb_INAVD_AT222_9384', 'CAUSALdb_OPMOKXROAV_PE02290_3490',
+    'CAUSALdb_HVD_PE05976_388', 'CAUSALdb_HVR_PE05981_9076', 'CAUSALdb_CCA_PE06635_4119',
+    'CAUSALdb_CACCA_PE06634_1554', 'CAUSALdb_LVEDVAWBAS_GCST90268133_14472',
+    'FinnGen_I9_HYPTENSRD_611', 'CAUSALdb_IAMAEGAFAAS_DB076_6102', 'CAUSALdb_DDAEGAFM_DB154_9242',
+    'CAUSALdb_DRPADTHC_MR06644_9441',
+    # vCM4
+    'FinnGen_I9_HEARTFAIL_AND_HYPERTCARDIOM_605', 'FinnGen_I9_CARDMYOOTH_594',
+    'FinnGen_FG_CARDMYO_384', 'FinnGen_I9_CARDMYO_592', 'CAUSALdb_LVM_GD00646_5145',
+    'CAUSALdb_BS_GCST90086158_7800', 'CAUSALdb_FDAB_PE06018_3790', 'FinnGen_I9_AVBLOCK_589',
+    'CAUSALdb_Myocarditis_F901164_3304', 'CAUSALdb_CFVM_GCST90093317_6752',
+    'CAUSALdb_CFVM_GCST90093316_2897', 'CAUSALdb_PWRI_FG01901_1681', 'CAUSALdb_PWRI_PA00933_1035',
+    'CAUSALdb_PWRI_MR10179_1322', 'CAUSALdb_PWASI_PE04110_2436', 'CAUSALdb_PWASI_BE302_10308',
+    'CAUSALdb_PWPTPT_PE04339_9064', 'CAUSALdb_PE_F902039_6718', 'CAUSALdb_candesartan_PE06902_13333',
+    'CAUSALdb_TMCCC_FG00273_2697', 'CAUSALdb_TMCCC_FG03798_1906', 'CAUSALdb_TMCCC_MR07127_2968',
+    'CAUSALdb_TMCCC_PE00886_2990', 'CAUSALdb_TMCE_FG03876_256', 'CAUSALdb_TMCE_MR39907_2083',
+    'CAUSALdb_TMCL_GA426_8650', 'CAUSALdb_SAAAB_PE07163_1421', 'CAUSALdb_BAWHR_GD00428_13718',
+    'CAUSALdb_CPODWN_PA00706_6666', 'CAUSALdb_PIPHED_PE06798_9730'
+]
+trait_info = trait_info[trait_info["f_trait_code"].isin(f_trait_code_list)]
+trait_info.to_csv(trait_anno_file, sep="\t", index=False, encoding="utf-8", lineterminator="\n")
+# trait_info = pd.read_excel(trait_anno_file, sheet_name="result")
+trait_info.index = trait_info["f_trait_code"]
 
 clusters = "cell_type"
 columns = ("UMAP1", "UMAP2")
@@ -70,16 +231,14 @@ cell_type_sort = [
     "Mast cell"
 ]
 
-data_path: str = f"{base_path}/topic/result/E-MTAB-12919/data"
-plot_output = f"{base_path}/topic/plot/E-MTAB-12919/feat"
-
 trs = sciv.fl.read_h5ad(os.path.join(data_path, "trs_with_cell_type_3d.h5ad"))
+
 need_columns = ["barcodes", "region", "age", "gender", "cell_type", "cell_state", "clusters", "latent_umap1", "latent_umap2"]
 trs_filter = add_trs_anno(trs)
 trs_filter.var = trs_filter.var[
     ['id', 'pp_sum', 'pp_mean', 'count', 'filename', 'labels', 'seed_cell_count', 'seed_cell_threshold', 'f_trait_id',
-     'f_trait_index', 'f_trait_code', 'f_trait_abbr', 'f_trait_label', 'f_trait_name', 'f_trait',
-     'f_trait_type', 'f_type', 'f_icd10', 'f_category', 'f_sub_category', 'f_three_category', 'f_source_id',
+     'f_trait_index', 'f_trait_code', 'f_trait_abbr', 'f_trait_name', 'f_trait',
+     'f_type', 'f_icd10', 'f_category', 'f_sub_category', 'f_three_category', 'f_source_id',
      'f_source_name', 'f_source_genome', 'f_variant_count', 'f_variant_pp_sum', 'f_hg38_count', 'f_hg38_pp_sum',
      'f_cohort', 'f_author', 'f_popu', 'f_sample_size', 'cell_type', 'rank_index', 'cell_state']
 ]
@@ -87,60 +246,12 @@ sciv.fl.save_h5ad(trs_filter, os.path.join(data_path, "trs_use_result.h5ad"))
 # trs_filter = sciv.fl.read_h5ad(os.path.join(data_path, "trs_use_result.h5ad"))
 trs_filter.layers["trs"] = trs_filter.X
 
-trait_names = [
-    'Ramipril_FG00241, Longda Jiang. et al',
-    'Amlodipine_FG00257, Longda Jiang. et al',
-    'Aspirin_FG02045, Longda Jiang. et al',
-    'Aspirin_PE00589, Pan-UKB team',
-    'Thiazide, Pan-UKB team',
-    'Bendroflumethiazide_FG00277, Longda Jiang. et al',
-    'Bendroflumethiazide_PA01103, Pan-UKB team',
-    'Flecainide_FG04449, Longda Jiang. et al',
-    'Sotalol_FG04458, Longda Jiang. et al',
-    'Fludrocortisone_PE00756, Pan-UKB team',
-    'Palmitoleic acid, Wu JH. et al',
-    'TG_VLDL, Davyson E. et al',
-    'DBP_PE04474, Pan-UKB team',
-    'Resistin, Folkersen L. et al',
-    'Pulse rate, Ben Elsworth. et al',
-    'P duration, Pan-UKB team',
-    'Cardioversion, Pan-UKB team',
-    'Ablation, Pan-UKB team',
-    'Artery_Biopsy, Pan-UKB team',
-    "HBP_FG02030, Longda Jiang. et al",
-    "HBP_FG03158, Longda Jiang. et al",
-    "HBP_GA366, CTGLAB. et al",
-    "HBP_MR41561, Ben Elsworth. et al",
-    'HTN_RD, Kurki, M.I. et al',
-    'Angina_PA01050, Pan-UKB team',
-    'IHD_AT623, Roslin Institute. et al',
-    'Chronic IHD_PA01004, Pan-UKB team',
-    'MI_PA01049, Pan-UKB team',
-    'MI_GD03524, Hartiala JA. et al',
-    'CAD_PH369, Nelson CP . et al',
-    'AVD, Roslin Institute. et al',
-    'HVD, Pan-UKB team',
-    'PAD_F900742, Kurki MI. et al',
-    'VTE, Roslin Institute. et al',
-    'DVT, Roslin Institute. et al',
-    'HV replaced, Pan-UKB team',
-    'SLE_842, Kurki, M.I. et al',
-    'Other RA, Pan-UKB team',
-    'EGPA_GD00718, Lyons PA. et al',
-    'Vasculitis_PE05009, Pan-UKB team',
-    'GCA, Pan-UKB team',
-    'SSc_F902222, Kurki MI. et al',
-    'AID_58, Kurki, M.I. et al',
-    'CCA_PE06634, Pan-UKB team',
-    'Valve_CM_1155, Kurki, M.I. et al',
-    'CP, Pan-UKB team',
-    'Allergy, Pan-UKB team',
-    'Cardiomyopathy, Kurki, M.I. et al',
-    'Brugada syndrome, Barc J. et al',
-    'HF & HCM, Kurki, M.I. et al',
-    'CES, Mishra A. et al',
-    'CVD, Kurki MI. et al'
-]
+trait_top = (
+    trait_info
+    .sort_values('rank_index')
+    .groupby('cell_type', group_keys=False)
+    .head(3)
+)[["f_trait", "cell_type", "cell_state"]]
 
 cell_anno = trs_filter.obs.copy()
 cell_anno["cell_type"] = pd.Categorical(cell_anno["cell_type"], categories=cell_type_sort, ordered=True)
@@ -195,100 +306,81 @@ cell_type_base_colors = {
 
 color_dict = generate_distinct_colors(cell_type_base_colors, categories)
 
+trs_filter = trs_filter[cell_anno.index].copy()
+
+df: DataFrame = trs_filter.T.to_df()
+col_anno: DataFrame = trs_filter.obs.copy()
+
 layer = "trs"
 _output_: str = f"{plot_output}/heatmap/{layer}"
 file.makedirs(_output_)
 
-# DataFrame
-trs_filter.var["f_trait_type"] = trs_filter.var["f_trait_type"].astype(str)
-trs_filter.var["f_trait_label"] = trs_filter.var["f_trait_label"].astype(str)
+plt.subplots(figsize=(3, 4))
+col_ha = HeatmapAnnotation(
+    label=anno_label(
+        col_anno["cell_type"],
+        merge=True,
+        extend=True,
+        frac=0.2,
+        relpos=(0.5, 0),
+        colors=cell_type_color_map
+    ),
+    CellType=anno_simple(
+        col_anno["cell_type"],
+        colors=cell_type_color_map,
+        legend=False,
+        text_kws={'fontsize': 8},
+        height=1.5
+    ),
+    CellState=anno_simple(
+        col_anno["cell_state"],
+        colors=color_dict,
+        legend=True,
+        height=1.5
+    ),
+    axis=1,
+    verbose=0,
+    label_side='right',
+    label_kws=dict(color="black", rotation=0, horizontalalignment="left", fontsize=8)
+)
 
-for _trait_type_, _trait_type_content_ in {
-    "chemical": ['chemical compound', 'indicator', 'therapy'],
-    "disease": ['disease'],
-    "drug": ['drug']
-}.items():
-    _trait_type_trs_ = trs_filter[cell_anno.index][:, trs_filter.var["f_type"].isin(_trait_type_content_)].copy()
-    df: DataFrame = _trait_type_trs_.T.to_df()
-    col_anno: DataFrame = trs_filter.obs.copy()
-    plt.subplots(figsize=(3, 4))
-    col_ha = HeatmapAnnotation(
-        label=anno_label(
-            col_anno["cell_type"],
-            merge=True,
-            extend=True,
-            frac=0.2,
-            relpos=(0.5, 0),
-            colors=cell_type_color_map
-        ),
-        CellType=anno_simple(
-            col_anno["cell_type"],
-            colors=cell_type_color_map,
-            legend=False,
-            text_kws={'fontsize': 8},
-            height=1.5
-        ),
-        CellState=anno_simple(
-            col_anno["cell_state"],
-            colors=color_dict,
-            legend=True,
-            height=1.5
-        ),
-        axis=1,
-        verbose=0,
-        label_side='right',
-        label_kws=dict(color="black", rotation=0, horizontalalignment="left", fontsize=8)
-    )
-    df_rows = df.apply(lambda x: x.name if x.name in trait_names else None, axis=1)
-    df_rows.name = "Selected"
-    row_ha_left = HeatmapAnnotation(
-        TraitType=anno_simple(
-            _trait_type_trs_.var["f_trait_type"],
-            cmap="Set2",
-            height=1.5
-        ),
-        TraitLabel=anno_simple(
-            _trait_type_trs_.var["f_trait_label"],
-            height=1.5
-        ),
-        axis=0,
-        verbose=0
-    )
-    row_ha_right = HeatmapAnnotation(
-        Score=None,
-        selected=anno_label(
-            df_rows,
-            merge=True,
-            extend=True,
-            frac=0.2,
-            relpos=(0, 0.5),
-            height=2.5,
-            **dict(fontsize=6)
-        ),
-        axis=0,
-        verbose=0
-    )
-    ClusterMapPlotter(
-        data=df,
-        top_annotation=col_ha,
-        right_annotation=row_ha_right,
-        left_annotation=row_ha_left,
-        label="TRS",
-        xticklabels=False,
-        yticklabels=False,
-        cmap="Oranges",
-        xlabel="Cell",
-        ylabel="Trait",
-        xlabel_kws=dict(color='black', fontsize=9),
-        ylabel_kws=dict(color='black', fontsize=9),
-        col_cluster=False,
-        row_cluster=False,
-        col_dendrogram=False,
-        row_dendrogram=False
-    )
-    plt.savefig(f"{_output_}/heatmap_trs_cell_{_trait_type_}.png", bbox_inches='tight', pad_inches=0.1)
-    plt.savefig(f"{_output_}/heatmap_trs_cell_{_trait_type_}.pdf", bbox_inches='tight', pad_inches=0.1)
-    plt.close('all')
+df_rows = df.apply(lambda x: x.name if x.name in trait_top.index else None, axis=1)
+df_rows.name = "Selected"
+
+row_ha_right = HeatmapAnnotation(
+    Score=None,
+    selected=anno_label(
+        df_rows,
+        merge=True,
+        extend=True,
+        frac=0.2,
+        relpos=(0, 0.5),
+        height=2.5,
+        **dict(fontsize=6)
+    ),
+    axis=0,
+    verbose=0
+)
+ClusterMapPlotter(
+    data=df,
+    top_annotation=col_ha,
+    right_annotation=row_ha_right,
+    label="TRS",
+    xticklabels=False,
+    yticklabels=False,
+    cmap="Oranges",
+    xlabel="Cell",
+    ylabel="Trait",
+    xlabel_kws=dict(color='black', fontsize=9),
+    ylabel_kws=dict(color='black', fontsize=9),
+    col_cluster=False,
+    row_cluster=False,
+    col_dendrogram=False,
+    row_dendrogram=False
+)
+plt.savefig(f"{_output_}/heatmap_trs_cell.png", bbox_inches='tight', pad_inches=0.1)
+plt.savefig(f"{_output_}/heatmap_trs_cell.pdf", bbox_inches='tight', pad_inches=0.1)
+plt.close('all')
 
 trait_list: list = [
     'LV mass, Aung N. et al',
