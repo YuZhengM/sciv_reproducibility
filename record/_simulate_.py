@@ -37,13 +37,13 @@ TOT = cells.sum()
 gcol = {0: '#0072B2', 1: '#009E73', 2: '#D55E00'}
 glab = {0: 'Cell type number (noise=0)',
         1: 'Noise 0.1–0.9',
-        2: 'Depth 500–5000 number/cell'}
+        2: '500–5000 number/cell type'}
 gkey = {0: '2 → 6 types', 1: 'noise 0.1 → 0.9', 2: '500 → 5000/cell'}
 
 # group names curved along the inner ring (single line each)
 gname = {0: 'Cell type count',
          1: 'Noise 0.1–0.9',
-         2: 'Depth 500–5000 number/cell'}
+         2: '500–5000 number/cell type'}
 
 # ---- PURE black for near-black text (only change) ----
 PURE_BLACK = '#000000'
@@ -148,25 +148,21 @@ for i, (lab, c, g, ntype) in enumerate(rows):
     m = (a0 + a1) / 2
 
     # ---- data ring ----
-    ax.add_patch(Wedge((0, 0), R1[1], a0, a1, width=R1[1] - R1[0], facecolor=col,
-                       edgecolor='white', lw=0.9))
+    ax.add_patch(Wedge((0, 0), R1[1], a0, a1, width=R1[1] - R1[0], facecolor=col, edgecolor='white', lw=0.9))
 
     # ---- cell number: white or PURE black (was #1A1A1A) ----
     txtc = 'white' if lum(col) < 0.45 else PURE_BLACK
-    radial_text_centred(ax, R1M, f'{int(c):,}', m,
-                        fontsize=4.5, fontweight='bold', color=txtc)
+    radial_text_centred(ax, R1M, f'{int(c):,}', m, fontsize=4.5, fontweight='bold', color=txtc)
 
     # ---- attribute number: UNCHANGED darkened group hue ----
     head = ntype if g == 0 else lab
-    radial_text_inward(ax, RNUMEND, head, m, fontsize=5.6,
-                       fontweight='bold', color=tuple(rgb(col0) * 0.70))
+    radial_text_inward(ax, RNUMEND, head, m, fontsize=5.6, fontweight='bold', color=tuple(rgb(col0) * 0.70))
     ang -= (sp + gap)
 
 # ---- thin bracket arcs: just outside the attribute numbers ----
 for g, (lo, hi) in grp_rng.items():
     th = np.linspace(np.radians(lo), np.radians(hi), 60)
-    ax.plot(RARC * np.cos(th), RARC * np.sin(th), lw=1.2, color=gcol[g],
-            solid_capstyle='round')
+    ax.plot(RARC * np.cos(th), RARC * np.sin(th), lw=1.2, color=gcol[g], solid_capstyle='round')
 
 # ---- inner ring: 3 continuous group arcs, NO seams, abutting data ring ----
 for g, (lo, hi) in grp_rng.items():
@@ -174,17 +170,12 @@ for g, (lo, hi) in grp_rng.items():
     a0 = lo + 0.4
     a1 = hi - 0.4
     ax.add_patch(Wedge((0, 0), R2[1], a0, a1, width=R2[1] - R2[0],
-                       facecolor=shade(gcol[g], 0.90),
-                       edgecolor='none'))
-    curved_text(ax, RTXT2, [gname[g]], gm,
-                fontsize=5.0, color=tuple(rgb(gcol[g]) * 0.55),   # unchanged
-                spacing=1.15)
+                       facecolor=shade(gcol[g], 0.90), edgecolor='none'))
+    curved_text(ax, RTXT2, [gname[g]], gm, fontsize=5.0, color=tuple(rgb(gcol[g]) * 0.55), spacing=1.15)
 
 # ---------------- centre (pure black, hole is smaller now) ----------------
-ax.text(0, 0.06, f'{int(TOT):,}', ha='center', va='center',
-        fontsize=13.5, fontweight='bold', color=PURE_BLACK)        # was #1A1A1A
-ax.text(0, -0.10, 'Simulate cells\n(22 datasets)', ha='center', va='center',
-        fontsize=6.2, color=PURE_BLACK, linespacing=1.3)           # was 0.40 grey
+ax.text(0, 0.06, f'{int(TOT):,}', ha='center', va='center', fontsize=13.5, fontweight='bold', color=PURE_BLACK)
+ax.text(0, -0.10, 'Simulate cells\n(22 datasets)', ha='center', va='center', fontsize=6.2, color=PURE_BLACK, linespacing=1.3)
 
 # ============ legend: group hue + within-group shade keys ============
 handles = [Patch(facecolor=gcol[g], edgecolor='none', label=glab[g])

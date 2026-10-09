@@ -606,115 +606,6 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
     # sciv.pl.heatmap(score_group, layer="sum", annot=True, x_name="Indicator", y_name="Trait", output=os.path.join(new_output, f"{name}_sum_heatmap.pdf"))
 
 
-def plot_noise(adata_file: str, data_file: str, name: str, output: str):
-
-    adata = sciv.fl.read_h5ad(adata_file)
-    _stability_data_ = pd.read_table(data_file, header=0)
-
-    new_output = os.path.join(output, name)
-    file.makedirs(new_output)
-
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4.25, 3.2))
-    sciv.pl.heatmap(
-        adata.T,
-        square=False,
-        annot=True,
-        x_name="Noise",
-        y_name="Indicator",
-        close=True,
-        output=os.path.join(new_output, f"score_noise_mean_heatmap.pdf")
-    )
-
-    # need_stability_data = _stability_data_[_stability_data_["noise"] <= 0.85]
-    x_ticks = np.round(np.linspace(0, 0.95, 20), 2)
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
-    sciv.pl.line(
-        _stability_data_,
-        x="noise",
-        y="value",
-        label="sub_label",
-        x_ticks=x_ticks,
-        x_name="Noise",
-        y_name="Score",
-        legend="Method",
-        legend_list=self_legend_list,
-        output=os.path.join(new_output, f"score_noise_{method_name}.pdf")
-    )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
-    sciv.pl.line(
-        _stability_data_,
-        x="noise",
-        y="value",
-        label="sub_label",
-        x_ticks=x_ticks,
-        y_limit=(0, 1),
-        x_name="Noise",
-        y_name="Score",
-        legend="Method",
-        legend_list=self_en_legend_list,
-        start_color_index=13,
-        output=os.path.join(new_output, f"score_noise_{method_name}_en.pdf")
-    )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
-    sciv.pl.line(
-        _stability_data_,
-        x="noise",
-        y="value",
-        label="sub_label",
-        x_ticks=x_ticks,
-        y_limit=(0, 1),
-        x_name="Noise",
-        y_name="Score",
-        legend="Method",
-        legend_list=self_ablation_legend_list,
-        cmap="Set2",
-        start_color_index=3,
-        output=os.path.join(new_output, f"score_noise_{method_name}_ablation.pdf")
-    )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
-    sciv.pl.line(
-        _stability_data_,
-        x="noise",
-        y="value",
-        label="sub_label",
-        x_ticks=x_ticks,
-        x_name="Noise",
-        y_name="Score",
-        legend="Method",
-        legend_list=self_all_legend_list,
-        output=os.path.join(new_output, f"score_noise_{method_name}_all.pdf")
-    )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
-    sciv.pl.line(
-        _stability_data_,
-        x="noise",
-        y="value",
-        label="sub_label",
-        x_ticks=x_ticks,
-        y_limit=(0, 1),
-        x_name="Noise",
-        y_name="Score",
-        legend="Method",
-        legend_list=self_en_ablation_legend_list,
-        cmap="Set2",
-        start_color_index=3,
-        output=os.path.join(new_output, f"score_noise_{method_name}_en_ablation.pdf")
-    )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
-    sciv.pl.line(
-        _stability_data_,
-        x="noise",
-        y="value",
-        label="sub_label",
-        x_ticks=x_ticks,
-        x_name="Noise",
-        y_name="Score",
-        legend="Method",
-        legend_list=self_en_all_legend_list,
-        output=os.path.join(new_output, f"score_noise_{method_name}_en_all.pdf")
-    )
-
-
 def variant_size_plot(score_group_file: str, output: str, threshold: float = 0, variant_sizes: list = None):
 
     new_output = os.path.join(output, "variant_size")
@@ -875,19 +766,19 @@ if __name__ == '__main__':
         Calculate relevant indicator information: "Accuracy", "F1", "Specificity", "MCC", "auROC", "auPRC"
         """
 
-        # set_score(adata_file=f"{sciv_path}/data/trs.h5ad")
-        # set_compare_score(adata_file=f"{compare_path}/GSE139369_ELM_sim_{count}_0/GSE139369_ELM_sim_{count}_trs_0.h5ad")
-        #
-        # score = create_method_score(
-        #     score1=f"{sciv_path}/data/trait_score.txt",
-        #     score2=f"{compare_path}/GSE139369_ELM_sim_{count}_0/trait_score.txt"
-        # )
-        # sciv.fl.save_h5ad(score, f"{sciv_path}/data/trs_method_score.h5ad")
-        #
-        # score = sciv.fl.read_h5ad(f"{sciv_path}/data/trs_method_score.h5ad")
-        # score = subset_and_sort_adata(score, "score_labels", indicator_list)
-        # score_group = create_method_score_group(score)
-        # sciv.fl.save_h5ad(score_group, f"{sciv_path}/data/trs_method_score_group.h5ad")
+        set_score(adata_file=f"{sciv_path}/data/trs.h5ad")
+        set_compare_score(adata_file=f"{compare_path}/GSE139369_ELM_sim_{count}_0/GSE139369_ELM_sim_{count}_trs_0.h5ad")
+
+        score = create_method_score(
+            score1=f"{sciv_path}/data/trait_score.txt",
+            score2=f"{compare_path}/GSE139369_ELM_sim_{count}_0/trait_score.txt"
+        )
+        sciv.fl.save_h5ad(score, f"{sciv_path}/data/trs_method_score.h5ad")
+
+        score = sciv.fl.read_h5ad(f"{sciv_path}/data/trs_method_score.h5ad")
+        score = subset_and_sort_adata(score, "score_labels", indicator_list)
+        score_group = create_method_score_group(score)
+        sciv.fl.save_h5ad(score_group, f"{sciv_path}/data/trs_method_score_group.h5ad")
 
     """
     Plot
