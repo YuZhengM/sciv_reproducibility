@@ -18,7 +18,6 @@ file = sciv.ul.file_method("CAD_E-MTAB-12919")
 # noinspection DuplicatedCode
 def add_trs_anno(adata: AnnData) -> AnnData:
     adata = adata[:, trait_info["f_trait_code"]]
-    adata.obs = adata.obs[need_columns]
     adata.obs['color'] = adata.obs[clusters].map(cell_type_color_map)
     adata.var.rename_axis("index", inplace=True)
     adata.var = pd.merge(adata.var, trait_info, left_on="id", right_on="f_trait_code", how="inner")
@@ -196,7 +195,8 @@ f_trait_code_list = [
 trait_info = trait_info[trait_info["f_trait_code"].isin(f_trait_code_list)]
 trait_info.to_csv(trait_anno_file, sep="\t", index=False, encoding="utf-8", lineterminator="\n")
 # trait_info = pd.read_excel(trait_anno_file, sheet_name="result")
-trait_info.index = trait_info["f_trait_code"]
+trait_info.index = trait_info["f_trait_code"].astype(str)
+trait_info.rename_axis("index", inplace=True)
 
 clusters = "cell_type"
 columns = ("UMAP1", "UMAP2")
@@ -233,7 +233,11 @@ cell_type_sort = [
 
 trs = sciv.fl.read_h5ad(os.path.join(data_path, "trs_with_cell_type_3d.h5ad"))
 
-need_columns = ["barcodes", "region", "age", "gender", "cell_type", "cell_state", "clusters", "latent_umap1", "latent_umap2"]
+trait_info["cell_type"] = pd.Categorical(trait_info["cell_type"], categories=cell_type_sort, ordered=True)
+trait_info["cell_state"] = trait_info["cell_state"].astype(str)
+trait_info.sort_values(['cell_type', 'cell_state'], inplace=True)
+trait_info["cell_type__cell_state"] = trait_info["cell_type"].astype(str) + "__" + trait_info["cell_state"].astype(str)
+
 trs_filter = add_trs_anno(trs)
 trs_filter.var = trs_filter.var[
     ['id', 'pp_sum', 'pp_mean', 'count', 'filename', 'labels', 'seed_cell_count', 'seed_cell_threshold', 'f_trait_id',
@@ -246,18 +250,18 @@ sciv.fl.save_h5ad(trs_filter, os.path.join(data_path, "trs_use_result.h5ad"))
 # trs_filter = sciv.fl.read_h5ad(os.path.join(data_path, "trs_use_result.h5ad"))
 trs_filter.layers["trs"] = trs_filter.X
 
+cell_anno = trs_filter.obs.copy()
+cell_anno["cell_type"] = pd.Categorical(cell_anno["cell_type"], categories=cell_type_sort, ordered=True)
+cell_anno["cell_state"] = cell_anno["cell_state"].astype(str)
+cell_anno.sort_values(['cell_type', 'cell_state'], inplace=True)
+cell_anno["cell_type__cell_state"] = cell_anno["cell_type"].astype(str) + "__" + cell_anno["cell_state"].astype(str)
+
 trait_top = (
     trait_info
     .sort_values('rank_index')
     .groupby('cell_type', group_keys=False)
     .head(3)
 )[["f_trait", "cell_type", "cell_state"]]
-
-cell_anno = trs_filter.obs.copy()
-cell_anno["cell_type"] = pd.Categorical(cell_anno["cell_type"], categories=cell_type_sort, ordered=True)
-cell_anno["cell_state"] = cell_anno["cell_state"].astype(str)
-cell_anno.sort_values(['cell_type', 'cell_state'], inplace=True)
-cell_anno["cell_type__cell_state"] = cell_anno["cell_type"].astype(str) + "__" + cell_anno["cell_state"].astype(str)
 
 categories = cell_anno["cell_type__cell_state"].unique()
 
