@@ -59,27 +59,3 @@ if __name__ == '__main__':
     sciv.fl.save_h5ad(adata, os.path.join(result_path, f"{label}_sc_atac_counts_raw.h5ad"))
 
     sciv.fl.to_pseudo_fragments(adata, groupby="sample", export_key=label, output=result_path)
-
-    fragments_dict: dict = {
-        "CF69": f"{result_path}/GSE238242_CF69.tsv.gz",
-        "CF77": f"{result_path}/GSE238242_CF77.tsv.gz",
-        "CF89": f"{result_path}/GSE238242_CF89.tsv.gz",
-        "CF91": f"{result_path}/GSE238242_CF91.tsv.gz",
-        "CF93": f"{result_path}/GSE238242_CF93.tsv.gz",
-        "CF97": f"{result_path}/GSE238242_CF97.tsv.gz",
-        "CF102": f"{result_path}/GSE238242_CF102.tsv.gz"
-    }
-
-    # Merge fragment files into single AnnData object
-    sciv.pp.merge_sc_atac(
-        files=fragments_dict,
-        genome_anno=snap.genome.hg38,
-        merge_key=label,
-        output_path=result_path
-    )
-
-    adata = sciv.fl.read_sc_atac(os.path.join(result_path, f"{label}_snapATAC2.h5ad"), annotation_file=f"{data_path}/cell_annotation.txt")
-    sciv.pp.filter_data(adata)
-
-    sc_atac_file: str = os.path.join(result_path, f"{label}_sc_atac_finish.h5ad")
-    sciv.fl.save_h5ad(adata, sc_atac_file)
