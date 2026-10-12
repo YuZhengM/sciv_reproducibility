@@ -246,15 +246,18 @@ file.makedirs(_output_)
 
 sc_atac = sciv.fl.read_h5ad(os.path.join(data_path, "sc_atac.h5ad"))
 
+cell_anno_fb = sc_atac.obs[sc_atac.obs["cell_type"] == "Fibroblast"]
 latent_fb = sc_atac[sc_atac.obs["cell_type"] == "Fibroblast"].obsm["latent"]
-
-cell_anno_fb = cell_anno[cell_anno["cell_type"] == "Ventricular Cardiomyocyte"]
+sc_atac_umap = sciv.tl.umap(latent_fb, n_components=2)
+cell_anno_fb['fb_umap1'] = sc_atac_umap[:, 0]
+cell_anno_fb['fb_umap2'] = sc_atac_umap[:, 1]
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
 sciv.pl.scatter(
     cell_anno_fb,
-    x="latent_umap1",
-    y="latent_umap2",
+    x="fb_umap1",
+    y="fb_umap2",
+    color_step_size=1,
     hue="cell_state",
     size=0.01,
     close=False
@@ -290,5 +293,3 @@ ax.set_ylim(y_min * 0.7, y_max * 0.9)
 ax.set_zlim(z_min * 0.9, z_max * 0.9)
 
 sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_state_umap.pdf", close=False)
-
-
