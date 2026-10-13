@@ -1,16 +1,10 @@
 # -*- coding: UTF-8 -*-
 
-import colorsys
 import os.path
 
-import numpy as np
 import pandas as pd
-from PyComplexHeatmap import HeatmapAnnotation, anno_simple, anno_label, ClusterMapPlotter
-from anndata import AnnData
 import sciv
 from matplotlib import pyplot as plt
-import matplotlib.colors as mcolors
-from pandas import DataFrame
 
 file = sciv.ul.file_method("CAD_E-MTAB-12919")
 
@@ -73,6 +67,7 @@ cell_type_base_colors = {
 }
 
 trs_filter = sciv.fl.read_h5ad(os.path.join(data_path, "trs_use_result.h5ad"))
+trs_filter.var = trs_filter.var[['id', 'seed_cell_count', 'seed_cell_threshold', 'f_trait_id', 'f_trait_code', 'f_trait']]
 trs_filter.layers["trs"] = trs_filter.X
 
 cell_anno = trs_filter.obs.copy()
@@ -84,6 +79,7 @@ cell_anno["cell_type__cell_state"] = cell_anno["cell_type"].astype(str) + "__" +
 trs_diff_cell_state_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_cell_state.h5ad")
 
 _trait_code_ = "CAUSALdb_TMCS_PE00710_9916"
+# _trait_code_ = "CAUSALdb_TMCS_FG04458_9292"
 
 along_output: str = f"{plot_output}/along"
 
@@ -137,7 +133,7 @@ sciv.ul.plot_end(
     output=f"{_output_}/trs_cell_type_manhattan_{_trait_code_}.pdf"
 )
 
-df = sciv.pp.adata_map_df(trs_filter[_trait_code_], "value")
+df = sciv.pp.adata_map_df(trs_filter[:, _trait_code_], "value")
 _output_ = f"{along_output}/violin_cell"
 file.makedirs(_output_)
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.5))
@@ -193,7 +189,40 @@ ax = sciv.pl.violin_significance(
     output=f"{_output_}/trs_cell_type_cell_state_violin_{_trait_code_}.pdf"
 )
 
+_output_ = f"{along_output}/enrichment_cell"
+file.makedirs(_output_)
+_adata_df_ = sciv.pp.adata_map_df(trs_filter[:, _trait_code_], column="value", layer="tre")
+_adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_df_, value="value", extra_columns=['color'], groupby="cell_type")
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 1.2))
+sciv.pl.bar_class(
+    df=_adata_df_complete_,
+    title="Enrichment",
+    color=(
+        cell_type_color_map['Atrial Cardiomyocyte'],
+        "#d7d7d7"
+    ),
+    groupby="cell_type",
+    text_left_move=0.15,
+    output=f"{_output_}/{_trait_code_}_tre_bar_class.pdf",
+    **{"edgecolor": 'none', "linewidth": 0}
+)
 
-
+_adata_df_ = sciv.pp.adata_map_df(trs_filter[:, _trait_code_], column="value", layer="tre")
+_adata_df_ = _adata_df_[_adata_df_["cell_type"] == _trait_cell_type_]
+_adata_df_["cell_state"] = _adata_df_["cell_state"].astype(str)
+_adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_df_, value="value", extra_columns=['color'], groupby="cell_state")
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 1.2))
+sciv.pl.bar_class(
+    df=_adata_df_complete_,
+    title="Enrichment",
+    color=(
+        cell_type_color_map['Atrial Cardiomyocyte'],
+        "#d7d7d7"
+    ),
+    groupby="cell_state",
+    text_left_move=0.15,
+    output=f"{_output_}/{_trait_code_}_tre_bar_class_cell_state.pdf",
+    **{"edgecolor": 'none', "linewidth": 0}
+)
 
 
