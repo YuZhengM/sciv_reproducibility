@@ -1,32 +1,69 @@
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy.stats import chi2_contingency
 
-cts = ['Atrial CM', 'Conduction', 'Vent. CM', 'Fibroblast', 'Endothelial', 'SMC']
-ors = np.array([2.16, 2.41, 1.62, 1.05, 0.94, 1.12])
-lo  = ors / 1.15   # 示意 CI
-hi  = ors * 1.15
+# ========= 1. 数据 =========
+table = np.array([[1610, 3136],
+                  [1390, 5850]])
+row_labels = ['AF', 'SR']
+col_labels = ['Enriched', 'Depleted']
 
-fig, ax = plt.subplots(figsize=(3.4, 3.2))
-y = np.arange(len(cts))[::-1]
+# ========= 2. 统计检验 =========
+chi2, p, dof, _ = chi2_contingency(table, correction=False)
+a, b, c, d = table.ravel()
+OR = a * d / (b * c)
+SE = np.sqrt(1/a + 1/b + 1/c + 1/d)
+ci_low, ci_high = np.exp(np.log(OR) - 1.96*SE), np.exp(np.log(OR) + 1.96*SE)
 
-ax.axvline(1, color='black', lw=1)
-# OR>1 背景淡蓝，OR<1 淡红
-ax.axvspan(1, 4, color='#4878B0', alpha=0.08)
-ax.axvspan(0.25, 1, color='#C0504D', alpha=0.08)
+def fmt_p(p):
+    if p < 1e-300:
+        return "P < 1.0 × 10$^{-300}$"
+    exp = int(np.floor(np.log10(p)))
+    mant = p / 10**exp
+    return rf"P = {mant:.1f} × 10$^{{{exp}}}$"
 
-colors = ['#4878B0' if o > 1 else '#C0504D' for o in ors]
-ax.hlines(y, lo, hi, color=colors, lw=2.5)
-ax.plot(ors, y, 'o', color='black', markersize=5, zorder=3)
+# ========= 3. mosaic 布局 =========
+row_fracs = table.sum(axis=1) / table.sum()
+col_fracs = table / table.sum(axis=1, keepdims=True)
 
-for yi, o in zip(y, ors):
-    ax.text(o, yi + 0.28, f'{o:.2f}', ha='center', fontsize=9)
+fig, ax = plt.subplots(figsize=(4.5, 4.5))
 
-ax.set_yticks(y); ax.set_yticklabels(cts, fontsize=10)
-ax.set_xlabel('OR (Enriched in AF)', fontsize=11)
-ax.set_xscale('log')
-ax.spines[['top', 'right', 'left']].set_visible(False)
-ax.tick_params(axis='y', length=0)
+COLOR_ENRICHED = '#4878B0'
+COLOR_DEPLETED = '#F2F2F2'
+EDGE = 'black'
+GAP = 0.015
 
-plt.tight_layout()
-plt.savefig('pointrange_celltypes.pdf', dpi=300)
+y_top = 1.0
+for i, (rl, rf) in enumerate(zip(row_labels, row_fracs)):
+    y_bottom = y_top - rf
+    x_left = 0.0
+    for j, (cl, cf) in enumerate(zip(col_labels, col_fracs[i])):
+        w = cf
+        color = COLOR_ENRICHED if j == 0 else COLOR_DEPLETED
+        ax.add_patch(plt.Rectangle(
+            (x_left, y_bottom), w, rf - GAP*(i < len(row_fracs)-1),
+            facecolor=color, edgecolor=EDGE, linewidth=1.8))
+        ax.text(x_left + w/2, y_bottom + (rf-GAP)/2,
+                f'{table[i, j]:,}', ha='center', va='center',
+                fontsize=10, color='black')
+        if i == 0:
+            ax.text(x_left + w/2, y_top + 0.01, cl,
+                    ha='center', va='bottom', fontsize=10)
+        x_left += w
+    ax.text(-0.05, y_bottom + rf/2, rl, ha='right', va='center',
+            fontsize=10)
+    y_top = y_bottom - GAP
+
+# ========= 4. 标题与统计文字 =========
+ax.text(-0.05, 1.16, 'Cardiac rhythm', fontsize=12, ha='left', va='top')
+stats_txt = (f"Odds ratio = {OR:.2f}, 95% CI ({ci_low:.2f}–{ci_high:.2f})\n"
+             f"Pearson's chi-squared test\n"
+             f"{fmt_p(p)}")
+ax.text(-0.05, -0.08, stats_txt, fontsize=10, ha='left', va='top')
+
+ax.set_aspect('equal')              # ← 关键：x/y 数据单位等长，mosaic 为正方形
+ax.set_xlim(-0.25, 1.05)
+ax.set_ylim(-0.25, 1.20)
+ax.axis('off')
+plt.savefig('mosaic_OR.pdf', dpi=300, bbox_inches='tight')
 plt.show()
