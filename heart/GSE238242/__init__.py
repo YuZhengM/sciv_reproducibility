@@ -23,7 +23,7 @@ if __name__ == '__main__':
     variants, trait_info = sciv.fl.read_pkl(variant_pkl_file)
 
     # scATAC-seq data
-    sc_atac_path = f"{scatac_path}/GSE238242/data/GSE238242/_sc_atac_counts_raw.h5ad"
+    sc_atac_path = f"{scatac_path}/GSE238242/data/GSE238242/GSE238242_sc_atac_counts_raw.h5ad"
     sc_atac = sciv.fl.read_sc_atac(resource=sc_atac_path)
 
     # run
