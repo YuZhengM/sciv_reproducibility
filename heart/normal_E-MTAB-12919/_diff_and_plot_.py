@@ -10,7 +10,7 @@ from matplotlib import pyplot as plt
 import matplotlib.colors as mcolors
 from pandas import DataFrame
 
-file = sciv.ul.file_method("CAD_E-MTAB-12919")
+file = sciv.ul.file_method("normal_E-MTAB-12919")
 
 # base_path: str = "/work/home/ac1dyrvmyl/keti"
 base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
