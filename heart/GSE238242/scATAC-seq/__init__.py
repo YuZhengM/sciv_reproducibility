@@ -14,9 +14,9 @@ if __name__ == '__main__':
 
     label: str = "GSE238242"
 
-    # base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
     # base_path: str = "/public/home/ac1dyrvmyl/keti"
-    base_path: str = "/mnt/i/keti"
+    # base_path: str = "/mnt/i/keti"
     data_path: str = f"{base_path}/topic/comparison_result/scATAC/GSE238242"
     output_path: str = f"{base_path}/scATAC/GSE238242/data"
 
@@ -58,4 +58,4 @@ if __name__ == '__main__':
 
     sciv.fl.save_h5ad(adata, os.path.join(result_path, f"{label}_sc_atac_counts_raw.h5ad"))
 
-    sciv.fl.to_pseudo_fragments(adata, groupby="sample", export_key=label, output=result_path)
+    sciv.fl.to_pseudo_fragments(adata, groupby="sample", export_key=label, n_jobs=7, output=result_path)

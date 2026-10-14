@@ -65,5 +65,5 @@ ax.set_aspect('equal')              # ← 关键：x/y 数据单位等长，mosa
 ax.set_xlim(-0.25, 1.05)
 ax.set_ylim(-0.25, 1.20)
 ax.axis('off')
-plt.savefig('mosaic_OR.pdf', dpi=300, bbox_inches='tight')
+plt.savefig(r'H:\keti\topic\plot\GSE238242\feat_idea4\along\enrichment_cell\mosaic_OR.pdf', dpi=300, bbox_inches='tight')
 plt.show()

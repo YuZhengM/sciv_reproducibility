@@ -9,23 +9,22 @@ addArchRThreads(threads = 32)
 
 label <- "GSE238242"
 
+# mkdir -p /public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE238242/ArchR
+# cp /public/home/lcq/yuzhengmin/data/keti/scATAC/GSE238242/data/GSE238242/*.tsv.gz /public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE238242/ArchR/
+
 # path
-# path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE238242/ArchR"
+path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE238242/ArchR"
 # path <- "/mnt/h/keti/topic/comparison_result/scATAC/GSE238242/ArchR"
-path <- "/work/home/ac1dyrvmyl/keti/topic/comparison_result/scATAC/GSE238242/ArchR"
+# path <- "/work/home/ac1dyrvmyl/keti/topic/comparison_result/scATAC/GSE238242/ArchR"
 setwd(path)
 
-# fragments file
-inputFiles <- c(paste0(path, "/GSE238242_fragments.tsv.gz"))
-names(inputFiles) <- label
-
-fixed_frag_files <- list.files(path = path, pattern = "fragments-Reformat\\.tsv\\.gz$", full.names = TRUE, recursive = TRUE)
-sample_names <- sub("_fragments-Reformat\\.tsv\\.gz$", "", basename(fixed_frag_files))
-names(fixed_frag_files) <- sample_names
+frag_files <- list.files(path = path, pattern = "\\.tsv\\.gz$", full.names = TRUE, recursive = TRUE)
+sample_names <- sub("^GSE238242_", "", sub("\\.tsv\\.gz$", "", basename(frag_files)))
+names(frag_files) <- sample_names
 
 ArrowFiles <- createArrowFiles(
-  inputFiles = inputFiles,
-  sampleNames = names(inputFiles),
+  inputFiles = frag_files,
+  sampleNames = names(frag_files),
   filterTSS = 0.01,
   filterFrags = 100,
   minTSS = 0.01,
@@ -51,7 +50,7 @@ proj_info <- ArchRProject(
 saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 # proj_info <- loadArchRProject(label)
 
-proj_info <- filterDoublets(proj_info)
+# proj_info <- filterDoublets(proj_info)
 
 proj_info <- addIterativeLSI(
   ArchRProj = proj_info,
@@ -100,22 +99,28 @@ cellNames <- data.frame(names=proj_info$cellNames)
 samplesBarcodes <- separate(data = cellNames, col = names, into = c("sample", "barcodes"), sep = "#", remove = F)
 head(samplesBarcodes)
 
+# path=/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/GSE238242
+# cp $path/cell_annotation.txt $path/ArchR/annotation_stdn.txt
+
 barcodesFile <- read.table(paste0(path, "/annotation_stdn.txt"), sep="\t", quote="\"", header = TRUE, comment.char = "")
 head(barcodesFile)
 
-barcodesInfo <- plyr::join(x = samplesBarcodes, y = barcodesFile, by = "barcodes", type = "left", match = "first")
-barcodesInfo <- barcodesInfo[!is.na(barcodesInfo$cell_type),] # delete
+barcodesInfo <- plyr::join(
+  x = samplesBarcodes,
+  y = barcodesFile,
+  by = c("sample", "barcodes"),
+  type = "left",
+  match = "first"
+)
+
 head(barcodesInfo)
 nrow(barcodesInfo)
 
 proj_info$cell_type <- barcodesInfo$cell_type
-proj_info$cell_state <- barcodesInfo$cell_state
-proj_info$region <- barcodesInfo$region
-proj_info$UMAP1 <- barcodesInfo$latent_umap1
-proj_info$UMAP2 <- barcodesInfo$latent_umap2
-proj_info$color <- barcodesInfo$color
+proj_info$sex <- barcodesInfo$sex
+proj_info$Rhythm <- barcodesInfo$Rhythm
 
-proj_info <- addGroupCoverages(ArchRProj = proj_info, groupBy = "cell_state")
+proj_info <- addGroupCoverages(ArchRProj = proj_info, groupBy = "Rhythm")
 
 saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 # proj_info <- loadArchRProject(label)
@@ -129,7 +134,7 @@ pathToMacs2 <- findMacs2()
 # MACS2
 proj_info <- addReproduciblePeakSet(
   ArchRProj = proj_info,
-  groupBy = "cell_state",
+  groupBy = "Rhythm",
   pathToMacs2 = pathToMacs2
 )
 
@@ -142,23 +147,23 @@ saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 markersGS <- getMarkerFeatures(
   ArchRProj = proj_info,
   useMatrix = "GeneScoreMatrix",
-  groupBy = "cell_state",
+  groupBy = "Rhythm",
   bias = c("TSSEnrichment", "log10(nFrags)"),
   testMethod = "wilcoxon"
 )
 
 getAvailableMatrices(proj_info)
 
-markerList <- getMarkers(markersGS, cutOff = "FDR <= 0.01 & Log2FC >= 1")
+markerList <- getMarkers(markersGS, cutOff = "FDR <= 0.01 & Log2FC >= 1.25")
 
 # save
-save(markersGS, markerList, file=paste0(path, "/", label, "_gene_data.rda"))
+save(markersGS, markerList, file=paste0(path, "/", label, "_gene_rhythm_data.rda"))
 
 # Marker Peaks/Different Peaks
 markerPeaks <- getMarkerFeatures(
   ArchRProj = proj_info,
   useMatrix = "PeakMatrix",
-  groupBy = "cell_state",
+  groupBy = "Rhythm",
   bias = c("TSSEnrichment", "log10(nFrags)"),
   testMethod = "wilcoxon"
 )
@@ -168,7 +173,7 @@ markerListPeaks <- getMarkers(markerPeaks, cutOff = "FDR <= 0.05 & Log2FC >= 1")
 saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 # proj_info <- loadArchRProject(label)
 
-save(markerPeaks, markerListPeaks, file=paste0(path, "/", label, "_peak_data.rda"))
+save(markerPeaks, markerListPeaks, file=paste0(path, "/", label, "_peak_rhythm_data.rda"))
 
 # save gene activity
 gene_score_matrix <- getMatrixFromProject(
@@ -185,7 +190,7 @@ cell_meta <- getCellColData(proj_info)
 rownames(cell_meta) <- separate(data = data.frame(names=rownames(cell_meta)), col = names, into = c("sample", "barcodes"), sep = "#", remove = F)$barcodes
 gene_meta <- rowData(gene_score_matrix)
 rownames(gene_meta) <- gene_meta$name
-reticulate::use_condaenv("sciv_py312", required = TRUE)
+reticulate::use_condaenv("sciv", required = TRUE)
 gene_adata <- AnnData(
     X = t(gene_matrix),
     obs = as.data.frame(cell_meta),
@@ -195,7 +200,7 @@ gene_adata <- AnnData(
     ),
     dtype = "float32"
 )
-gene_adata$write_h5ad("E-MTAB-12919_gene_activity_matrix_archr.h5ad")
+gene_adata$write_h5ad("GSE238242_gene_activity_matrix_archr.h5ad")
 
 # Add Motif Enrichment Motif Enrichment in Differential Peaks
 if("Motif" %ni% names(proj_info@peakAnnotation)){
@@ -233,7 +238,7 @@ tf_adata <- AnnData(
     ),
     dtype = "float32"
 )
-tf_adata$write_h5ad("E-MTAB-12919_tf_activity_matrix_archr.h5ad")
+tf_adata$write_h5ad("GSE238242_tf_activity_matrix_archr.h5ad")
 
 # Motif Footprinting
 ######################
@@ -251,7 +256,7 @@ cA <- getCoAccessibility(
   returnLoops = TRUE
 )
 
-seGroupMotif <- getGroupSE(ArchRProj = proj_info, useMatrix = "MotifMatrix", groupBy = "cell_state")
+seGroupMotif <- getGroupSE(ArchRProj = proj_info, useMatrix = "MotifMatrix", groupBy = "Rhythm")
 
 saveArchRProject(ArchRProj = proj_info, outputDirectory = label, load = FALSE)
 # proj_info <- loadArchRProject(label)
