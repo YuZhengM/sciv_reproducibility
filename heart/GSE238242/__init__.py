@@ -7,9 +7,9 @@ import sciv
 if __name__ == '__main__':
 
     # base path
-    # base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
     # base_path: str = "/work/home/ac1dyrvmyl/keti"
-    base_path: str = "/public/home/ac1dyrvmyl/keti"
+    # base_path: str = "/public/home/ac1dyrvmyl/keti"
 
     # path
     scatac_path: str = f"{base_path}/scATAC"
@@ -37,3 +37,19 @@ if __name__ == '__main__':
         is_file_exist_loading=True
     )
     print(trs)
+
+    # run
+    trs_ct01 = sciv.ml.trs(
+        adata=sc_atac,
+        variants=variants,
+        trait_info=trait_info,
+        model_dir=os.path.join(save_path, "poisson_vi"),
+        save_path=save_path,
+        credible_threshold=0.1,
+        filename_dict={
+            "trs": "trs_credible_threshold_0.1.h5ad"
+        },
+        is_simple=True,
+        is_file_exist_loading=True
+    )
+    print(trs_ct01)

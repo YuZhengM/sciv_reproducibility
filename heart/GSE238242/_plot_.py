@@ -44,6 +44,23 @@ trs_filter.layers["trs"] = trs_filter.X
 
 trs_diff_cell_type_adata = sciv.fl.read_h5ad(os.path.join(file_output, "trs_diff_trait_by_cell_type.h5ad"))
 
+_output_: str = f"{plot_output}/cluster"
+file.makedirs(_output_)
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.scatter(
+    trs_filter.var,
+    x="latent_umap1",
+    y="latent_umap2",
+    hue="cell_type",
+    is_text=True,
+    size=0.1,
+    text_fontsize=3,
+    text_lw=0.3,
+    close=False
+)
+plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cancer_type.pdf")
+
 _trait_code_ = "CAUSALdb_TMCS_PE00710_9916"
 # _trait_code_ = "CAUSALdb_TMCS_FG04458_9292"
 
@@ -163,4 +180,11 @@ OR = 2.1606821685508737
 95% CI = (np.float64(1.9868916282281885), np.float64(2.34967391636598))
 """
 
+archr_path = f"{base_path}/topic/comparison_result/scATAC/GSE238242/ArchR"
+
+gene_scores = sciv.fl.read_h5ad(f"{archr_path}/GSE238242_gene_activity_matrix_archr.h5ad")
+tf_scores = sciv.fl.read_h5ad(f"{archr_path}/GSE238242_tf_activity_matrix_archr.h5ad")
+
+
+gene_scores
 
