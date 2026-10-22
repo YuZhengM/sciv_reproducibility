@@ -544,6 +544,118 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         close=True,
         output=os.path.join(new_output, f"{name}_{method_name}_ablation.pdf")
     )
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4.3, 1.8))
+    sciv.pl.box_group(
+        df,
+        x="score_labels",
+        y="value",
+        hue="sub_label",
+        legend="Method",
+        hue_order=self_ablation_legend_list,
+        legend_list=self_ablation_legend_list,
+        cmap="Set2",
+        x_name="Indicator",
+        y_name="Score",
+        errorbar_color="red",
+        y_limit=(-0.25, 1.05),
+        line_width=0.4,
+        close=True,
+        output=os.path.join(new_output, f"{name}_{method_name}_ablation_box.pdf")
+    )
+
+    new_data: DataFrame = df[df["sub_label"].isin(self_ablation_legend_list)].copy()
+    new_data["sub_label"] = pd.Categorical(new_data["sub_label"], categories=self_ablation_legend_list, ordered=True)
+    new_data = new_data.sort_values(by="sub_label")
+    palette_dict = {}
+    for i, hue_type in enumerate(new_data["sub_label"].unique().tolist()):
+        palette_dict.update({hue_type: sciv.ul.plot_color_types["Set2"][i]})
+
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 1.8))
+    ax = sciv.pl.violin_significance(
+        new_data,
+        value="value",
+        groupby="score_labels",
+        hue="sub_label",
+        palette=palette_dict,
+        pairs=[
+            ('sciv', 'sciv_m_knn'),
+            ('sciv', 'sciv_nsw'),
+            ('sciv', 'sciv_ncw'),
+            ('sciv', 'sciv_ncsw')
+        ],
+        line_width=0.1,
+        marker_size=0.3,
+        strip_alpha=0.5,
+        strip_line_width=0.1,
+        top_offset=0.03,
+        inner_kws={
+            'box_width': 4,
+            'color': '#000000',
+            'linewidth': 0.1,
+            'alpha': 0.35
+        },
+        close=False
+    )
+
+    sciv.pl.box_group(
+        df,
+        x="score_labels",
+        y="value",
+        hue="sub_label",
+        legend="Method",
+        hue_order=self_ablation_legend_list,
+        legend_list=self_ablation_legend_list,
+        cmap="Set2",
+        errorbar_color="red",
+        line_width=0.4,
+        close=False
+    )
+
+    # 设置 x 轴标签
+    labels = [item.get_text().split(',')[0] for item in ax.get_xticklabels()]
+    ax.set_xticklabels(labels)
+
+    # 绘制图例
+    handles, labels = ax.get_legend_handles_labels()
+    ax.legend(
+        handles[:palette_dict.__len__()],
+        labels[:palette_dict.__len__()],
+        title="Method",
+        fontsize=5,
+        title_fontsize=5,
+        bbox_to_anchor=(1.05, 1),
+        loc='best',
+        handlelength=1.5,          # 色块长度（单位是字体大小的倍数）
+        handleheight=0.5,          # 色块高度
+        labelspacing=0.1,          # 图例条目之间的间距
+        borderaxespad=0,
+        columnspacing=0.5,
+        alignment='left'
+    )
+
+    y_min, y_max = ax.get_ylim()
+    ax.spines['left'].set_bounds(y_min, y_max + 0.03)
+    ax.spines['right'].set_bounds(y_min, y_max + 0.03)
+
+    sciv.ul.plot_end(
+        title="Ablation experiments",
+        x_name="Indicator",
+        y_name="Score",
+        output=os.path.join(new_output, f"{name}_{method_name}_ablation_violin_significance.pdf")
+    )
+
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4.3, 1.8))
+    sciv.pl.violin(
+        new_data,
+        value="value",
+        groupby="score_labels",
+        hue="sub_label",
+        palette=palette_dict,
+        x_name="Indicator",
+        y_name="Score",
+        line_width=0.4,
+        output=os.path.join(new_output, f"{name}_{method_name}_ablation_violin.pdf")
+    )
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 1.8))
     sciv.pl.bar_significance(
         df,
@@ -894,8 +1006,8 @@ if __name__ == '__main__':
 
     # base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
     # base_path: str = "/work/home/ac1dyrvmyl/keti"
-    # base_path: str = "/mnt/h/keti"
-    base_path: str = "H:/keti"
+    base_path: str = "/mnt/h/keti"
+    # base_path: str = "H:/keti"
 
     sciv_path: str = f"{base_path}/topic/result/GSE139369_ELM_sim_6"
     plot_path: str = f"{base_path}/topic/plot/GSE139369_ELM_sim_6"
