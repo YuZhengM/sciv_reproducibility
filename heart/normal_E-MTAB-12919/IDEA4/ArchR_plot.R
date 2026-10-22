@@ -2,9 +2,9 @@ library(ArchR)
 
 label <- "E-MTAB-12919"
 
-# path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/E-MTAB-12919/ArchR"
+path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/E-MTAB-12919/ArchR"
 # path <- "/mnt/h/keti/topic/comparison_result/scATAC/E-MTAB-12919/ArchR"
-path <- "/work/home/ac1dyrvmyl/keti/topic/comparison_result/scATAC/E-MTAB-12919/ArchR"
+# path <- "/work/home/ac1dyrvmyl/keti/topic/comparison_result/scATAC/E-MTAB-12919/ArchR"
 setwd(path)
 
 # project
@@ -17,20 +17,10 @@ load(paste0(path, "/", label, "_gene_data.rda"))
 proj_info@embeddings$UMAP$df[["IterativeLSI#UMAP_Dimension_1"]] = proj_info@cellColData$UMAP1@values
 proj_info@embeddings$UMAP$df[["IterativeLSI#UMAP_Dimension_2"]] = proj_info@cellColData$UMAP2@values
 
-ramiprilMagmaGenes <- c(
-  'ARHGAP42', 'ATXN2', 'CDKN2B-AS1', 'CEP70', 'CSK', 'CUBN', 'CYP1A2', 'ENSG00000264545', 'ENSG00000269570',
-  'ENSG00000280010', 'ESYT3', 'FAIM', 'FES', 'FURIN', 'GLYAT', 'KCNA2', 'KCNK3', 'LINC02356', 'LPA', 'LPXN',
-  'MIR4513', 'MRAS', 'NOS3', 'OR5B12', 'OR5B2', 'PREP', 'RGL3', 'SH2B3', 'ZFP91', 'ZFP91-CNTF'
+markerGenes <- c(
+ 'SYNPO2', 'MYOZ2', 'MIR8082', 'ETNPPL', 'PRDM5', 'CAMK2D', 'LINC02502', 'MIR302B', 'LOC101929529', 'EGF', 'MIR297',
+ 'ARHGEF38-IT1', 'LOC101929577', 'ANK2', 'ARHGEF38', 'NPNT', 'SGMS2', 'TET2-AS1', 'CXXC4-AS1', 'HADH', 'LOC105377348'
 )
-
-HFHCMMagmaGenes <- c(
-  'AHNAK', 'AMBRA1', 'ARHGAP1', 'ATG13', 'CREB3L1', 'CSTPP1', 'DGKZ', 'ENSG00000254447', 'ENSG00000255041',
-  'ENSG00000255230', 'ENSG00000255240', 'ENSG00000255314', 'ENSG00000285658', 'EVA1CP4', 'GLYAT', 'GLYATL1',
-  'HNRNPUL2', 'HNRNPUL2-BSCL2', 'LINC02489', 'LINC02687', 'MS4A4A', 'PATL1', 'PPP2R5B', 'PTPRJ', 'RNU2-2P',
-  'SLC15A3', 'SLC43A1', 'SMTNL1', 'UBE2L6', 'UNC93B1', 'WDR74'
-)
-
-magmaGenes <- c(ramiprilMagmaGenes, HFHCMMagmaGenes)
 
 cellStates <- c(
   "vCM4",
@@ -54,39 +44,6 @@ cellStates <- c(
   "EC3_cap",
   "EC10_CMC-like",
   "EC8_ln"
-)
-
-ramiprilMarkerGenes <- c()
-
-for (cellType in cellStates) {
-    tmpMarkerGenes <- markerList[[cellType]][markerList[[cellType]]$name %in% ramiprilMagmaGenes, ]
-    ramiprilMarkerGenes <- c(ramiprilMarkerGenes, tmpMarkerGenes$name)
-}
-
-ramiprilMarkerGenes <- unique(ramiprilMarkerGenes)
-# [1] "CEP70"  "MRAS"   "KCNK3"  "NOS3"   "CYP1A2" "FURIN"  "FES"
-
-HFHCMMarkerGenes <- c()
-
-for (cellType in cellStates) {
-    tmpMarkerGenes <- markerList[[cellType]][markerList[[cellType]]$name %in% HFHCMMagmaGenes, ]
-    HFHCMMarkerGenes <- c(HFHCMMarkerGenes, tmpMarkerGenes$name)
-}
-
-HFHCMMarkerGenes <- unique(HFHCMMarkerGenes)
-# [1] "SMTNL1"  "SLC15A3"
-
-magmaMarkerGenes <- c(ramiprilMarkerGenes, HFHCMMarkerGenes)
-
-markerGenes <- c(
-  "MYH6", "ACTN2", "OBSCN", "LDB3", "FABP3", "ATP1A4", "KCNJ3", "KCNJ10",
-  "KCNMA1", "HCN4", "CACNA2D2", "SCN2B", "SLC26A9", "NEXN-AS1", "MYOM3",
-  "VIM", "TMEM233", "ALPL", "TACSTD2", "ITGA10", "RAC2", "VAV1", "TNFRSF13C",
-  "TNFRSF4", "TNFRSF18", "TNFRSF25", "IL24", "PLCG2", "PRDM1", "FCGR2B",
-  "GDF2", "COL9A2", "KIF1BP", "COLCA1", "COL9A2", "MIR200B", "MIR200A",
-  "MIR4753", "MIR3158-1", "MIR5189", "MIR6068", "MIR6820", "MIR4534",
-  "MIR3122", "MIR8087", "MIR6077", "MIR6746", "MIR556", "MIR3659",
-  c(magmaMarkerGenes)
 )
 
 # 热图
@@ -124,18 +81,7 @@ heatmapGS@row_order <- c(
     42
 )
 
-plotPDF(heatmapGS, name = "GeneScores-Marker-Heatmap", width = 10, height = 10, ArchRProj = proj_info, addDOC = FALSE)
-
-# 散点图
-p <- plotEmbedding(
-    ArchRProj = proj_info,
-    colorBy = "GeneScoreMatrix",
-    name = magmaMarkerGenes,
-    embedding = "UMAP",
-    quantCut = c(0.01, 0.95)
-)
-
-plotPDF(plotList = p, name = "Plot-UMAP-Marker-Genes.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 5, height = 5)
+plotPDF(heatmapGS, name = "GeneScores-Marker-Heatmap", width = 20, height = 10, ArchRProj = proj_info, addDOC = FALSE)
 
 # proj_info <- addImputeWeights(proj_info)
 
@@ -143,7 +89,7 @@ plotPDF(plotList = p, name = "Plot-UMAP-Marker-Genes.pdf", ArchRProj = proj_info
 p <- plotEmbedding(
     ArchRProj = proj_info,
     colorBy = "GeneScoreMatrix",
-    name = magmaMarkerGenes,
+    name = markerGenes,
     embedding = "UMAP",
     quantCut = c(0.01, 0.95),
     imputeWeights = getImputeWeights(proj_info)
@@ -151,21 +97,28 @@ p <- plotEmbedding(
 
 plotPDF(plotList = p, name = "Plot-UMAP-Marker-Genes-W-Imputation.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 5, height = 5)
 
-
 # Peak
 load(paste0(path, "/", label, "_peak_data.rda"))
 
-for (cellState in cellStates) {
-    p <- plotBrowserTrack(
-        ArchRProj = proj_info,
-        groupBy = "cell_state",
-        geneSymbol = magmaMarkerGenes,
-        upstream = 20000,
-        downstream = 20000
-    )
+p <- plotBrowserTrack(
+    ArchRProj = proj_info,
+    groupBy = "cell_type",
+    geneSymbol = c("MIR297", "PITX2"),
+    upstream = 100000,
+    downstream = 100000
+)
 
-    plotPDF(p, name = paste0("Plot-Tracks-With-Features-", cellState), width = 6, height = 9, ArchRProj = proj_info, addDOC = FALSE)
-}
+plotPDF(p, name = "Plot-Tracks-Marker-Genes-with-CoAccessibility-cell-type.pdf", width = 6, height = 6, ArchRProj = proj_info, addDOC = FALSE)
+
+p <- plotBrowserTrack(
+    ArchRProj = proj_info,
+    groupBy = "cell_state",
+    geneSymbol = c("MIR297", "PITX2"),
+    upstream = 100000,
+    downstream = 100000
+)
+
+plotPDF(p, name = "Plot-Tracks-Marker-Genes-with-CoAccessibility-cell-state.pdf", width = 6, height = 9, ArchRProj = proj_info, addDOC = FALSE)
 
 # ArchRBrowser(proj_info)
 

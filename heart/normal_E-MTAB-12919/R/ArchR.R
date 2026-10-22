@@ -10,9 +10,9 @@ addArchRThreads(threads = 32)
 label <- "E-MTAB-12919"
 
 # path
-# path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/E-MTAB-12919/ArchR"
+path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/E-MTAB-12919/ArchR"
 # path <- "/mnt/h/keti/topic/comparison_result/scATAC/E-MTAB-12919/ArchR"
-path <- "/work/home/ac1dyrvmyl/keti/topic/comparison_result/scATAC/E-MTAB-12919/ArchR"
+# path <- "/work/home/ac1dyrvmyl/keti/topic/comparison_result/scATAC/E-MTAB-12919/ArchR"
 setwd(path)
 
 # fragments file

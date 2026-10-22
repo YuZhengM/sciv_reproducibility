@@ -53,3 +53,35 @@ if __name__ == '__main__':
         is_file_exist_loading=True
     )
     print(trs_ct01)
+
+    # run
+    trs_ct02 = sciv.ml.trs(
+        adata=sc_atac,
+        variants=variants,
+        trait_info=trait_info,
+        model_dir=os.path.join(save_path, "poisson_vi"),
+        save_path=save_path,
+        credible_threshold=0.2,
+        filename_dict={
+            "trs": "trs_credible_threshold_0.2.h5ad"
+        },
+        is_simple=True,
+        is_file_exist_loading=True
+    )
+    print(trs_ct02)
+
+    # run
+    trs_ct1 = sciv.ml.trs(
+        adata=sc_atac,
+        variants=variants,
+        trait_info=trait_info,
+        model_dir=os.path.join(save_path, "poisson_vi"),
+        save_path=save_path,
+        credible_threshold=1,
+        filename_dict={
+            "trs": "trs_credible_threshold_1.h5ad"
+        },
+        is_simple=True,
+        is_file_exist_loading=True
+    )
+    print(trs_ct1)
