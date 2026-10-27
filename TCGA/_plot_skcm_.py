@@ -1,0 +1,225 @@
+# -*- coding: UTF-8 -*-
+
+import colorsys
+
+import numpy as np
+import pandas as pd
+import sciv
+from PyComplexHeatmap import HeatmapAnnotation, anno_simple, ClusterMapPlotter, anno_label
+from matplotlib import pyplot as plt
+import matplotlib.colors as mcolors
+from pandas import DataFrame
+from tqdm import tqdm
+
+file = sciv.ul.file_method("TCGA_difference")
+
+base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+# base_path: str = "/work/home/ac1dyrvmyl/keti"
+
+data_path: str = f"{base_path}/topic/result/TCGA/data"
+file_output: str = f"{base_path}/topic/result/TCGA/data/difference"
+plot_output: str = f"{base_path}/topic/plot/TCGA/feat"
+
+trait_info = pd.read_excel(f"{base_path}/project_code/sciv_reproducibility/TCGA/data/traits.xlsx", sheet_name="All")
+trait_info.index = trait_info["f_trait_code"].astype(str)
+
+file.makedirs(file_output)
+
+trs_diff_cancer_type_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_cancer_type.h5ad")
+
+trs_diff_cell_type_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_cell_type.h5ad")
+
+trs_cell_trait = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait.h5ad")
+
+trait_info_calibration = pd.read_excel(f"{file_output}/trait_info_filtered_calibration.xlsx")
+trait_info_calibration.index = trait_info_calibration["f_trait_code"]
+
+trs_diff_new_cell_type_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_new_cell_type.h5ad")
+
+archr_path = f"{base_path}/topic/comparison_result/scATAC/TCGA/ArchR"
+
+gene_scores = sciv.fl.read_h5ad(f"{archr_path}/TCGA_anno_gene_activity_matrix_archr.h5ad")
+tf_scores = sciv.fl.read_h5ad(f"{archr_path}/TCGA_anno_tf_activity_matrix_archr.h5ad")
+
+trs_archr = trs_cell_trait.T.copy()
+trs_archr.obs.index = trs_archr.obs.index.str.replace("#", "_")
+trs_archr = trs_archr[gene_scores.obs.index].copy()
+
+# CAUSALdb_MISCEAC_F900364_1489
+skcm_gene_list = ["SLC45A2", "BRAF", "PRAME", "NRAS", "NF1", "KIT", "CDKN2A", "MITF", "BAP1", "TERT", "PTPN1", "CTNNB1",
+                  "DROSHA", "MLLT10", "RAC1", "TP53"]
+
+trait_element = sciv.fl.read_pkl(f"{file_output}/trait_element.pkl")
+trait_gene_dict = trait_element["gene"]
+trait_tf_dict = trait_element["tf"]
+
+_trait_code_ = "CAUSALdb_MISCEAC_F900364_1489"
+_trait_cancer_type_ = "SKCM"
+
+along_output: str = f"{plot_output}/along_{_trait_cancer_type_}"
+
+sciv.ul.log().info(f"Gene: generating {_trait_code_}...")
+gene_info = trait_gene_dict[_trait_code_]
+_output_ = f"{along_output}/correlation/gene"
+file.makedirs(_output_)
+sciv.pl.bar_correlation(
+    gene_info,
+    "name",
+    "trs_spearmanr",
+    width=3,
+    height=3,
+    text_labels=skcm_gene_list,
+    label="Spearman correlation",
+    rasterized=True,
+    antialiased=False,
+    close=False
+)
+sciv.ul.plot_end(
+    title=f"Gene {_trait_code_}",
+    x_name="Gene",
+    y_name="Spearman correlation",
+    dpi=12000,
+    output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_gene_trs_spearman_correlation.pdf"
+)
+
+sciv.ul.log().info(f"TF: generating {_trait_code_}...")
+tf_info = trait_tf_dict[_trait_code_]
+selected_data = pd.concat([tf_info[["name", "trs_spearmanr"]].head(10), tf_info[["name", "trs_spearmanr"]].tail(10)])
+_output_ = f"{along_output}/correlation/tf"
+file.makedirs(_output_)
+sciv.pl.bar_correlation(
+    tf_info,
+    "name",
+    "trs_spearmanr",
+    text_labels=selected_data["name"].tolist(),
+    label="Spearman correlation",
+    title=f"TF {_trait_code_}",
+    x_name="TF",
+    y_name="Spearman correlation",
+    output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_tf_trs_spearman_correlation.pdf"
+)
+
+trait_key_info = {"cancer": "SKCM", "top": "SLC45A2", "tail": "PRAME"}
+
+_trait_cancer_type_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["cancer_type"].values[0]
+_archr_cancer_cell_anno_ = pd.read_table(f"{archr_path}/cellColData_with_UMAP_{_trait_cancer_type_}.txt", index_col=0)
+_gene_score_output_ = f"{along_output}/bar_cell_gene"
+file.makedirs(_gene_score_output_)
+_output_ = f"{along_output}/scatter_cell_gene"
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.scatter(
+    _archr_cancer_cell_anno_,
+    x="UMAP_Dimension_1",
+    y="UMAP_Dimension_2",
+    hue="SeuratCancerClusters",
+    text_fontsize=3,
+    text_lw=0.4,
+    is_text=True,
+    size=0.1,
+    close=False
+)
+plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/cluster_scatter_{_trait_cancer_type_}_SeuratCancerClusters.pdf")
+_cell_idx_ = pd.Series(_archr_cancer_cell_anno_.index).str.split("#", expand=True)[1]
+for _elem_ in ["top", "tail"]:
+    _gene_score_ = gene_scores[_cell_idx_, trait_key_info[_elem_]]
+    _gene_score_.obs = _archr_cancer_cell_anno_
+    df = sciv.pp.adata_map_df(_gene_score_, "value", layer="impute")
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+    sciv.pl.scatter(
+        df=df,
+        x="UMAP_Dimension_1",
+        y="UMAP_Dimension_2",
+        x_name="UMAP1",
+        y_name="UMAP2",
+        hue="value",
+        number=True,
+        # cmap='viridis',
+        size=0.1,
+        output=f"{_output_}/gene_activity_score_scatter_{_trait_cancer_type_}_{trait_key_info[_elem_]}_{_elem_}.pdf",
+    )
+    cluster_order = sorted(
+        df["SeuratCancerClusters"].unique(),
+        key=lambda x: int(x.replace("C", ""))
+    )
+    df["SeuratCancerClusters"] = pd.Categorical(
+        df["SeuratCancerClusters"],
+        categories=cluster_order,
+        ordered=True,
+    )
+    df = df.sort_values("SeuratCancerClusters").reset_index(drop=True)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 4))
+    ax = sciv.pl.box(
+        df,
+        x="SeuratCancerClusters",
+        y="value",
+        rotation=65,
+        line_width=0.3,
+        orient='h',
+        is_sort=False,
+        close=False
+    )
+    for spine in ax.spines.values():
+        spine.set_visible(True)
+        spine.set_color('#333333')
+    ax.yaxis.grid(True, linestyle='--', alpha=0.4)
+    ax.set_axisbelow(True)
+    sciv.ul.plot_end(
+        x_name="Gene activity score", y_name="Seurat cluster type", title=f"{_trait_cancer_type_}_{trait_key_info[_elem_]}",
+        output=f"{_gene_score_output_}/gene_activity_score_bar_{_trait_cancer_type_}_{trait_key_info[_elem_]}_{_elem_}.pdf"
+    )
+
+
+
+
+
+trs_all = sciv.fl.read_h5ad(f"{data_path}/trs.h5ad")
+trs_all.obs["cancer_type__cell_type"] = trs_all.obs["cancer_type"].astype(str) + "__" + trs_all.obs["cell_type"].astype(str)
+trs_all_archr = trs_all.copy()
+trs_all_archr.obs.index = trs_all_archr.obs.index.str.replace("#", "_")
+trs_all_archr = trs_all_archr[gene_scores.obs.index].copy()
+
+for trait_key, trait_key_info in trait_gene_final_dict.items():
+    _trait_cancer_type_ = trait_key_info['cancer']
+    _adata_df_ = sciv.pp.adata_map_df(trs_all_archr[:, trait_key], column="value", layer="tre")
+    _adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_df_, value="value", groupby="cancer_type")
+    _output_ = f"{along_output}/bar_class_tre"
+    file.makedirs(_output_)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 1.2))
+    sciv.pl.bar_class(
+        df=_adata_df_complete_,
+        title=f"{trait_key}-{_trait_cancer_type_} Enrichment",
+        color=(
+            cancer_base_colors[_trait_cancer_type_],
+            "#d7d7d7"
+        ),
+        groupby="cancer_type",
+        text_left_move=0.15,
+        output=f"{_output_}/trs_bar_{_trait_cancer_type_}_{trait_key}_tre.pdf",
+        **{"edgecolor": 'none', "linewidth": 0}
+    )
+
+# trs_all 中 layer=tre 的在指定癌症中的细胞富集和不富集的细胞在 TF 活性中 差异 pvalue
+
+from statsmodels.stats.multitest import multipletests
+
+for trait_key, trait_key_info in trait_gene_final_dict.items():
+    _trait_cancer_type_ = trait_key_info['cancer']
+    _trait_tre_ = trs_all_archr[trs_all_archr.obs["cell_type"] == _trait_cancer_type_ + " cells", trait_key].layers["tre"].todense().A.flatten()
+    _cell_index_ = trs_all_archr.obs[trs_all_archr.obs["cell_type"] == _trait_cancer_type_ + " cells"].index
+    tf_delete_index = tf_scores[_cell_index_].layers["impute"].sum(axis=0) == 0
+    tf_impute = tf_scores[_cell_index_, ~tf_delete_index]
+    sciv.ul.log().info(f"TF: {trait_key} {_trait_cancer_type_} p-value")
+    p_value_list = []
+    for tf_name in tqdm(tf_impute.var_names):
+        tf_value = tf_impute[:, tf_name].layers["impute"].flatten()
+        _, p_value = sciv.tl.get_stat_result(tf_value[_trait_tre_ == 1], tf_value[_trait_tre_ == 0], test_method="Mann-Whitney")
+        p_value_list.append(p_value)
+    _, p_adj_list, _, _ = multipletests(p_value_list, alpha=0.05, method="fdr_bh")
+    tf_info = trait_tf_dict[trait_key].loc[tf_impute.var.index]
+    tf_info["p_value"] = p_value_list
+    tf_info["adj_p_value"] = p_adj_list
+    p_adj_list[p_adj_list < 0] = np.min(p_adj_list) / 2
+    tf_info["log10_adj_p_value"] = -np.log10(np.array(p_adj_list))
+
+

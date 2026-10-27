@@ -27,7 +27,7 @@ def add_trs_anno(adata: AnnData) -> AnnData:
 
 # read trait information
 file_path: str = f"{base_path}/project_code/sciv_reproducibility"
-trait_anno_file: str = f"{file_path}/AD/alzheimer_GSE174367/data/traits.xlsx"
+trait_anno_file: str = f"{file_path}/brain/alzheimer_GSE174367/data/traits.xlsx"
 trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop3")
 
 clusters = "cell_type"

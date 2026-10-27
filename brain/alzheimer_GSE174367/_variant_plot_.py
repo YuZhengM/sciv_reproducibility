@@ -16,7 +16,7 @@ file.makedirs(plot_output)
 group_count = 100
 
 file_path: str = f"{base_path}/project_code/sciv_reproducibility"
-trait_info = pd.read_excel(f"{file_path}/AD/alzheimer_GSE174367/data/traits.xlsx", sheet_name="Loop3")
+trait_info = pd.read_excel(f"{file_path}/brain/alzheimer_GSE174367/data/traits.xlsx", sheet_name="Loop3")
 trait_info = trait_info[[str(trait_abbr).startswith("AD") for trait_abbr in trait_info["f_trait_abbr"]]]
 
 gene_list = ["MS4A6A", "SLC24A4", "CEACAM1", "MS4A4A", "APOE", "ARID3A", "BCAM"]

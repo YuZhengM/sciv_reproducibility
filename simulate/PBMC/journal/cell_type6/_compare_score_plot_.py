@@ -577,6 +577,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         groupby="score_labels",
         hue="sub_label",
         palette=palette_dict,
+        order_names=indicator_list,
         pairs=[
             ('sciv', 'sciv_m_knn'),
             ('sciv', 'sciv_nsw'),
@@ -584,30 +585,41 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
             ('sciv', 'sciv_ncsw')
         ],
         line_width=0.1,
-        marker_size=0.3,
-        strip_alpha=0.5,
-        strip_line_width=0.1,
-        top_offset=0.03,
-        inner_kws={
-            'box_width': 4,
-            'color': '#000000',
-            'linewidth': 0.1,
-            'alpha': 0.35
-        },
+        marker_size=0,
+        strip_alpha=0,
+        alpha=0.7,
+        width=0.95,
+        top_offset=1.2,
+        inner=None,
         close=False
     )
 
     sciv.pl.box_group(
-        df,
+        new_data,
         x="score_labels",
         y="value",
         hue="sub_label",
         legend="Method",
+        order_names=indicator_list,
         hue_order=self_ablation_legend_list,
         legend_list=self_ablation_legend_list,
-        cmap="Set2",
+        colors={
+            "sciv": "#d9d9d9",  # 深灰
+            "sciv_m_knn": "#d9d9d9",
+            "sciv_nsw": "#d9d9d9",
+            "sciv_ncw": "#d9d9d9",
+            "sciv_ncsw": "#d9d9d9",
+        },
+        whis=1000,
         errorbar_color="red",
+        errorbar_capsize=0.08,
+        width=0.95,
+        gap=0.15,
         line_width=0.4,
+        boxprops={'facecolor': 'black', 'edgecolor': 'black', 'linewidth': 0.8, 'alpha': 0.3},  # 箱体
+        medianprops={'color': '#FFF', 'linewidth': 0.6, 'alpha': 0.6},  # 中位数线
+        whiskerprops={'color': 'black', 'linewidth': 0.2, 'alpha': 0.6},  # 须
+        capprops={'color': 'black', 'linewidth': 0.2, 'alpha': 0.6},  # 端帽
         close=False
     )
 
@@ -625,9 +637,9 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         title_fontsize=5,
         bbox_to_anchor=(1.05, 1),
         loc='best',
-        handlelength=1.5,          # 色块长度（单位是字体大小的倍数）
-        handleheight=0.5,          # 色块高度
-        labelspacing=0.1,          # 图例条目之间的间距
+        handlelength=1.5, # 色块长度（单位是字体大小的倍数）
+        handleheight=0.5, # 色块高度
+        labelspacing=0.1, # 图例条目之间的间距
         borderaxespad=0,
         columnspacing=0.5,
         alignment='left'
