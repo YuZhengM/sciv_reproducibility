@@ -106,6 +106,7 @@ _archr_cancer_cell_anno_ = pd.read_table(f"{archr_path}/cellColData_with_UMAP_{_
 _gene_score_output_ = f"{along_output}/bar_cell_gene"
 file.makedirs(_gene_score_output_)
 _output_ = f"{along_output}/scatter_cell_gene"
+file.makedirs(_output_)
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
 sciv.pl.scatter(
     _archr_cancer_cell_anno_,
@@ -120,6 +121,7 @@ sciv.pl.scatter(
 )
 plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/cluster_scatter_{_trait_cancer_type_}_SeuratCancerClusters.pdf")
+
 _cell_idx_ = pd.Series(_archr_cancer_cell_anno_.index).str.split("#", expand=True)[1]
 for _elem_ in ["top", "tail"]:
     _gene_score_ = gene_scores[_cell_idx_, trait_key_info[_elem_]]

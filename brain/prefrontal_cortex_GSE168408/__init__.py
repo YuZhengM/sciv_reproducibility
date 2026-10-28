@@ -4,6 +4,8 @@ import os
 
 import sciv
 
+from lightning.pytorch.strategies import DDPStrategy
+
 if __name__ == '__main__':
 
     # base path
@@ -31,8 +33,9 @@ if __name__ == '__main__':
         adata=sc_atac,
         variants=variants,
         trait_info=trait_info,
-        cell_rate=0.005,
+        cell_rate=0.003,
         model_dir=os.path.join(save_path, "poisson_vi"),
+        strategy=DDPStrategy(start_method="spawn", find_unused_parameters=True),
         save_path=save_path,
         is_file_exist_loading=True
     )
