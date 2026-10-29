@@ -61,6 +61,7 @@ if __name__ == '__main__':
     cell_anno_have.index = cell_anno_have["sample"].astype(str) + "_" + cell_anno_have["barcode"].astype(str)
 
     sc_atac_adata = sc_atac_adata[cell_anno_have.index]
+    sc_atac_adata.obs = cell_anno_have
     sciv.pp.filter_data(sc_atac_adata)
     # 58040 × 5595346
     sciv.fl.save_h5ad(sc_atac_adata, os.path.join(result_path, f"{label}_sc_atac_snapATAC2_finish.h5ad"))

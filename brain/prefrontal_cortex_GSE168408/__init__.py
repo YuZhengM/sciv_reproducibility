@@ -9,8 +9,8 @@ from lightning.pytorch.strategies import DDPStrategy
 if __name__ == '__main__':
 
     # base path
-    # base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
-    base_path: str = "/public/home/ac1dyrvmyl/keti"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+    # base_path: str = "/public/home/ac1dyrvmyl/keti"
     # base_path: str = "/work/home/ac1dyrvmyl/keti"
 
     # path
@@ -36,6 +36,7 @@ if __name__ == '__main__':
         cell_rate=0.003,
         model_dir=os.path.join(save_path, "poisson_vi"),
         strategy=DDPStrategy(start_method="spawn", find_unused_parameters=True),
+        diff_peak_kwargs={"n_samples_overall": 2000, "use_permutation": True},
         save_path=save_path,
         is_file_exist_loading=True
     )
