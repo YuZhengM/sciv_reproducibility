@@ -24,30 +24,6 @@ sc_atac.obs['umap3d_2'] = sc_atac_umap[:, 1]
 sc_atac.obs['umap3d_3'] = sc_atac_umap[:, 2]
 sciv.fl.save_h5ad(sc_atac, f"{data_path}/sc_atac_with_cell_type_3d.h5ad")
 
-
-
-
-cols_to_add = ['predictedCell', 'predictedGroup', 'time']
-
-aligner = sc_atac.obs['barcodes']
-
-for col in cols_to_add:
-    sc_atac.obs[col] = cell_anno[col].reindex(aligner).values
-
-
-
-aligner = trs.obs['barcodes']
-
-for col in cols_to_add:
-    trs.obs[col] = cell_anno[col].reindex(aligner).values
-
-sciv.fl.save_h5ad(trs, f"{data_path}/trs.h5ad")
-
-
-
-
-
-
 trs = sciv.fl.read_h5ad(os.path.join(data_path, "trs.h5ad"))
 trs_finish = AnnData(trs.X, obs=trs.obs, var=trs.var)
 trs_finish.obs['umap3d_1'] = sc_atac_umap[:, 0]
