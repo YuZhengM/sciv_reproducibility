@@ -63,9 +63,9 @@ CELL_ANNOTATION_MAP = {
     'CCK_MC4R':              dict(cell_type='IN',          subtype='CCK',               state='mature',          layer='-',    origin='IN(CGE)', markers='CCK,MC4R'),
     'ID2_dev':               dict(cell_type='IN',          subtype='ID2',               state='developing',      layer='-',    origin='IN(CGE)', markers='ID2,DCX'),  # 延长迁移
     'ID2_CSMD1':             dict(cell_type='IN',          subtype='ID2',               state='mature',          layer='-',    origin='IN(CGE)', markers='ID2,CSMD1,RELN'),
-    'LAMP5_CA1':             dict(cell_type='IN',          subtype='LAMP5-NOS1',        state='mature',          layer='L1',   origin='IN(MGE)', markers='LAMP5,NOS1,CA1,LHX6'),
-    'LAMP5_NMBR':            dict(cell_type='IN',          subtype='LAMP5-NDNF',        state='mature',          layer='L1',   origin='IN(CGE)', markers='LAMP5,NDNF,NMBR'),  # canopy cells
-    'LAMP5_LCP2':            dict(cell_type='IN',          subtype='LAMP5-CCK',         state='mature',          layer='L1',   origin='IN(CGE)', markers='LAMP5,CCK,LCP2,ADARB2'),
+    'LAMP5_CA1':             dict(cell_type='IN',          subtype='LAMP5-NOS1',        state='mature',          layer='-',    origin='IN(MGE)', markers='LAMP5,NOS1,CA1,LHX6'),
+    'LAMP5_NMBR':            dict(cell_type='IN',          subtype='LAMP5-NDNF',        state='mature',          layer='-',    origin='IN(CGE)', markers='LAMP5,NDNF,NMBR'),  # canopy cells
+    'LAMP5_LCP2':            dict(cell_type='IN',          subtype='LAMP5-CCK',         state='mature',          layer='-',    origin='IN(CGE)', markers='LAMP5,CCK,LCP2,ADARB2'),
     'Astro_dev-1':           dict(cell_type='Astro',       subtype='Astro',             state='developing',      layer='-',    origin='Glia',    markers='MEIS2,LINC01158,SLC1A3'),
     'Astro_dev-2':           dict(cell_type='Astro',       subtype='Astro',             state='developing',      layer='-',    origin='Glia',    markers='MEIS2,LINC01158'),
     'Astro_dev-3':           dict(cell_type='Astro',       subtype='Astro',             state='developing',      layer='-',    origin='Glia',    markers='MEIS2,LINC01158'),
@@ -80,11 +80,11 @@ CELL_ANNOTATION_MAP = {
     'Oligo-4':               dict(cell_type='ODC',         subtype='ODC',               state='differentiating', layer='-',    origin='Glia',    markers='MAG,PLP1'),
     'Oligo-5':               dict(cell_type='ODC',         subtype='ODC',               state='differentiating', layer='-',    origin='Glia',    markers='MAG,PLP1'),
     'Micro':                 dict(cell_type='Micro',       subtype='Micro',             state='mature',          layer='-',    origin='Glia',    markers='C1QA,C1QB,PTPRC'),
-    'Micro_out':             dict(cell_type='Micro',       subtype='Micro_out',         state='mature',          layer='-',    origin='Glia',    markers='C1QA,NRGN'),
-    'Vas_CLDN5':             dict(cell_type='Vas',         subtype='Endothelial',       state='mature',          layer='-',    origin='Others',  markers='CLDN5,PECAM1'),
-    'Vas_PDGFRB':            dict(cell_type='Vas',         subtype='Pericyte/SMC',      state='mature',          layer='-',    origin='Others',  markers='PDGFRB,ACTA2'),
-    'Vas_TBX18':             dict(cell_type='Vas',         subtype='Fibroblast-like',   state='mature',          layer='-',    origin='Others',  markers='TBX18'),
-    'BKGR_NRGN':             dict(cell_type='PoorQuality', subtype='Ambient-RNA',       state='low_quality',     layer='-',    origin='Others',  markers='NRGN,THY1'),
+    'Micro_out':             dict(cell_type='Micro',       subtype='Micro',             state='mature',          layer='-',    origin='Glia',    markers='C1QA,NRGN'),
+    'Vas_CLDN5':             dict(cell_type='Vas',         subtype='Vas',               state='mature',          layer='-',    origin='Others',  markers='CLDN5,PECAM1'),
+    'Vas_PDGFRB':            dict(cell_type='Vas',         subtype='Vas',               state='mature',          layer='-',    origin='Others',  markers='PDGFRB,ACTA2'),
+    'Vas_TBX18':             dict(cell_type='Vas',         subtype='Vas',               state='mature',          layer='-',    origin='Others',  markers='TBX18'),
+    'BKGR_NRGN':             dict(cell_type='PoorQuality', subtype='PoorQuality',       state='low_quality',     layer='-',    origin='Others',  markers='NRGN,THY1'),
 }
 
 
