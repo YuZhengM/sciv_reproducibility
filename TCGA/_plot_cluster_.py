@@ -259,13 +259,8 @@ skcm_cells_anno["SeuratCancerClusters"] = skcm_cells_anno["archr_key"].map(clust
 skcm_cells_anno["SeuratCancerClusters"] = skcm_cells_anno["SeuratCancerClusters"].fillna("Filtered").astype(str)
 
 skcm_cells_cluster_type_colors: list = ['#2685c9', '#50aa4b', '#ffc17f', '#cf9f88', '#6fb3a8', '#b3e19b', '#aea53d',
-                                        '#ff9d9f', '#f36569', '#a2d2e7', '#704ba3', '#cdb6da', '#9a7fbd']
+                                        '#ff9d9f', '#f36569', '#a2d2e7', '#704ba3', '#cdb6da', '#dddddd']
 skcm_cells_cluster_types = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'Filtered']
-skcm_cells_cluster_type_color_map1: dict = dict(zip(
-    skcm_cells_cluster_types[:len(skcm_cells_cluster_types) - 1],
-    skcm_cells_cluster_type_colors[:len(skcm_cells_cluster_types) - 1]
-))
-skcm_cells_cluster_type_color_map2: dict = dict(zip(skcm_cells_cluster_types, skcm_cells_cluster_type_colors))
 
 archr_cancer_cell_anno["SeuratCancerClusters"] = pd.Categorical(archr_cancer_cell_anno["SeuratCancerClusters"], categories=skcm_cells_cluster_types[:len(skcm_cells_cluster_types) - 1], ordered=True)
 archr_cancer_cell_anno = archr_cancer_cell_anno.sort_values(by="SeuratCancerClusters", ascending=True)
@@ -278,27 +273,57 @@ sciv.pl.scatter(
     hue="SeuratCancerClusters",
     type_colors=skcm_cells_cluster_type_colors[:len(skcm_cells_cluster_types) - 1],
     size=0.1,
+    is_text=True,
+    text_fontsize=3,
+    text_lw=0.3,
     close=False
 )
 plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
 sciv.ul.plot_end(x_name="UMAP1 (ArchR)", y_name="UMAP2 (ArchR)", output=f"{_output_skcm_}/skcm_cells_cluster_type_archr_umap.pdf")
 
+
+skcm_cells_anno["SeuratCancerClusters"] = pd.Categorical(archr_cancer_cell_anno["SeuratCancerClusters"], categories=skcm_cells_cluster_types, ordered=True)
+skcm_cells_anno = archr_cancer_cell_anno.sort_values(by="SeuratCancerClusters", ascending=True)
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
 sciv.pl.scatter(
-    archr_cancer_cell_anno,
-    x="UMAP_Dimension_1",
-    y="UMAP_Dimension_2",
+    skcm_cells_anno,
+    x="latent_tsne1",
+    y="latent_tsne2",
     hue="SeuratCancerClusters",
-    type_colors=skcm_cells_cluster_type_colors[:len(skcm_cells_cluster_types) - 1],
+    type_colors=skcm_cells_cluster_type_colors,
     size=0.1,
+    is_text=True,
+    text_fontsize=3,
+    text_lw=0.3,
     close=False
 )
 plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
-sciv.ul.plot_end(x_name="UMAP1 (ArchR)", y_name="UMAP2 (ArchR)", output=f"{_output_skcm_}/skcm_cells_cluster_type_archr_umap.pdf")
+sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_skcm_}/skcm_cells_cluster_type_umap.pdf")
 
+# SKCM 3D UMAP
+ax = sciv.pl.scatter_3d(
+    skcm_cells_anno,
+    "umap3d_1",
+    "umap3d_2",
+    "umap3d_3",
+    "SeuratCancerClusters",
+    "UMAP1",
+    "UMAP2",
+    "UMAP3",
+    cmap=mcolors.ListedColormap(
+        skcm_cells_cluster_type_colors, name='skcm_cell_type_cmap'
+    ),
+    size=0.001,
+    close=False
+)
 
+x_min, x_max = ax.get_xlim()
+y_min, y_max = ax.get_ylim()
+z_min, z_max = ax.get_zlim()
 
+ax.set_xlim(x_min * 0.9, x_max * 0.9)
+ax.set_ylim(y_min * 0.7, y_max * 0.9)
+ax.set_zlim(z_min * 0.9, z_max * 0.9)
 
-
-
+sciv.ul.plot_end(output=f"{_output_skcm_}/skcm_cells_cluster_type_umap_3d.pdf", close=False)

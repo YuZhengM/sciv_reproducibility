@@ -136,7 +136,7 @@ for _elem_ in ["top", "tail"]:
         y_name="UMAP2",
         hue="value",
         number=True,
-        # cmap='viridis',
+        cmap='viridis',
         size=0.1,
         output=f"{_output_}/gene_activity_score_scatter_{_trait_cancer_type_}_{trait_key_info[_elem_]}_{_elem_}.pdf",
     )
@@ -172,56 +172,120 @@ for _elem_ in ["top", "tail"]:
     )
 
 
-
-
-
 trs_all = sciv.fl.read_h5ad(f"{data_path}/trs.h5ad")
 trs_all.obs["cancer_type__cell_type"] = trs_all.obs["cancer_type"].astype(str) + "__" + trs_all.obs["cell_type"].astype(str)
 trs_all_archr = trs_all.copy()
 trs_all_archr.obs.index = trs_all_archr.obs.index.str.replace("#", "_")
 trs_all_archr = trs_all_archr[gene_scores.obs.index].copy()
 
-for trait_key, trait_key_info in trait_gene_final_dict.items():
-    _trait_cancer_type_ = trait_key_info['cancer']
-    _adata_df_ = sciv.pp.adata_map_df(trs_all_archr[:, trait_key], column="value", layer="tre")
-    _adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_df_, value="value", groupby="cancer_type")
-    _output_ = f"{along_output}/bar_class_tre"
-    file.makedirs(_output_)
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 1.2))
-    sciv.pl.bar_class(
-        df=_adata_df_complete_,
-        title=f"{trait_key}-{_trait_cancer_type_} Enrichment",
-        color=(
-            cancer_base_colors[_trait_cancer_type_],
-            "#d7d7d7"
-        ),
-        groupby="cancer_type",
-        text_left_move=0.15,
-        output=f"{_output_}/trs_bar_{_trait_cancer_type_}_{trait_key}_tre.pdf",
-        **{"edgecolor": 'none', "linewidth": 0}
-    )
+trs_all_archr_skcm = trs_all_archr[_cell_idx_].copy()
+trs_all_archr_skcm.obs["archr_key"] = _trait_cancer_type_ + "#" + trs_all_archr_skcm.obs["sample"].astype(str) + "_" + trs_all_archr_skcm.obs["barcode"].astype(str)
+trs_all_archr_skcm.obs["SeuratCancerClusters"] = trs_all_archr_skcm.obs["archr_key"].map(_archr_cancer_cell_anno_["SeuratCancerClusters"].to_dict())
+trs_all_archr_skcm.obs["UMAP_Dimension_1"] = trs_all_archr_skcm.obs["archr_key"].map(_archr_cancer_cell_anno_["UMAP_Dimension_1"].to_dict())
+trs_all_archr_skcm.obs["UMAP_Dimension_2"] = trs_all_archr_skcm.obs["archr_key"].map(_archr_cancer_cell_anno_["UMAP_Dimension_2"].to_dict())
+
+_adata_df_ = sciv.pp.adata_map_df(trs_all_archr[:, _trait_code_], column="value", layer="tre")
+_adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_df_, value="value", groupby="cancer_type")
+_output_ = f"{along_output}/class_tre"
+file.makedirs(_output_)
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 1.2))
+sciv.pl.bar_class(
+    df=_adata_df_complete_,
+    title=f"{_trait_code_}-{_trait_cancer_type_} Enrichment",
+    color=(
+        "#f36569",
+        "#d7d7d7"
+    ),
+    groupby="cancer_type",
+    text_left_move=0.15,
+    output=f"{_output_}/trs_bar_{_trait_cancer_type_}_{_trait_code_}_tre.pdf",
+    **{"edgecolor": 'none', "linewidth": 0}
+)
+
+_adata_df_cell_type_ = _adata_df_[_adata_df_["cancer_type"] == _trait_cancer_type_]
+_adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_df_cell_type_, value="value", groupby="cancer_type__cell_type")
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 1.2))
+sciv.pl.bar_class(
+    df=_adata_df_complete_,
+    title=f"{_trait_code_}-{_trait_cancer_type_} Enrichment",
+    color=(
+        "#50aa4b",
+        "#d7d7d7"
+    ),
+    groupby="cancer_type__cell_type",
+    text_left_move=0.15,
+    output=f"{_output_}/trs_bar_cell_type_{_trait_cancer_type_}_{_trait_code_}_tre.pdf",
+    **{"edgecolor": 'none', "linewidth": 0}
+)
+
+
+_adata_df_skcm_ = sciv.pp.adata_map_df(trs_all_archr_skcm[:, _trait_code_], column="value", layer="tre")
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.scatter(
+    df=_adata_df_skcm_,
+    x="UMAP_Dimension_1",
+    y="UMAP_Dimension_2",
+    x_name="UMAP1",
+    y_name="UMAP2",
+    hue="value",
+    number=False,
+    type_colors=["#d7d7d7", "#f36569"],
+    size=0.1,
+    output=f"{_output_}/trs_scatter_{_trait_cancer_type_}_{_trait_code_}_tre.pdf",
+)
+
+_adata_df_skcm_ = sciv.pp.adata_map_df(trs_all_archr_skcm[:, _trait_code_], column="value")
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.scatter(
+    df=_adata_df_skcm_,
+    x="UMAP_Dimension_1",
+    y="UMAP_Dimension_2",
+    x_name="UMAP1",
+    y_name="UMAP2",
+    hue="value",
+    number=True,
+    size=0.1,
+    output=f"{_output_}/trs_scatter_{_trait_cancer_type_}_{_trait_code_}_trs.pdf",
+)
+
+_adata_df_skcm_tre_ = sciv.pp.adata_map_df(trs_all_archr_skcm[:, _trait_code_], column="value", layer="tre")
+_adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_df_skcm_tre_, value="value", groupby="SeuratCancerClusters")
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 1.2))
+sciv.pl.bar_class(
+    df=_adata_df_complete_,
+    title=f"{_trait_code_}-{_trait_cancer_type_} Enrichment",
+    color=(
+        "#50aa4b",
+        "#d7d7d7"
+    ),
+    groupby="SeuratCancerClusters",
+    text_left_move=0.15,
+    output=f"{_output_}/trs_bar_SeuratCancerClusters_{_trait_cancer_type_}_{_trait_code_}_tre.pdf",
+    **{"edgecolor": 'none', "linewidth": 0}
+)
 
 # trs_all 中 layer=tre 的在指定癌症中的细胞富集和不富集的细胞在 TF 活性中 差异 pvalue
 
 from statsmodels.stats.multitest import multipletests
 
-for trait_key, trait_key_info in trait_gene_final_dict.items():
-    _trait_cancer_type_ = trait_key_info['cancer']
-    _trait_tre_ = trs_all_archr[trs_all_archr.obs["cell_type"] == _trait_cancer_type_ + " cells", trait_key].layers["tre"].todense().A.flatten()
-    _cell_index_ = trs_all_archr.obs[trs_all_archr.obs["cell_type"] == _trait_cancer_type_ + " cells"].index
-    tf_delete_index = tf_scores[_cell_index_].layers["impute"].sum(axis=0) == 0
-    tf_impute = tf_scores[_cell_index_, ~tf_delete_index]
-    sciv.ul.log().info(f"TF: {trait_key} {_trait_cancer_type_} p-value")
-    p_value_list = []
-    for tf_name in tqdm(tf_impute.var_names):
-        tf_value = tf_impute[:, tf_name].layers["impute"].flatten()
-        _, p_value = sciv.tl.get_stat_result(tf_value[_trait_tre_ == 1], tf_value[_trait_tre_ == 0], test_method="Mann-Whitney")
-        p_value_list.append(p_value)
-    _, p_adj_list, _, _ = multipletests(p_value_list, alpha=0.05, method="fdr_bh")
-    tf_info = trait_tf_dict[trait_key].loc[tf_impute.var.index]
-    tf_info["p_value"] = p_value_list
-    tf_info["adj_p_value"] = p_adj_list
-    p_adj_list[p_adj_list < 0] = np.min(p_adj_list) / 2
-    tf_info["log10_adj_p_value"] = -np.log10(np.array(p_adj_list))
+_trait_tre_ = trs_all_archr_skcm[:, _trait_code_].layers["tre"].todense().A.flatten()
+tf_delete_index = tf_scores[trs_all_archr_skcm.obs.index].layers["impute"].sum(axis=0) == 0
+tf_impute = tf_scores[trs_all_archr_skcm.obs.index, ~tf_delete_index]
+sciv.ul.log().info(f"TF: {_trait_code_} {_trait_cancer_type_} p-value")
+p_value_list = []
+
+for tf_name in tqdm(tf_impute.var_names):
+    tf_value = tf_impute[:, tf_name].layers["impute"].flatten()
+    _, p_value = sciv.tl.get_stat_result(tf_value[_trait_tre_ == 1], tf_value[_trait_tre_ == 0], test_method="Mann-Whitney")
+    p_value_list.append(p_value)
+
+_, p_adj_list, _, _ = multipletests(p_value_list, method="fdr_bh")
+
+p_adj_list[p_adj_list == 0] = np.min(p_adj_list[p_adj_list != 0]) / 2
+
+tf_info = trait_tf_dict[_trait_code_].loc[tf_impute.var.index]
+tf_info["p_value"] = p_value_list
+tf_info["adj_p_value"] = p_adj_list
+tf_info["log10_adj_p_value"] = -np.log10(np.array(p_adj_list))
 
 
