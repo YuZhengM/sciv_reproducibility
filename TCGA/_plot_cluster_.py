@@ -2,6 +2,7 @@
 
 import colorsys
 
+import pandas as pd
 from matplotlib import pyplot as plt
 import matplotlib.colors as mcolors
 import sciv
@@ -173,6 +174,7 @@ file.makedirs(_output_skcm_)
 
 # 1. 筛选 SKCM 细胞
 skcm_anno = cell_anno[cell_anno["cancer_type"] == "SKCM"].copy()
+skcm_anno["cancer_type__cell_type"] = skcm_anno["cancer_type__cell_type"].astype(str)
 
 skcm_categories = skcm_anno["cancer_type__cell_type"].unique()
 sciv.ul.log("plot_cluster").info(f"SKCM cell types: {len(skcm_categories)}")
@@ -216,30 +218,12 @@ ax.set_zlim(z_min * 0.9, z_max * 0.9)
 
 sciv.ul.plot_end(output=f"{_output_skcm_}/sc_atac_skcm_cell_type_umap.pdf", close=False)
 
-# 4. SKCM 独立图例
-legend = ax.get_legend()
-handles = legend.legend_handles
-labels = [text.get_text() for text in legend.get_texts()]
-
-fig_legend = plt.figure(figsize=(8, 6))
-ax_legend = fig_legend.add_subplot(111)
-ax_legend.legend(handles, labels, title=legend.get_title().get_text())
-ax_legend.axis('off')
-
-with PdfPages(f"{_output_skcm_}/sc_atac_skcm_cell_type_legend.pdf") as pdf:
-    pdf.savefig(fig_legend, bbox_inches='tight')
-plt.close(fig_legend)
-
-ax.get_legend().remove()
-plt.savefig(f"{_output_skcm_}/sc_atac_skcm_cell_type_umap.png", dpi=300)
-plt.close()
-
-# 5. SKCM 2D latent UMAP（带文字标注）
+# 4. SKCM 2D latent UMAP（带文字标注）
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
 sciv.pl.scatter(
     skcm_anno,
-    x="latent_umap1",
-    y="latent_umap2",
+    x="umap3d_1",
+    y="umap3d_2",
     hue="cancer_type__cell_type",
     is_text=True,
     size=0.1,
@@ -249,7 +233,72 @@ sciv.pl.scatter(
     close=False
 )
 plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
-sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_skcm_}/skcm_umap_text_cell_type.png", close=False)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_skcm_}/skcm_umap_text_cell_type.pdf")
+
+# 5. 对照
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.scatter(
+    skcm_anno,
+    x="umap3d_1",
+    y="umap3d_2",
+    hue="cancer_type__cell_type",
+    size=0.1,
+    close=False
+)
+plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_skcm_}/skcm_umap_control_cell_type.pdf")
+
+# ==================== SKCM 亚群聚类画图-癌症细胞聚类图 ====================
+archr_path = f"{base_path}/topic/comparison_result/scATAC/TCGA/ArchR"
+archr_cancer_cell_anno = pd.read_table(f"{archr_path}/cellColData_with_UMAP_SKCM.txt", index_col=0)
+
+skcm_cells_anno = skcm_anno[skcm_anno["cancer_type__cell_type"] == "SKCM__SKCM cells"]
+skcm_cells_anno["archr_key"] = "SKCM#" + skcm_cells_anno["sample"].astype(str) + "_" + skcm_cells_anno["barcode"].astype(str)
+cluster_map = archr_cancer_cell_anno["SeuratCancerClusters"].to_dict()
+skcm_cells_anno["SeuratCancerClusters"] = skcm_cells_anno["archr_key"].map(cluster_map)
+skcm_cells_anno["SeuratCancerClusters"] = skcm_cells_anno["SeuratCancerClusters"].fillna("Filtered").astype(str)
+
+skcm_cells_cluster_type_colors: list = ['#2685c9', '#50aa4b', '#ffc17f', '#cf9f88', '#6fb3a8', '#b3e19b', '#aea53d',
+                                        '#ff9d9f', '#f36569', '#a2d2e7', '#704ba3', '#cdb6da', '#9a7fbd']
+skcm_cells_cluster_types = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'Filtered']
+skcm_cells_cluster_type_color_map1: dict = dict(zip(
+    skcm_cells_cluster_types[:len(skcm_cells_cluster_types) - 1],
+    skcm_cells_cluster_type_colors[:len(skcm_cells_cluster_types) - 1]
+))
+skcm_cells_cluster_type_color_map2: dict = dict(zip(skcm_cells_cluster_types, skcm_cells_cluster_type_colors))
+
+archr_cancer_cell_anno["SeuratCancerClusters"] = pd.Categorical(archr_cancer_cell_anno["SeuratCancerClusters"], categories=skcm_cells_cluster_types[:len(skcm_cells_cluster_types) - 1], ordered=True)
+archr_cancer_cell_anno = archr_cancer_cell_anno.sort_values(by="SeuratCancerClusters", ascending=True)
+
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.scatter(
+    archr_cancer_cell_anno,
+    x="UMAP_Dimension_1",
+    y="UMAP_Dimension_2",
+    hue="SeuratCancerClusters",
+    type_colors=skcm_cells_cluster_type_colors[:len(skcm_cells_cluster_types) - 1],
+    size=0.1,
+    close=False
+)
+plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+sciv.ul.plot_end(x_name="UMAP1 (ArchR)", y_name="UMAP2 (ArchR)", output=f"{_output_skcm_}/skcm_cells_cluster_type_archr_umap.pdf")
+
+
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.scatter(
+    archr_cancer_cell_anno,
+    x="UMAP_Dimension_1",
+    y="UMAP_Dimension_2",
+    hue="SeuratCancerClusters",
+    type_colors=skcm_cells_cluster_type_colors[:len(skcm_cells_cluster_types) - 1],
+    size=0.1,
+    close=False
+)
+plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
+sciv.ul.plot_end(x_name="UMAP1 (ArchR)", y_name="UMAP2 (ArchR)", output=f"{_output_skcm_}/skcm_cells_cluster_type_archr_umap.pdf")
+
+
+
+
 
 
