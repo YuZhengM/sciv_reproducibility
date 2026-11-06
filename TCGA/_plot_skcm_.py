@@ -47,7 +47,7 @@ trs_archr = trs_archr[gene_scores.obs.index].copy()
 
 # CAUSALdb_MISCEAC_F900364_1489
 skcm_gene_list = ["SLC45A2", "BRAF", "PRAME", "NRAS", "NF1", "KIT", "CDKN2A", "MITF", "BAP1", "TERT", "PTPN1", "CTNNB1",
-                  "DROSHA", "MLLT10", "RAC1", "TP53"]
+                  "DROSHA", "MLLT10", "RAC1", "TP53", "HERC2", "OCA2"]
 
 trait_element = sciv.fl.read_pkl(f"{file_output}/trait_element.pkl")
 trait_gene_dict = trait_element["gene"]
@@ -66,7 +66,7 @@ sciv.pl.bar_correlation(
     gene_info,
     "name",
     "trs_spearmanr",
-    width=3,
+    width=5,
     height=3,
     text_labels=skcm_gene_list,
     label="Spearman correlation",
@@ -99,8 +99,6 @@ sciv.pl.bar_correlation(
     output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_tf_trs_spearman_correlation.pdf"
 )
 
-trait_key_info = {"cancer": "SKCM", "top": "SLC45A2", "tail": "PRAME"}
-
 _trait_cancer_type_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["cancer_type"].values[0]
 _archr_cancer_cell_anno_ = pd.read_table(f"{archr_path}/cellColData_with_UMAP_{_trait_cancer_type_}.txt", index_col=0)
 _gene_score_output_ = f"{along_output}/bar_cell_gene"
@@ -121,6 +119,8 @@ sciv.pl.scatter(
 )
 plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/cluster_scatter_{_trait_cancer_type_}_SeuratCancerClusters.pdf")
+
+trait_key_info = {"cancer": "SKCM", "top": "OCA2", "tail": "PRAME"}
 
 _cell_idx_ = pd.Series(_archr_cancer_cell_anno_.index).str.split("#", expand=True)[1]
 for _elem_ in ["top", "tail"]:
@@ -184,7 +184,7 @@ trs_all_archr_skcm.obs["SeuratCancerClusters"] = trs_all_archr_skcm.obs["archr_k
 trs_all_archr_skcm.obs["UMAP_Dimension_1"] = trs_all_archr_skcm.obs["archr_key"].map(_archr_cancer_cell_anno_["UMAP_Dimension_1"].to_dict())
 trs_all_archr_skcm.obs["UMAP_Dimension_2"] = trs_all_archr_skcm.obs["archr_key"].map(_archr_cancer_cell_anno_["UMAP_Dimension_2"].to_dict())
 
-_adata_df_ = sciv.pp.adata_map_df(trs_all_archr[:, _trait_code_], column="value", layer="tre")
+_adata_df_ = sciv.pp.adata_map_df(trs_all[:, _trait_code_], column="value", layer="tre")
 _adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_df_, value="value", groupby="cancer_type")
 _output_ = f"{along_output}/class_tre"
 file.makedirs(_output_)
@@ -202,7 +202,30 @@ sciv.pl.bar_class(
     **{"edgecolor": 'none', "linewidth": 0}
 )
 
-_adata_df_cell_type_ = _adata_df_[_adata_df_["cancer_type"] == _trait_cancer_type_]
+# get odd
+is_target = (_adata_df_["cancer_type"] == _trait_cancer_type_)
+
+a = ((is_target) & (_adata_df_["value"] == 1)).sum()
+b = ((is_target) & (_adata_df_["value"] == 0)).sum()
+c = ((~is_target) & (_adata_df_["value"] == 1)).sum()
+d = ((~is_target) & (_adata_df_["value"] == 0)).sum()
+print(a, b, c, d)
+
+"""
+>>> print(a, b, c, d)
+8325 5242 19057 144547
+"""
+
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.odds_ratio(
+    data=[[a, b], [c, d]],
+    row_labels=['SKCM', 'Other cancer types'],
+    col_labels=['Enriched', 'Depleted'],
+    output=f"{_output_}/trs_cancer_type_odd_{_trait_cancer_type_}_{_trait_code_}.pdf"
+)
+
+_adata_df_archr_ = sciv.pp.adata_map_df(trs_all_archr[:, _trait_code_], column="value", layer="tre")
+_adata_df_cell_type_ = _adata_df_archr_[_adata_df_archr_["cancer_type"] == _trait_cancer_type_]
 _adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_df_cell_type_, value="value", groupby="cancer_type__cell_type")
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 1.2))
 sciv.pl.bar_class(
@@ -218,6 +241,30 @@ sciv.pl.bar_class(
     **{"edgecolor": 'none', "linewidth": 0}
 )
 
+# get odd
+is_target = (_adata_df_cell_type_["cancer_type__cell_type"] == f"{_trait_cancer_type_}__{_trait_cancer_type_} cells")
+
+a = ((is_target) & (_adata_df_cell_type_["value"] == 1)).sum()   # target 中命中数
+b = ((is_target) & (_adata_df_cell_type_["value"] == 0)).sum()   # target 中未命中数
+c = ((~is_target) & (_adata_df_cell_type_["value"] == 1)).sum()  # 其他类型命中数
+d = ((~is_target) & (_adata_df_cell_type_["value"] == 0)).sum()  # 其他类型未命中数
+print(a, b, c, d)
+
+"""
+>>> print(a, b, c, d)
+6839 2402 52 1845
+"""
+
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+sciv.pl.odds_ratio(
+    data=[[a, b], [c, d]],
+    row_labels=['SKCM cells', 'Other cells'],
+    col_labels=['Enriched', 'Depleted'],
+    output=f"{_output_}/trs_cell_type_odd_{_trait_cancer_type_}_{_trait_code_}.pdf"
+)
+
+_adata_df_cell_type_[is_target].to_csv(f"{archr_path}/cell_annotation_{_trait_cancer_type_}_{_trait_code_}.txt",
+                                       sep="\t", index=False, encoding="utf-8", lineterminator="\n")
 
 _adata_df_skcm_ = sciv.pp.adata_map_df(trs_all_archr_skcm[:, _trait_code_], column="value", layer="tre")
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))

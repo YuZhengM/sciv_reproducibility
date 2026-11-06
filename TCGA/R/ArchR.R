@@ -342,7 +342,7 @@ for (cancer in cancers) {
     write.table(mergedDF, file = paste0("cellColData_with_UMAP_", cancer, ".txt"), sep = "\t", quote = FALSE, row.names = TRUE, col.names = NA)
 
     # Add Motif Enrichment Motif Enrichment in Differential Peaks
-    if("Motif" %ni% names(projSubsetTCGACancer@peakAnnotation)){
+    if("Motif" %ni% names(projSubsetTCGACancer@peakAnnotation)) {
         projSubsetTCGACancer <- addMotifAnnotations(ArchRProj = projSubsetTCGACancer, motifSet = "cisbp", name = "Motif")
     }
 
@@ -370,8 +370,93 @@ for (cancer in cancers) {
 
 }
 
+########################################################################################################################
+## SKCM cancer, MIS, CAUSALdb_MISCEAC_F900364_1489
+########################################################################################################################
 
+projSubsetTCGASKCM <- loadArchRProject("TCGA_anno_SKCM")
 
+# 读入注释文件
+cell_anno_skcm <- fread("cell_annotation_SKCM_CAUSALdb_MISCEAC_F900364_1489.txt")
+colnames(cell_anno_skcm)
+
+cell_names <- getCellNames(projSubsetTCGASKCM)
+
+valueRaw <- cell_anno_skcm$value[match(cell_names, paste0("SKCM#", cell_anno_skcm$x_index))]
+
+# 检查匹配率
+message("匹配到的细胞数: ", sum(!is.na(valueRaw)), " / ", nrow(cell_anno_skcm))
+
+# 数值转标签：1 -> Enriched, 0 -> Depleted
+valueLab <- ifelse(valueRaw == 1, "Enriched",
+            ifelse(valueRaw == 0, "Depleted", NA))
+
+# 检查转换结果
+table(valueLab, useNA = "ifany")
+
+# 添加到 cellColData
+projSubsetTCGASKCM <- addCellColData(
+  ArchRProj = projSubsetTCGASKCM,
+  data      = valueLab,
+  name      = "valueLab",
+  cells     = cell_names
+)
+
+projSubsetTCGASKCM <- addGroupCoverages(ArchRProj = projSubsetTCGASKCM, groupBy = "valueLab")
+
+projSubsetTCGASKCM <- addImputeWeights(projSubsetTCGASKCM)
+# MACS2 software for Peak calling
+pathToMacs2 <- findMacs2()
+
+# MACS2
+projSubsetTCGASKCM <- addReproduciblePeakSet(
+  ArchRProj = projSubsetTCGASKCM,
+  groupBy = "SeuratCancerClusters",
+  pathToMacs2 = pathToMacs2
+)
+
+projSubsetTCGASKCM <- addPeakMatrix(projSubsetTCGASKCM)
+
+getAvailableMatrices(projSubsetTCGASKCM)
+
+saveArchRProject(ArchRProj = projSubsetTCGASKCM, outputDirectory = paste0("TCGA_anno_", cancer), load = FALSE)
+# projSubsetTCGASKCM <- loadArchRProject(paste0("TCGA_anno_", cancer))
+
+# 导出文件
+umapDF <- projSubsetTCGASKCM@embeddings$CancerUMAP$df
+colnames(umapDF) <- c("UMAP_Dimension_1", "UMAP_Dimension_2")
+mergedDF <- cbind(
+  as.data.frame(projSubsetTCGASKCM@cellColData),
+  umapDF[rownames(projSubsetTCGASKCM@cellColData), , drop = FALSE]
+)
+write.table(mergedDF, file = paste0("cellColData_with_UMAP_", cancer, ".txt"), sep = "\t", quote = FALSE, row.names = TRUE, col.names = NA)
+
+# Add Motif Enrichment Motif Enrichment in Differential Peaks
+if("Motif" %ni% names(projSubsetTCGASKCM@peakAnnotation)) {
+    projSubsetTCGASKCM <- addMotifAnnotations(ArchRProj = projSubsetTCGASKCM, motifSet = "cisbp", name = "Motif")
+}
+
+# chromVAR::getBackgroundPeaks()
+projSubsetTCGASKCM <- addBgdPeaks(projSubsetTCGASKCM, force = TRUE)
+
+# ChromVAR
+projSubsetTCGASKCM <- addDeviationsMatrix(
+  ArchRProj = projSubsetTCGASKCM,
+  peakAnnotation = "Motif",
+  force = TRUE
+)
+
+saveArchRProject(ArchRProj = projSubsetTCGASKCM, outputDirectory = paste0("TCGA_anno_", cancer), load = FALSE)
+# projSubsetTCGASKCM <- loadArchRProject(paste0("TCGA_anno_", cancer))
+
+# Co-accessibility
+projSubsetTCGASKCM <- addCoAccessibility(
+  ArchRProj = projSubsetTCGASKCM,
+  reducedDims = "IterativeLSI"
+)
+
+saveArchRProject(ArchRProj = projSubsetTCGASKCM, outputDirectory = paste0("TCGA_anno_", cancer), load = FALSE)
+# projSubsetTCGASKCM <- loadArchRProject(paste0("TCGA_anno_", cancer))
 
 
 
