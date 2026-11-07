@@ -335,4 +335,43 @@ tf_info["p_value"] = p_value_list
 tf_info["adj_p_value"] = p_adj_list
 tf_info["log10_adj_p_value"] = -np.log10(np.array(p_adj_list))
 
+tf_info.sort_values(by=["log10_adj_p_value", "trs_spearmanr"], ascending=False, inplace=True)
+tf_info.to_csv(f"{file_output}/tf_info_{_trait_cancer_type_}_{_trait_code_}.txt",
+               sep="\t", index=False, encoding="utf-8", lineterminator="\n")
+
+
+gene_scores_skcm_cells = gene_scores[_cell_idx_].copy()
+gene_scores_skcm_cells.obs["archr_key"] = _trait_cancer_type_ + "#" + gene_scores_skcm_cells.obs.index.astype(str)
+gene_scores_skcm_cells.obs["SeuratCancerClusters"] = gene_scores_skcm_cells.obs["archr_key"].map(_archr_cancer_cell_anno_["SeuratCancerClusters"].to_dict())
+gene_scores_skcm_cells.obs["UMAP_Dimension_1"] = gene_scores_skcm_cells.obs["archr_key"].map(_archr_cancer_cell_anno_["UMAP_Dimension_1"].to_dict())
+gene_scores_skcm_cells.obs["UMAP_Dimension_2"] = gene_scores_skcm_cells.obs["archr_key"].map(_archr_cancer_cell_anno_["UMAP_Dimension_2"].to_dict())
+
+import scanpy as sc
+sc.pp.pca(gene_scores_skcm_cells)
+
+sciv.pp.paga_trajectory(
+    gene_scores_skcm_cells,
+    groups="SeuratCancerClusters",
+    root_cluster="C12"
+)
+
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 1.5))
+_output_ = f"{along_output}/pseudotime"
+file.makedirs(_output_)
+sciv.pl.scatter(
+    df=gene_scores_skcm_cells.obs,
+    x="UMAP_Dimension_1",
+    y="UMAP_Dimension_2",
+    hue="dpt_pseudotime",
+    number=True,
+    cmap='viridis',
+    size=0.1,
+    output=f"{_output_}/paga_pseudotime.pdf",
+)
+
+sc.settings.figdir = _output_
+
+sc.pl.draw_graph(gene_scores_skcm_cells, color=["SeuratCancerClusters", "dpt_pseudotime"], legend_loc="on data", save="_SKCM_cells.pdf")
+
+sc.pl.paga(gene_scores_skcm_cells, threshold=0.03, save="_SKCM_cells.pdf")
 
