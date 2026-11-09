@@ -1,14 +1,9 @@
 # -*- coding: UTF-8 -*-
 
-import colorsys
-
 import numpy as np
 import pandas as pd
 import sciv
-from PyComplexHeatmap import HeatmapAnnotation, anno_simple, ClusterMapPlotter, anno_label
 from matplotlib import pyplot as plt
-import matplotlib.colors as mcolors
-from pandas import DataFrame
 from tqdm import tqdm
 
 file = sciv.ul.file_method("TCGA_difference")
@@ -47,7 +42,7 @@ trs_archr = trs_archr[gene_scores.obs.index].copy()
 
 # CAUSALdb_MISCEAC_F900364_1489
 skcm_gene_list = ["SLC45A2", "BRAF", "PRAME", "NRAS", "NF1", "KIT", "CDKN2A", "MITF", "BAP1", "TERT", "PTPN1", "CTNNB1",
-                  "DROSHA", "MLLT10", "RAC1", "TP53", "HERC2", "OCA2"]
+                  "DROSHA", "MLLT10", "RAC1", "TP53", "HERC2", "OCA2", "AXL"]
 
 trait_element = sciv.fl.read_pkl(f"{file_output}/trait_element.pkl")
 trait_gene_dict = trait_element["gene"]
@@ -120,7 +115,11 @@ sciv.pl.scatter(
 plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/cluster_scatter_{_trait_cancer_type_}_SeuratCancerClusters.pdf")
 
-trait_key_info = {"cancer": "SKCM", "top": "OCA2", "tail": "PRAME"}
+trait_key_info = {
+    "cancer": "SKCM",
+    "top": "OCA2",
+    "tail": "PRAME"
+}
 
 _cell_idx_ = pd.Series(_archr_cancer_cell_anno_.index).str.split("#", expand=True)[1]
 for _elem_ in ["top", "tail"]:
@@ -339,6 +338,48 @@ tf_info.sort_values(by=["log10_adj_p_value", "trs_spearmanr"], ascending=False, 
 tf_info.to_csv(f"{file_output}/tf_info_{_trait_cancer_type_}_{_trait_code_}.txt",
                sep="\t", index=False, encoding="utf-8", lineterminator="\n")
 
+# tf_info = pd.read_table(f"{file_output}/tf_info_{_trait_cancer_type_}_{_trait_code_}.txt")
+tf_info["tf_name"] = tf_info["name"].str.split("_", expand=True)[0]
+
+_output_ = f"{along_output}/class_tre_corr_sign"
+file.makedirs(_output_)
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 4))
+sciv.pl.volcano(
+    tf_info,
+    "trs_spearmanr",
+    "log10_adj_p_value",
+    axh_value=0.01,
+    axv_value=0.5,
+    edgecolors="none",
+    palette = ["#686d76", "#01c5c4", "#ff414d"],
+    label_texts=['TCF7', 'VSX1', 'TFAP2E', 'ZNF691', 'YBX1', 'TFAP2B',
+                 'HOXD12', 'ELF2', 'GATA1', 'HOXD8', 'HMGA1', 'ZIC5'],
+    label_text_col="tf_name",
+    # ceil_value=-np.log10(tf_info["adj_p_value"].min()),
+    # ceil_text=f"Detection limit (adj. p < {tf_info['adj_p_value'].min()})",
+    x_name="TRS Spearman correlation",
+    y_name=r"$-\log_{10}$(adj. p-value)",
+    title="TF motif variable enrichment between MIS-relevant cell scores and states",
+    output=f"{_output_}/tf_{_trait_cancer_type_}_{_trait_code_}_volcano.pdf"
+)
+
+"""
+>>> tf_info[tf_info["p_value"] == 0]
+            idx        name  trs_spearmanr  p_value    adj_p_value  log10_adj_p_value tf_name
+TCF7_750    750    TCF7_750       0.887709      0.0  2.113028e-308         307.675095    TCF7
+VSX1_408    408    VSX1_408       0.866612      0.0  2.113028e-308         307.675095    VSX1
+TFAP2E_4      4    TFAP2E_4       0.859316      0.0  2.113028e-308         307.675095  TFAP2E
+ZNF691_224  224  ZNF691_224       0.856915      0.0  2.113028e-308         307.675095  ZNF691
+YBX1_290    290    YBX1_290       0.846954      0.0  2.113028e-308         307.675095    YBX1
+...         ...         ...            ...      ...            ...                ...     ...
+ELF2_326    326    ELF2_326      -0.819416      0.0  2.113028e-308         307.675095    ELF2
+GATA1_383   383   GATA1_383      -0.827201      0.0  2.113028e-308         307.675095   GATA1
+HOXD8_537   537   HOXD8_537      -0.828557      0.0  2.113028e-308         307.675095   HOXD8
+HMGA1_12     12    HMGA1_12      -0.830869      0.0  2.113028e-308         307.675095   HMGA1
+ZIC5_210    210    ZIC5_210      -0.833795      0.0  2.113028e-308         307.675095    ZIC5
+
+[245 rows x 7 columns]
+"""
 
 gene_scores_skcm_cells = gene_scores[_cell_idx_].copy()
 gene_scores_skcm_cells.obs["archr_key"] = _trait_cancer_type_ + "#" + gene_scores_skcm_cells.obs.index.astype(str)
