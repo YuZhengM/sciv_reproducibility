@@ -220,7 +220,7 @@ sciv.pl.odds_ratio(
     data=[[a, b], [c, d]],
     row_labels=['SKCM', 'Other cancer types'],
     col_labels=['Enriched', 'Depleted'],
-    output=f"{_output_}/trs_cancer_type_odd_{_trait_cancer_type_}_{_trait_code_}.pdf"
+    output=f"{_output_}/trs_cancer_type_odds_ratio_{_trait_cancer_type_}_{_trait_code_}.pdf"
 )
 
 _adata_df_archr_ = sciv.pp.adata_map_df(trs_all_archr[:, _trait_code_], column="value", layer="tre")
@@ -259,7 +259,7 @@ sciv.pl.odds_ratio(
     data=[[a, b], [c, d]],
     row_labels=['SKCM cells', 'Other cells'],
     col_labels=['Enriched', 'Depleted'],
-    output=f"{_output_}/trs_cell_type_odd_{_trait_cancer_type_}_{_trait_code_}.pdf"
+    output=f"{_output_}/trs_cell_type_odds_ratio_{_trait_cancer_type_}_{_trait_code_}.pdf"
 )
 
 _adata_df_cell_type_[is_target].to_csv(f"{archr_path}/cell_annotation_{_trait_cancer_type_}_{_trait_code_}.txt",
@@ -351,7 +351,7 @@ sciv.pl.volcano(
     axh_value=0.01,
     axv_value=0.5,
     edgecolors="none",
-    palette = ["#686d76", "#01c5c4", "#ff414d"],
+    palette=["#686d76", "#01c5c4", "#ff414d"],
     label_texts=['TCF7', 'VSX1', 'TFAP2E', 'ZNF691', 'YBX1', 'TFAP2B',
                  'HOXD12', 'ELF2', 'GATA1', 'HOXD8', 'HMGA1', 'ZIC5'],
     label_text_col="tf_name",
@@ -381,38 +381,56 @@ ZIC5_210    210    ZIC5_210      -0.833795      0.0  2.113028e-308         307.6
 [245 rows x 7 columns]
 """
 
-gene_scores_skcm_cells = gene_scores[_cell_idx_].copy()
-gene_scores_skcm_cells.obs["archr_key"] = _trait_cancer_type_ + "#" + gene_scores_skcm_cells.obs.index.astype(str)
-gene_scores_skcm_cells.obs["SeuratCancerClusters"] = gene_scores_skcm_cells.obs["archr_key"].map(_archr_cancer_cell_anno_["SeuratCancerClusters"].to_dict())
-gene_scores_skcm_cells.obs["UMAP_Dimension_1"] = gene_scores_skcm_cells.obs["archr_key"].map(_archr_cancer_cell_anno_["UMAP_Dimension_1"].to_dict())
-gene_scores_skcm_cells.obs["UMAP_Dimension_2"] = gene_scores_skcm_cells.obs["archr_key"].map(_archr_cancer_cell_anno_["UMAP_Dimension_2"].to_dict())
+_tf_info_data_ = tf_info[tf_info["p_value"] == 0]
+_tf_info_data_.index = _tf_info_data_["name"].astype(str)
 
-import scanpy as sc
-sc.pp.pca(gene_scores_skcm_cells)
+selected_data = pd.concat([
+    _tf_info_data_[["tf_name", "trs_spearmanr"]].head(10),
+    _tf_info_data_[["tf_name", "trs_spearmanr"]].tail(10)
+])
 
-sciv.pp.paga_trajectory(
-    gene_scores_skcm_cells,
-    groups="SeuratCancerClusters",
-    root_cluster="C12"
-)
+skcm_cells_cluster_type_colors: list = ['#2685c9', '#50aa4b', '#ffc17f', '#cf9f88', '#6fb3a8', '#b3e19b', '#aea53d',
+                                        '#ff9d9f', '#f36569', '#a2d2e7', '#704ba3', '#cdb6da']
+skcm_cells_cluster_types = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12']
 
-sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 1.5))
-_output_ = f"{along_output}/pseudotime"
+_tf_cell_trs_ = sciv.pp.adata_map_df(trs_all_archr_skcm[:, _trait_code_], "value")
+_middle_value_ = _tf_info_data_["trs_spearmanr"].max() / 2
+tf_selected_data = _tf_info_data_[(_tf_info_data_["trs_spearmanr"] >= _middle_value_) | (_tf_info_data_["trs_spearmanr"] <= -_middle_value_)]
+tf_activity_sort_heatmap = tf_impute[_tf_cell_trs_.sort_values(by="value")[::-1].index]
+tf_activity_sort_heatmap.var.index = tf_activity_sort_heatmap.var["name"].str.split("_", expand=True)[0]
+tf_activity_sort_heatmap.var["trs_spearmanr"] = tf_activity_sort_heatmap.var["name"].map(_tf_info_data_["trs_spearmanr"].to_dict())
+tf_activity_sort_heatmap = tf_activity_sort_heatmap[:, tf_selected_data["tf_name"]].copy()
+_output_ = f"{along_output}/tf_corr_heatmap"
 file.makedirs(_output_)
-sciv.pl.scatter(
-    df=gene_scores_skcm_cells.obs,
-    x="UMAP_Dimension_1",
-    y="UMAP_Dimension_2",
-    hue="dpt_pseudotime",
-    number=True,
-    cmap='viridis',
-    size=0.1,
-    output=f"{_output_}/paga_pseudotime.pdf",
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 3))
+sciv.pl.heatmap_annotation(
+    adata=tf_activity_sort_heatmap.T,
+    layer="impute",
+    label="Tf activities",
+    is_sort=False,
+    row_legend=True,
+    col_legend=True,
+    x_name="Cell",
+    y_name="TF",
+    col_name="SeuratClusters",
+    col_colors=dict(zip(skcm_cells_cluster_types, skcm_cells_cluster_type_colors)),
+    cluster_method="median",
+    cluster_metric="euclidean",
+    anno_specific_labels=selected_data["tf_name"].tolist(),
+    row_score_name="trs_spearmanr",
+    label_size=9,
+    fontsize=9,
+    cmap="seismic",
+    rasterized=True,
+    antialiased=False,
+    output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_cell_tf_activity_heatmap.pdf"
 )
 
-sc.settings.figdir = _output_
-
-sc.pl.draw_graph(gene_scores_skcm_cells, color=["SeuratCancerClusters", "dpt_pseudotime"], legend_loc="on data", save="_SKCM_cells.pdf")
-
-sc.pl.paga(gene_scores_skcm_cells, threshold=0.03, save="_SKCM_cells.pdf")
-
+sciv.pl.barcode(
+    df=_tf_cell_trs_,
+    groupby="SeuratCancerClusters",
+    sort_column="value",
+    is_ticks=False,
+    colors=skcm_cells_cluster_type_colors,
+    output=f"{_output_}/trs_{_trait_cancer_type_}_{_trait_code_}_barcode.pdf"
+)

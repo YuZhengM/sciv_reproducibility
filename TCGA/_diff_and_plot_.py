@@ -431,7 +431,9 @@ ClusterMapPlotter(
     col_cluster=False,
     row_cluster=False,
     col_dendrogram=False,
-    row_dendrogram=False
+    row_dendrogram=False,
+    rasterized=True,
+    antialiased=False
 )
 
 plt.savefig(f"{diff_output}/heatmap_trs_diff_cell.pdf", bbox_inches='tight', pad_inches=0.1)
@@ -667,7 +669,7 @@ for _trait_code_ in trait_examples:
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 3))
     sciv.pl.heatmap_annotation(
         adata=tf_activity_sort_heatmap.T,
-        label="Row Z-scores, tf activities",
+        label="Tf activities",
         is_sort=False,
         row_legend=True,
         col_legend=True,

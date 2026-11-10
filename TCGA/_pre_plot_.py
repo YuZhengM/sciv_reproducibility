@@ -8,12 +8,11 @@ from matplotlib import pyplot as plt
 import matplotlib.colors as mcolors
 from anndata import AnnData
 import sciv
-from matplotlib.backends.backend_pdf import PdfPages
 
 file = sciv.ul.file_method("TCGA")
 
 # base_path: str = "/work/home/ac1dyrvmyl/keti"
-base_path: str = "/public/home/lcq/yuzhengmin/data//keti"
+base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
 
 data_path: str = f"{base_path}/topic/result/TCGA/data"
 plot_output = f"{base_path}/topic/plot/TCGA/feat"
@@ -92,6 +91,8 @@ ax = sciv.pl.scatter_3d(
     "UMAP3",
     cmap=cmap_obj,
     size=0.001,
+    rasterized=True,
+    antialiased=False,
     close=False
 )
 
@@ -103,26 +104,7 @@ ax.set_xlim(x_min * 0.9, x_max * 0.9)
 ax.set_ylim(y_min * 0.7, y_max * 0.9)
 ax.set_zlim(z_min * 0.9, z_max * 0.9)
 
-sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_type_umap.pdf", close=False)
-
-# 获取当前图例
-legend = ax.get_legend()
-handles = legend.legend_handles
-labels = [text.get_text() for text in legend.get_texts()]
-
-fig_legend = plt.figure(figsize=(8, 6))
-ax_legend = fig_legend.add_subplot(111)
-ax_legend.legend(handles, labels, title=legend.get_title().get_text())
-ax_legend.axis('off')
-
-with PdfPages(f"{_output_}/sc_atac_cell_type_legend.pdf") as pdf:
-    pdf.savefig(fig_legend, bbox_inches='tight')
-
-plt.close(fig_legend)
-
-ax.get_legend().remove()
-plt.savefig(f"{_output_}/sc_atac_cell_type_umap.png", dpi=300)
-plt.close()
+sciv.ul.plot_end(output=f"{_output_}/sc_atac_cell_type_umap.pdf")
 
 cancer_categories = sorted(cell_anno["cancer_type"].unique())
 cancer_colors_list = [cancer_base_colors[ct] for ct in cancer_categories]
@@ -138,6 +120,8 @@ ax = sciv.pl.scatter_3d(
     "UMAP2",
     "UMAP3",
     cmap=cmap_cancer_obj,
+    rasterized=True,
+    antialiased=False,
     size=0.001,
     close=False
 )
@@ -150,8 +134,7 @@ ax.set_xlim(x_min * 0.9, x_max * 0.9)
 ax.set_ylim(y_min * 0.7, y_max * 0.9)
 ax.set_zlim(z_min * 0.9, z_max * 0.9)
 
-sciv.ul.plot_end(output=f"{_output_}/sc_atac_cancer_type_umap.pdf", close=False)
-sciv.ul.plot_end(output=f"{_output_}/sc_atac_cancer_type_umap.png")
+sciv.ul.plot_end(output=f"{_output_}/sc_atac_cancer_type_umap.pdf")
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
 sciv.pl.scatter(
@@ -161,10 +144,11 @@ sciv.pl.scatter(
     hue="cancer_type__cell_type",
     size=0.1,
     type_colors=colors_list,
+    rasterized=True,
+    antialiased=False,
     close=False
 )
 plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
-sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.png", close=False)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.pdf")
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
@@ -178,10 +162,11 @@ sciv.pl.scatter(
     text_fontsize=3,
     type_colors=cancer_colors_list,
     text_lw=0.3,
+    rasterized=True,
+    antialiased=False,
     close=False
 )
 plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
-sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cancer_type.png", close=False)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cancer_type.pdf")
 
 cell_types = sc_atac.obs["cell_type"]

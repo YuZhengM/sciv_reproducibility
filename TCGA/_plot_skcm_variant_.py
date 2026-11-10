@@ -21,11 +21,11 @@ if __name__ == '__main__':
     _output_ = os.path.join(plot_output, "variant")
     file.makedirs(_output_)
 
-    sotalol_variant_info = sciv.tl.list_trait_info_data("trait_id_12461", "hg38", "finemap")
-    variant_labels = sotalol_variant_info[sotalol_variant_info["pp"] >= 0.5]["rsId"].tolist()
+    mis_variant_info = sciv.tl.list_trait_info_data("trait_id_7011", "hg38", "finemap")
+    variant_labels = mis_variant_info[mis_variant_info["pp"] >= 0.5]["rsId"].tolist()
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(6, 2))
     ax = sciv.pl.manhattan(
-        df=sotalol_variant_info,
+        df=mis_variant_info,
         y="pp",
         groupby="chr",
         label="rsId",
@@ -35,4 +35,4 @@ if __name__ == '__main__':
         close=False
     )
     ax.set_xticklabels(ax.get_xticklabels(), rotation=65)
-    sciv.ul.plot_end(title="Sotalol", x_name="Chromosome", y_name="PP", output=f"{_output_}/manhattan_sotalol.pdf")
+    sciv.ul.plot_end(title="MIS", x_name="Chromosome", y_name="PP", output=f"{_output_}/manhattan_mis.pdf")

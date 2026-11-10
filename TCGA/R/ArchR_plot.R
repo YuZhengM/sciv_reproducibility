@@ -120,7 +120,17 @@ p <- plotBrowserTrack(
     upstream = 25000,
     downstream = 25000
 )
-plotPDF(p, name = paste0("Plot-Tracks-With-CoAccessibility-SKCM"), width = 5, height = 5, ArchRProj = projSubsetTCGACancerSKCM, addDOC = FALSE)
+plotPDF(p, name = paste0("Plot-Tracks-25000-With-CoAccessibility-SKCM"), width = 5, height = 5, ArchRProj = projSubsetTCGACancerSKCM, addDOC = FALSE)
+
+p <- plotBrowserTrack(
+    ArchRProj = projSubsetTCGACancerSKCM,
+    groupBy = "SeuratCancerClusters",
+    geneSymbol = c("SLC45A2", "BRAF", "PRAME", "NRAS", "NF1", "KIT", "CDKN2A", "MITF", "BAP1", "TERT", "PTPN1", "CTNNB1",
+                   "DROSHA", "MLLT10", "RAC1", "TP53", "HERC2", "OCA2", "AXL"),
+    upstream = 100000,
+    downstream = 100000
+)
+plotPDF(p, name = paste0("Plot-Tracks-100000-With-CoAccessibility-SKCM"), width = 5, height = 5, ArchRProj = projSubsetTCGACancerSKCM, addDOC = FALSE)
 
 projSubsetTCGACancerSKCMMIS <- loadArchRProject("TCGA_anno_SKCM_MIS")
 p <- plotBrowserTrack(
@@ -131,50 +141,14 @@ p <- plotBrowserTrack(
     upstream = 25000,
     downstream = 25000
 )
-plotPDF(p, name = paste0("Plot-Tracks-With-CoAccessibility-SKCM_MIS"), width = 5, height = 5, ArchRProj = projSubsetTCGACancerSKCMMIS, addDOC = FALSE)
+plotPDF(p, name = paste0("Plot-Tracks-25000-With-CoAccessibility-SKCM_MIS"), width = 5, height = 5, ArchRProj = projSubsetTCGACancerSKCMMIS, addDOC = FALSE)
 
-
-
-############# Additional Params: Group Metadata ###############################
-## SKCM, trajectory
-##############################################################################
-
-p <- plotEmbedding(ArchRProj = projSubsetTCGACancerSKCM, colorBy = "cellColData", name = "SeuratCancerClusters", embedding = "CancerUMAP")
-plotPDF(p, name = "Plot-UMAP.pdf", ArchRProj = projSubsetTCGACancerSKCM, addDOC = FALSE, width = 5, height = 5)
-
-projSubsetTCGACancerSKCM <- addTrajectory(
-    ArchRProj = projSubsetTCGACancerSKCM,
-    name = "SKCM_cells_trajectory",
-    groupBy = "SeuratCancerClusters",
-    trajectory = unique(projSubsetTCGACancerSKCM$SeuratCancerClusters), # tmp, no true
-    embedding = "CancerUMAP",
-    force = TRUE
+p <- plotBrowserTrack(
+    ArchRProj = projSubsetTCGACancerSKCMMIS,
+    groupBy = "valueLab",
+    geneSymbol = c("SLC45A2", "BRAF", "PRAME", "NRAS", "NF1", "KIT", "CDKN2A", "MITF", "BAP1", "TERT", "PTPN1", "CTNNB1",
+                   "DROSHA", "MLLT10", "RAC1", "TP53", "HERC2", "OCA2", "AXL"),
+    upstream = 100000,
+    downstream = 100000
 )
-
-# each cell has a unique pseudotime value between 0 and 100
-head(projSubsetTCGACancerSKCM$SKCM_cells_trajectory[!is.na(projSubsetTCGACancerSKCM$SKCM_cells_trajectory)])
-
-p <- plotTrajectory(projSubsetTCGACancerSKCM, trajectory = "SKCM_cells_trajectory", colorBy = "cellColData", name = "SKCM_cells_trajectory", embedding = "CancerUMAP")
-plotPDF(p, name = "Plot-SKCM_cells_trajectory-Traj-UMAP.pdf", ArchRProj = projSubsetTCGACancerSKCM, addDOC = FALSE, width = 5, height = 5)
-
-# proj_info <- addImputeWeights(proj_info)
-
-# cellType <- "Tumor 4"
-for (gene in markerGenes) {
-    p1 <- plotTrajectory(proj_info, trajectory = "Tumor", colorBy = "GeneScoreMatrix", name = gene, continuousSet = "horizonExtra")
-    plotPDF(p1, name = paste0("Plot-Tumor-Traj-GeneScoreMatrix-UMAP-", gene,".pdf"), ArchRProj = proj_info, addDOC = FALSE, width = 5, height = 5)
-}
-
-trajMM  <- getTrajectory(ArchRProj = proj_info, name = "Tumor", useMatrix = "MotifMatrix", log2Norm = FALSE, trajectoryLabel = "cell_type")
-p1 <- plotTrajectoryHeatmap(trajMM, pal = paletteContinuous(set = "solarExtra"), labelTop = 50, colorColumns = TRUE, columnPal = paletteDiscrete(values = unique(colData(trajMM)$label)))
-
-geneLabelMarkers <- rownames(trajGSM)[grep(paste(markerGenes, collapse = "|"), rownames(trajGSM))]
-trajGSM <- getTrajectory(ArchRProj = proj_info, name = "Tumor", useMatrix = "GeneScoreMatrix", log2Norm = TRUE, trajectoryLabel = "cell_type")
-p2 <- plotTrajectoryHeatmap(trajGSM,  pal = paletteContinuous(set = "horizonExtra"), labelMarkers =  geneLabelMarkers, labelTop = 50, colorColumns = TRUE, columnPal = paletteDiscrete(values = unique(colData(trajGSM)$label)))
-
-trajPM  <- getTrajectory(ArchRProj = proj_info, name = "Tumor", useMatrix = "PeakMatrix", log2Norm = TRUE, trajectoryLabel = "cell_type")
-p4 <- plotTrajectoryHeatmap(trajPM, pal = paletteContinuous(set = "solarExtra"), labelTop = 50, colorColumns = TRUE, columnPal = paletteDiscrete(values = unique(colData(trajPM)$label)))
-plotPDF(p1, p2, p4, name = "Plot-Tumor-Traj-Heatmaps.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 6, height = 10)
-
-plotPDF(p2, name = "Plot-Tumor-Traj-Heatmaps-GeneScoreMatrix.pdf", ArchRProj = proj_info, addDOC = FALSE, width = 6, height = 10)
-
+plotPDF(p, name = paste0("Plot-Tracks-100000-With-CoAccessibility-SKCM_MIS"), width = 5, height = 5, ArchRProj = projSubsetTCGACancerSKCMMIS, addDOC = FALSE)
