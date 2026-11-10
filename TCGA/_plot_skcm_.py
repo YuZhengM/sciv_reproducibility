@@ -442,10 +442,12 @@ sciv.pl.barcode(
 
 
 _trs_top_cluster_sort_ = _tf_cell_trs_[["SeuratCancerClusters", "value"]].groupby("SeuratCancerClusters").mean().sort_values("value", ascending=False).index
+
 """
 >>> _trs_top_cluster_sort_.tolist()
 ['C2', 'C6', 'C5', 'C1', 'C4', 'C7', 'C12', 'C8', 'C10', 'C11', 'C3', 'C9']
 """
+
 _tf_activity_cluster_ = sciv.pp.adata_group(tf_activity_sort_heatmap, "SeuratCancerClusters", layer="z_score", axis=1, method="mean")
 _tf_activity_cluster_ = _tf_activity_cluster_[_trs_top_cluster_sort_].copy()
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 3))
@@ -469,6 +471,35 @@ sciv.pl.heatmap_annotation(
     rasterized=True,
     antialiased=False,
     output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_cluster_type_tf_activity_heatmap.pdf"
+)
+
+
+tf_names = ["TCF7", "ZIC5"]
+_tf_score_value_ = sciv.pp.adata_map_df(tf_activity_sort_heatmap[:, tf_names], "value", layer="impute")
+_tf_score_value_["tre_value"] = (_trait_cancer_type_ + "#" + _tf_score_value_["x_index"]).map(dict(zip(_adata_df_skcm_["archr_key"], _adata_df_skcm_["value"])))
+_tf_score_value_["Enriched status"] = _tf_score_value_["tre_value"].map({1: "Enriched", 0: "Depleted"})
+
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 3))
+ax = sciv.pl.violin_significance(
+    df=_tf_score_value_,
+    value="value",
+    groupby="y_index",
+    hue="Enriched status",
+    legend=True,
+    line_width=0.1,
+    marker_size=0.3,
+    strip_alpha=0.2,
+    strip_line_width=0,
+    inner_kws={
+        'box_width': 7,
+        'color': '#000000',
+        'linewidth': 0.1,
+        'alpha': 0.35
+    },
+    title=_trait_code_,
+    x_name="TF",
+    y_name="TF activities",
+    output=f"{_output_}/tre_tf_violin_{_trait_code_}.pdf"
 )
 
 
