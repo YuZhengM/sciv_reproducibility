@@ -669,7 +669,7 @@ for _trait_code_ in trait_examples:
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 3))
     sciv.pl.heatmap_annotation(
         adata=tf_activity_sort_heatmap.T,
-        label="Tf activities",
+        label="TF activities",
         is_sort=False,
         row_legend=True,
         col_legend=True,

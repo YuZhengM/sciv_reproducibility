@@ -393,26 +393,25 @@ skcm_cells_cluster_type_colors: list = ['#2685c9', '#50aa4b', '#ffc17f', '#cf9f8
                                         '#ff9d9f', '#f36569', '#a2d2e7', '#704ba3', '#cdb6da']
 skcm_cells_cluster_types = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12']
 
+tf_impute.obs["SeuratCancerClusters"] = tf_impute.obs.index.map(trs_all_archr_skcm.obs["SeuratCancerClusters"].to_dict())
 _tf_cell_trs_ = sciv.pp.adata_map_df(trs_all_archr_skcm[:, _trait_code_], "value")
-_middle_value_ = _tf_info_data_["trs_spearmanr"].max() / 2
-tf_selected_data = _tf_info_data_[(_tf_info_data_["trs_spearmanr"] >= _middle_value_) | (_tf_info_data_["trs_spearmanr"] <= -_middle_value_)]
 tf_activity_sort_heatmap = tf_impute[_tf_cell_trs_.sort_values(by="value")[::-1].index]
 tf_activity_sort_heatmap.var.index = tf_activity_sort_heatmap.var["name"].str.split("_", expand=True)[0]
 tf_activity_sort_heatmap.var["trs_spearmanr"] = tf_activity_sort_heatmap.var["name"].map(_tf_info_data_["trs_spearmanr"].to_dict())
-tf_activity_sort_heatmap = tf_activity_sort_heatmap[:, tf_selected_data["tf_name"]].copy()
+tf_activity_sort_heatmap = tf_activity_sort_heatmap[:, _tf_info_data_["tf_name"]].copy()
 _output_ = f"{along_output}/tf_corr_heatmap"
 file.makedirs(_output_)
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 3))
 sciv.pl.heatmap_annotation(
     adata=tf_activity_sort_heatmap.T,
     layer="impute",
-    label="Tf activities",
+    label="TF activities",
     is_sort=False,
     row_legend=True,
     col_legend=True,
     x_name="Cell",
     y_name="TF",
-    col_name="SeuratClusters",
+    col_name="SeuratCancerClusters",
     col_colors=dict(zip(skcm_cells_cluster_types, skcm_cells_cluster_type_colors)),
     cluster_method="median",
     cluster_metric="euclidean",
@@ -434,3 +433,35 @@ sciv.pl.barcode(
     colors=skcm_cells_cluster_type_colors,
     output=f"{_output_}/trs_{_trait_cancer_type_}_{_trait_code_}_barcode.pdf"
 )
+
+
+
+_tf_activity_cluster_ = sciv.pp.adata_group(tf_activity_sort_heatmap, "SeuratCancerClusters", layer="impute", axis=1, method="mean")
+_tf_activity_cluster_ = _tf_activity_cluster_[
+    _tf_cell_trs_[["SeuratCancerClusters", "value"]].groupby("SeuratCancerClusters").mean().sort_values("value", ascending=False).index
+].copy()
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 3))
+sciv.pl.heatmap_annotation(
+    adata=_tf_activity_cluster_.T,
+    label="Mean TF activities",
+    is_sort=False,
+    row_legend=True,
+    col_legend=True,
+    x_name="Seurat cluster types",
+    y_name="TF",
+    col_name="SeuratCancerClusters",
+    col_colors=dict(zip(skcm_cells_cluster_types, skcm_cells_cluster_type_colors)),
+    cluster_method="median",
+    cluster_metric="euclidean",
+    anno_specific_labels=selected_data["tf_name"].tolist(),
+    row_score_name="trs_spearmanr",
+    label_size=9,
+    fontsize=9,
+    cmap="seismic",
+    rasterized=True,
+    antialiased=False,
+    output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_cluster_type_tf_activity_heatmap.pdf"
+)
+
+
+
