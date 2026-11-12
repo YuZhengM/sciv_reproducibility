@@ -2,8 +2,8 @@ library(ArchR)
 
 label <- "TCGA_anno"
 
-path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/TCGA/ArchR"
-# path <- "/mnt/h/keti/topic/comparison_result/scATAC/TCGA/ArchR"
+# path <- "/public/home/lcq/yuzhengmin/data/keti/topic/comparison_result/scATAC/TCGA/ArchR"
+path <- "/mnt/i/keti/topic/comparison_result/scATAC/TCGA/ArchR"
 setwd(path)
 
 # project
@@ -115,8 +115,8 @@ projSubsetTCGACancerSKCM <- loadArchRProject("TCGA_anno_SKCM")
 p <- plotBrowserTrack(
     ArchRProj = projSubsetTCGACancerSKCM,
     groupBy = "SeuratCancerClusters",
-    geneSymbol = c("SLC45A2", "BRAF", "PRAME", "NRAS", "NF1", "KIT", "CDKN2A", "MITF", "BAP1", "TERT", "PTPN1", "CTNNB1",
-                   "DROSHA", "MLLT10", "RAC1", "TP53", "HERC2", "OCA2", "AXL"),
+    geneSymbol = c("SLC45A2", "OCA2", "PRAME", "ST3GAL1", "OXR1", "BRAF", "NRAS", "NF1", "KIT", "CDKN2A", "MITF", "BAP1", "TERT", "PTPN1", "CTNNB1",
+                   "DROSHA", "MLLT10", "RAC1", "TP53", "HERC2", "AXL"),
     upstream = 25000,
     downstream = 25000
 )
@@ -125,8 +125,7 @@ plotPDF(p, name = paste0("Plot-Tracks-25000-With-CoAccessibility-SKCM"), width =
 p <- plotBrowserTrack(
     ArchRProj = projSubsetTCGACancerSKCM,
     groupBy = "SeuratCancerClusters",
-    geneSymbol = c("SLC45A2", "BRAF", "PRAME", "NRAS", "NF1", "KIT", "CDKN2A", "MITF", "BAP1", "TERT", "PTPN1", "CTNNB1",
-                   "DROSHA", "MLLT10", "RAC1", "TP53", "HERC2", "OCA2", "AXL"),
+    geneSymbol = c("OCA2", "ST3GAL1"),
     upstream = 100000,
     downstream = 100000
 )
@@ -146,9 +145,10 @@ plotPDF(p, name = paste0("Plot-Tracks-25000-With-CoAccessibility-SKCM_MIS"), wid
 p <- plotBrowserTrack(
     ArchRProj = projSubsetTCGACancerSKCMMIS,
     groupBy = "valueLab",
-    geneSymbol = c("SLC45A2", "BRAF", "PRAME", "NRAS", "NF1", "KIT", "CDKN2A", "MITF", "BAP1", "TERT", "PTPN1", "CTNNB1",
-                   "DROSHA", "MLLT10", "RAC1", "TP53", "HERC2", "OCA2", "AXL"),
+    geneSymbol = c("OCA2", "ST3GAL1"),
     upstream = 100000,
     downstream = 100000
 )
 plotPDF(p, name = paste0("Plot-Tracks-100000-With-CoAccessibility-SKCM_MIS"), width = 5, height = 5, ArchRProj = projSubsetTCGACancerSKCMMIS, addDOC = FALSE)
+
+ArchRBrowser(projSubsetTCGACancerSKCMMIS)

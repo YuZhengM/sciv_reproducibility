@@ -6,7 +6,6 @@ import pandas as pd
 from matplotlib import pyplot as plt
 import matplotlib.colors as mcolors
 import sciv
-from matplotlib.backends.backend_pdf import PdfPages
 
 file = sciv.ul.file_method("TCGA")
 
@@ -250,11 +249,11 @@ cluster_map = archr_cancer_cell_anno["SeuratCancerClusters"].to_dict()
 skcm_cells_anno["SeuratCancerClusters"] = skcm_cells_anno["archr_key"].map(cluster_map)
 skcm_cells_anno["SeuratCancerClusters"] = skcm_cells_anno["SeuratCancerClusters"].fillna("Filtered").astype(str)
 
-skcm_cells_cluster_type_colors: list = ['#2685c9', '#50aa4b', '#ffc17f', '#cf9f88', '#6fb3a8', '#b3e19b', '#aea53d',
-                                        '#ff9d9f', '#f36569', '#a2d2e7', '#704ba3', '#cdb6da', '#dddddd']
+skcm_cells_cluster_type_colors: list = ['#2685c9', '#50aa4b', '#ffc17f', '#cf9f88', '#6fb3a8', '#a2d2e7', '#aea53d',
+                                        '#ff9d9f', '#f36569', '#b3e19b', '#704ba3', '#cdb6da', '#dddddd']
 skcm_cells_cluster_types = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'Filtered']
 
-archr_cancer_cell_anno["SeuratCancerClusters"] = pd.Categorical(archr_cancer_cell_anno["SeuratCancerClusters"], categories=skcm_cells_cluster_types[:len(skcm_cells_cluster_types) - 1], ordered=True)
+archr_cancer_cell_anno["SeuratCancerClusters"] = pd.Categorical(archr_cancer_cell_anno["SeuratCancerClusters"], categories=skcm_cells_cluster_types[:-1], ordered=True)
 archr_cancer_cell_anno = archr_cancer_cell_anno.sort_values(by="SeuratCancerClusters", ascending=True)
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
@@ -263,13 +262,13 @@ sciv.pl.scatter(
     x="UMAP_Dimension_1",
     y="UMAP_Dimension_2",
     hue="SeuratCancerClusters",
-    type_colors=skcm_cells_cluster_type_colors[:len(skcm_cells_cluster_types) - 1],
+    type_colors=dict(zip(skcm_cells_cluster_types[:-1], skcm_cells_cluster_type_colors[:-1])),
     size=0.1,
     is_text=True,
     text_fontsize=3,
     text_lw=0.3,
     rasterized=True,
-    antialiased=False,
+    antialiased=True,
     close=False
 )
 plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)

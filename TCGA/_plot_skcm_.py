@@ -42,7 +42,7 @@ trs_archr = trs_archr[gene_scores.obs.index].copy()
 
 # CAUSALdb_MISCEAC_F900364_1489
 skcm_gene_list = ["SLC45A2", "BRAF", "PRAME", "NRAS", "NF1", "KIT", "CDKN2A", "MITF", "BAP1", "TERT", "PTPN1", "CTNNB1",
-                  "DROSHA", "MLLT10", "RAC1", "TP53", "HERC2", "OCA2", "AXL"]
+                  "DROSHA", "MLLT10", "RAC1", "TP53", "HERC2", "OCA2", "AXL", "ST3GAL1"]
 
 trait_element = sciv.fl.read_pkl(f"{file_output}/trait_element.pkl")
 trait_gene_dict = trait_element["gene"]
@@ -61,7 +61,7 @@ sciv.pl.bar_correlation(
     gene_info,
     "name",
     "trs_spearmanr",
-    width=5,
+    width=4,
     height=3,
     text_labels=skcm_gene_list,
     label="Spearman correlation",
@@ -73,7 +73,7 @@ sciv.ul.plot_end(
     title=f"Gene {_trait_code_}",
     x_name="Gene",
     y_name="Spearman correlation",
-    dpi=12000,
+    dpi=8000,
     output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_gene_trs_spearman_correlation.pdf"
 )
 
@@ -91,6 +91,8 @@ sciv.pl.bar_correlation(
     title=f"TF {_trait_code_}",
     x_name="TF",
     y_name="Spearman correlation",
+    rasterized=True,
+    antialiased=False,
     output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_tf_trs_spearman_correlation.pdf"
 )
 
@@ -118,7 +120,7 @@ sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/cluster_sca
 trait_key_info = {
     "cancer": "SKCM",
     "top": "OCA2",
-    "tail": "PRAME"
+    "tail": "ST3GAL1"
 }
 
 _cell_idx_ = pd.Series(_archr_cancer_cell_anno_.index).str.split("#", expand=True)[1]
@@ -265,10 +267,10 @@ sciv.pl.odds_ratio(
 _adata_df_cell_type_[is_target].to_csv(f"{archr_path}/cell_annotation_{_trait_cancer_type_}_{_trait_code_}.txt",
                                        sep="\t", index=False, encoding="utf-8", lineterminator="\n")
 
-_adata_df_skcm_ = sciv.pp.adata_map_df(trs_all_archr_skcm[:, _trait_code_], column="value", layer="tre")
+_adata_df_skcm_tre_ = sciv.pp.adata_map_df(trs_all_archr_skcm[:, _trait_code_], column="value", layer="tre")
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
 sciv.pl.scatter(
-    df=_adata_df_skcm_,
+    df=_adata_df_skcm_tre_,
     x="UMAP_Dimension_1",
     y="UMAP_Dimension_2",
     x_name="UMAP1",
@@ -280,7 +282,13 @@ sciv.pl.scatter(
     output=f"{_output_}/trs_scatter_{_trait_cancer_type_}_{_trait_code_}_tre.pdf",
 )
 
+skcm_cells_cluster_type_colors: list = ['#2685c9', '#50aa4b', '#ffc17f', '#cf9f88', '#6fb3a8', '#a2d2e7', '#aea53d',
+                                        '#ff9d9f', '#f36569', '#b3e19b', '#704ba3', '#cdb6da', '#dddddd']
+skcm_cells_cluster_types = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'Filtered']
+
 _adata_df_skcm_ = sciv.pp.adata_map_df(trs_all_archr_skcm[:, _trait_code_], column="value")
+_output_ = f"{along_output}/class_trs"
+file.makedirs(_output_)
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
 sciv.pl.scatter(
     df=_adata_df_skcm_,
@@ -293,6 +301,27 @@ sciv.pl.scatter(
     size=0.1,
     output=f"{_output_}/trs_scatter_{_trait_cancer_type_}_{_trait_code_}_trs.pdf",
 )
+
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(1.5, 4))
+ax = sciv.pl.box(
+    _adata_df_skcm_,
+    x="SeuratCancerClusters",
+    y="value",
+    rotation=65,
+    line_width=0.3,
+    orient='h',
+    order_names=skcm_cells_cluster_types[:-1],
+    is_sort=False,
+    close=False
+)
+
+for spine in ax.spines.values():
+    spine.set_visible(True)
+    spine.set_color('#333333')
+
+ax.yaxis.grid(True, linestyle='--', alpha=0.9)
+ax.set_axisbelow(True)
+sciv.ul.plot_end(x_name="TRS", y_name="Seurat cluster type", output=f"{_output_}/trs_box_{_trait_cancer_type_}_{_trait_code_}_trs.pdf")
 
 _adata_df_skcm_tre_ = sciv.pp.adata_map_df(trs_all_archr_skcm[:, _trait_code_], column="value", layer="tre")
 _adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_df_skcm_tre_, value="value", groupby="SeuratCancerClusters")
@@ -388,10 +417,6 @@ selected_data = pd.concat([
     _tf_info_data_[["tf_name", "trs_spearmanr"]].head(10),
     _tf_info_data_[["tf_name", "trs_spearmanr"]].tail(10)
 ])
-
-skcm_cells_cluster_type_colors: list = ['#2685c9', '#50aa4b', '#ffc17f', '#cf9f88', '#6fb3a8', '#b3e19b', '#aea53d',
-                                        '#ff9d9f', '#f36569', '#a2d2e7', '#704ba3', '#cdb6da']
-skcm_cells_cluster_types = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12']
 
 tf_impute.obs["SeuratCancerClusters"] = tf_impute.obs.index.map(trs_all_archr_skcm.obs["SeuratCancerClusters"].to_dict())
 
@@ -502,5 +527,50 @@ ax = sciv.pl.violin_significance(
     output=f"{_output_}/tre_tf_violin_{_trait_code_}.pdf"
 )
 
+import plotly.graph_objects as go
+
+# ================= 使用你的真实 df =================
+left_col, right_col = "SeuratCancerClusters", "Enriched status"
+
+# 1. 统计每种 (cluster, status) 组合的频数
+links = (_tf_score_value_.groupby([left_col, right_col]).size().reset_index(name="count")
+         .sort_values("count", ascending=False))
+
+# 2. 构建节点（右侧加后缀避免重名）
+left_nodes = _tf_score_value_[left_col].unique().tolist()
+right_nodes = _tf_score_value_[right_col].unique().tolist()
+all_nodes = left_nodes + [f"{s} (status)" for s in right_nodes]
+node_idx = {name: i for i, name in enumerate(all_nodes)}
+
+# 3. 配色：cluster 每个一类颜色，status 用红/蓝区分
+cluster_cmap = dict(zip(skcm_cells_cluster_types[:-1], skcm_cells_cluster_type_colors[:-1]))
+status_cmap = {"Enriched": "#e99575", "Depleted": "#72b6a1"}
+
+node_colors = [cluster_cmap.get(x, "#999999") for x in left_nodes] + \
+              [status_cmap.get(s, "#999999") for s in right_nodes]
 
 
+def to_rgba(hex_color, alpha=0.4):
+    h = hex_color.lstrip("#")
+    return f"rgba({int(h[0:2], 16)},{int(h[2:4], 16)},{int(h[4:6], 16)},{alpha})"
+
+# 4. link：流向颜色跟随源节点（cluster），半透明便于观察
+link_source = [node_idx[l] for l in links[left_col]]
+link_target = [node_idx[f"{r} (status)"] for r in links[right_col]]
+link_value = links["count"].tolist()
+link_colors = [to_rgba(cluster_cmap.get(l, "#999999"), 0.4) for l in links[left_col]]
+
+# 5. 绘制
+fig = go.Figure(data=[go.Sankey(
+    node=dict(pad=18, thickness=22, line=dict(color="black", width=0.5),
+              label=left_nodes + right_nodes, color=node_colors),
+    link=dict(source=link_source, target=link_target, value=link_value, color=link_colors),
+)])
+
+fig.update_layout(
+    title="Seurat Cancer Clusters → Enriched/Depleted 状态分布（桑基图）",
+    font=dict(size=13), width=900, height=750,
+)
+
+fig.write_html(f"{_output_}/tre_tf_sankey_{_trait_code_}.html")
+fig.write_image(f"{_output_}/tre_tf_sankey_{_trait_code_}.pdf")
