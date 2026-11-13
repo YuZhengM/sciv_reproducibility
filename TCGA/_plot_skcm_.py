@@ -341,11 +341,10 @@ sciv.pl.bar_class(
 
 # trs_all 中 layer=tre 的在指定癌症中的细胞富集和不富集的细胞在 TF 活性中 差异 pvalue
 
-from statsmodels.stats.multitest import multipletests
-
 _trait_tre_ = trs_all_archr_skcm[:, _trait_code_].layers["tre"].todense().A.flatten()
 tf_delete_index = tf_scores[trs_all_archr_skcm.obs.index].layers["impute"].sum(axis=0) == 0
 tf_impute = tf_scores[trs_all_archr_skcm.obs.index, ~tf_delete_index]
+
 sciv.ul.log().info(f"TF: {_trait_code_} {_trait_cancer_type_} p-value")
 p_value_list = []
 
@@ -353,6 +352,8 @@ for tf_name in tqdm(tf_impute.var_names):
     tf_value = tf_impute[:, tf_name].layers["impute"].flatten()
     _, p_value = sciv.tl.get_stat_result(tf_value[_trait_tre_ == 1], tf_value[_trait_tre_ == 0], test_method="Mann-Whitney")
     p_value_list.append(p_value)
+
+from statsmodels.stats.multitest import multipletests
 
 _, p_adj_list, _, _ = multipletests(p_value_list, method="fdr_bh")
 
@@ -387,7 +388,7 @@ sciv.pl.volcano(
     # ceil_value=-np.log10(tf_info["adj_p_value"].min()),
     # ceil_text=f"Detection limit (adj. p < {tf_info['adj_p_value'].min()})",
     x_name="TRS Spearman correlation",
-    y_name=r"$-\log_{10}$(adj. p-value)",
+    y_name=r"$-\log_{10}$(adjusted p-value)",
     title="TF motif variable enrichment between MIS-relevant cell scores and states",
     output=f"{_output_}/tf_{_trait_cancer_type_}_{_trait_code_}_volcano.pdf"
 )
@@ -421,6 +422,7 @@ selected_data = pd.concat([
 tf_impute.obs["SeuratCancerClusters"] = tf_impute.obs.index.map(trs_all_archr_skcm.obs["SeuratCancerClusters"].to_dict())
 
 _tf_cell_trs_ = sciv.pp.adata_map_df(trs_all_archr_skcm[:, _trait_code_], "value")
+_tf_cell_trs_.index = "SKCM#" + _tf_cell_trs_["x_index"]
 tf_activity_sort_heatmap = tf_impute[_tf_cell_trs_.sort_values(by="value")[::-1].index]
 tf_activity_sort_heatmap.var.index = tf_activity_sort_heatmap.var["name"].str.split("_", expand=True)[0]
 tf_activity_sort_heatmap.var["trs_spearmanr"] = tf_activity_sort_heatmap.var["name"].map(_tf_info_data_["trs_spearmanr"].to_dict())
@@ -430,6 +432,7 @@ tf_activity_sort_heatmap.layers["z_score"] = sciv.tl.z_score_marginal(tf_activit
 tf_activity_sort_heatmap.layers["z_score"][tf_activity_sort_heatmap.layers["z_score"] > 2] = 2
 tf_activity_sort_heatmap.layers["z_score"][tf_activity_sort_heatmap.layers["z_score"] < -2] = -2
 
+tf_activity_sort_heatmap = tf_activity_sort_heatmap[_tf_cell_trs_.sort_values(by="value")[::-1].index].copy()
 _output_ = f"{along_output}/tf_corr_heatmap"
 file.makedirs(_output_)
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 3))
@@ -445,7 +448,7 @@ sciv.pl.heatmap_annotation(
     row_anno_label=False,
     col_anno_label=True,
     col_name="SeuratCancerClusters",
-    col_colors=dict(zip(skcm_cells_cluster_types, skcm_cells_cluster_type_colors)),
+    col_colors=dict(zip(skcm_cells_cluster_types[:-1], skcm_cells_cluster_type_colors[:-1])),
     anno_specific_labels=selected_data["tf_name"].tolist(),
     row_score_name="trs_spearmanr",
     label_size=9,
@@ -456,6 +459,34 @@ sciv.pl.heatmap_annotation(
     output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_cell_tf_activity_heatmap.pdf"
 )
 
+tf_activity_sort_heatmap = tf_activity_sort_heatmap[_tf_cell_trs_.sort_values(by="value")[::-1].index].copy()
+tf_activity_sort_heatmap_05 = tf_activity_sort_heatmap[:, _tf_info_data_[(_tf_info_data_["trs_spearmanr"] >= 0.5) | (_tf_info_data_["trs_spearmanr"] <= -0.5)]["tf_name"]].copy()
+_output_ = f"{along_output}/tf_corr_heatmap"
+file.makedirs(_output_)
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 3))
+sciv.pl.heatmap_annotation(
+    adata=tf_activity_sort_heatmap.T,
+    layer="z_score",
+    label="Row Z-score, TF activities",
+    is_sort=False,
+    row_legend=True,
+    col_legend=True,
+    x_name="Cell",
+    y_name="TF",
+    row_anno_label=False,
+    col_anno_label=True,
+    col_name="SeuratCancerClusters",
+    col_colors=dict(zip(skcm_cells_cluster_types[:-1], skcm_cells_cluster_type_colors[:-1])),
+    anno_specific_labels=selected_data["tf_name"].tolist(),
+    row_score_name="trs_spearmanr",
+    label_size=9,
+    fontsize=9,
+    cmap="seismic",
+    rasterized=True,
+    antialiased=False,
+    output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_cell_tf_activity_heatmap_0.5.pdf"
+)
+
 sciv.pl.barcode(
     df=_tf_cell_trs_,
     groupby="SeuratCancerClusters",
@@ -464,7 +495,6 @@ sciv.pl.barcode(
     colors=skcm_cells_cluster_type_colors,
     output=f"{_output_}/trs_{_trait_cancer_type_}_{_trait_code_}_barcode.pdf"
 )
-
 
 _trs_top_cluster_sort_ = _tf_cell_trs_[["SeuratCancerClusters", "value"]].groupby("SeuratCancerClusters").mean().sort_values("value", ascending=False).index
 
@@ -501,7 +531,7 @@ sciv.pl.heatmap_annotation(
 
 tf_names = ["TCF7", "ZIC5"]
 _tf_score_value_ = sciv.pp.adata_map_df(tf_activity_sort_heatmap[:, tf_names], "value", layer="impute")
-_tf_score_value_["tre_value"] = (_trait_cancer_type_ + "#" + _tf_score_value_["x_index"]).map(dict(zip(_adata_df_skcm_["archr_key"], _adata_df_skcm_["value"])))
+_tf_score_value_["tre_value"] = (_trait_cancer_type_ + "#" + _tf_score_value_["x_index"]).map(dict(zip(_adata_df_skcm_tre_["archr_key"], _adata_df_skcm_tre_["value"])))
 _tf_score_value_["Enriched status"] = _tf_score_value_["tre_value"].map({1: "Enriched", 0: "Depleted"})
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 3))
@@ -527,50 +557,149 @@ ax = sciv.pl.violin_significance(
     output=f"{_output_}/tre_tf_violin_{_trait_code_}.pdf"
 )
 
-import plotly.graph_objects as go
+# The correspondence between MIS-relevant cell states and SKCM differentiation states
+from pyecharts import options as opts
+from pyecharts.charts import Sankey
 
 # ================= 使用你的真实 df =================
-left_col, right_col = "SeuratCancerClusters", "Enriched status"
+left_col, right_col = "Enriched status", "SeuratCancerClusters"   # ← 对调
+_src = _tf_score_value_
 
-# 1. 统计每种 (cluster, status) 组合的频数
-links = (_tf_score_value_.groupby([left_col, right_col]).size().reset_index(name="count")
+# 1. 统计每种 (status, cluster) 组合的频数
+links = (_src.groupby([left_col, right_col]).size().reset_index(name="count")
          .sort_values("count", ascending=False))
 
-# 2. 构建节点（右侧加后缀避免重名）
-left_nodes = _tf_score_value_[left_col].unique().tolist()
-right_nodes = _tf_score_value_[right_col].unique().tolist()
-all_nodes = left_nodes + [f"{s} (status)" for s in right_nodes]
-node_idx = {name: i for i, name in enumerate(all_nodes)}
+# 2. 节点（对调后的取值顺序）
+left_nodes  = _src[left_col].unique().tolist()     # Enriched / Depleted
+right_nodes = _src[right_col].unique().tolist()    # 各 cluster
+all_nodes   = left_nodes + right_nodes
 
-# 3. 配色：cluster 每个一类颜色，status 用红/蓝区分
+# 3. 配色：cluster 用你自己的 colors 列表，status 用红橙/青绿
 cluster_cmap = dict(zip(skcm_cells_cluster_types[:-1], skcm_cells_cluster_type_colors[:-1]))
 status_cmap = {"Enriched": "#e99575", "Depleted": "#72b6a1"}
 
-node_colors = [cluster_cmap.get(x, "#999999") for x in left_nodes] + \
-              [status_cmap.get(s, "#999999") for s in right_nodes]
+nodes_data = [{"name": nd, "itemStyle": {"color": cluster_cmap.get(nd, status_cmap.get(nd, "#999999"))}}
+              for nd in all_nodes]
 
+# 4. link：颜色跟随源节点（现在是 status 的颜色）
+links_data = [{"source": r[left_col],
+               "target": r[right_col],
+               "value": int(r["count"]),
+               "lineStyle": {"color": status_cmap.get(r[left_col], "#999999"), "opacity": 0.4}}
+              for _, r in links.iterrows()]
 
-def to_rgba(hex_color, alpha=0.4):
-    h = hex_color.lstrip("#")
-    return f"rgba({int(h[0:2], 16)},{int(h[2:4], 16)},{int(h[4:6], 16)},{alpha})"
-
-# 4. link：流向颜色跟随源节点（cluster），半透明便于观察
-link_source = [node_idx[l] for l in links[left_col]]
-link_target = [node_idx[f"{r} (status)"] for r in links[right_col]]
-link_value = links["count"].tolist()
-link_colors = [to_rgba(cluster_cmap.get(l, "#999999"), 0.4) for l in links[left_col]]
-
-# 5. 绘制
-fig = go.Figure(data=[go.Sankey(
-    node=dict(pad=18, thickness=22, line=dict(color="black", width=0.5),
-              label=left_nodes + right_nodes, color=node_colors),
-    link=dict(source=link_source, target=link_target, value=link_value, color=link_colors),
-)])
-
-fig.update_layout(
-    title="Seurat Cancer Clusters → Enriched/Depleted 状态分布（桑基图）",
-    font=dict(size=13), width=900, height=750,
+# 5. 绘制 ECharts 桑基图
+sankey = (
+    Sankey(init_opts=opts.InitOpts(width="900px", height="750px", page_title="Tre TF Sankey", renderer="svg"))
+    .add(
+        series_name="",
+        nodes=nodes_data,
+        links=links_data,
+        node_gap=18,
+        node_width=22,
+        linestyle_opt=opts.LineStyleOpts(opacity=0.4, curve=0.5),
+        label_opts=opts.LabelOpts(font_size=13),
+    )
+    .set_global_opts(
+        title_opts=opts.TitleOpts(title="MIS-relevant cell states → Seurat cluster types distribution"),
+        tooltip_opts=opts.TooltipOpts(trigger="item", trigger_on="mousemove"),
+    )
 )
 
-fig.write_html(f"{_output_}/tre_tf_sankey_{_trait_code_}.html")
-fig.write_image(f"{_output_}/tre_tf_sankey_{_trait_code_}.pdf")
+# 6. 输出交互式 HTML（SVG 渲染）
+sankey.render(f"{_output_}/tre_tf_sankey_{_trait_code_}.svg.html")
+
+
+_tre_cluster_sort_ = ['C2', 'C6', 'C5', 'C10', 'C8', 'C4', 'C3', 'C12', 'C1', 'C7', 'C9', 'C11']
+
+_adata_df_skcm_["SeuratCancerClusters"] = pd.Categorical(_adata_df_skcm_["SeuratCancerClusters"], categories=_tre_cluster_sort_, ordered=True)
+tf_activity_sort_heatmap_tre = tf_activity_sort_heatmap.copy()
+tf_activity_sort_heatmap_tre.obs.index = "SKCM#" + tf_activity_sort_heatmap_tre.obs.index
+
+tf_activity_sort_heatmap_tre = tf_activity_sort_heatmap_tre[_adata_df_skcm_.sort_values(["SeuratCancerClusters", "value"])["archr_key"]].copy()
+
+_output_ = f"{along_output}/tf_corr_heatmap"
+file.makedirs(_output_)
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 3))
+sciv.pl.heatmap_annotation(
+    adata=tf_activity_sort_heatmap_tre.T,
+    layer="z_score",
+    label="Row Z-score, TF activities",
+    is_sort=False,
+    row_legend=True,
+    col_legend=True,
+    x_name="Cell",
+    y_name="TF",
+    row_anno_label=False,
+    col_anno_label=True,
+    col_name="SeuratCancerClusters",
+    col_colors=dict(zip(skcm_cells_cluster_types[:-1], skcm_cells_cluster_type_colors[:-1])),
+    anno_specific_labels=selected_data["tf_name"].tolist(),
+    row_score_name="trs_spearmanr",
+    label_size=9,
+    fontsize=9,
+    cmap="seismic",
+    rasterized=True,
+    antialiased=False,
+    output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_cell_tf_activity_heatmap_tre_sort.pdf"
+)
+
+tf_activity_sort_heatmap_tre_05 = tf_activity_sort_heatmap_tre[:, _tf_info_data_[(_tf_info_data_["trs_spearmanr"] >= 0.5) | (_tf_info_data_["trs_spearmanr"] <= -0.5)]["tf_name"]].copy()
+
+_output_ = f"{along_output}/tf_corr_heatmap"
+file.makedirs(_output_)
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 3))
+sciv.pl.heatmap_annotation(
+    adata=tf_activity_sort_heatmap_tre_05.T,
+    layer="z_score",
+    label="Row Z-score, TF activities",
+    is_sort=False,
+    row_legend=True,
+    col_legend=True,
+    x_name="Cell",
+    y_name="TF",
+    row_anno_label=False,
+    col_anno_label=True,
+    col_name="SeuratCancerClusters",
+    col_colors=dict(zip(skcm_cells_cluster_types[:-1], skcm_cells_cluster_type_colors[:-1])),
+    anno_specific_labels=selected_data["tf_name"].tolist(),
+    row_score_name="trs_spearmanr",
+    label_size=9,
+    fontsize=9,
+    cmap="seismic",
+    rasterized=True,
+    antialiased=False,
+    output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_cell_tf_activity_heatmap_tre_sort_0.5.pdf"
+)
+
+_adata_df_skcm_tre_["SeuratCancerClusters"] = pd.Categorical(_adata_df_skcm_tre_["SeuratCancerClusters"], categories=_tre_cluster_sort_, ordered=True)
+_adata_df_skcm_tre_["Enriched status"] = _adata_df_skcm_tre_["value"].map({1: "Enriched", 0: "Depleted"})
+_adata_df_skcm_tre_["Enriched status"] = pd.Categorical(_adata_df_skcm_tre_["Enriched status"], categories=["Enriched", "Depleted"], ordered=True)
+tf_activity_sort_heatmap_tre = tf_activity_sort_heatmap_tre[_trait_cancer_type_ + "#" + _adata_df_skcm_tre_.sort_values(["Enriched status", "SeuratCancerClusters"])["x_index"]].copy()
+tf_activity_sort_heatmap_tre_05 = tf_activity_sort_heatmap_tre[:, _tf_info_data_[(_tf_info_data_["trs_spearmanr"] >= 0.5) | (_tf_info_data_["trs_spearmanr"] <= -0.5)]["tf_name"]].copy()
+
+_output_ = f"{along_output}/tf_corr_heatmap"
+file.makedirs(_output_)
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 3))
+sciv.pl.heatmap_annotation(
+    adata=tf_activity_sort_heatmap_tre_05.T,
+    layer="z_score",
+    label="Row Z-score, TF activities",
+    is_sort=False,
+    row_legend=True,
+    col_legend=True,
+    x_name="Cell",
+    y_name="TF",
+    row_anno_label=False,
+    col_anno_label=True,
+    col_name="SeuratCancerClusters",
+    col_colors=dict(zip(skcm_cells_cluster_types[:-1], skcm_cells_cluster_type_colors[:-1])),
+    anno_specific_labels=selected_data["tf_name"].tolist(),
+    row_score_name="trs_spearmanr",
+    label_size=9,
+    fontsize=9,
+    cmap="seismic",
+    rasterized=True,
+    antialiased=False,
+    output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_cell_tf_activity_heatmap_tre_sort_0.5.pdf"
+)
