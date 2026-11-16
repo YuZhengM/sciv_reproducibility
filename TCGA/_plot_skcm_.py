@@ -703,3 +703,127 @@ sciv.pl.heatmap_annotation(
     antialiased=False,
     output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_cell_tf_activity_heatmap_tre_sort_0.5.pdf"
 )
+
+
+"""
+分化态 signature：MITF、MLANA、PMEL、TYRP1、DCT、OCA2
+去分化/间充质态 signature：AXL、NGFR、ZIC5、SOX10（低 MITF）、ITGA4、ERBB3
+"""
+
+differentiation_state_gene_list = ["MITF", "MLANA", "PMEL", "TYRP1", "DCT", "OCA2"]
+interstitial_state_gene_list = ["AXL", "NGFR", "ZIC5", "SOX10", "ITGA4", "ERBB3"]
+
+state_gene_scores = gene_scores[_cell_idx_, differentiation_state_gene_list + interstitial_state_gene_list]
+state_gene_scores = state_gene_scores[_adata_df_skcm_tre_.sort_values(["Enriched status", "SeuratCancerClusters"])["x_index"]].copy()
+state_gene_scores.obs["SeuratCancerClusters"] = state_gene_scores.obs.index.map(dict(zip(
+    _adata_df_skcm_tre_["x_index"], _adata_df_skcm_tre_["SeuratCancerClusters"]
+)))
+
+_output_ = f"{along_output}/gene_corr_heatmap"
+file.makedirs(_output_)
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 3))
+sciv.pl.heatmap_annotation(
+    adata=state_gene_scores.T,
+    layer="impute",
+    label="Gene activities",
+    is_sort=False,
+    row_legend=True,
+    col_legend=True,
+    x_name="Cell",
+    y_name="Gene",
+    row_anno_label=False,
+    col_anno_label=True,
+    col_name="SeuratCancerClusters",
+    col_colors=dict(zip(skcm_cells_cluster_types[:-1], skcm_cells_cluster_type_colors[:-1])),
+    anno_specific_labels=differentiation_state_gene_list + interstitial_state_gene_list,
+    row_score_name="trs_spearmanr",
+    label_size=9,
+    fontsize=9,
+    cmap="seismic",
+    rasterized=True,
+    antialiased=False,
+    output=f"{_output_}/{_trait_cancer_type_}_{_trait_code_}_cell_gene_activity_heatmap.pdf"
+)
+
+
+for _elem_ in differentiation_state_gene_list + interstitial_state_gene_list:
+    _gene_score_ = state_gene_scores[:, _elem_]
+    _gene_score_.obs = _archr_cancer_cell_anno_
+    df = sciv.pp.adata_map_df(_gene_score_, "value", layer="impute")
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+    sciv.pl.scatter(
+        df=df,
+        x="UMAP_Dimension_1",
+        y="UMAP_Dimension_2",
+        x_name="UMAP1",
+        y_name="UMAP2",
+        hue="value",
+        number=True,
+        cmap='viridis',
+        size=0.1,
+        output=f"{_output_}/gene_activity_score_scatter_{_trait_cancer_type_}_{_elem_}.pdf",
+    )
+    cluster_order = sorted(
+        df["SeuratCancerClusters"].unique(),
+        key=lambda x: int(x.replace("C", ""))
+    )
+    df["SeuratCancerClusters"] = pd.Categorical(
+        df["SeuratCancerClusters"],
+        categories=cluster_order,
+        ordered=True,
+    )
+    df = df.sort_values("SeuratCancerClusters").reset_index(drop=True)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 4))
+    ax = sciv.pl.box(
+        df,
+        x="SeuratCancerClusters",
+        y="value",
+        rotation=65,
+        line_width=0.3,
+        orient='h',
+        is_sort=False,
+        close=False
+    )
+    for spine in ax.spines.values():
+        spine.set_visible(True)
+        spine.set_color('#333333')
+    ax.yaxis.grid(True, linestyle='--', alpha=0.4)
+    ax.set_axisbelow(True)
+    sciv.ul.plot_end(
+        x_name="Gene activity score", y_name="Seurat cluster type", title=f"{_trait_cancer_type_}_{_elem_}",
+        output=f"{_output_}/gene_activity_score_bar_{_trait_cancer_type_}_{_elem_}.pdf"
+    )
+
+
+
+_gene_score_value_ = sciv.pp.adata_map_df(state_gene_scores, "value")
+_gene_score_value_["tre_value"] = (_trait_cancer_type_ + "#" + _gene_score_value_["x_index"]).map(dict(zip(_adata_df_skcm_tre_["archr_key"], _adata_df_skcm_tre_["value"])))
+_gene_score_value_["Enriched status"] = _gene_score_value_["tre_value"].map({1: "Enriched", 0: "Depleted"})
+
+_output_ = f"{along_output}/gene_corr_violin"
+file.makedirs(_output_)
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(8, 3))
+ax = sciv.pl.violin_significance(
+    df=_gene_score_value_,
+    value="value",
+    groupby="y_index",
+    hue="Enriched status",
+    legend=True,
+    line_width=0.1,
+    marker_size=0,
+    strip_alpha=0.2,
+    strip_line_width=0,
+    inner_kws={
+        'box_width': 7,
+        'color': '#000000',
+        'linewidth': 0.1,
+        'alpha': 0.35
+    },
+    title=_trait_code_,
+    x_name="Gene",
+    y_name="Gene activities",
+    rasterized=True,
+    antialiased=False,
+    output=f"{_output_}/tre_gene_violin_{_trait_code_}.pdf"
+)
+
