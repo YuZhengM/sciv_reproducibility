@@ -20,12 +20,12 @@ mpl.rcParams.update({'font.family': 'sans-serif', 'font.sans-serif': ['Arial'],
 # ---------------- data (11 rows: 5 simulate + 6 real) ----------------
 names = ['Simulate (2)', 'Simulate (3)', 'Simulate (4)', 'Simulate (5)',
          'Simulate (6)',
-         'PBMC', 'Fetal organ', 'TCGA', 'AD', 'BBC']
+         'PBMC', 'TCGA', 'Fetal organ', 'AD', 'BBC', 'Heart']
 ct_num = [2, 3, 4, 5, 6,
-          26, 71, 15, 7, 20]
-ct_gt = [False] * 5 + [False, False, False, False, False]  # Platform >150
+          26, 71, 15, 7, 20, 12]
+ct_gt = [False] * 5 + [False, False, False, False, False, False]  # Platform >150
 fm_num = [65, 119, 124, 157, 423,
-          134, 1383, 344, 58, 22]
+          134, 344, 1383, 58, 22, 313]
 
 COL_CT = '#0072B2'  # cell type lollipops
 COL_FM = '#D55E00'  # fine-mapping bars
@@ -36,7 +36,7 @@ YMIN      = 1.0        # axis floor
 BAR_FLOOR = 1.0        # bars START here
 
 # ---------------- figure (portrait) ----------------
-fig, ax = plt.subplots(figsize=(3, 3))
+fig, ax = plt.subplots(figsize=(3.1, 3))
 # fig.subplots_adjust(left=0.145, right=0.965, top=0.935, bottom=0.175)
 
 n     = len(names)
