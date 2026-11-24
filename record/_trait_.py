@@ -24,7 +24,7 @@ names = ['Simulate (2)', 'Simulate (3)', 'Simulate (4)', 'Simulate (5)',
 ct_num = [2, 3, 4, 5, 6,
           26, 71, 15, 7, 20, 12]
 ct_gt = [False] * 5 + [False, False, False, False, False, False]  # Platform >150
-fm_num = [65, 119, 124, 157, 423,
+fm_num = [65, 119, 124, 157, 162,
           134, 344, 1383, 58, 22, 313]
 
 COL_CT = '#0072B2'  # cell type lollipops

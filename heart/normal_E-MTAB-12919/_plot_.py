@@ -34,7 +34,7 @@ data_path: str = f"{base_path}/topic/result/E-MTAB-12919/data"
 plot_output = f"{base_path}/topic/plot/E-MTAB-12919/feat"
 
 file_path: str = f"{base_path}/project_code/sciv_reproducibility"
-trait_anno_file: str = f"{file_path}/heart/normal_E-MTAB-12919/data/traits.xlsx"
+trait_anno_file: str = f"{data_path}/difference/trait_info_filtered_use.xlsx"
 
 trait_info = pd.read_excel(f"{data_path}/difference/trait_info_filtered.xlsx")
 f_trait_code_list = [
