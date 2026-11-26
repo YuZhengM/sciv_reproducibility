@@ -175,7 +175,7 @@ for g, (lo, hi) in grp_rng.items():
 
 # ---------------- centre (pure black, hole is smaller now) ----------------
 ax.text(0, 0.06, f'{int(TOT):,}', ha='center', va='center', fontsize=13.5, fontweight='bold', color=PURE_BLACK)
-ax.text(0, -0.10, 'Simulate cells\n(22 datasets)', ha='center', va='center', fontsize=6.2, color=PURE_BLACK, linespacing=1.3)
+ax.text(0, -0.10, 'Simulated cells\n(22 datasets)', ha='center', va='center', fontsize=6.2, color=PURE_BLACK, linespacing=1.3)
 
 # ============ legend: group hue + within-group shade keys ============
 handles = [Patch(facecolor=gcol[g], edgecolor='none', label=glab[g])
