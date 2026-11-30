@@ -17,9 +17,11 @@ conda activate sciv
 pip install sciv
 ```
 
-`pip list` information: [pip_list.txt](record/install/pip_list.txt)
+`pip list` information: [README.md](environment/README.md)
 
 ### 1.2 Use SCIV
+
+> Simple code execution: [run](run)
 
 ```python
 import sciv

@@ -105,5 +105,5 @@ ax.legend(loc='lower left', bbox_to_anchor=(0.0, 1.00, 1.0, 0.1),
           handlelength=1.1, handleheight=0.8,
           borderaxespad=0, columnspacing=1.2, alignment='left')
 
-fig.savefig(r'E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\record\data\Figure1S_fine_mapping_bars_v8.pdf',
+fig.savefig(r'E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\record\output_pdf\Figure1S_fine_mapping_bars_v8.pdf',
             facecolor='white', bbox_inches='tight', pad_inches=0.1)

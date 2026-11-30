@@ -29,15 +29,13 @@ base_path: str = "/mnt/h/keti"
 # base_path: str = "/work/home/ac1dyrvmyl/keti"
 
 file_path: str = f"{base_path}/project_code/sciv_reproducibility"
-# trait_anno_file: str = f"{file_path}/PBMC/journal/data/traits_0.7_50_False.xlsx"
-# trait_info = pd.read_excel(trait_anno_file)
 trait_anno_file: str = f"{file_path}/PBMC/journal/data/traits.xlsx"
 trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop5")
 trait_info.index = trait_info["f_trait_abbr"].astype(str) + ", " + trait_info["f_author"].astype(str)
 
-scavenge_poor_file: str = f"{file_path}/PBMC/journal/data/traits_0.7_50_True_scavenge_poor.xlsx"
-scavenge_poor_info = pd.read_excel(scavenge_poor_file)
-scavenge_poor_info.index = scavenge_poor_info["f_trait_abbr"].astype(str) + ", " + scavenge_poor_info["f_author"].astype(str)
+traits_example_file: str = f"{file_path}/PBMC/journal/data/traits_example.xlsx"
+traits_example = pd.read_excel(traits_example_file)
+traits_example.index = traits_example["f_trait_abbr"].astype(str) + ", " + traits_example["f_author"].astype(str)
 
 clusters = "cell_type"
 columns = ("UMAP1", "UMAP2")
@@ -130,7 +128,7 @@ df_trait_sort = df_trait
 # trait_info[~trait_info.index.isin(trs.var.index)]
 
 scavenge_trs = scavenge_trs[:, trs_no_0_index]
-scavenge_poor_info = scavenge_poor_info[scavenge_poor_info.index.isin(trs.var.index)]
+traits_example = traits_example[traits_example.index.isin(trs.var.index)]
 
 score_group_file = f"{base_path}/topic/result/GSE139369/data/trs_method_score_group.h5ad"
 score_group_data = sciv.fl.read_h5ad(score_group_file)
@@ -139,7 +137,7 @@ score_group_data.obs = pd.merge(score_group_data.obs, trs.var, how="left", left_
 
 score_group_data_df = sciv.pp.adata_map_df(score_group_data[:, "sciv"], "value")
 
-traits: list = scavenge_poor_info.index.tolist()
+traits: list = traits_example.index.tolist()
 
 for _tl_ in score_group_data_df['f_trait_label'].unique():
     _tl_data_ = score_group_data_df[score_group_data_df['f_trait_label'] == _tl_]

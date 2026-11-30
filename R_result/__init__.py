@@ -64,14 +64,6 @@ if __name__ == '__main__':
     base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
     # base_path: str = "/work/home/ac1dyrvmyl/keti"
 
-    # simulate/PBMC/graduation
-    trs = process_scavenge(
-        f"{base_path}/topic/comparison_result/sc_variant/result/GSE139369_ELM_sim_graduation",
-        f"{base_path}/scATAC/GSE139369/simulate/GSE139369_ELM_sim/meta/annotation.txt"
-    )
-    print(trs)
-    sciv.fl.save_h5ad(trs, f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_graduation/GSE139369_ELM_sim_graduation_trs.h5ad")
-
     # simulate/PBMC/journal/cell_type6
     noise_rates = np.array(range(0, 10)) / 10
 
@@ -84,15 +76,6 @@ if __name__ == '__main__':
         )
         print(trs)
         sciv.fl.save_h5ad(trs, f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369_ELM_sim_6_{noise}/GSE139369_ELM_sim_6_trs_{noise}.h5ad")
-
-    # PBMC/graduation
-    trs = process_scavenge(
-        f"{base_path}/topic/comparison_result/sc_variant/result/GSE139369_graduation",
-        f"{base_path}/scATAC/GSE139369/data/GSE139369/GSE139369_cell_anno_stdn.txt",
-        "f_barcodes"
-    )
-    print(trs)
-    sciv.fl.save_h5ad(trs, f"{base_path}/topic/comparison_result/sc_variant/scATAC/GSE139369_graduation/GSE139369_graduation_trs.h5ad")
 
     # PBMC/journal
     trs = process_scavenge(

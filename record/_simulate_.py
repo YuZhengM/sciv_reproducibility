@@ -200,4 +200,4 @@ fig.text(0.16, key_y - 0.024,
 
 fig.text(0.5, 0.155, 'Angle ∝ cell number', ha='center', fontsize=6.2, color='0.35')
 
-fig.savefig(r'E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\record\data\Figure1S_simulate_rings_v27.pdf', facecolor='white')
+fig.savefig(r'E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\record\output_pdf\Figure1S_simulate_rings_v27.pdf', facecolor='white')

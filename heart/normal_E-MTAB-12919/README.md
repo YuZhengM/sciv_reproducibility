@@ -56,11 +56,6 @@
 | separated cluster of P cells                                | SAN_P_cell     | 由P细胞组成的独立簇      |
 
 
-
-
-
-
-
 atrial (RA and LA)
 心房（右心房和左心房）
 

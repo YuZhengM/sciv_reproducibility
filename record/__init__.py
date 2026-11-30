@@ -165,4 +165,4 @@ ax.text(0, -0.07, 'total cells (7 samples)', ha='center', va='center', fontsize=
 
 fig.text(0.5, 0.045, 'Angle $\\propto$ cell number; Ring-2 shading subtly follows log$_{10}$ cell number', ha='center', fontsize=FS_FOOT, color='0.35')
 
-fig.savefig(r'E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\record\data\Figure1_four_rings_v13.pdf', facecolor='white')
+fig.savefig(r'E:\software\JetBrains\JetBrains\PyCharm\PyCharmwp\sciv_reproducibility\record\output_pdf\Figure1_four_rings_v13.pdf', facecolor='white')
