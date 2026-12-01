@@ -52,55 +52,55 @@ print(trs)
 
 2. Trait data download: [GSE139369_ELM_sim_trait.tar.gz](https://bio.liclab.net/scvmap_static/sciv/case_data/simulate/GSE139369_ELM_sim_trait.tar.gz)
 
-3. TRS data download: [GSE139369_ELM_sim_trs.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/simulate/GSE139369_ELM_sim_trs.h5ad)
+3. SCIV TRS data download: [GSE139369_ELM_sim_sciv_trs.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/simulate/GSE139369_ELM_sim_sciv_trs.h5ad)
 
 ### 2.2 PBMC data
 
-1. scATAC-seq data download: [GSE139369_sc_atac_snapATAC2.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/pbmc/GSE139369_sc_atac_snapATAC2.h5ad)
+1. scATAC-seq data download: [GSE139369_pbmc_sc_atac_snapATAC2.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/pbmc/GSE139369_pbmc_sc_atac_snapATAC2.h5ad)
 
-2. Trait data download: [GSE139369_sc_atac_snapATAC2_trait.tar.gz](https://bio.liclab.net/scvmap_static/sciv/case_data/pbmc/GSE139369_sc_atac_snapATAC2_trait.tar.gz)
+2. Trait data download: [GSE139369_pbmc_trait.tar.gz](https://bio.liclab.net/scvmap_static/sciv/case_data/pbmc/GSE139369_pbmc_trait.tar.gz)
 
-3. TRS data download: [GSE139369_sc_atac_snapATAC2_trs.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/pbmc/GSE139369_sc_atac_snapATAC2_trs.h5ad)
+3. SCIV TRS data download: [GSE139369_pbmc_sciv_trs.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/pbmc/GSE139369_pbmc_sciv_trs.h5ad)
 
 ### 2.3 TCGA data
 
 1. scATAC-seq data download: [TCGA_sc_atac_finish.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/tcga/TCGA_sc_atac_finish.h5ad)
 
-2. Trait data download: [TCGA_sc_atac_finish_trait.tar.gz](https://bio.liclab.net/scvmap_static/sciv/case_data/tcga/TCGA_sc_atac_finish_trait.tar.gz)
+2. Trait data download: [TCGA_trait.tar.gz](https://bio.liclab.net/scvmap_static/sciv/case_data/tcga/TCGA_trait.tar.gz)
 
-3. TRS data download: [TCGA_sc_atac_finish_trs.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/tcga/TCGA_sc_atac_finish_trs.h5ad)
+3. SCIV TRS data download: [TCGA_sciv_trs.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/tcga/TCGA_sciv_trs.h5ad)
 
 ### 2.4 Fetal organ data
 
-1. scATAC-seq data download: [33184180_sc_atac_finish.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/organ/33184180_sc_atac_finish.h5ad)
+1. scATAC-seq data download: [fetal_organ_sc_atac_finish.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/organ/fetal_organ_sc_atac_finish.h5ad)
 
-2. Trait data download: [33184180_sc_atac_finish_trait.tar.gz](https://bio.liclab.net/scvmap_static/sciv/case_data/organ/33184180_sc_atac_finish_trait.tar.gz)
+2. Trait data download: [fetal_organ_trait.tar.gz](https://bio.liclab.net/scvmap_static/sciv/case_data/organ/fetal_organ_trait.tar.gz)
 
-3. TRS data download: [33184180_sc_atac_finish_trs.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/organ/33184180_sc_atac_finish_trs.h5ad)
+3. SCIV TRS data download: [fetal_organ_sciv_trs.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/organ/fetal_organ_sciv_trs.h5ad)
 
 ### 2.5 Alzheimer’s disease data
 
 1. scATAC-seq data download: [GSE174367_AD_snapATAC2.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/ad/GSE174367_AD_snapATAC2.h5ad)
 
-2. Trait data download: [GSE174367_AD_snapATAC2_trait.tar.gz](https://bio.liclab.net/scvmap_static/sciv/case_data/ad/GSE174367_AD_snapATAC2_trait.tar.gz)
+2. Trait data download: [GSE174367_AD_trait.tar.gz](https://bio.liclab.net/scvmap_static/sciv/case_data/ad/GSE174367_AD_trait.tar.gz)
 
-3. TRS data download: [GSE174367_AD_snapATAC2_trs.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/ad/GSE174367_AD_snapATAC2_trs.h5ad)
+3. SCIV TRS data download: [GSE174367_AD_sciv_trs.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/ad/GSE174367_AD_sciv_trs.h5ad)
 
 ### 2.6 Basal cell carcinoma data
 
 1. scATAC-seq data download: [GSE129785_TME_sc_atac_snapATAC2.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/bcc/GSE129785_TME_sc_atac_snapATAC2.h5ad)
 
-2. Trait data download: [GSE129785_TME_sc_atac_snapATAC2_trait.tar.gz](https://bio.liclab.net/scvmap_static/sciv/case_data/bcc/GSE129785_TME_sc_atac_snapATAC2_trait.tar.gz)
+2. Trait data download: [GSE129785_TME_trait.tar.gz](https://bio.liclab.net/scvmap_static/sciv/case_data/bcc/GSE129785_TME_trait.tar.gz)
 
-3. TRS data download: [GSE129785_TME_sc_atac_snapATAC2_trs.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/bcc/GSE129785_TME_sc_atac_snapATAC2_trs.h5ad)
+3. SCIV TRS data download: [GSE129785_TME_sciv_trs.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/bcc/GSE129785_TME_sciv_trs.h5ad)
 
 ### 2.7 Heart data
 
-1. scATAC-seq data download: [E-MTAB-12919_sc_atac.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/heart/E-MTAB-12919_sc_atac.h5ad)
+1. scATAC-seq data download: [E-MTAB-12919_heart_sc_atac.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/heart/E-MTAB-12919_heart_sc_atac.h5ad)
 
-2. Trait data download: [E-MTAB-12919_sc_atac_trait.tar.gz](https://bio.liclab.net/scvmap_static/sciv/case_data/heart/E-MTAB-12919_sc_atac_trait.tar.gz)
+2. Trait data download: [E-MTAB-12919_heart_trait.tar.gz](https://bio.liclab.net/scvmap_static/sciv/case_data/heart/E-MTAB-12919_heart_trait.tar.gz)
 
-3. TRS data download: [E-MTAB-12919_sc_atac_trs.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/heart/E-MTAB-12919_sc_atac_trs.h5ad)
+3. SCIV TRS data download: [E-MTAB-12919_heart_sciv_trs.h5ad](https://bio.liclab.net/scvmap_static/sciv/case_data/heart/E-MTAB-12919_heart_sciv_trs.h5ad)
 
 ### 2.8 scVMAP platform data
 
