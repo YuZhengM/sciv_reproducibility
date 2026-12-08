@@ -17,7 +17,7 @@ conda activate sciv
 pip install sciv
 ```
 
-`pip list` information: [README.md](environment/README.md)
+`pip list` information: [README.md](environment/gchromvar_scavenge/README.md)
 
 ### 1.2 Use SCIV
 
