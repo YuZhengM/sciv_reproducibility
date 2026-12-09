@@ -2,6 +2,7 @@
 
 import os
 
+import pandas as pd
 from yzm_file import StaticMethod
 from yzm_util import Util
 
@@ -61,7 +62,10 @@ def causaldb_lc_ca110_4408_gwas_19853236_lift_over():
         process_output_line,
         column=["chr", "pos", "beta", "se", "a0", "a1", "snp", "pval", "zscore"]
     )
-
+    pd.read_table(os.path.join(result_hg19, "CAUSALdb_LC_CA110_4408_gwas.txt")).to_csv(
+        os.path.join(result_hg19, "CAUSALdb_LC_CA110_4408_sumstats.txt.gz"), sep="\t", index=False, encoding="utf-8",
+        lineterminator="\n", compression="gzip"
+    )
 
 
 if __name__ == '__main__':
