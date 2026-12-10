@@ -108,6 +108,29 @@ def gwas_27863252_data():
 
 def gwas_28957414_29892013_31217584_32888493_data():
 
+    # 说明：这批 EBI/GWAS Catalog 文件的 variant_id 大量为空（部分数据集不提供 rsID），
+    # 而 S-LDSC 按 rsID 合并 sumstats，空值会全部失配。处理方式：
+    #   - 已有合法 rsID（rs 开头）的位点：沿用原值；
+    #   - variant_id 为空或非 rs 格式（如 chr:pos）的位点：
+    #     按 chromosome + base_pair_location(hg19) + 等位基因集合 从 1000G bim 映射回 rsID；
+    #   - 仍映射不到的位点丢弃（保留空 snp 会导致 scads 的 S-LDSC 合并失败）。
+    # a0/a1/beta 保持原方向不翻转：S-LDSC 只用 Z^2，LDSC --h2 合并时会按 frq 自动对齐等位基因。
+
+    # 1000G Phase3 plink bim 前缀（scads 参考数据 1000G_Phase3_plinkfiles.tgz 解压目录，hg19）
+    # 按本地实际路径修改
+    onekg_bim_pref = f"{onekg_plink_bim_path}/1000G.EUR.QC."
+
+    # 一次性加载 22 条染色体的 bim（chr, rsid, pos, ref, alt），建立 chr+pos -> rsID 索引
+    bim = pd.concat(
+        [pd.read_csv(f"{onekg_bim_pref}{c}.bim", sep="\t", header=None,
+                     names=["chr", "rsid", "cm", "pos", "ref", "alt"],
+                     dtype={"chr": np.int64, "rsid": str, "pos": np.int64, "ref": str, "alt": str})
+         for c in range(1, 23)],
+        ignore_index=True,
+    ).drop(columns="cm")
+    bim["ref"] = bim["ref"].str.upper()
+    bim["alt"] = bim["alt"].str.upper()
+
     for filename, trait_label in gwas_28957414_29892013_31217584_32888493_filename_dict.items():
         print(f"Processing: {trait_label}  (source file: {filename})")
 
@@ -118,25 +141,26 @@ def gwas_28957414_29892013_31217584_32888493_data():
             continue
 
         trait_gwas_data = pd.read_table(os.path.join(input_path, "source", filename), low_memory=False, compression="gzip")
+        n_total = len(trait_gwas_data)
 
-        # 1. 过滤混入的表头行（p_value 非数值的行全部去掉）
+        # 1. 过滤混入的表头行（p_value 非数值的行全部去掉）；
+        #    注意：不再要求 variant_id 非空，空的位点后面按坐标补 rsID
         trait_gwas_data = trait_gwas_data[
             pd.to_numeric(trait_gwas_data["base_pair_location"], errors="coerce").notna() &
             pd.to_numeric(trait_gwas_data["chromosome"], errors="coerce").notna() &
-            pd.to_numeric(trait_gwas_data["p_value"], errors="coerce").notna() &
-            ~pd.isna(trait_gwas_data["variant_id"])
+            pd.to_numeric(trait_gwas_data["p_value"], errors="coerce").notna()
         ].reset_index(drop=True)
 
         trait_gwas_data["base_pair_location"] = pd.to_numeric(trait_gwas_data["base_pair_location"], errors="coerce")
 
         # 2. 映射为目标列
         sumstats = pd.DataFrame({
-            "chr": trait_gwas_data["chromosome"].astype(int),
+            "chr": trait_gwas_data["chromosome"].astype(np.int64),
             "pos": trait_gwas_data["base_pair_location"].astype(np.int64),
             "beta": trait_gwas_data["beta"].astype(float),
             "se": trait_gwas_data["standard_error"].astype(float),
-            "a0": trait_gwas_data["other_allele"],  # ALLELE0，参考等位基因
-            "a1": trait_gwas_data["effect_allele"],  # ALLELE1，效应等位基因（与 beta 对应）
+            "a0": trait_gwas_data["other_allele"].astype(str).str.upper(),   # ALLELE0，参考等位基因
+            "a1": trait_gwas_data["effect_allele"].astype(str).str.upper(),  # ALLELE1，效应等位基因（与 beta 对应）
             "snp": trait_gwas_data["variant_id"],
             "pval": trait_gwas_data["p_value"].astype(float),
         })
@@ -147,12 +171,46 @@ def gwas_28957414_29892013_31217584_32888493_data():
             out=np.zeros(len(sumstats)), where=sumstats["se"] > 0
         )
 
-        # 4. 按要求的列顺序输出
+        # 4. 归一化已有 variant_id：只保留 rs 开头的合法 rsID，其余（空/NaN/'-'/chr:pos 格式）视为待映射
+        vid = sumstats["snp"].astype(str).str.strip()
+        sumstats["snp"] = vid.mask(~vid.str.match(r"^rs\d+$", na=False), np.nan)
+        n_has_rs = int(sumstats["snp"].notna().sum())
+
+        # 5. 对无 rsID 的位点：按 chr+pos+等位基因集合（不区分方向）匹配 1000G bim 补 rsID
+        n_multi = 0
+        n_mapped = 0
+        need_map = sumstats["snp"].isna()
+        n_to_map = int(need_map.sum())
+        if n_to_map > 0:
+            sub = sumstats.loc[need_map, ["chr", "pos", "a0", "a1"]].copy()
+            sub["_row"] = np.where(need_map)[0]
+            mapped = sub.merge(bim, on=["chr", "pos"], how="left")
+            mapped = mapped[
+                ((mapped["a1"] == mapped["ref"]) & (mapped["a0"] == mapped["alt"])) |
+                ((mapped["a1"] == mapped["alt"]) & (mapped["a0"] == mapped["ref"]))
+            ]
+            n_multi = int(mapped["_row"].duplicated().sum())  # 多等位位点匹配到多个 bim 行
+            mapped = mapped.drop_duplicates("_row")
+
+            got = mapped.loc[mapped["rsid"].notna(), ["_row", "rsid"]].set_index("_row")["rsid"]
+            n_mapped = len(got)
+            sumstats.loc[got.index, "snp"] = got.values
+
+        # 6. 丢弃最终仍无 rsID 的位点与重复 rsID（S-LDSC 合并要求 rsID 唯一）
+        n_unmapped = int(sumstats["snp"].isna().sum())
+        sumstats = sumstats[sumstats["snp"].notna()].reset_index(drop=True)
+        n_dup = int(sumstats["snp"].duplicated().sum())
+        sumstats = sumstats.drop_duplicates("snp").reset_index(drop=True)
+
+        # 7. 按要求的列顺序输出
         sumstats = sumstats[["chr", "pos", "beta", "se", "a0", "a1", "snp", "pval", "zscore"]]
         sumstats.to_csv(
             result_file, sep="\t", index=False, encoding="utf-8",
             lineterminator="\n", compression="gzip"
         )
+        print(f"  raw: {n_total} -> kept: {len(sumstats)} "
+              f"(had rsID: {n_has_rs}, to map: {n_to_map}, mapped-back: {n_mapped}, "
+              f"unmapped: {n_unmapped}, dup rsID: {n_dup}, multi-allelic: {n_multi})")
         print(f"Done: {len(sumstats)} variants saved to {result_file}\n")
 
 
@@ -250,10 +308,8 @@ def gwas_31768069_data():
         )
 
         n_kept = len(sumstats)
-        n_median = int(trait_gwas_data["N"].median())
         print(f"  raw: {n_total} -> kept: {n_kept} "
               f"(unmapped rsID: {n_unmapped}, dup rsID: {n_dup}, multi-allelic: {n_multi})")
-        print(f"  median N = {n_median}  -> scads 中建议 gwas_nsamps={n_median}")
         print(f"Done: {n_kept} variants saved to {result_file}\n")
 
 

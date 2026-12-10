@@ -203,6 +203,8 @@ for layer in ["trs", "sciv_z_score"]:
         cmap="Oranges",
         row_show_names=True,
         col_show_names=True,
+        rasterized=True,
+        antialiased=False,
         output=f"{_output_}/heatmap_{layer}_mean.pdf"
     )
     del layer, _output_, _trs_cluster_
@@ -231,6 +233,8 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
         fontsize=9,
         cmap="Oranges",
         col_show_names=True,
+        rasterized=True,
+        antialiased=False,
         output=f"{_output_}/heatmap_{layer}_mean.pdf"
     )
     del layer, _output_, _trs_cluster_
@@ -341,6 +345,8 @@ for trait in trait_list:
         bar_title="TRS",
         x_name="UMAP1",
         y_name="UMAP2",
+        rasterized=True,
+        antialiased=False,
         output=_output_
     )
 
@@ -428,6 +434,8 @@ for trait in trait_list:
             y_name="UMAP2",
             start_color_index=0,
             color_step_size=0,
+            rasterized=True,
+            antialiased=False,
             output=_output_
         )
 
@@ -484,6 +492,8 @@ sciv.pl.scatter(
     cmap="OrRd",
     title="Seed cells",
     number=True,
+    rasterized=True,
+    antialiased=False,
     output=f"{plot_output}/{_trait_}/scavenge/scavenge_seed_cell/scavenge_seed_cell.pdf"
 )
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
@@ -497,6 +507,8 @@ sciv.pl.scatter(
     cmap="OrRd",
     title="Seed cells",
     number=True,
+    rasterized=True,
+    antialiased=False,
     output=f"{plot_output}/{_trait_}/sciv/seed_cell_weight/sciv_seed_cell_weight.pdf"
 )
 
@@ -535,6 +547,8 @@ for layer in trs_layers:
                     else trait_cluster_map[_trait_][0]
                 ]
             ),
+            rasterized=True,
+            antialiased=False,
             legend={1: "Enrichment", 0: "Conservative"},
             output=_output_
         )
@@ -573,6 +587,8 @@ for layer in trs_layers:
             bar_title="TRS",
             start_color_index=0,
             color_step_size=0,
+            rasterized=True,
+            antialiased=False,
             output=_output_
         )
 
@@ -686,6 +702,8 @@ for layer in scavenge_trs_layers:
             y_name="UMAP2",
             bar_title="TRS" if layer != "gchromvar" else "Z score",
             title="TRS" if layer != "gchromvar" else "Z score",
+            rasterized=True,
+            antialiased=False,
             output=_output_
         )
 
