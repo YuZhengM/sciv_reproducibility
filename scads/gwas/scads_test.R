@@ -37,7 +37,7 @@ weights_pref  <- file.path(ldscore_dir, "1000G_Phase3_weights_hm3_no_MHC", "weig
 
 gwas_label <- "test"
 
-output_dir   <- path.expand(paste0(base_path, "/scads/result/", gwas_label))
+output_dir   <- path.expand(paste0(base_path, "/scads/result/GSE139369_ELM_sim_6/", gwas_label))
 
 set.seed(1234)
 t_start <- Sys.time()

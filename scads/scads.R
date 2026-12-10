@@ -32,12 +32,10 @@ weights_pref  <- file.path(ldscore_dir, "1000G_Phase3_weights_hm3_no_MHC", "weig
 
 gwas_label <- "CAUSALdb_LC_CA110_4408"
 
-
-
 # GWAS summary statistics
 data_file <- paste0(gwas_path, "/", gwas_label, "_gwas.txt")
 
-output_dir   <- path.expand(paste0(base_path, "/scads/result/", gwas_label))
+output_dir   <- path.expand(paste0(base_path, "/scads/result/GSE139369_ELM_sim_6/", gwas_label))
 
 scads_res <- scads(
   demo_count_matrix,
