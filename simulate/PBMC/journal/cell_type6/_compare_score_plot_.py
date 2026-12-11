@@ -548,7 +548,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         close=True,
         output=os.path.join(new_output, f"{name}_{method_name}_ablation.pdf")
     )
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4.3, 1.8))
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4, 1.8))
     sciv.pl.box_group(
         df,
         x="score_labels",

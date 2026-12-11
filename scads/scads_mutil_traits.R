@@ -119,8 +119,6 @@ cs_res <- get_cs(
   chrs            = unique(sumstats$chr)   # the chromosomes S-LDSC was run on
 )
 
-
-# 1) 每个细胞一行的主表
 cell_data <- data.frame(
   barcodes  = names(cs_res$var_cell),
   score     = as.numeric(cs_res$cs),
@@ -372,8 +370,16 @@ for (trait_label in names(gwas_nsamps_dict)) {
       chrs            = unique(sumstats$chr)   # the chromosomes S-LDSC was run on
     )
 
-    cell_data <- data.frame(cs_res)
-    cell_data$barcodes <- rownames(cell_data)
+    cell_data <- data.frame(
+      barcodes  = names(cs_res$var_cell),
+      score     = as.numeric(cs_res$cs),
+      z_score   = as.numeric(cs_res$z_cell),
+      p_value   = as.numeric(cs_res$p_cell),
+      var_cell  = as.numeric(cs_res$var_cell),
+      sig_cells = cs_res$rank_fdr$sig,
+      stringsAsFactors = FALSE
+    )
+
     write.table(cell_data, file = result_file, sep = "\t", row.names = F, col.names = T, quote = F)
 
 }
