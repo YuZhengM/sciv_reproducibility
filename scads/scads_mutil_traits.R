@@ -72,8 +72,14 @@ if (file.exists(run_fastTopics_res_file)) {
   )
 }
 
+beddir_list_file <- paste0(output_dir, "/beddir_list.rds")
+
 cat("Running step 2\n")
-beddir_list <- get_annot_beds(topics_res = out1, output_dir = output_dir)
+if (file.exists(beddir_list_file)) {
+  beddir_list <- readRDS(beddir_list_file)
+} else {
+  beddir_list <- get_annot_beds(topics_res = out1, output_dir = output_dir)
+}
 
 cat("Running step 3\n")
 sumstats_d   <- dirname(data_file)
@@ -81,7 +87,7 @@ gwas_n       <- 6015   # GWAS sample size
 trait        <- gwas_label
 cont_topics  <- FALSE   # use binary (not continuous) topic annotations
 
-# sumstats <- fread(data_file, header = TRUE)
+sumstats <- fread(data_file, header = TRUE)
 
 for (i in seq_along(beddir_list)) {
   res_file <- file.path(beddir_list[[i]], "results", paste0(trait, ".results"))
@@ -130,7 +136,6 @@ cell_data <- data.frame(
 )
 
 write.table(cell_data, file = paste0(output_dir, "/", gwas_label, "_", "scads.txt"), sep = "\t", row.names = F, col.names = T, quote = F)
-
 
 
 gwas_nsamps_dict <- c(

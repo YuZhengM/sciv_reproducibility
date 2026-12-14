@@ -542,7 +542,7 @@ def plot(score_file: str, score_group_file: str, name: str, output: str, callbac
         start_color_index=3,
         x_name="Indicator",
         y_name="Score",
-        y_limit=(0, 1),
+        y_limit=(0.55, 1),
         line_width=0.4,
         anchor=method_name,
         close=True,

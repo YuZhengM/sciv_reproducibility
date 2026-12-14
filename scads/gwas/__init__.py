@@ -513,3 +513,8 @@ if __name__ == '__main__':
     }
 
     gwas_31768069_data()
+
+    """
+    mv CAUSALdb_WBCCL_GCST90028994_10989_sumstats.txt.gz CAUSALdb_WBCCL_GCST90028994_10989_sumstats_duplicate_snp.txt.gz
+    zcat CAUSALdb_WBCCL_GCST90028994_10989_sumstats_duplicate_snp.txt.gz | awk -F'\t' 'NR==1 {print; next} {key=$1"_"$2; if (!seen[key]++) print}' | gzip > CAUSALdb_WBCCL_GCST90028994_10989_sumstats.txt.gz
+    """

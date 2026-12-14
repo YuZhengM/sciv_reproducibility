@@ -10,8 +10,9 @@ import sciv
 
 file = sciv.ul.file_method("simulate_plot")
 
-base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
-plot_path: str = "/public/home/lcq/yuzhengmin/data/keti/topic/plot/GSE139369_ELM_sim_6/compare/ncells"
+# base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+base_path: str = "/mnt/h/keti"
+plot_path: str = f"{base_path}/topic/plot/GSE139369_ELM_sim_6/compare/ncells"
 sciv.ul.file_method().makedirs(plot_path)
 
 cell_counts = np.array([500, 1000, 1500, 2000, 2500, 3000, 4000, 5000]).astype(str)
@@ -50,9 +51,25 @@ sciv.pl.bar_significance(
     y_name="Score",
     y_limit=(0, 1),
     line_width=0.4,
-    anchor="sciv",
     close=True,
     output=os.path.join(plot_path, "trs_sciv_cell_count.pdf")
+)
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4.3, 1.8))
+sciv.pl.line_significance(
+    df_trs,
+    x="count",
+    y="value",
+    hue="method",
+    legend="Method",
+    legend_list=self_legend_list,
+    ci=95,
+    x_name="Number of cells per cell type",
+    y_name="Score",
+    y_limit=(0, 1),
+    marker_size=4,
+    line_width=0.4,
+    close=True,
+    output=os.path.join(plot_path, "trs_sciv_cell_count_line.pdf")
 )
 
 df_en = df[df["y_index"].isin(self_en_legend_list)]
@@ -77,6 +94,24 @@ sciv.pl.bar_significance(
     anchor=f"sciv_en",
     close=True,
     output=os.path.join(plot_path, "trs_sciv_cell_count_en.pdf")
+)
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.3, 1.8))
+sciv.pl.line_significance(
+    df_en,
+    x="count",
+    y="value",
+    hue="method",
+    legend="Method",
+    legend_list=self_en_legend_list,
+    ci=95,
+    start_color_index=13,
+    x_name="Number of cells per cell type",
+    y_name="Score",
+    y_limit=(0, 1),
+    marker_size=4,
+    line_width=0.4,
+    close=True,
+    output=os.path.join(plot_path, "trs_sciv_cell_count_en_line.pdf")
 )
 
 sim_trait_info_list = []
@@ -116,6 +151,23 @@ sciv.pl.bar_significance(
     close=True,
     output=os.path.join(plot_path, "trs_sciv_cell_count_filter.pdf")
 )
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(4.5, 1.8))
+sciv.pl.line_significance(
+    df_trs,
+    x="count",
+    y="value",
+    hue="method",
+    legend="Method",
+    legend_list=self_legend_list,
+    ci=95,
+    x_name="Number of cells per cell type",
+    y_name="Score",
+    y_limit=(0, 1),
+    marker_size=4,
+    line_width=0.4,
+    close=True,
+    output=os.path.join(plot_path, "trs_sciv_cell_count_filter_line.pdf")
+)
 
 df_en = df[df["y_index"].isin(self_en_legend_list)]
 df_en["count"] = pd.Categorical(df_en["count"], categories=cell_counts, ordered=True)
@@ -139,4 +191,22 @@ sciv.pl.bar_significance(
     anchor=f"sciv_en",
     close=True,
     output=os.path.join(plot_path, "trs_sciv_cell_count_en_filter.pdf")
+)
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.3, 1.8))
+sciv.pl.line_significance(
+    df_en,
+    x="count",
+    y="value",
+    hue="method",
+    legend="Method",
+    legend_list=self_en_legend_list,
+    ci=95,
+    start_color_index=13,
+    x_name="Number of cells per cell type",
+    y_name="Score",
+    y_limit=(0, 1),
+    marker_size=4,
+    line_width=0.4,
+    close=True,
+    output=os.path.join(plot_path, "trs_sciv_cell_count_en_filter_line.pdf")
 )
