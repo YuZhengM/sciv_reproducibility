@@ -148,3 +148,49 @@
 3. **LAMP5+ NGFC 异质性**：三种 LAMP5+ 亚型具有不同发育起源（MGE vs CGE），但功能可能趋同（记忆巩固）
 4. **髓鞘化进程**：OPC→ODC 转变始于婴儿期，持续到成年
 5. **成熟梯度**：PN 成熟遵循皮层"inside-out"规律（深层先于浅层），而 IN 成熟不遵循出生日期顺序
+
+
+
+这份文件里的缩写含义整理如下：
+## 一、细胞大类缩写
+| 缩写 | 全称 | 中文名 |
+|------|------|--------|
+| **PN** | Projection Neuron | 兴奋性投射神经元（锥体神经元） |
+| **IN** | Interneuron | 抑制性中间神经元 |
+| **MGE** | Medial Ganglionic Eminence | 内侧神经节隆起（中间神经元主要起源之一） |
+| **CGE** | Caudal Ganglionic Eminence | 尾侧神经节隆起（中间神经元另一主要起源） |
+| **Astro** | Astrocyte | 星形胶质细胞 |
+| **ODC** | Oligodendrocyte | 少突胶质细胞 |
+| **OPC** | Oligodendrocyte Progenitor Cell | 少突胶质前体细胞 |
+| **Micro** | Microglia | 小胶质细胞 |
+| **Vas** | Vascular cells | 血管相关细胞 |
+| **NGFC** | Neurogliaform Cell | 神经胶质样细胞（L1 层的抑制性细胞） |
+## 二、皮层分层缩写（L2/3、L4、L5/6）
+- **L2/3** = 第 2/3 层（浅层），常用标记 **CUX2**
+- **L4** = 第 4 层，常用标记 **RORB**
+- **L5/6** = 第 5/6 层（深层），常用标记 **TLE4**、**THEMIS**
+## 三、亚群命名中的后缀
+- **dev** = developing，表示**发育中/未成熟状态**（如 `L2/3_CUX2_dev-1`）
+- **fetal** = 胎儿期特有状态（如 `L2/3_CUX2_dev-fetal`）
+- 数字后缀（-1、-2…）= 同一类型下的不同转录组亚群
+## 四、常见细胞亚型标记缩写（分子标记基因）
+| 缩写 | 含义 |
+|------|------|
+| **PV** | Parvalbumin 小白蛋白阳性中间神经元 |
+| **SST** | Somatostatin 生长抑素阳性中间神经元 |
+| **VIP** | Vasoactive Intestinal Peptide 血管活性肠肽阳性中间神经元 |
+| **ID2** | ID2 阳性中间神经元 |
+| **CCK** | Cholecystokinin 胆囊收缩素阳性中间神经元 |
+| **LAMP5** | LAMP5 阳性神经元（含 NGFC） |
+## 五、血管相关细胞
+| 缩写 | 含义 |
+|------|------|
+| **Vas_CLDN5** | CLDN5⁺ 内皮细胞（endothelial） |
+| **Vas_PDGFRB** | PDGFRB⁺ 周细胞/平滑肌细胞（pericyte/SMC） |
+| **Vas_TBX18** | TBX18⁺ 成纤维样细胞（fibroblast-like） |
+## 六、其他
+- **BKGR** = Background，即背景环境污染群（ambient RNA / 低质量细胞核）
+- **PFC** = Prefrontal Cortex，前额叶皮层
+- **Figure S6D-F** = 论文补充图 6 的 D–F 分图（用于论证 BKGR_NRGN 为环境 RNA 污染）
+如需某个具体基因缩写（如 MEIS2、TLE4 等）的详细解释，也可以告诉我。
+

@@ -124,6 +124,7 @@ trait_key_info = {
 }
 
 _cell_idx_ = pd.Series(_archr_cancer_cell_anno_.index).str.split("#", expand=True)[1]
+
 for _elem_ in ["top", "tail"]:
     _gene_score_ = gene_scores[_cell_idx_, trait_key_info[_elem_]]
     _gene_score_.obs = _archr_cancer_cell_anno_
@@ -342,6 +343,77 @@ sciv.pl.bar_class(
 # trs_all 中 layer=tre 的在指定癌症中的细胞富集和不富集的细胞在 TF 活性中 差异 pvalue
 
 _trait_tre_ = trs_all_archr_skcm[:, _trait_code_].layers["tre"].todense().A.flatten()
+gene_delete_index = gene_scores[trs_all_archr_skcm.obs.index].layers["impute"].sum(axis=0) == 0
+gene_impute = gene_scores[trs_all_archr_skcm.obs.index, ~gene_delete_index]
+
+sciv.ul.log().info(f"Gene: {_trait_code_} {_trait_cancer_type_} p-value")
+p_value_list = []
+
+for gene_name in tqdm(gene_impute.var_names):
+    gene_value = gene_impute[:, gene_name].layers["impute"].flatten()
+    _, p_value = sciv.tl.get_stat_result(gene_value[_trait_tre_ == 1], gene_value[_trait_tre_ == 0], test_method="Mann-Whitney")
+    p_value_list.append(p_value)
+
+from statsmodels.stats.multitest import multipletests
+
+_, p_adj_list, _, _ = multipletests(p_value_list, method="fdr_bh")
+
+p_adj_list[p_adj_list == 0] = np.min(p_adj_list[p_adj_list != 0]) / 2
+
+gene_info = trait_gene_dict[_trait_code_].loc[gene_impute.var.index]
+gene_info["p_value"] = p_value_list
+gene_info["adj_p_value"] = p_adj_list
+gene_info["log10_adj_p_value"] = -np.log10(np.array(p_adj_list))
+
+gene_info.sort_values(by=["log10_adj_p_value", "trs_spearmanr"], ascending=False, inplace=True)
+gene_info.to_csv(f"{file_output}/gene_info_{_trait_cancer_type_}_{_trait_code_}.txt",
+                 sep="\t", index=False, encoding="utf-8", lineterminator="\n")
+
+# gene_info = pd.read_table(f"{file_output}/gene_info_{_trait_cancer_type_}_{_trait_code_}.txt")
+
+_output_ = f"{along_output}/class_tre_corr_sign"
+file.makedirs(_output_)
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 4))
+sciv.pl.volcano(
+    gene_info,
+    "trs_spearmanr",
+    "log10_adj_p_value",
+    axh_value=-np.log10(1e-2),
+    axv_value=0.5,
+    edgecolors="none",
+    palette=["#686d76", "#01c5c4", "#ff414d"],
+    label_texts=["ST3GAL1", "PRAME", "AXL", "TP53", "RAC1", "BAP1", "PTPN1", "NRAS",
+                 "CDKN2A", "TERT", "NF1", "HERC2", "OCA2", "MLLT10", "CTNNB1", "SLC45A2", "DROSHA"],
+    label_text_col="name",
+    # ceil_value=-np.log10(gene_info["adj_p_value"].min()),
+    # ceil_text=f"Detection limit (adj. p < {gene_info['adj_p_value'].min()})",
+    x_name="TRS Spearman correlation",
+    y_name=r"$-\log_{10}$(adjusted p-value)",
+    title="Gene variable enrichment between MIS-relevant cell scores and states",
+    output=f"{_output_}/gene_{_trait_cancer_type_}_{_trait_code_}_volcano.pdf"
+)
+
+"""
+>>> gene_info[gene_info["p_value"] == 0]
+          seqnames      start        end  strand       name  idx  trs_spearmanr  p_value    adj_p_value  log10_adj_p_value
+LINC01020     chr5    5034359    5070004       1  LINC01020   47       0.907507      0.0  2.726133e-310         309.564453
+CELF2-AS1    chr10   11319884   11316834       2  CELF2-AS1   75       0.901717      0.0  2.726133e-310         309.564453
+FYB1          chr5   39274528   39105236       2       FYB1  178       0.900378      0.0  2.726133e-310         309.564453
+CYSLTR2      chr13   48653711   48708176       1    CYSLTR2  237       0.897932      0.0  2.726133e-310         309.564453
+FRMD4A       chr10   14462142   13643706       2     FRMD4A   97       0.897633      0.0  2.726133e-310         309.564453
+...            ...        ...        ...     ...        ...  ...            ...      ...            ...                ...
+SNTB1         chr8  120813273  120535745       2      SNTB1  676      -0.898783      0.0  2.726133e-310         309.564453
+OXR1          chr8  106270144  106752694       1       OXR1  631      -0.906055      0.0  2.726133e-310         309.564453
+PDGFA         chr7     520296     497258       2      PDGFA    6      -0.907530      0.0  2.726133e-310         309.564453
+MMP16         chr8   88328025   88032009       2      MMP16  519      -0.910723      0.0  2.726133e-310         309.564453
+DLC1          chr8   13604606   13083361       2       DLC1   99      -0.915963      0.0  2.726133e-310         309.564453
+
+[5431 rows x 10 columns]
+"""
+
+# trs_all 中 layer=tre 的在指定癌症中的细胞富集和不富集的细胞在 TF 活性中 差异 pvalue
+
+_trait_tre_ = trs_all_archr_skcm[:, _trait_code_].layers["tre"].todense().A.flatten()
 tf_delete_index = tf_scores[trs_all_archr_skcm.obs.index].layers["impute"].sum(axis=0) == 0
 tf_impute = tf_scores[trs_all_archr_skcm.obs.index, ~tf_delete_index]
 
@@ -378,7 +450,7 @@ sciv.pl.volcano(
     tf_info,
     "trs_spearmanr",
     "log10_adj_p_value",
-    axh_value=0.01,
+    axh_value=-np.log10(1e-2),
     axv_value=0.5,
     edgecolors="none",
     palette=["#686d76", "#01c5c4", "#ff414d"],

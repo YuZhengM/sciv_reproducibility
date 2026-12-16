@@ -7,7 +7,6 @@ from matplotlib import pyplot as plt
 import matplotlib.colors as mcolors
 from anndata import AnnData
 import sciv
-from matplotlib.backends.backend_pdf import PdfPages
 
 file = sciv.ul.file_method("prefrontal_cortex_GSE168408")
 
@@ -133,8 +132,7 @@ for st, st_color in subtype_color_dict.items():
         )
 
 group_categories = sorted(group_color_dict.keys())
-cmap_group_obj = mcolors.ListedColormap(group_colors_list := [group_color_dict[k] for k in group_categories],
-                                        name='group_cmap')
+cmap_group_obj = mcolors.ListedColormap(group_colors_list := [group_color_dict[k] for k in group_categories], name='group_cmap')
 
 # ============================================================
 # 通用绘图 + 导出函数
@@ -147,6 +145,8 @@ def plot_3d_umap(color_col, cmap_obj, out_prefix):
         color_col,
         "UMAP1", "UMAP2", "UMAP3",
         cmap=cmap_obj,
+        rasterized=True,
+        antialiased=False,
         size=0.001,
         close=False
     )
@@ -156,21 +156,7 @@ def plot_3d_umap(color_col, cmap_obj, out_prefix):
     ax.set_xlim(x_min * 0.9, x_max * 0.9)
     ax.set_ylim(y_min * 0.7, y_max * 0.9)
     ax.set_zlim(z_min * 0.9, z_max * 0.9)
-    sciv.ul.plot_end(output=f"{_output_}/{out_prefix}_umap.pdf", close=False)
-    # 图例单独导出
-    legend = ax.get_legend()
-    handles = legend.legend_handles
-    labels = [t.get_text() for t in legend.get_texts()]
-    fig_legend = plt.figure(figsize=(8, 6))
-    ax_legend = fig_legend.add_subplot(111)
-    ax_legend.legend(handles, labels, title=legend.get_title().get_text())
-    ax_legend.axis('off')
-    with PdfPages(f"{_output_}/{out_prefix}_legend.pdf") as pdf:
-        pdf.savefig(fig_legend, bbox_inches='tight')
-    plt.close(fig_legend)
-    ax.get_legend().remove()
-    plt.savefig(f"{_output_}/{out_prefix}_umap.png", dpi=300)
-    plt.close()
+    sciv.ul.plot_end(output=f"{_output_}/{out_prefix}_umap.pdf")
 
 # ============================================================
 # 依次生成三张图
@@ -197,10 +183,11 @@ sciv.pl.scatter(
     hue="anno_cell_type",
     size=0.1,
     type_colors=celltype_colors_list,
+    rasterized=True,
+    antialiased=False,
     close=False
 )
 plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
-sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.png", close=False)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_cell_type.pdf")
 
 # ---- 2. anno_subtype ----
@@ -215,10 +202,11 @@ sciv.pl.scatter(
     hue="anno_subtype",
     size=0.1,
     type_colors=subtype_colors_list,
+    rasterized=True,
+    antialiased=False,
     close=False
 )
 plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
-sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_subtype.png", close=False)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_subtype.pdf")
 
 # ---- 3. predictedGroup（三级，组合 key） ----
@@ -233,8 +221,9 @@ sciv.pl.scatter(
     hue="group_key",          # subtype__predictedGroup 组合列（前面已构造）
     size=0.1,
     type_colors=group_colors_list,
+    rasterized=True,
+    antialiased=False,
     close=False
 )
 plt.legend(fontsize=3, title_fontsize=4, bbox_to_anchor=(1.05, 1), markerscale=10)
-sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_predicted_group.png", close=False)
-sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_predicted_group.pdf")
+sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/atac_umap_text_predicted_group.pdf", close=False)
