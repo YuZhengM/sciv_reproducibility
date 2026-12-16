@@ -1209,9 +1209,7 @@ if __name__ == '__main__':
     traits = [
         "CD14+_GD01927, Orrù V. et al",
         "RBC, Wang, Q.S. et al.",
-        "CD8+_GD01821, Orrù V. et al",
-        "CD4+_GD01640, Orrù V. et al",
-        "B_GD01625, Orrù V. et al"
+        "CD4+_GD01640, Orrù V. et al"
     ]
 
     plot(
@@ -1285,7 +1283,7 @@ if __name__ == '__main__':
 
 
     default_linestyles = ['-', '--', '-.', ':']
-    default_markers = ['o', 'P', '*', 'v', 'X', 's', 'D', '^']
+    default_markers = ['o', 'v', 's', 'P', '*', 'X', 'D', '^']
 
     # Extract elements and methods from the outer dictionary
     elements = list(score_data.keys())
