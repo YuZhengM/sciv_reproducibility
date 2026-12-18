@@ -373,20 +373,25 @@ gene_info.to_csv(f"{file_output}/gene_info_{_trait_cancer_type_}_{_trait_code_}.
 
 _output_ = f"{along_output}/class_tre_corr_sign"
 file.makedirs(_output_)
-sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 4))
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 2))
 sciv.pl.volcano(
     gene_info,
     "trs_spearmanr",
     "log10_adj_p_value",
     axh_value=-np.log10(1e-2),
     axv_value=0.5,
+    size=1.5,
     edgecolors="none",
     palette=["#686d76", "#01c5c4", "#ff414d"],
-    label_texts=["ST3GAL1", "PRAME", "AXL", "TP53", "RAC1", "BAP1", "PTPN1", "NRAS",
-                 "CDKN2A", "TERT", "NF1", "HERC2", "OCA2", "MLLT10", "CTNNB1", "SLC45A2", "DROSHA"],
+    label_texts=["ST3GAL1", "PRAME", "TP53", "NRAS", "CDKN2A", "TERT", "NF1", "HERC2", "OCA2", "MLLT10", "CTNNB1",
+                 "SLC45A2", "DROSHA",
+                 "LINC01020", "CELF2-AS1", "FYB1", "CYSLTR2", "FRMD4A",
+                 "SNTB1", "OXR1", "PDGFA", "MMP16", "DLC1"],
     label_text_col="name",
     # ceil_value=-np.log10(gene_info["adj_p_value"].min()),
     # ceil_text=f"Detection limit (adj. p < {gene_info['adj_p_value'].min()})",
+    rasterized=True,
+    # antialiased=False,
     x_name="TRS Spearman correlation",
     y_name=r"$-\log_{10}$(adjusted p-value)",
     title="Gene variable enrichment between MIS-relevant cell scores and states",

@@ -1,25 +1,19 @@
 import os.path
-from typing import Tuple, Any
-from multiprocessing import Pool
 
 import numpy as np
 import pandas as pd
-from matplotlib import pyplot as plt
-from tqdm import tqdm
-from anndata import AnnData
 
-from pandas import DataFrame
 import sciv
-from sciv.util import to_sparse, to_dense, log, file_method
+from sciv.util import file_method
 
 
 file = file_method("compare")
 
 method_name: str = "sciv"
 
-# base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
 # base_path: str = "/work/home/ac1dyrvmyl/keti"
-base_path: str = "/mnt/h/keti"
+# base_path: str = "/mnt/h/keti"
 # base_path: str = "H:/keti"
 
 sciv_path: str = f"{base_path}/topic/result/GSE139369_ELM_sim_6"
@@ -79,11 +73,11 @@ print(adata.X.mean(axis=0))
 
 """
 >>> adata.X.mean(axis=0)
-matrix([[0.8852387 , 0.79062196, 0.82586078, 0.76913182, 0.86296619,
-         0.24135764, 0.73831636, 0.5944941 , 0.55498509, 0.38504958,
-         0.73253346, 0.37320668, 0.64665476, 0.54930058]])
+[[0.88523869 0.79062195 0.82586077 0.76913181 0.86296717 0.25088313
+  0.75692985 0.66988594 0.62374294 0.49679823 0.7348339  0.37320668
+  0.64665476 0.54930058]]
 >>>
->>> 0.8852387 - 0.64665476
-0.23858394000000005
+>>> 0.88523869 - 0.64665476
+0.23858393
 >>>
 """

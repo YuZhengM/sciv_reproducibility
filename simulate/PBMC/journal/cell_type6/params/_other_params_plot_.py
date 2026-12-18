@@ -11,15 +11,18 @@ if __name__ == '__main__':
 
     method_name: str = "sciv"
 
-    base_path: str = "/root/private_data/keti/topic/result/GSE139369_ELM_sim_6/noise_0"
-    plot_path: str = "/root/private_data/keti/topic/plot/GSE139369_ELM_sim_6/params_score"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+    # base_path: str = "/root/private_data/keti"
+
+    store_path: str = f"{base_path}/topic/result/GSE139369_ELM_sim_6/noise_0"
+    plot_path: str = f"{base_path}/topic/plot/GSE139369_ELM_sim_6/params_score"
     sciv.ul.file_method("other_params_plot").makedirs(plot_path)
 
-    trait_score_params = pd.read_table(f"{base_path}/data/trait_score_params.txt")
+    trait_score_params = pd.read_table(f"{store_path}/data/trait_score_params.txt")
 
     indicator_column_list = []
-    indicator_columns = ['sciv_accuracy', 'sciv_f1', 'sciv_mcc', 'sciv_auroc', 'sciv_auprc']
-    indicator_en_columns = ['sciv_en_accuracy', 'sciv_en_f1', 'sciv_en_mcc', 'sciv_en_auroc', 'sciv_en_auprc']
+    indicator_columns = ['sciv_f1', 'sciv_auprc', 'sciv_auroc', 'sciv_mcc']
+    indicator_en_columns = ['sciv_en_f1', 'sciv_en_auprc', 'sciv_en_auroc', 'sciv_en_mcc']
     indicator_column_list.extend(indicator_columns)
     indicator_column_list.extend(indicator_en_columns)
 
@@ -45,7 +48,8 @@ if __name__ == '__main__':
         "gamma": float,
         "p": int,
         "enrichment_gamma": float,
-        "enrichment_threshold": str,
+        "enriched_threshold": str,
+        "depleted_threshold": str,
         "credible_threshold": float
     }
 

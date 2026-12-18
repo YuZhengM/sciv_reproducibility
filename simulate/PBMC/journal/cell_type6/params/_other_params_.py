@@ -23,8 +23,8 @@ def sciv_core(
 
     for param in params:
 
-        if os.path.exists(f"{save_path}/trs_{name}_{param}.h5ad"):
-            continue
+        # if os.path.exists(f"{save_path}/trs_{name}_{param}.h5ad"):
+        #     continue
 
         # run
         trs = sciv.ml.trs(
@@ -52,8 +52,8 @@ def sciv_core(
 if __name__ == '__main__':
     # base path
     # noinspection DuplicatedCode
-    # base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
-    base_path: str = "/root/private_data/keti"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+    # base_path: str = "/root/private_data/keti"
 
     # path
     scatac_path: str = f"{base_path}/scATAC"
@@ -104,8 +104,11 @@ if __name__ == '__main__':
     enrichment_gamma_array = [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15]
     sciv_core(enrichment_gamma_array, "enrichment_gamma", is_each_model=False, is_sc_atac=False, is_da_peaks=False, is_cc_data=False)
 
-    enrichment_threshold_array = ['golden', 'half', 'e', 'pi', 'none']
-    sciv_core(enrichment_threshold_array, "enrichment_threshold", is_each_model=False, is_sc_atac=False, is_da_peaks=False, is_cc_data=False)
+    enriched_threshold_array = ['golden', 'half', 'e', 'pi', 'none']
+    sciv_core(enriched_threshold_array, "enriched_threshold", is_each_model=False, is_sc_atac=False, is_da_peaks=False, is_cc_data=False)
+
+    depleted_threshold_array = [0, 0.05, 0.1, 0.15, 0.2, 'golden', 0.3, 0.35, 0.4, 0.45]
+    sciv_core(depleted_threshold_array, "depleted_threshold", is_each_model=False, is_sc_atac=False, is_da_peaks=False, is_cc_data=False)
 
     credible_threshold_array = [-3, -2.5, -2, -1.5, -0.1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3]
     sciv_core(credible_threshold_array, "credible_threshold", is_each_model=False, is_sc_atac=False, is_da_peaks=False, is_cc_data=False)

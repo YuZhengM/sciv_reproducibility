@@ -1020,9 +1020,9 @@ if __name__ == '__main__':
 
     method_name: str = "sciv"
 
-    # base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
     # base_path: str = "/work/home/ac1dyrvmyl/keti"
-    base_path: str = "/mnt/h/keti"
+    # base_path: str = "/mnt/h/keti"
     # base_path: str = "H:/keti"
 
     sciv_path: str = f"{base_path}/topic/result/GSE139369_ELM_sim_6"
@@ -1052,16 +1052,16 @@ if __name__ == '__main__':
     # Noise effect data
     noise_rates = np.array(range(0, 10)) / 10
 
-    # for noise in noise_rates:
-    #     noise = "0" if noise == 0.0 else str(noise)
-    #     set_score(adata_file=f"{sciv_path}/noise_{noise}/data/trs.h5ad")
-    #     set_compare_score(adata_file=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/GSE139369_ELM_sim_6_trs_{noise}.h5ad")
-    #
-    #     score = create_method_score(
-    #         score1=f"{sciv_path}/noise_{noise}/data/trait_score.txt",
-    #         score2=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/trait_score.txt"
-    #     )
-    #     sciv.fl.save_h5ad(score, f"{sciv_path}/noise_{noise}/data/trs_method_score.h5ad")
+    for noise in noise_rates:
+        noise = "0" if noise == 0.0 else str(noise)
+        set_score(adata_file=f"{sciv_path}/noise_{noise}/data/trs.h5ad")
+        set_compare_score(adata_file=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/GSE139369_ELM_sim_6_trs_{noise}.h5ad")
+
+        score = create_method_score(
+            score1=f"{sciv_path}/noise_{noise}/data/trait_score.txt",
+            score2=f"{compare_path}/GSE139369_ELM_sim_6_{noise}/trait_score.txt"
+        )
+        sciv.fl.save_h5ad(score, f"{sciv_path}/noise_{noise}/data/trs_method_score.h5ad")
 
     indicator_list: list[str] = ["F1", "auPRC", "auROC", "MCC"]
 
@@ -1312,11 +1312,9 @@ if __name__ == '__main__':
 
     """
     >>> trs_method_score_group = sciv.fl.read_h5ad(f"{sciv_path}/noise_0/data/trs_method_score_group.h5ad")
-    2026-06-26 15:30:53 worker-0 SCIV_file_read[4680] INFO Reading AnnData file: /work/home/ac1dyrvmyl/keti/topic/result/GSE139369_ELM_sim_6/noise_0/data/trs_method_score_group.h5ad
+    2026-12-18 11:18:27 d3b902589e09 SCIV_file_read[4423] INFO Reading AnnData file: /public/home/lcq/yuzhengmin/data/keti/topic/result/GSE139369_ELM_sim_6/noise_0/data/trs_method_score_group.h5ad
     >>> trs_method_score_group[traits, ["sciv", "g-chromVAR", "SCAVENGE"]].X.todense()
-    matrix([[0.96255816, 0.25089465, 0.72406056],
-            [1.        , 0.49535761, 0.82910961],
-            [1.        , 0.42631525, 0.83012146],
-            [0.99357079, 0.41933012, 0.56181412],
-            [1.        , 0.46694124, 0.79795797]])
+    matrix([[0.95880327, 0.16757619, 0.69720241],
+            [1.        , 0.39773446, 0.79683376],
+            [0.99340734, 0.3747232 , 0.52896206]])
     """

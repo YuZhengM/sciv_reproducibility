@@ -11,9 +11,9 @@ import sciv
 # noinspection DuplicatedCode
 file = sciv.ul.file_method("simulate_cell_type6_plot")
 
-# base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
 # base_path: str = "/work/home/ac1dyrvmyl/keti"
-base_path: str = "/mnt/h/keti"
+# base_path: str = "/mnt/h/keti"
 
 def add_trs_anno(adata: AnnData) -> AnnData:
     adata = adata[:, trait_info["f_trait_code"]]

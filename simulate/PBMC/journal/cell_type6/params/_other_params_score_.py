@@ -118,7 +118,7 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
 def form_params_file(params: collection, name: str, _trait_id_list_: list) -> DataFrame:
     def _process_single_param(param):
         params_data = set_score(
-            adata_file=f"{base_path}/data_{name}/trs_{name}_{param}.h5ad",
+            adata_file=f"{store_path}/data_{name}/trs_{name}_{param}.h5ad",
             filename=f"trait_score_{param}.txt"
         )
         params_data = params_data[params_data["id"].isin(_trait_id_list_)]
@@ -132,7 +132,7 @@ def form_params_file(params: collection, name: str, _trait_id_list_: list) -> Da
     )
     params_data_all = pd.concat(params_data_list, axis=0)
     params_data_all.to_csv(
-        f"{base_path}/data_{name}/trait_score_{name}.txt", sep="\t", index=False, encoding="utf-8",
+        f"{store_path}/data_{name}/trait_score_{name}.txt", sep="\t", index=False, encoding="utf-8",
         lineterminator="\n"
     )
 
@@ -142,11 +142,14 @@ def form_params_file(params: collection, name: str, _trait_id_list_: list) -> Da
 if __name__ == '__main__':
     method_name: str = "sciv"
 
-    base_path: str = "/root/private_data/keti/topic/result/GSE139369_ELM_sim_6/noise_0"
-    compare_path: str = "/root/private_data/keti/topic/comparison_result/sc_variant/scATAC"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+    # base_path: str = "/root/private_data/keti"
+
+    store_path: str = f"{base_path}/topic/result/GSE139369_ELM_sim_6/noise_0"
+    compare_path: str = f"{base_path}/topic/comparison_result/sc_variant/scATAC"
 
     # read trait information
-    file_path: str = "/root/private_data/keti/project_code/sciv_reproducibility"
+    file_path: str = f"{base_path}/project_code/sciv_reproducibility"
     trait_anno_file: str = f"{file_path}/simulate/PBMC/journal/cell_type6/data/traits.xlsx"
     trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop4")
 
@@ -211,28 +214,32 @@ if __name__ == '__main__':
     enrichment_gamma_data = form_params_file(enrichment_gamma_array, "enrichment_gamma", trait_id_list)
     params_all_data_list.append(enrichment_gamma_data)
 
-    enrichment_threshold_array = ['golden', 'half', 'e', 'pi', 'none']
-    enrichment_threshold_data = form_params_file(enrichment_threshold_array, "enrichment_threshold", trait_id_list)
-    params_all_data_list.append(enrichment_threshold_data)
+    enriched_threshold_array = ['golden', 'half', 'e', 'pi', 'none']
+    enriched_threshold_data = form_params_file(enriched_threshold_array, "enriched_threshold", trait_id_list)
+    params_all_data_list.append(enriched_threshold_data)
+
+    depleted_threshold_array = [0, 0.05, 0.1, 0.15, 0.2, 'golden', 0.3, 0.35, 0.4, 0.45]
+    depleted_threshold_data = form_params_file(depleted_threshold_array, "depleted_threshold", trait_id_list)
+    params_all_data_list.append(depleted_threshold_data)
 
     credible_threshold_array = [-3, -2.5, -2, -1.5, -0.1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3]
     credible_threshold_data = form_params_file(credible_threshold_array, "credible_threshold", trait_id_list)
     params_all_data_list.append(credible_threshold_data)
 
-    # params_all_data_list = [pd.read_table(f"{base_path}_max_epochs/data/trait_score_max_epochs.txt"),
-    #                         pd.read_table(f"{base_path}_early_stopping_patience/data/trait_score_early_stopping_patience.txt"),
-    #                         pd.read_table(f"{base_path}_lr/data/trait_score_lr.txt"),
-    #                         pd.read_table(f"{base_path}_resolution/data/trait_score_resolution.txt"),
-    #                         pd.read_table(f"{base_path}_kernel/data/trait_score_kernel.txt"),
-    #                         pd.read_table(f"{base_path}_local_k/data/trait_score_local_k.txt"),
-    #                         pd.read_table(f"{base_path}_diff_peak_value/data/trait_score_diff_peak_value.txt"),
-    #                         pd.read_table(f"{base_path}_epsilon/data/trait_score_epsilon.txt"),
-    #                         pd.read_table(f"{base_path}_gamma/data/trait_score_gamma.txt"),
-    #                         pd.read_table(f"{base_path}_p/data/trait_score_p.txt"),
-    #                         pd.read_table(f"{base_path}_enrichment_gamma/data/trait_score_enrichment_gamma.txt"),
-    #                         pd.read_table(f"{base_path}_enrichment_threshold/data/trait_score_enrichment_threshold.txt"),
-    #                         pd.read_table(f"{base_path}_credible_threshold/data/trait_score_credible_threshold.txt")]
+    # params_all_data_list = [pd.read_table(f"{store_path}/data_max_epochs/data/trait_score_max_epochs.txt"),
+    #                         pd.read_table(f"{store_path}/data_early_stopping_patience/data/trait_score_early_stopping_patience.txt"),
+    #                         pd.read_table(f"{store_path}/data_lr/data/trait_score_lr.txt"),
+    #                         pd.read_table(f"{store_path}/data_resolution/data/trait_score_resolution.txt"),
+    #                         pd.read_table(f"{store_path}/data_kernel/data/trait_score_kernel.txt"),
+    #                         pd.read_table(f"{store_path}/data_local_k/data/trait_score_local_k.txt"),
+    #                         pd.read_table(f"{store_path}/data_diff_peak_value/data/trait_score_diff_peak_value.txt"),
+    #                         pd.read_table(f"{store_path}/data_epsilon/data/trait_score_epsilon.txt"),
+    #                         pd.read_table(f"{store_path}/data_gamma/data/trait_score_gamma.txt"),
+    #                         pd.read_table(f"{store_path}/data_p/data/trait_score_p.txt"),
+    #                         pd.read_table(f"{store_path}/data_enrichment_gamma/data/trait_score_enrichment_gamma.txt"),
+    #                         pd.read_table(f"{store_path}/data_enrichment_threshold/data/trait_score_enrichment_threshold.txt"),
+    #                         pd.read_table(f"{store_path}/data_credible_threshold/data/trait_score_credible_threshold.txt")]
 
     params_all_data = pd.concat(params_all_data_list, axis=0)
-    params_all_data.to_csv(f"{base_path}/data/trait_score_params.txt", sep="\t", index=False, encoding="utf-8",
+    params_all_data.to_csv(f"{store_path}/data/trait_score_params.txt", sep="\t", index=False, encoding="utf-8",
                            lineterminator="\n")

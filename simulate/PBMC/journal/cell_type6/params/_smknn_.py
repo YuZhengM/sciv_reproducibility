@@ -9,10 +9,10 @@ import sciv
 if __name__ == '__main__':
     # base path
     # noinspection DuplicatedCode
-    # base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
     # base_path: str = "/public/home/ac1dyrvmyl/keti"
     # base_path: str = "/work/home/ac1dyrvmyl/keti"
-    base_path: str = "/root/private_data/keti"
+    # base_path: str = "/root/private_data/keti"
 
     # path
     scatac_path: str = f"{base_path}/scATAC"
@@ -38,8 +38,8 @@ if __name__ == '__main__':
         for _or_k_ in or_k_array:
             for _weight_ in weight_array:
 
-                if os.path.exists(f"{_save_path_}/trs_smknn_{_k_}_{_or_k_}_{_weight_}.h5ad"):
-                    continue
+                # if os.path.exists(f"{_save_path_}/trs_smknn_{_k_}_{_or_k_}_{_weight_}.h5ad"):
+                #     continue
 
                 # run
                 _trs_ = sciv.ml.trs(
