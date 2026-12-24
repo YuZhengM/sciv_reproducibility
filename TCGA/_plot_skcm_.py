@@ -18,18 +18,10 @@ plot_output: str = f"{base_path}/topic/plot/TCGA/feat"
 trait_info = pd.read_excel(f"{base_path}/project_code/sciv_reproducibility/TCGA/data/traits.xlsx", sheet_name="All")
 trait_info.index = trait_info["f_trait_code"].astype(str)
 
-file.makedirs(file_output)
-
-trs_diff_cancer_type_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_cancer_type.h5ad")
-
-trs_diff_cell_type_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_cell_type.h5ad")
-
 trs_cell_trait = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait.h5ad")
 
 trait_info_calibration = pd.read_excel(f"{file_output}/trait_info_filtered_calibration.xlsx")
 trait_info_calibration.index = trait_info_calibration["f_trait_code"]
-
-trs_diff_new_cell_type_adata = sciv.fl.read_h5ad(f"{file_output}/trs_diff_filter_trait_by_new_cell_type.h5ad")
 
 archr_path = f"{base_path}/topic/comparison_result/scATAC/TCGA/ArchR"
 
@@ -38,7 +30,7 @@ tf_scores = sciv.fl.read_h5ad(f"{archr_path}/TCGA_anno_tf_activity_matrix_archr.
 
 trs_archr = trs_cell_trait.T.copy()
 trs_archr.obs.index = trs_archr.obs.index.str.replace("#", "_")
-trs_archr = trs_archr[gene_scores.obs.index].copy()
+trs_archr = trs_archr[trs_archr.obs.index.isin(gene_scores.obs.index)].copy()
 
 # CAUSALdb_MISCEAC_F900364_1489
 skcm_gene_list = ["SLC45A2", "BRAF", "PRAME", "NRAS", "NF1", "KIT", "CDKN2A", "MITF", "BAP1", "TERT", "PTPN1", "CTNNB1",
@@ -50,6 +42,25 @@ trait_tf_dict = trait_element["tf"]
 
 _trait_code_ = "CAUSALdb_MISCEAC_F900364_1489"
 _trait_cancer_type_ = "SKCM"
+
+trs_archr_cancer_type = trs_archr[trs_archr.obs["cell_type"] == "SKCM cells"]
+trs_archr_cancer_type.obs.to_csv(f"{archr_path}/cell_latent_leiden_{_trait_cancer_type_}.txt", sep="\t",
+                                 index=False, encoding="utf-8", lineterminator="\n")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 along_output: str = f"{plot_output}/along_{_trait_cancer_type_}"
 
@@ -98,6 +109,7 @@ sciv.pl.bar_correlation(
 
 _trait_cancer_type_ = trait_info_calibration[trait_info_calibration["f_trait_code"] == _trait_code_]["cancer_type"].values[0]
 _archr_cancer_cell_anno_ = pd.read_table(f"{archr_path}/cellColData_with_UMAP_{_trait_cancer_type_}.txt", index_col=0)
+_archr_cancer_cell_anno_.sort_values("SeuratCancerClusters", inplace=True)
 _gene_score_output_ = f"{along_output}/bar_cell_gene"
 file.makedirs(_gene_score_output_)
 _output_ = f"{along_output}/scatter_cell_gene"
@@ -112,10 +124,177 @@ sciv.pl.scatter(
     text_lw=0.4,
     is_text=True,
     size=0.1,
+    rasterized=True,
+    antialiased=False,
     close=False
 )
 plt.legend(fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=10)
 sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/cluster_scatter_{_trait_cancer_type_}_SeuratCancerClusters.pdf")
+
+_cell_idx_ = pd.Series(_archr_cancer_cell_anno_.index).str.split("#", expand=True)[1]
+_archr_cancer_cell_anno_.index = _cell_idx_
+_archr_cancer_cell_anno_.index.name = "index"
+_archr_cancer_gene_scores_ = gene_scores[_cell_idx_]
+
+_archr_cancer_cluster_difference_gene_ = sciv.pp.get_difference_genes(_archr_cancer_gene_scores_, "SeuratCancerClusters", cell_anno=_archr_cancer_cell_anno_[["SeuratCancerClusters"]])
+sciv.fl.save_h5ad(_archr_cancer_cluster_difference_gene_, f"{file_output}/{_trait_cancer_type_}_SeuratCancerClusters_difference_gene.h5ad")
+# _archr_cancer_cluster_difference_gene_ = sciv.fl.read_h5ad(f"{file_output}/{_trait_cancer_type_}_SeuratCancerClusters_difference_gene.h5ad")
+
+_adata_tmp_ = _archr_cancer_cluster_difference_gene_
+densify = lambda x: np.asarray(x.toarray()) if hasattr(x, 'toarray') else np.asarray(x)
+mask = (densify(_adata_tmp_.layers['log2_fold_change']) >= 1.25) & \
+       (densify(_adata_tmp_.layers['p_value']) <= 1e-5) & \
+       (densify(_adata_tmp_.layers['rank_index']) <= 100)
+gi, ci = np.where(mask)
+_archr_cancer_cluster_difference_gene_df_ = pd.DataFrame({
+    'gene':        _adata_tmp_.obs_names[gi],
+    'log2_fc':     densify(_adata_tmp_.layers['log2_fold_change'])[gi, ci],
+    'rank_index':  densify(_adata_tmp_.layers['rank_index'])[gi, ci],
+    'p_value':     densify(_adata_tmp_.layers['p_value'])[gi, ci],
+    'adj_p_value': densify(_adata_tmp_.layers['adjusted_p_value'])[gi, ci],
+    'SeuratCancerClusters': _adata_tmp_.var['SeuratCancerClusters'].values[ci],
+}).sort_values(['SeuratCancerClusters', 'log2_fc'], ascending=[True, False])
+del _adata_tmp_
+
+# https://www.thelancet.com/journals/ebiom/article/PIIS2352-3964(24)00344-X/fulltext
+
+gene_marker_list = [
+    "MITF", "PMEL", "MLANA", "TYR", "DCT", "SLC45A2", "OCA2", "RAB38",
+    "SOX10",
+    "NGFR", "ZIC5", "HMGA1", "HOXD8", "EDNRB", "GATA1", "ETV5",
+    "PRAME", "JUN", "FOS", "AXL"
+]
+
+
+_gene_score_ = _archr_cancer_gene_scores_[_archr_cancer_cell_anno_.index, gene_marker_list]
+_gene_score_.obs = _archr_cancer_cell_anno_
+_gene_score_.obs.index = _gene_score_.obs["SeuratCancerClusters"] + "_" + _gene_score_.obs.index
+_gene_score_df_ = _gene_score_.to_df("impute")
+_gene_score_df_.to_csv(f"{file_output}/{_trait_cancer_type_}_SeuratCancerClusters_marker_gene_score.txt", sep="\t", index=False, encoding="utf-8", lineterminator="\n")
+
+_gene_score_output_ = f"{along_output}/gene_marker"
+file.makedirs(_gene_score_output_)
+
+for _elem_ in gene_marker_list:
+    _gene_score_ = _archr_cancer_gene_scores_[_archr_cancer_cell_anno_.index, _elem_]
+    _gene_score_.obs = _archr_cancer_cell_anno_
+    df = sciv.pp.adata_map_df(_gene_score_, "value", layer="impute")
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
+    sciv.pl.scatter(
+        df=df,
+        x="UMAP_Dimension_1",
+        y="UMAP_Dimension_2",
+        x_name="UMAP1",
+        y_name="UMAP2",
+        hue="value",
+        number=True,
+        cmap='viridis',
+        size=0.1,
+        output=f"{_gene_score_output_}/gene_activity_score_scatter_{_trait_cancer_type_}_{_elem_}.pdf",
+    )
+    cluster_order = sorted(
+        df["SeuratCancerClusters"].unique(),
+        key=lambda x: int(x.replace("C", ""))
+    )
+    df["SeuratCancerClusters"] = pd.Categorical(
+        df["SeuratCancerClusters"],
+        categories=cluster_order,
+        ordered=True,
+    )
+    df = df.sort_values("SeuratCancerClusters").reset_index(drop=True)
+    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 4))
+    ax = sciv.pl.box(
+        df,
+        x="SeuratCancerClusters",
+        y="value",
+        rotation=65,
+        line_width=0.3,
+        orient='h',
+        is_sort=False,
+        close=False
+    )
+    for spine in ax.spines.values():
+        spine.set_visible(True)
+        spine.set_color('#333333')
+    ax.yaxis.grid(True, linestyle='--', alpha=0.4)
+    ax.set_axisbelow(True)
+    sciv.ul.plot_end(
+        x_name="Gene activity score", y_name="Seurat cluster type", title=f"{_trait_cancer_type_}_{_elem_}",
+        output=f"{_gene_score_output_}/gene_activity_score_bar_{_trait_cancer_type_}_{_elem_}.pdf"
+    )
+
+cluster_order = ['C2','C6','C5','C1','C4','C7','C8','C11','C3','C9','C10','C12']
+gene_order = ['OCA2','RAB38','MLANA','PMEL','SLC45A2','TYR','MITF','DCT','SOX10',
+              'PRAME','HMGA1','HOXD8','ETV5','EDNRB',
+              'AXL','NGFR','ZIC5','GATA1','JUN','FOS']
+
+_gene_score_.layers["impute_z_score_marginal"] = sciv.tl.z_score_marginal(_gene_score_.layers['impute'], axis=0)[0]
+
+_gene_score_group_ = sciv.pp.adata_group(_gene_score_, groupby="SeuratCancerClusters", layer="impute_z_score_marginal")
+
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 2.4))
+sciv.pl.heatmap_annotation(
+    adata=_gene_score_group_[cluster_order, gene_order],
+    label="Mean gene activity score",
+    is_sort=False,
+    x_name="Gene",
+    y_name="Cluster type",
+    x_label_rotation=90,
+    label_size=9,
+    fontsize=9,
+    cmap="Oranges",
+    row_show_names=True,
+    col_show_names=True,
+    output=f"{_gene_score_output_}/heatmap_marker_gene_cluster_mean.pdf"
+)
+
+
+marker_gene_cluster_dict: dict = {
+    "MITF": ["", ""],
+    "PMEL": ["", ""],
+    "MLANA": ["", ""],
+    "TYR": ["", ""],
+    "DCT": ["C9", "C10"], # >~1.9
+    "SLC45A2": ["", ""],
+    "OCA2": ["", ""],
+    "RAB38": ["", ""],
+    "SOX10": ["", ""],
+    "NGFR": ["", ""],
+    "ZIC5": ["", ""],
+    "HMGA1": ["C1", "C3"], # >~1.0
+    "HOXD8": ["", ""],
+    "EDNRB": ["C3", "C9", "C10"], # >~1.0
+    "GATA1": ["C1", "C2", "C4", "C9", "C10", "C12"], # >~0.025
+    "ETV5": ["C9", "C10"], # >~1.4
+    "PRAME": ["", ""],
+    "JUN": ["", ""],
+    "FOS": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C11", "C12"], # >~1.5
+    "AXL": ["C5", "C9", "C10", "C12"], # >~0.225
+}
+
+cluster_marker_gene_dict: dict = {
+    "": ["", ""],
+    "": ["", ""],
+    "": ["", ""],
+    "": ["", ""],
+    "": ["", ""],
+    "": ["", ""],
+    "": ["", ""],
+    "": ["", ""],
+    "": ["", ""],
+    "": ["", ""],
+    "": ["", ""],
+    "": ["", ""],
+    "": ["", ""],
+    "": ["", ""],
+    "": ["", ""],
+    "": ["", ""],
+}
+
+
+
+
+
 
 trait_key_info = {
     "cancer": "SKCM",
@@ -123,10 +302,8 @@ trait_key_info = {
     "tail": "ST3GAL1"
 }
 
-_cell_idx_ = pd.Series(_archr_cancer_cell_anno_.index).str.split("#", expand=True)[1]
-
 for _elem_ in ["top", "tail"]:
-    _gene_score_ = gene_scores[_cell_idx_, trait_key_info[_elem_]]
+    _gene_score_ = _archr_cancer_gene_scores_[_archr_cancer_cell_anno_.index, trait_key_info[_elem_]]
     _gene_score_.obs = _archr_cancer_cell_anno_
     df = sciv.pp.adata_map_df(_gene_score_, "value", layer="impute")
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))

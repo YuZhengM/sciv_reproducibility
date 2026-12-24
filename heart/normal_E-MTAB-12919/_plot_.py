@@ -377,12 +377,13 @@ ClusterMapPlotter(
     ylabel="Trait",
     xlabel_kws=dict(color='black', fontsize=9),
     ylabel_kws=dict(color='black', fontsize=9),
+    rasterized=True,
+    antialiased=False,
     col_cluster=False,
     row_cluster=False,
     col_dendrogram=False,
     row_dendrogram=False
 )
-plt.savefig(f"{_output_}/heatmap_trs_cell.png", bbox_inches='tight', pad_inches=0.1)
 plt.savefig(f"{_output_}/heatmap_trs_cell.pdf", bbox_inches='tight', pad_inches=0.1)
 plt.close('all')
 
@@ -404,6 +405,8 @@ trait_list: list = [
     "Ramipril_PE00484, Pan-UKB team",
     "Ramipril_PE07149, Pan-UKB team"
 ]
+
+trs_filter.var.index = trs_filter.var["f_trait_abbr"].astype(str) + ", " + trs_filter.var["f_author"].astype(str)
 
 trs_use = trs_filter[cell_anno.index, trait_list].copy()
 
@@ -497,13 +500,14 @@ ClusterMapPlotter(
     ylabel="Trait",
     xlabel_kws=dict(color='black', fontsize=9),
     ylabel_kws=dict(color='black', fontsize=9),
+    rasterized=True,
+    antialiased=False,
     col_cluster=False,
     row_cluster=False,
     col_dendrogram=False,
     row_dendrogram=False
 )
 
-plt.savefig(f"{_output_}/heatmap_trs_cell_use.png", bbox_inches='tight', pad_inches=0.1)
 plt.savefig(f"{_output_}/heatmap_trs_cell_use.pdf", bbox_inches='tight', pad_inches=0.1)
 plt.close('all')
 
@@ -535,6 +539,8 @@ for _trait_id_ in trait_list:
             'linewidth': 0.1,
             'alpha': 0.35
         },
+        rasterized=True,
+        antialiased=False,
         title=_trait_id_,
         x_name="Cell type",
         y_name="TRS",
@@ -578,6 +584,8 @@ for _trait_id_ in trait_list:
             'linewidth': 0.1,
             'alpha': 0.35
         },
+        rasterized=True,
+        antialiased=False,
         title=_trait_id_,
         x_name="Cell type",
         y_name="TRS",
@@ -603,6 +611,8 @@ for _trait_id_ in trait_list:
             'linewidth': 0.1,
             'alpha': 0.35
         },
+        rasterized=True,
+        antialiased=False,
         title=_trait_id_ + " " + _trait_cell_type_,
         x_name="Cell state",
         y_name="TRS",
@@ -683,6 +693,8 @@ sciv.pl.bar_correlation(
     title=f"Correlation between TF motif activities and {_trait_} across cells",
     x_name="TF",
     y_name="Pearson correlation",
+    rasterized=True,
+    antialiased=False,
     output=f"{_output_}/{_trait_}_tf_trs_pearson_correlation.pdf"
 )
 
@@ -704,6 +716,8 @@ sciv.pl.heatmap_annotation(
     label_size=9,
     fontsize=9,
     cmap="coolwarm",
+    rasterized=True,
+    antialiased=False,
     output=f"{_output_}/{_trait_}_cell_tf_activity_pearson_heatmap.pdf"
 )
 
@@ -771,6 +785,8 @@ sciv.pl.bar_correlation(
     title=f"Correlation between Gene activities and {_trait_} across cells",
     x_name="Gene",
     y_name="Pearson correlation",
+    rasterized=True,
+    antialiased=False,
     output=f"{_output_}/{_trait_}_gene_trs_pearson_correlation.pdf"
 )
 
@@ -798,6 +814,8 @@ sciv.pl.heatmap_annotation(
     label_size=9,
     fontsize=9,
     cmap="Oranges",
+    rasterized=True,
+    antialiased=False,
     output=f"{_output_}/{_trait_}_cell_gene_activity_pearson_heatmap.pdf"
 )
 
@@ -892,6 +910,8 @@ sciv.pl.bar_correlation(
     title=f"Correlation between TF motif activities and {_trait_} across cells",
     x_name="TF",
     y_name="Pearson correlation",
+    rasterized=True,
+    antialiased=False,
     output=f"{_output_}/{_trait_}_tf_trs_pearson_correlation.pdf"
 )
 
@@ -913,6 +933,8 @@ sciv.pl.heatmap_annotation(
     label_size=9,
     fontsize=9,
     cmap="seismic",
+    rasterized=True,
+    antialiased=False,
     output=f"{_output_}/{_trait_}_cell_tf_activity_pearson_heatmap.pdf"
 )
 
@@ -981,6 +1003,8 @@ sciv.pl.bar_correlation(
     title=f"Correlation between Gene activities and {_trait_} across cells",
     x_name="Gene",
     y_name="Pearson correlation",
+    rasterized=True,
+    antialiased=False,
     output=f"{_output_}/{_trait_}_gene_trs_pearson_correlation.pdf"
 )
 
@@ -1008,5 +1032,7 @@ sciv.pl.heatmap_annotation(
     label_size=9,
     fontsize=9,
     cmap="Oranges",
+    rasterized=True,
+    antialiased=False,
     output=f"{_output_}/{_trait_}_cell_gene_activity_pearson_heatmap.pdf"
 )

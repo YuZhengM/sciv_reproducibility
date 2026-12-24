@@ -1,7 +1,6 @@
 # -*- coding: UTF-8 -*-
 
 import os.path
-from multiprocessing import Pool
 
 import numpy as np
 import pandas as pd
@@ -119,7 +118,7 @@ def set_score(adata_file: str, clusters: str = "cell_type", filename: str = "tra
 def form_params_file(params: collection, name: str, _trait_id_list_: list) -> DataFrame:
     def _process_single_param(param):
         params_data = set_score(
-            adata_file=f"{base_path}/data_{name}/trs_{name}_{param}.h5ad",
+            adata_file=f"{store_path}/data_{name}/trs_{name}_{param}.h5ad",
             filename=f"trait_score_{param}.txt"
         )
         params_data = params_data[params_data["id"].isin(_trait_id_list_)]
@@ -133,7 +132,7 @@ def form_params_file(params: collection, name: str, _trait_id_list_: list) -> Da
     )
     params_data_all = pd.concat(params_data_list, axis=0)
     params_data_all.to_csv(
-        f"{base_path}/data_{name}/trait_score_{name}.txt", sep="\t", index=False, encoding="utf-8",
+        f"{store_path}/data_{name}/trait_score_{name}.txt", sep="\t", index=False, encoding="utf-8",
         lineterminator="\n"
     )
 
@@ -145,10 +144,14 @@ if __name__ == '__main__':
 
     method_name: str = "sciv"
 
-    base_path: str = "/public/home/ac1dyrvmyl/keti/topic/result/GSE139369_ELM_sim_6/noise_0"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+    # base_path: str = "/public/home/ac1dyrvmyl/keti"
+    # base_path: str = "/root/private_data/keti"
+
+    store_path: str = f"{base_path}/topic/result/GSE139369_ELM_sim_6/noise_0"
 
     # read trait information
-    file_path: str = "/public/home/ac1dyrvmyl/keti/project_code/sciv_reproducibility"
+    file_path: str = f"{base_path}/project_code/sciv_reproducibility"
     trait_anno_file: str = f"{file_path}/simulate/PBMC/journal/cell_type6/data/traits.xlsx"
     trait_info = pd.read_excel(trait_anno_file, sheet_name="Loop4")
 

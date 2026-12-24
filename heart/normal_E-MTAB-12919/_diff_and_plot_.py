@@ -118,7 +118,6 @@ file.makedirs(diff_output)
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 7))
 sciv.pl.heatmap_annotation(
     adata=trs_diff_cell_type_adata.T,
-    title="TRS",
     label="Mean TRS",
     is_sort=False,
     row_legend=True,
@@ -135,6 +134,8 @@ sciv.pl.heatmap_annotation(
     cmap="Oranges",
     row_show_names=True,
     col_show_names=True,
+    rasterized=True,
+    antialiased=False,
     output=f"{diff_output}/heatmap_trs_diff_cell_type_mean.pdf"
 )
 
@@ -198,7 +199,6 @@ color_dict = generate_distinct_colors(cell_type_base_colors, categories)
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 7))
 sciv.pl.heatmap_annotation(
     adata=trs_diff_cell_state_adata.T,
-    title="TRS",
     label="Mean TRS",
     is_sort=False,
     row_legend=True,
@@ -215,6 +215,8 @@ sciv.pl.heatmap_annotation(
     cmap="Oranges",
     row_show_names=True,
     col_show_names=True,
+    rasterized=True,
+    antialiased=False,
     output=f"{diff_output}/heatmap_trs_diff_cell_state_mean.pdf"
 )
 
@@ -292,6 +294,8 @@ ClusterMapPlotter(
     ylabel="Trait",
     xlabel_kws=dict(color='black', fontsize=9),
     ylabel_kws=dict(color='black', fontsize=9),
+    rasterized=True,
+    antialiased=False,
     col_cluster=False,
     row_cluster=False,
     col_dendrogram=False,
@@ -327,6 +331,8 @@ for _trait_code_ in trait_info_filtered.index:
             'linewidth': 0.1,
             'alpha': 0.35
         },
+        rasterized=True,
+        antialiased=False,
         title=_trait_code_,
         x_name="Cell type",
         y_name="TRS",
@@ -377,6 +383,8 @@ for _trait_code_ in trait_info_filtered.index:
             'linewidth': 0.1,
             'alpha': 0.35
         },
+        rasterized=True,
+        antialiased=False,
         title=_trait_code_,
         x_name="Cell type",
         y_name="TRS",
@@ -402,6 +410,8 @@ for _trait_code_ in trait_info_filtered.index:
             'linewidth': 0.1,
             'alpha': 0.35
         },
+        rasterized=True,
+        antialiased=False,
         title=_trait_code_ + " " + _trait_cell_type_,
         x_name="Cell state",
         y_name="TRS",

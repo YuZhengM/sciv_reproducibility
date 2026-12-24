@@ -10,8 +10,8 @@ import sciv
 
 file = sciv.ul.file_method("simulate_plot")
 
-# base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
-base_path: str = "/mnt/h/keti"
+base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+# base_path: str = "/mnt/h/keti"
 plot_path: str = f"{base_path}/topic/plot/GSE139369_ELM_sim_6/compare/ncells"
 sciv.ul.file_method().makedirs(plot_path)
 

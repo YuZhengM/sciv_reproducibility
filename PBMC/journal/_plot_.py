@@ -23,8 +23,8 @@ def add_trs_anno(adata: AnnData) -> AnnData:
     return adata
 
 
-# base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
-base_path: str = "/mnt/h/keti"
+base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+# base_path: str = "/mnt/h/keti"
 # base_path: str = "L:/keti"
 # base_path: str = "/work/home/ac1dyrvmyl/keti"
 
@@ -160,7 +160,9 @@ sciv.pl.scatter(
     size=0.5,
     text_fontsize=2,
     text_lw=0.3,
-    type_colors=type_colors,
+    type_colors=cell_type_color_map,
+    rasterized=True,
+    antialiased=False,
     close=False
 )
 plt.legend(title='cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=4)
@@ -176,7 +178,6 @@ for layer in ["trs", "trs_z_score"]:
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 4))
     sciv.pl.heatmap_annotation(
         adata=_trs_cluster_.T,
-        title="TRS-Heatmap",
         label="Mean TRS",
         is_sort=False,
         row_legend=True,
@@ -192,6 +193,8 @@ for layer in ["trs", "trs_z_score"]:
         cmap="Oranges",
         x_label_rotation=65,
         col_show_names=True,
+        rasterized=True,
+        antialiased=False,
         output=f"{_output_}/heatmap_{layer}_mean.pdf"
     )
     del layer, _output_, _trs_cluster_
@@ -208,7 +211,6 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 4))
     sciv.pl.heatmap_annotation(
         adata=_trs_cluster_.T,
-        title="SCIV",
         label=f"Standardized mean {'TRS' if layer.startswith('scavenge') else 'Z-score'}",
         is_sort=False,
         row_legend=True,
@@ -224,6 +226,8 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
         cmap="Oranges",
         x_label_rotation=65,
         col_show_names=True,
+        rasterized=True,
+        antialiased=False,
         output=f"{_output_}/heatmap_{layer}_mean.pdf"
     )
     del layer, _output_, _trs_cluster_
@@ -245,7 +249,6 @@ _trs_cluster_ = _trs_cluster_[_subset_cell_type_list_, :].copy()
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(1.8, 2))
 sciv.pl.heatmap_annotation(
     adata=_trs_cluster_.T,
-    title="SCIV",
     label="Mean TRS",
     is_sort=False,
     row_legend=True,
@@ -261,6 +264,8 @@ sciv.pl.heatmap_annotation(
     x_label_rotation=65,
     cmap="Oranges",
     col_show_names=True,
+    rasterized=True,
+    antialiased=False,
     output=f"{_output_}/heatmap_{layer}_mean.pdf"
 )
 
@@ -278,7 +283,6 @@ for layer, label in zip(
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(1.4, 2))
     sciv.pl.heatmap_annotation(
         adata=_trs_cluster_.T,
-        title=layer,
         label=label,
         is_sort=False,
         row_legend=True,
@@ -294,6 +298,8 @@ for layer, label in zip(
         x_label_rotation=65,
         cmap="Oranges",
         col_show_names=True,
+        rasterized=True,
+        antialiased=False,
         output=f"{_output_}/heatmap_{layer}_mean.pdf"
     )
     del layer, label, _output_, _trs_cluster_
@@ -430,6 +436,8 @@ for trait in traits:
         bar_title="TRS" if _layer_ != "gchromvar" else "Z score",
         x_name="UMAP1",
         y_name="UMAP2",
+        rasterized=True,
+        antialiased=False,
         output=_output_
     )
 
@@ -483,6 +491,8 @@ for trait in traits:
             bar_title="TRS" if _layer_ != "gchromvar" else "Z score",
             x_name="UMAP1",
             y_name="UMAP2",
+            rasterized=True,
+            antialiased=False,
             output=_output_
         )
 

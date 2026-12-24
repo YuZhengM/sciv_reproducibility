@@ -10,8 +10,8 @@ import sciv
 
 file = sciv.ul.file_method("alzheimer_GSE174367")
 
-# base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
-base_path: str = "/mnt/h/keti"
+base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+# base_path: str = "/mnt/h/keti"
 
 # noinspection DuplicatedCode
 def add_trs_anno(adata: AnnData) -> AnnData:
@@ -64,6 +64,8 @@ sciv.pl.scatter(
     text_fontsize=3,
     text_lw=0.3,
     type_colors=type_colors,
+    rasterized=True,
+    antialiased=False,
     close=False
 )
 plt.legend(title='cell type', fontsize=4, title_fontsize=5, bbox_to_anchor=(1.05, 1), markerscale=4)
@@ -109,7 +111,6 @@ _trs_cluster_ = _trs_cluster_[cell_type_sort, :].copy()
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2.5, 3))
 sciv.pl.heatmap_annotation(
     adata=_trs_cluster_.T,
-    title="TRS",
     label="Mean TRS",
     is_sort=False,
     row_legend=True,
@@ -121,6 +122,8 @@ sciv.pl.heatmap_annotation(
     category_height=1.5,
     cmap="Oranges",
     col_show_names=True,
+    rasterized=True,
+    antialiased=False,
     output=f"{_output_}/heatmap_{clusters}_{layer}_mean.pdf"
 )
 
@@ -134,7 +137,6 @@ cell_anno_sorted = cell_anno.iloc[
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 3))
 sciv.pl.heatmap_annotation(
     adata=trs[cell_anno_sorted.index].copy().T,
-    title="TRS",
     label="TRS",
     is_sort=False,
     row_legend=True,
@@ -148,6 +150,8 @@ sciv.pl.heatmap_annotation(
     anno_specific_labels=traits,
     category_height=1.5,
     cmap="Oranges",
+    rasterized=True,
+    antialiased=False,
     output=f"{_output_}/heatmap_cell_{layer}_mean.pdf"
 )
 
@@ -257,6 +261,8 @@ for trait in np.array(traits)[[str(t).startswith("AD") for t in traits]]:
         bar_title="TRS" if _layer_ != "gchromvar" else "Z score",
         x_name="UMAP1",
         y_name="UMAP2",
+        rasterized=True,
+        antialiased=False,
         output=_output_
     )
 

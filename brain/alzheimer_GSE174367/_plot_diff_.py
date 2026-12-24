@@ -21,8 +21,8 @@ def add_trs_anno(adata: AnnData) -> AnnData:
     return adata
 
 
-# base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
-base_path: str = "/mnt/h/keti"
+base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+# base_path: str = "/mnt/h/keti"
 
 # read trait information
 file_path: str = f"{base_path}/project_code/sciv_reproducibility"
@@ -77,6 +77,8 @@ ax = sciv.pl.violin_significance(
         'linewidth': 0.1,
         'alpha': 0.35
     },
+    rasterized=True,
+    antialiased=False,
     close=False
 )
 # 设置 x 轴标签

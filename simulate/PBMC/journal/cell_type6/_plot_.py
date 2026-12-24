@@ -185,7 +185,6 @@ for layer in ["trs", "sciv_z_score"]:
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 5))
     sciv.pl.heatmap_annotation(
         adata=_trs_cluster_.T,
-        title="TRS",
         label="Mean TRS",
         is_sort=False,
         row_legend=True,
@@ -217,7 +216,6 @@ for layer in ["gchromvar_z_score", "scavenge_z_score", "gchromvar", "scavenge"]:
     sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2.5, 5))
     sciv.pl.heatmap_annotation(
         adata=_trs_cluster_.T,
-        title="TRS",
         label="Mean TRS",
         is_sort=False,
         row_legend=True,
@@ -492,8 +490,6 @@ sciv.pl.scatter(
     cmap="OrRd",
     title="Seed cells",
     number=True,
-    rasterized=True,
-    antialiased=False,
     output=f"{plot_output}/{_trait_}/scavenge/scavenge_seed_cell/scavenge_seed_cell.pdf"
 )
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
@@ -507,8 +503,6 @@ sciv.pl.scatter(
     cmap="OrRd",
     title="Seed cells",
     number=True,
-    rasterized=True,
-    antialiased=False,
     output=f"{plot_output}/{_trait_}/sciv/seed_cell_weight/sciv_seed_cell_weight.pdf"
 )
 

@@ -11,7 +11,7 @@ def scavenge_good_trait_list() -> list:
     scavenge_score_data = pd.read_table(scavenge_score_file)
     # 1. 选择要保留的列和需要转置的列
     keep_cols = ['id', 'f_trait_id', 'f_trait_index', 'f_trait_code']
-    melt_cols = ['scavenge_accuracy', 'scavenge_f1', 'scavenge_mcc', 'scavenge_auroc', 'scavenge_auprc']
+    melt_cols = ['scavenge_f1', 'scavenge_mcc', 'scavenge_auroc', 'scavenge_auprc']
 
     # 2. 使用 melt 函数进行转置
     scavenge_score_data_melted = scavenge_score_data[keep_cols + melt_cols].melt(
@@ -133,7 +133,8 @@ def draw_line_radar_plot(df: pd.DataFrame, name: str, min_value: float = 0) -> N
 
 
 if __name__ == '__main__':
-    base_path: str = "/root/private_data/keti"
+    base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+    # base_path: str = "/root/private_data/keti"
 
     plot_output: str = f"{base_path}/topic/plot/GSE139369_ELM_sim_6/smknn"
 

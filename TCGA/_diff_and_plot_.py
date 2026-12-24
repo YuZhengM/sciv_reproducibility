@@ -150,7 +150,6 @@ file.makedirs(diff_output)
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 7))
 sciv.pl.heatmap_annotation(
     adata=trs_diff_cancer_type_adata.T,
-    title="TRS",
     label="Mean TRS",
     is_sort=False,
     row_legend=True,
@@ -190,7 +189,6 @@ AnnData object with n_obs × n_vars = 61 × 10651
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(5, 7))
 sciv.pl.heatmap_annotation(
     adata=trs_diff_cell_type_adata.T,
-    title="TRS",
     label="Mean TRS",
     is_sort=False,
     row_legend=True,

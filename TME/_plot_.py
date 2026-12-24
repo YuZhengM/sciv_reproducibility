@@ -21,8 +21,8 @@ def add_trs_anno(adata: AnnData) -> AnnData:
     adata.var.index = adata.var["id"]
     return adata
 
-# base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
-base_path: str = "/mnt/h/keti"
+base_path: str = "/public/home/lcq/yuzhengmin/data/keti"
+# base_path: str = "/mnt/h/keti"
 
 # read trait information
 file_path: str = f"{base_path}/project_code/sciv_reproducibility"
@@ -101,7 +101,6 @@ _trs_cluster_ = _trs_cluster_[cell_type_sort, :][:, df_trait_sort.index].copy()
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 2.4))
 sciv.pl.heatmap_annotation(
     adata=_trs_cluster_.T,
-    title="TRS",
     label="Mean TRS",
     is_sort=False,
     row_legend=True,
@@ -131,7 +130,6 @@ cell_anno_sorted = cell_anno.iloc[
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 3))
 sciv.pl.heatmap_annotation(
     adata=trs[cell_anno_sorted.index][:, df_trait_sort.index].copy().T,
-    title="TRS",
     label="TRS",
     is_sort=False,
     row_legend=True,
