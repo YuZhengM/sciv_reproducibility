@@ -147,12 +147,6 @@ gene_marker_list = [
     "PRAME", "JUN", "FOS", "AXL"
 ]
 
-_gene_score_ = _archr_cancer_gene_scores_[cell_leiden_cancer_cell_anno.index, gene_marker_list]
-_gene_score_.obs = cell_leiden_cancer_cell_anno
-_gene_score_.obs.index = _gene_score_.obs["sub_cluster_label"].astype(str) + "_" + _gene_score_.obs.index
-_gene_score_df_ = _gene_score_.to_df("impute")
-_gene_score_df_.to_csv(f"{file_output}/{_trait_cancer_type_}_leiden_cluster_marker_gene_score.txt", sep="\t", index=False, encoding="utf-8", lineterminator="\n")
-
 _gene_score_output_ = f"{along_output}/gene_marker"
 file.makedirs(_gene_score_output_)
 
@@ -204,14 +198,46 @@ for _elem_ in gene_marker_list:
         output=f"{_gene_score_output_}/gene_activity_score_bar_{_trait_cancer_type_}_{_elem_}.pdf"
     )
 
-cluster_order = ['C2','C6','C5','C1','C4','C7','C8','C11','C3','C9','C10','C12']
-gene_order = ['OCA2','RAB38','MLANA','PMEL','SLC45A2','TYR','MITF','DCT','SOX10',
-              'PRAME','HMGA1','HOXD8','ETV5','EDNRB',
-              'AXL','NGFR','ZIC5','GATA1','JUN','FOS']
-
+_gene_score_ = _archr_cancer_gene_scores_[cell_leiden_cancer_cell_anno.index, gene_marker_list]
+_gene_score_.obs = cell_leiden_cancer_cell_anno
 _gene_score_.layers["impute_z_score_marginal"] = sciv.tl.z_score_marginal(_gene_score_.layers['impute'], axis=0)[0]
+_gene_score_group_ = sciv.pp.adata_group(_gene_score_, groupby="sub_cluster_label", layer="impute_z_score_marginal")
 
-_gene_score_group_ = sciv.pp.adata_group(_gene_score_, groupby="SeuratCancerClusters", layer="impute_z_score_marginal")
+cluster_order = [1, 0, 4, 6, 5, 9, 3, 7, 2, 8]
+
+gene_order = [
+    'OCA2', 'SLC45A2', 'PMEL', 'MLANA', 'SOX10', 'HMGA1', 'MITF',
+    'PRAME', 'JUN', 'FOS', 'EDNRB', 'ETV5', 'NGFR',
+    'RAB38', 'TYR', 'DCT', 'ZIC5', 'GATA1', 'AXL', 'HOXD8',
+]
+
+cell_type_map = {
+    1: 'OCA2/SLC45A2-high',
+    0: 'SOX10/PMEL-high',
+    4: 'HMGA1-high/OCA2+',
+    6: 'MITF/PRAME-high',
+    5: 'PRAME/MITF-high',
+    9: 'PRAME/MITF-high',
+    3: 'NGFR/PRAME-high',
+    7: 'No significant program',
+    2: 'DCT/ZIC5-high',
+    8: 'ZIC5/AXL-high',
+}
+
+_gene_score_group_.obs['cell_type'] = (
+    _gene_score_group_.obs['sub_cluster_label'].astype(int).map(cell_type_map)
+)
+
+
+
+
+
+
+
+
+
+
+
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 2.4))
 sciv.pl.heatmap_annotation(
