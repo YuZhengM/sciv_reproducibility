@@ -117,6 +117,8 @@ sciv.ul.plot_end(x_name="UMAP1", y_name="UMAP2", output=f"{_output_}/cluster_sca
 
 _cell_idx_ = cell_leiden_cancer_cell_anno.index
 _archr_cancer_gene_scores_ = gene_scores[_cell_idx_]
+_archr_cancer_gene_scores_.layers["source"] = _archr_cancer_gene_scores_.X
+_archr_cancer_gene_scores_.X = _archr_cancer_gene_scores_.layers["impute"]
 
 _archr_cancer_cluster_difference_gene_ = sciv.pp.get_difference_genes(_archr_cancer_gene_scores_, "sub_cluster_label", cell_anno=cell_leiden_cancer_cell_anno[["sub_cluster_label", 'sub_latent_umap1', 'sub_latent_umap2']])
 sciv.fl.save_h5ad(_archr_cancer_cluster_difference_gene_, f"{file_output}/{_trait_cancer_type_}_leiden_cluster_difference_gene.h5ad")
@@ -124,12 +126,14 @@ sciv.fl.save_h5ad(_archr_cancer_cluster_difference_gene_, f"{file_output}/{_trai
 
 _adata_tmp_ = _archr_cancer_cluster_difference_gene_
 densify = lambda x: np.asarray(x.toarray()) if hasattr(x, 'toarray') else np.asarray(x)
-mask = (densify(_adata_tmp_.layers['log2_fold_change']) >= 1.25) & \
-       (densify(_adata_tmp_.layers['p_value']) <= 1e-5) & \
-       (densify(_adata_tmp_.layers['rank_index']) <= 100)
+# mask = (densify(_adata_tmp_.layers['log2_fold_change']) >= 0.25) & \
+#        (densify(_adata_tmp_.layers['adjusted_p_value']) <= 1e-2)
+mask = (densify(_adata_tmp_.layers['log2_fold_change']) > 0) & \
+       (densify(_adata_tmp_.layers['adjusted_p_value']) <= 1e-2)
 gi, ci = np.where(mask)
 _archr_cancer_cluster_difference_gene_df_ = pd.DataFrame({
     'gene':        _adata_tmp_.obs_names[gi],
+    'score':       densify(_adata_tmp_.X)[gi, ci],
     'log2_fc':     densify(_adata_tmp_.layers['log2_fold_change'])[gi, ci],
     'rank_index':  densify(_adata_tmp_.layers['rank_index'])[gi, ci],
     'p_value':     densify(_adata_tmp_.layers['p_value'])[gi, ci],
@@ -199,13 +203,14 @@ for _elem_ in gene_marker_list:
 
 _gene_score_ = _archr_cancer_gene_scores_[cell_leiden_cancer_cell_anno.index, gene_marker_list]
 _gene_score_.obs = cell_leiden_cancer_cell_anno
+# _gene_score_.layers["impute_z_score_marginal"] = sciv.tl.z_score_marginal(_gene_score_.layers['impute'], axis=0)[0]
 _gene_score_group_ = sciv.pp.adata_group(_gene_score_, groupby="sub_cluster_label", layer="impute")
 
-cluster_order = [1, 4, 0, 6, 5, 9, 3, 2, 8, 7]
+cluster_order = [1, 4, 7, 6, 5, 9, 3, 2, 8, 0]
 gene_order = [
-    "OCA2", "MITF", "MLANA", "PMEL", "TYRP1", "DCT", "SLC45A2", "RAB38",
-    "NGFR", "SOX10", "ERBB3", "EDNRB", "MET",
-    "AXL", "FN1", "VIM", "TGFBI", "SMAD3"
+    "OCA2", "MITF", "DCT", "PMEL", "MLANA", "TYRP1", "SLC45A2", "RAB38",
+    "NGFR", "ERBB3", "EDNRB", "SOX10", "MET",
+    "AXL", "FN1", "TGFBI", "SMAD3", "VIM"
 ]
 
 
@@ -225,18 +230,19 @@ sciv.pl.heatmap_annotation(
     output=f"{_gene_score_output_}/heatmap_marker_gene_cluster_mean.pdf"
 )
 
+# _archr_cancer_cluster_difference_gene_df_[_archr_cancer_cluster_difference_gene_df_["gene"].isin(gene_order)]
 
 cell_type_map = {
     1: 'Melanocytic',
     4: 'Melanocytic',
-    0: 'Melanocytic',
     6: 'Melanocytic',
-    5: 'Melanocytic/Transitory',
-    9: 'Melanocytic/Transitory',
-    3: 'Neural crest-like/Transitory',
-    2: 'Undifferentiated',
-    8: 'Undifferentiated',
-    7: 'Poor quality',
+    5: 'Melanocytic',
+    9: 'Melanocytic',
+    3: 'Melanocytic',
+    7: 'Melanocytic',
+    2: 'Melanocytic/Neural crest-like',
+    8: 'Melanocytic/Neural crest-like',
+    0: 'Melanocytic/Neural crest-like',
 }
 
 _gene_score_group_.obs['cell_type'] = (
@@ -246,124 +252,27 @@ _gene_score_group_.obs['cell_type'] = (
 _gene_score_group_.obs['cell_type_cluster'] = _gene_score_group_.obs['cell_type'].astype(str) + " (" + _gene_score_group_.obs['sub_cluster_label'].astype(str) + ")"
 _gene_score_group_.obs.index = _gene_score_group_.obs['cell_type_cluster']
 
-sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2.4, 2.4))
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.4, 2.4))
 sciv.pl.heatmap_annotation(
     adata=_gene_score_group_[cluster_order, gene_order],
-    label="Mean (gene activity score (column Z-score))",
+    label="Mean (gene activity score)",
     is_sort=False,
     x_name="Marker gene",
     y_name="Annotated cell type (cluster type)",
     x_label_rotation=90,
-    label_size=9,
-    fontsize=9,
+    label_size=7,
+    fontsize=7,
     cmap="Oranges",
     row_show_names=True,
     col_show_names=True,
     output=f"{_gene_score_output_}/heatmap_marker_gene_cell_type_cluster_mean.pdf"
 )
 
+cell_leiden_cancer_cell_anno['cell_type'] = (
+    cell_leiden_cancer_cell_anno['sub_cluster_label'].astype(int).map(cell_type_map)
+)
 
-marker_gene_cluster_dict: dict = {
-    "MITF": ["", ""],
-    "PMEL": ["", ""],
-    "MLANA": ["", ""],
-    "TYR": ["", ""],
-    "DCT": ["C9", "C10"], # >~1.9
-    "SLC45A2": ["", ""],
-    "OCA2": ["", ""],
-    "RAB38": ["", ""],
-    "SOX10": ["", ""],
-    "NGFR": ["", ""],
-    "ZIC5": ["", ""],
-    "HMGA1": ["C1", "C3"], # >~1.0
-    "HOXD8": ["", ""],
-    "EDNRB": ["C3", "C9", "C10"], # >~1.0
-    "GATA1": ["C1", "C2", "C4", "C9", "C10", "C12"], # >~0.025
-    "ETV5": ["C9", "C10"], # >~1.4
-    "PRAME": ["", ""],
-    "JUN": ["", ""],
-    "FOS": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C11", "C12"], # >~1.5
-    "AXL": ["C5", "C9", "C10", "C12"], # >~0.225
-}
-
-cluster_marker_gene_dict: dict = {
-    "": ["", ""],
-    "": ["", ""],
-    "": ["", ""],
-    "": ["", ""],
-    "": ["", ""],
-    "": ["", ""],
-    "": ["", ""],
-    "": ["", ""],
-    "": ["", ""],
-    "": ["", ""],
-    "": ["", ""],
-    "": ["", ""],
-    "": ["", ""],
-    "": ["", ""],
-    "": ["", ""],
-    "": ["", ""],
-}
-
-
-
-
-
-
-trait_key_info = {
-    "cancer": "SKCM",
-    "top": "OCA2",
-    "tail": "ST3GAL1"
-}
-
-for _elem_ in ["top", "tail"]:
-    _gene_score_ = _archr_cancer_gene_scores_[_archr_cancer_cell_anno_.index, trait_key_info[_elem_]]
-    _gene_score_.obs = _archr_cancer_cell_anno_
-    df = sciv.pp.adata_map_df(_gene_score_, "value", layer="impute")
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
-    sciv.pl.scatter(
-        df=df,
-        x="UMAP_Dimension_1",
-        y="UMAP_Dimension_2",
-        x_name="UMAP1",
-        y_name="UMAP2",
-        hue="value",
-        number=True,
-        cmap='viridis',
-        size=0.1,
-        output=f"{_output_}/gene_activity_score_scatter_{_trait_cancer_type_}_{trait_key_info[_elem_]}_{_elem_}.pdf",
-    )
-    cluster_order = sorted(
-        df["SeuratCancerClusters"].unique(),
-        key=lambda x: int(x.replace("C", ""))
-    )
-    df["SeuratCancerClusters"] = pd.Categorical(
-        df["SeuratCancerClusters"],
-        categories=cluster_order,
-        ordered=True,
-    )
-    df = df.sort_values("SeuratCancerClusters").reset_index(drop=True)
-    sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 4))
-    ax = sciv.pl.box(
-        df,
-        x="SeuratCancerClusters",
-        y="value",
-        rotation=65,
-        line_width=0.3,
-        orient='h',
-        is_sort=False,
-        close=False
-    )
-    for spine in ax.spines.values():
-        spine.set_visible(True)
-        spine.set_color('#333333')
-    ax.yaxis.grid(True, linestyle='--', alpha=0.4)
-    ax.set_axisbelow(True)
-    sciv.ul.plot_end(
-        x_name="Gene activity score", y_name="Seurat cluster type", title=f"{_trait_cancer_type_}_{trait_key_info[_elem_]}",
-        output=f"{_gene_score_output_}/gene_activity_score_bar_{_trait_cancer_type_}_{trait_key_info[_elem_]}_{_elem_}.pdf"
-    )
-
+cell_leiden_cancer_cell_anno['cell_type_cluster'] = cell_leiden_cancer_cell_anno['cell_type'].astype(str) + " (" + cell_leiden_cancer_cell_anno['sub_cluster_label'].astype(str) + ")"
 
 trs_all = sciv.fl.read_h5ad(f"{data_path}/trs.h5ad")
 trs_all.obs["cancer_type__cell_type"] = trs_all.obs["cancer_type"].astype(str) + "__" + trs_all.obs["cell_type"].astype(str)
@@ -372,10 +281,10 @@ trs_all_archr.obs.index = trs_all_archr.obs.index.str.replace("#", "_")
 trs_all_archr = trs_all_archr[gene_scores.obs.index].copy()
 
 trs_all_archr_skcm = trs_all_archr[_cell_idx_].copy()
-trs_all_archr_skcm.obs["archr_key"] = _trait_cancer_type_ + "#" + trs_all_archr_skcm.obs["sample"].astype(str) + "_" + trs_all_archr_skcm.obs["barcode"].astype(str)
-trs_all_archr_skcm.obs["SeuratCancerClusters"] = trs_all_archr_skcm.obs["archr_key"].map(_archr_cancer_cell_anno_["SeuratCancerClusters"].to_dict())
-trs_all_archr_skcm.obs["UMAP_Dimension_1"] = trs_all_archr_skcm.obs["archr_key"].map(_archr_cancer_cell_anno_["UMAP_Dimension_1"].to_dict())
-trs_all_archr_skcm.obs["UMAP_Dimension_2"] = trs_all_archr_skcm.obs["archr_key"].map(_archr_cancer_cell_anno_["UMAP_Dimension_2"].to_dict())
+trs_all_archr_skcm.obs["sub_cluster_label"] = trs_all_archr_skcm.obs.index.map(cell_leiden_cancer_cell_anno["sub_cluster_label"].to_dict())
+trs_all_archr_skcm.obs["cell_type_cluster"] = trs_all_archr_skcm.obs.index.map(cell_leiden_cancer_cell_anno["cell_type_cluster"].to_dict())
+trs_all_archr_skcm.obs["sub_latent_umap1"] = trs_all_archr_skcm.obs.index.map(cell_leiden_cancer_cell_anno["sub_latent_umap1"].to_dict())
+trs_all_archr_skcm.obs["sub_latent_umap2"] = trs_all_archr_skcm.obs.index.map(cell_leiden_cancer_cell_anno["sub_latent_umap2"].to_dict())
 
 _adata_df_ = sciv.pp.adata_map_df(trs_all[:, _trait_code_], column="value", layer="tre")
 _adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_df_, value="value", groupby="cancer_type")
@@ -406,7 +315,7 @@ print(a, b, c, d)
 
 """
 >>> print(a, b, c, d)
-8325 5242 19057 144547
+5995 7572 537 163067
 """
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
@@ -445,7 +354,7 @@ print(a, b, c, d)
 
 """
 >>> print(a, b, c, d)
-6839 2402 52 1845
+5365 3876 4 1893
 """
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
@@ -458,6 +367,22 @@ sciv.pl.odds_ratio(
 
 _adata_df_cell_type_[is_target].to_csv(f"{archr_path}/cell_annotation_{_trait_cancer_type_}_{_trait_code_}.txt",
                                        sep="\t", index=False, encoding="utf-8", lineterminator="\n")
+
+_adata_df_archr_skcm_ = sciv.pp.adata_map_df(trs_all_archr_skcm[:, _trait_code_], column="value", layer="tre")
+_adata_df_complete_ = sciv.ul.complete_ratio(df=_adata_df_archr_skcm_, value="value", groupby="cell_type_cluster")
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3, 1.2))
+sciv.pl.bar_class(
+    df=_adata_df_complete_,
+    title=f"{_trait_code_}-{_trait_cancer_type_} Enrichment",
+    color=(
+        "#50aa4b",
+        "#d7d7d7"
+    ),
+    groupby="cell_type_cluster",
+    text_left_move=0.15,
+    output=f"{_output_}/trs_bar_cell_type_cluster0_{_trait_cancer_type_}_{_trait_code_}_tre.pdf",
+    **{"edgecolor": 'none', "linewidth": 0}
+)
 
 _adata_df_skcm_tre_ = sciv.pp.adata_map_df(trs_all_archr_skcm[:, _trait_code_], column="value", layer="tre")
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2, 2))
