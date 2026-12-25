@@ -141,10 +141,9 @@ del _adata_tmp_
 # https://www.thelancet.com/journals/ebiom/article/PIIS2352-3964(24)00344-X/fulltext
 
 gene_marker_list = [
-    "MITF", "PMEL", "MLANA", "TYR", "DCT", "SLC45A2", "OCA2", "RAB38",
-    "SOX10",
-    "NGFR", "ZIC5", "HMGA1", "HOXD8", "EDNRB", "GATA1", "ETV5",
-    "PRAME", "JUN", "FOS", "AXL"
+    "OCA2", "MITF", "MLANA", "PMEL", "TYRP1", "DCT", "SLC45A2", "RAB38",
+    "NGFR", "SOX10", "ERBB3", "EDNRB", "MET",
+    "AXL", "FN1", "VIM", "TGFBI", "SMAD3"
 ]
 
 _gene_score_output_ = f"{along_output}/gene_marker"
@@ -200,52 +199,23 @@ for _elem_ in gene_marker_list:
 
 _gene_score_ = _archr_cancer_gene_scores_[cell_leiden_cancer_cell_anno.index, gene_marker_list]
 _gene_score_.obs = cell_leiden_cancer_cell_anno
-_gene_score_.layers["impute_z_score_marginal"] = sciv.tl.z_score_marginal(_gene_score_.layers['impute'], axis=0)[0]
-_gene_score_group_ = sciv.pp.adata_group(_gene_score_, groupby="sub_cluster_label", layer="impute_z_score_marginal")
+_gene_score_group_ = sciv.pp.adata_group(_gene_score_, groupby="sub_cluster_label", layer="impute")
 
-cluster_order = [1, 0, 4, 6, 5, 9, 3, 7, 2, 8]
-
+cluster_order = [1, 4, 0, 6, 5, 9, 3, 2, 8, 7]
 gene_order = [
-    'OCA2', 'SLC45A2', 'PMEL', 'MLANA', 'SOX10', 'HMGA1', 'MITF',
-    'PRAME', 'JUN', 'FOS', 'EDNRB', 'ETV5', 'NGFR',
-    'RAB38', 'TYR', 'DCT', 'ZIC5', 'GATA1', 'AXL', 'HOXD8',
+    "OCA2", "MITF", "MLANA", "PMEL", "TYRP1", "DCT", "SLC45A2", "RAB38",
+    "NGFR", "SOX10", "ERBB3", "EDNRB", "MET",
+    "AXL", "FN1", "VIM", "TGFBI", "SMAD3"
 ]
-
-cell_type_map = {
-    1: 'OCA2/SLC45A2-high',
-    0: 'SOX10/PMEL-high',
-    4: 'HMGA1-high/OCA2+',
-    6: 'MITF/PRAME-high',
-    5: 'PRAME/MITF-high',
-    9: 'PRAME/MITF-high',
-    3: 'NGFR/PRAME-high',
-    7: 'No significant program',
-    2: 'DCT/ZIC5-high',
-    8: 'ZIC5/AXL-high',
-}
-
-_gene_score_group_.obs['cell_type'] = (
-    _gene_score_group_.obs['sub_cluster_label'].astype(int).map(cell_type_map)
-)
-
-
-
-
-
-
-
-
-
-
 
 
 sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(3.5, 2.4))
 sciv.pl.heatmap_annotation(
     adata=_gene_score_group_[cluster_order, gene_order],
-    label="Mean gene activity score",
+    label="Mean (gene activity score (column Z-score))",
     is_sort=False,
-    x_name="Gene",
-    y_name="Cluster type",
+    x_name="Marker gene",
+    y_name="cluster type",
     x_label_rotation=90,
     label_size=9,
     fontsize=9,
@@ -253,6 +223,43 @@ sciv.pl.heatmap_annotation(
     row_show_names=True,
     col_show_names=True,
     output=f"{_gene_score_output_}/heatmap_marker_gene_cluster_mean.pdf"
+)
+
+
+cell_type_map = {
+    1: 'Melanocytic',
+    4: 'Melanocytic',
+    0: 'Melanocytic',
+    6: 'Melanocytic',
+    5: 'Melanocytic/Transitory',
+    9: 'Melanocytic/Transitory',
+    3: 'Neural crest-like/Transitory',
+    2: 'Undifferentiated',
+    8: 'Undifferentiated',
+    7: 'Poor quality',
+}
+
+_gene_score_group_.obs['cell_type'] = (
+    _gene_score_group_.obs['sub_cluster_label'].astype(int).map(cell_type_map)
+)
+
+_gene_score_group_.obs['cell_type_cluster'] = _gene_score_group_.obs['cell_type'].astype(str) + " (" + _gene_score_group_.obs['sub_cluster_label'].astype(str) + ")"
+_gene_score_group_.obs.index = _gene_score_group_.obs['cell_type_cluster']
+
+sciv.ul.fig, sciv.ul.ax = plt.subplots(figsize=(2.4, 2.4))
+sciv.pl.heatmap_annotation(
+    adata=_gene_score_group_[cluster_order, gene_order],
+    label="Mean (gene activity score (column Z-score))",
+    is_sort=False,
+    x_name="Marker gene",
+    y_name="Annotated cell type (cluster type)",
+    x_label_rotation=90,
+    label_size=9,
+    fontsize=9,
+    cmap="Oranges",
+    row_show_names=True,
+    col_show_names=True,
+    output=f"{_gene_score_output_}/heatmap_marker_gene_cell_type_cluster_mean.pdf"
 )
 
 

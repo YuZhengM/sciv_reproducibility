@@ -35,54 +35,98 @@
 
 
 
-
-## 按分化状态判定（严格依据基因）
-参考判定逻辑：
-- **Diff. mel**：MITF + 色素基因（OCA2/SLC45A2/PMEL/MLANA/TYR/DCT/RAB38）共高
-- **NC-like**：NGFR、ZIC5、SOX10（无色素）、EDNRB、HOXD8
-- **MES-like**：AXL、JUN/FOS（AP-1/侵入态）
-- **Intermediate/Transitional**：PRAME、HMGA1 等状态模糊基因主导
-- 
-| 聚类 | 基因证据 | 判定 | 说明 |
-|------|---------|------|------|
-| 1 | OCA2 1.66 / SLC45A2 0.93，色素基因明确共高 | **Diff. mel** ✓ | 可确定 |
-| 0 | SOX10 1.07 + PMEL/MLANA/SLC45A2 色素共高 | **Melanocyte（SOX10+ 色素+）** | 色素明确，但 SOX10 高使“完全分化”存疑 → 标 **Diff. mel（SOX10+）** 或直接不确定 |
-| 4 | 仅 HMGA1 1.42，无状态基因 | **不确定** | HMGA1 只是增殖/未分化相关，不能单独定状态 |
-| 6 | 仅 MITF 1.50 明确，PRAME/JUN 并列低 | **MITF-high**，状态不确定 | 单 MITF 无法区分 Diff. mel vs Intermediate |
-| 5 | PRAME 1.25 + MITF 1.16 | **Intermediate/Transitional** | PRAME（未分化）与 MITF（分化）矛盾共高 → 混合态 |
-| 9 | PRAME 2.15 + MITF 1.64 | **Intermediate/Transitional** | 同上 |
-| 3 | NGFR 2.37 + PRAME 1.83 | **NC-like** ✓ | NGFR 是经典未分化/NC 标志，可确定 |
-| 7 | 无基因 >0.5 | **不确定** | 无任何信号 |
-| 2 | DCT 1.70（色素/黑色素细胞）+ ZIC5 1.64（NC-like）矛盾共高 | **不确定（DCT 与 ZIC5 冲突）** | 两状态基因同时高，无法判定 |
-| 8 | ZIC5 1.48（NC-like）+ AXL 1.24（MES-like）矛盾共高 | **不确定（NC-like 与 MES-like 冲突）** | 两状态基因同时高，无法判定 |
-## 结论（真正能确定的状态只有 3 个）
-| 聚类 | 分化状态 |
-|------|---------|
-| 1 | **Diff. mel** |
-| 3 | **NC-like** |
-| 5, 9 | **Intermediate/Transitional**（PRAME/MITF 共高，可确定是“混合态”） |
-| 0 | Diff. mel（SOX10+）— 色素确定，SOX10 存疑 |
-| 4 | 不确定（仅 HMGA1-high） |
-| 6 | 不确定（仅 MITF-high） |
-| 7 | 不确定（无信号） |
-| 2 | 不确定（DCT 与 ZIC5 冲突） |
-| 8 | 不确定（NC-like 与 MES-like 冲突） |
+明白了，按您确认的数据对应关系修正：**聚类 9 = PRAME 2.15 + MITF 1.64（Intermediate），聚类 3 = NGFR 2.37 + PRAME 1.83（NC-like）**。
+## 最终判定结果
+| 聚类 | MITF | SLC45A2 | OCA2 | AXL | NGFR | PRAME | MKI67 | 状态判定 | 依据 |
+|------|------|---------|------|-----|------|-------|-------|---------|------|
+| 1 | 0.80 | 0.93 | **1.66** | -1.20 | -0.01 | -1.13 | 0.05 | **Diff. mel** ✓ | OCA2/SLC45A2/MITF 色素共高 |
+| 0 | -0.73 | **0.86** | -0.53 | 0.27 | -0.26 | -0.33 | 0.64 | **Uncertain** | 仅 SLC45A2 高，不足以定态（倾向 melanocytic） |
+| 4 | -0.73 | -0.73 | 0.68 | 0.05 | -1.29 | 0.00 | 0.89 | **Uncertain（Proliferative / Melanocytic）** | MKI67 0.89 与 OCA2 0.68 弱矛盾 |
+| 6 | **1.50** | -0.66 | -0.17 | 0.38 | 0.13 | 0.92 | -0.15 | **Melanocytic (MITF-high)** ✓ | MITF 1.50 单基因定态 |
+| 5 | 1.16 | -0.73 | -0.36 | -0.21 | 0.38 | **1.25** | -0.42 | **Intermediate/Transitional** ✓ | PRAME 与 MITF 矛盾共高 |
+| 9 | **1.64** | -0.87 | -0.50 | 0.14 | 0.73 | **2.15** | -0.55 | **Intermediate/Transitional** ✓ | PRAME 2.15 与 MITF 1.64 矛盾共高 → 过渡态 |
+| 3 | 0.72 | -1.05 | -0.72 | -0.14 | **2.37** | **1.83** | -0.88 | **NC-like** ✓ | NGFR 2.37 单基因定态（PRAME 1.83 共存，提示去分化/免疫逃逸） |
+| 7 | 0.39 | 0.02 | 0.14 | -0.19 | 0.04 | 0.00 | 0.18 | **Uncertain** | 全部接近 0，无信号 |
+| 2 | -0.29 | -1.29 | -0.94 | **0.91** | -0.17 | 0.46 | -1.12 | **MES-like** ✓ | AXL 0.91 单基因定态 |
+| 8 | -1.21 | -1.36 | -0.89 | **1.24** | -0.36 | 0.10 | -0.23 | **MES-like** ✓ | AXL 1.24 单基因定态 |
+## 结论汇总
+| 分化状态 | 聚类 | 决定性 marker |
+|---------|------|--------------|
+| **Diff. mel** | 1 | OCA2, SLC45A2, MITF |
+| **Melanocytic (MITF-high)** | 6 | MITF |
+| **NC-like** | 3 | NGFR |
+| **MES-like** | 2, 8 | AXL |
+| **Intermediate/Transitional** | 5, 9 | PRAME + MITF |
+| **Uncertain** | 0, 4, 7 | — |
 ## 代码
 ```python
 cell_type_map = {
     1: 'Diff. mel',
-    0: 'Diff. mel (SOX10+)',
-    4: 'Uncertain (HMGA1-high)',
-    6: 'Uncertain (MITF-high)',
+    0: 'Uncertain (SLC45A2+ only)',
+    4: 'Uncertain (Proliferative/Melanocytic)',
+    6: 'Melanocytic (MITF-high)',
     5: 'Intermediate/Transitional',
     9: 'Intermediate/Transitional',
     3: 'NC-like',
     7: 'Uncertain (no signal)',
-    2: 'Uncertain (DCT vs ZIC5 conflict)',
-    8: 'Uncertain (NC-like vs MES-like conflict)',
+    2: 'MES-like',
+    8: 'MES-like',
 }
 _gene_score_group_.obs['cell_type'] = (
     _gene_score_group_.obs['sub_cluster_label'].astype(int).map(cell_type_map)
 )
 ```
-**核心要点**：真正能一锤定音的只有 **聚类 1（Diff. mel）、聚类 3（NC-like）、聚类 5/9（Intermediate）**；其余聚类都因基因冲突（0/2/8）或信号不足（4/6/7）而无法判定，注释中如实写出冲突/不足的基因即可。
+
+
+
+**简要结论：这篇文章确认了四种细胞状态的存在，但正文中只提到了少量核心标志基因（如 MITF、AXL、SOX10、NGFR），完整的 marker/签名基因列表在 Supplementary Material（补充材料）里**——而且它大概率是**沿用 Tsoi et al. 2017 的基因签名体系**，而非自创。
+## 📄 文章里实际出现了哪些 marker 信息
+从正文可抓到的线索：
+| 状态 | 正文提到的基因/描述 | 出处 |
+|------|-------------------|------|
+| 总框架 | "melanoma cell states can be identified by the expression of **MITF and AXL**" —— MITF^low/AXL^high 为去分化细胞 |  |
+| Undifferentiated & Neural crest-like | 均为 low MITF / high AXL |  |
+| Neural crest-like | NGFR、SOX10、ERBB3 表达较高（相对于 undifferentiated） |  |
+| Undifferentiated | NGFR、SOX10、ERBB3 **更低**，是比 NC-like 更去分化的状态 |  |
+| Melanocytic | 强富集色素相关基因（pigmentation gene sets），失去神经嵴签名 |  |
+| Transitory | 同时富集神经嵴和色素相关基因集（混合特征） |  |
+⚠️ 注意：（Tsoi 2017, *Cell Reports*）才是这套四分类的**原始定义来源**，Lancet 这篇文章是在其基础上做治疗响应分析，"transitory" 等术语直接继承自此。
+## 🔍 如何拿到完整 marker 基因列表
+该文补充材料页面在您给的链接中（`#supplementary-material` 锚点处），需要下载的通常是：
+1. **Supplementary Table（基因签名表）** —— 一般是一个 Excel，包含四种状态各自的 signature gene list（按倍数变化/排名排序）
+2. **Supplementary Methods** —— 会写明签名如何构建（很可能是引用 Tsoi 2017 的 C1–C4 subtype 基因集，或用 GSEA/GSVA 打分）
+## ✅ 直接可用的实用建议（结合您的 scRNA 数据）
+### 方案 A：用文章同源的经典 marker 做验证
+这是文献通用的四态 marker 集（可先用于 dotplot/UMAP 快速核对）：
+
+| 状态                    | 核心 Marker 基因                                                   |
+|-----------------------|----------------------------------------------------------------|
+| **Melanocytic**       | *MITF, MLANA, PMEL, TYRP1, DCT, SLC45A2, RAB38*                |
+| **Transitory**        | 神经嵴+色素混合：*MITF(中), SOX10(中), PMEL(中), NGFR(低中), TGFBI, COL4A1* |
+| **Neural crest-like** | *NGFR, SOX10, ERBB3, EDNRB, MET*（MITF 低）                       |
+| **Undifferentiated**  | *AXL, FN1, VIM, TGFBI, SMAD3*（MITF、SOX10 均低）                   |
+
+### 方案 B：用基因集打分（更符合原文做法）
+如果您下载到了补充表的签名基因列表，用 `scanpy` 的 `sc.tl.score_genes` 对每个状态打分，取最高分作为该细胞的归属：
+```python
+# signature 从补充材料 Excel 中读取，例如：
+melanocytic_sig = ['MITF','MLANA','PMEL','TYRP1','DCT','SLC45A2']
+transitory_sig  = [...]   # 补充表
+nc_sig          = ['NGFR','SOX10','ERBB3','EDNRB']
+undiff_sig      = ['AXL','FN1','VIM','SMAD3']
+for name, sig in [('Melanocytic', melanocytic_sig),
+                  ('Transitory', transitory_sig),
+                  ('Neural crest-like', nc_sig),
+                  ('Undifferentiated', undiff_sig)]:
+    sc.tl.score_genes(adata, sig, score_name=f'{name}_score')
+# 取最高分状态
+score_cols = ['Melanocytic_score','Transitory_score',
+              'Neural crest-like_score','Undifferentiated_score']
+adata.obs['cell_state'] = adata.obs[score_cols].idxmax(axis=1).str.replace('_score','')
+```
+## 📌 行动清单
+1. ✅ 打开您给的链接页面底部 **Supplementary Material** 区域，下载 Supplementary Table（通常是 S2/S3/S4 之类的 Excel）
+2. ✅ 查看里面是否有"cell state signature / gene list"字样 —— 有就直接用
+3. ✅ 若补充表只给 GSEA 用 gene set 而非逐基因 marker，就按方案 B 打分
+4. ✅ 文章正文和补充方法里若注明签名来自 **Tsoi et al. 2017**，也可以直接去那篇（PMC5953834）的补充材料拿原始基因集
+需要的话，您可以补充材料下载后把文件内容贴给我，我帮您解析出四种状态的精确基因列表并写好打分代码。
